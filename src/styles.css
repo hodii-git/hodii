@@ -2041,16 +2041,8 @@ html:root [data-floating-panel] [role="option"][aria-selected="true"] svg { colo
 /* Bottom-sheet dropdowns on phones: a little more room to tap. */
 html:root [data-floating-panel][data-sheet] [role="option"], html:root [data-floating-panel][data-sheet] ul > li > button { min-height: 2.75rem; }
 
-/* Phones: every header is the dashboard's header: a rounded #141416 bar inset 12px, with the space around it (top, both sides, under it) filled solid #1c1c1f so the page never shows through beside it. */
+/* Phones: the other pages' floating bar sits on a solid band like the dashboard's. (The homepage header stays flush with the top and both sides.) */
 @media (max-width: 767px) {
-  html:root .wb.wb-site :is(.solid-head, .solid-head.glass-nav, .solid-head.glass-nav.is-scrolled),
-  html:root[data-listing-dark="1"] .wb.wb-site :is(.solid-head, .solid-head.glass-nav, .solid-head.glass-nav.is-scrolled) {
-    left: .75rem !important; right: .75rem !important; top: .75rem !important; width: auto !important;
-    border-radius: 1rem !important; background: transparent !important; border: 0 !important; backdrop-filter: none !important; box-shadow: none !important; isolation: isolate;
-  }
-  /* Behind the bar: a full-width solid band (not rounded) and, above it, the rounded bar itself. */
-  html:root .wb.wb-site .solid-head::before { content: ""; position: absolute; z-index: -2; pointer-events: none; left: -.75rem; right: -.75rem; top: -.75rem; bottom: -.75rem; background: #1c1c1f; border-radius: 0; -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 1rem), transparent 100%); mask-image: linear-gradient(to bottom, #000 calc(100% - 1rem), transparent 100%); }
-  html:root .wb.wb-site .solid-head::after { content: ""; position: absolute; z-index: -1; pointer-events: none; inset: 0; border-radius: 1rem; background: #141416; }
   /* The other pages' floating bar: the same solid band behind it, fading out under the bar like the dashboard's. */
   html:root .wb.wb-site .nav-blur-zone { background: #1c1c1f !important; backdrop-filter: blur(14px) saturate(160%) !important; --nav-top: .75rem; --nav-pill: 3.25rem; --nav-fade: 1.75rem;
     -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 calc(var(--nav-top) + var(--nav-pill) + .5rem), transparent 100%) !important; mask-image: linear-gradient(to bottom, #000 0%, #000 calc(var(--nav-top) + var(--nav-pill) + .5rem), transparent 100%) !important; }

@@ -41,7 +41,7 @@ function Developments() {
         <Pick label="Stage" clearLabel="Any stage" value={search.status ?? ""} onChange={(v) => set({ status: (v || undefined) as Search["status"] })} options={STATUSES.map(([k, l]) => ({ value: k, label: l }))} />
         <button className="h-11 rounded-full bg-primary px-6 text-sm font-bold text-primary-foreground">Search</button>
       </form>
-      {isPending ? <div className="mt-8 grid gap-4 [grid-template-columns:repeat(auto-fill,minmax(min(100%,18rem),1fr))]">{Array.from({ length: 6 }, (_, i) => <div key={i} className="h-72 animate-pulse rounded-2xl bg-muted" />)}</div>
+      {isPending ? <div className="mt-8 grid gap-4 [grid-template-columns:repeat(auto-fill,minmax(min(100%,18rem),1fr))]">{Array.from({ length: 6 }, (_, i) => <div key={i} className="h-72 skeleton !rounded-2xl" />)}</div>
         : isError || !data ? <p role="alert" className="mt-8 rounded-2xl border border-dashed border-border p-10 text-center text-muted-foreground">Could not load developments. Please try again.</p>
         : <>
           <p className="mt-6 text-sm font-semibold text-muted-foreground" aria-live="polite">{data.total.toLocaleString("en-KE")} {data.total === 1 ? "development" : "developments"}</p>

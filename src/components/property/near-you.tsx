@@ -83,14 +83,14 @@ export function LocationBar({ label, onChange, onFilters, withLayout = true, com
         <ChevronDown className={`size-4 text-muted-foreground transition ${compact ? "max-sm:hidden" : ""} ${open ? "rotate-180" : ""}`} aria-hidden />
       </button>
       <FloatingPanel anchor={anchor} open={open} onClose={() => setOpen(false)} minWidth={300} className="!rounded-3xl !p-3">
-        <div role="group" aria-label="Choose where to look" className="space-y-2">
-          <p className="px-1 text-[0.7rem] font-bold uppercase text-muted-foreground">Where to look</p>
-          <button type="button" onClick={locate} className="flex h-11 w-full items-center gap-3 rounded-2xl px-3 text-sm font-semibold transition hover:bg-foreground/5">
+        <div role="group" aria-label="Choose where to look" className="flex min-h-0 flex-1 flex-col gap-2">
+          <p className="shrink-0 px-1 text-[0.7rem] font-bold uppercase text-muted-foreground">Where to look</p>
+          <button type="button" onClick={locate} className="flex h-11 w-full shrink-0 items-center gap-3 rounded-2xl px-3 text-sm font-semibold transition hover:bg-foreground/5">
             <span className="grid size-8 place-items-center rounded-full bg-foreground text-background"><LocateFixed className="size-4" aria-hidden /></span>Use my location
           </button>
-          <label className="sr-only" htmlFor="home-county">County</label>
-          <Pick id="home-county" label="County" clearLabel="Choose a county…" value="" panelClassName="glass-menu" onChange={(v) => { if (v) { onChange({ countyCode: Number(v) }); onFilters?.({ countyCodes: [Number(v)], circle: undefined, polygon: undefined }); setOpen(false); } }} options={COUNTY_OPTIONS} searchable className="input-glass !h-11 !rounded-2xl !border-0 !px-3 !text-sm" />
-          {label && <button type="button" onClick={() => { onChange(null); onFilters?.({ countyCodes: undefined, circle: undefined, polygon: undefined }); setOpen(false); }} className="flex h-10 w-full items-center justify-center gap-1.5 rounded-2xl text-sm font-semibold text-muted-foreground transition hover:bg-foreground/5 hover:text-foreground"><X className="size-4" aria-hidden />Show all of Kenya</button>}
+          <p className="shrink-0 px-1 pt-1 text-[0.7rem] font-bold uppercase text-muted-foreground">Or choose a county</p>
+          <Pick inline label="County" value="" onChange={(v) => { if (v) { onChange({ countyCode: Number(v) }); onFilters?.({ countyCodes: [Number(v)], circle: undefined, polygon: undefined }); setOpen(false); } }} options={COUNTY_OPTIONS} searchable />
+          {label && <button type="button" onClick={() => { onChange(null); onFilters?.({ countyCodes: undefined, circle: undefined, polygon: undefined }); setOpen(false); }} className="flex h-10 w-full shrink-0 items-center justify-center gap-1.5 rounded-2xl text-sm font-semibold text-muted-foreground transition hover:bg-foreground/5 hover:text-foreground"><X className="size-4" aria-hidden />Show all of Kenya</button>}
         </div>
       </FloatingPanel>
     </div>

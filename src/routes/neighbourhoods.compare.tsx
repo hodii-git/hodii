@@ -20,7 +20,7 @@ function Compare() {
     <main className="mx-auto max-w-6xl px-4 pt-28 pb-24">
       <Link to="/neighbourhoods" className="text-sm font-bold text-primary hover:underline">← All neighbourhoods</Link>
       <h1 className="mt-2 text-3xl font-extrabold md:text-4xl">Compare neighbourhoods</h1>
-      {keys.length === 0 ? <p className="mt-6 text-muted-foreground">Pick two or three neighbourhoods on the list first.</p> : isPending ? <div className="mt-6 h-64 animate-pulse rounded-2xl bg-muted" /> : isError || !data ? <p role="alert" className="mt-6 text-destructive">Could not load the comparison. Please try again.</p> : (
+      {keys.length === 0 ? <p className="mt-6 text-muted-foreground">Pick two or three neighbourhoods on the list first.</p> : isPending ? <div className="mt-6 h-64 skeleton !rounded-2xl" /> : isError || !data ? <p role="alert" className="mt-6 text-destructive">Could not load the comparison. Please try again.</p> : (
         <div className="mt-6 overflow-x-auto rounded-2xl border border-border">
           <table className="w-full min-w-[34rem] text-left text-sm">
             <thead className="bg-muted"><tr><th className="p-3" scope="col"><span className="sr-only">Measure</span></th>{data.map((n) => <th key={n.key} scope="col" className="p-3 text-base"><Link to="/neighbourhoods/$county/$area" params={{ county: n.countySlug, area: n.areaSlug }} className="font-extrabold hover:underline">{n.name}</Link><span className="block text-xs font-normal text-muted-foreground">{n.county}</span></th>)}</tr></thead>

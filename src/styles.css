@@ -2030,3 +2030,13 @@ html:root .solid-head .ld-pill { background: #27272b !important; }
 
 /* Phone: listing cards get a little more room at the screen edges so nothing on the first and last column touches or is cut by the edge. */
 @media (max-width: 639px) { .card-cq { padding-inline: 5px; } }
+
+/* Active top pills (For sale, To rent, Short stays, property types): the text keeps its normal colour; only the border becomes a little clearer than the resting one. */
+html:root .ph-r1 :is(.ld-pill-on, .ld-pill[aria-pressed="true"], .ld-pill[aria-current="page"]) { color: #d4d4d8 !important; font-weight: 500 !important; background: #141417 !important; border-color: rgb(255 255 255 / .28) !important; }
+@media (hover: hover) { html:root .ph-r1 .ld-pill:hover { border-color: rgb(255 255 255 / .28) !important; } }
+
+/* The chosen row in a dropdown always shows its text. */
+html:root [data-floating-panel] [role="option"][aria-selected="true"] { color: #fff !important; font-weight: 700; }
+html:root [data-floating-panel] [role="option"][aria-selected="true"] svg { color: #fd267a; }
+/* Bottom-sheet dropdowns on phones: a little more room to tap. */
+html:root [data-floating-panel][data-sheet] [role="option"], html:root [data-floating-panel][data-sheet] ul > li > button { min-height: 2.75rem; }

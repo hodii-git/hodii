@@ -1,11 +1,10 @@
 import { useToolHint } from "@/components/tool-hint";
-import { useState } from "react";
-import { Sel } from "@/components/ui/sel";
+import { useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { BellPlus } from "lucide-react";
+import { BellPlus, Check } from "lucide-react";
 import { toast } from "sonner";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { FloatingPanel } from "@/components/ui/floating-panel";
 import { useAuth } from "@/hooks/use-auth";
 import { createSavedSearch } from "@/lib/notifications.functions";
 import { COUNTY_LIST } from "@/lib/mongodb/kenya";
@@ -45,23 +44,25 @@ export function SaveSearchButton({ params }: { params: Partial<SearchParams> }) 
     },
     onError: (e) => toast.error((e as Error).message),
   });
+  const anchor = useRef<HTMLSpanElement>(null);
+  const toggle = () => { hint.hide(); if (!open) setName(nameSearch(params)); setOpen((o) => !o); };
   return (
-    <Popover open={open} onOpenChange={(o) => { setOpen(o); if (o) setName(nameSearch(params)); }}>
-      <span className="relative inline-flex">{hint.bubble}<PopoverTrigger asChild><button type="button" data-tour="save-search" aria-label="Save search" {...hint.handlers} className="tool-btn"><BellPlus className="h-4 w-4" aria-hidden /><span className="hidden sm:inline">Save search</span></button></PopoverTrigger></span>
-      <PopoverContent align="start" className="glass-menu w-80 rounded-3xl p-4">
+    <>
+      <span ref={anchor} className="inline-flex">{hint.bubble}<button type="button" data-tour="save-search" aria-label="Save search" aria-expanded={open} aria-haspopup="dialog" onClick={toggle} {...hint.handlers} className="tool-btn"><BellPlus className="h-4 w-4" aria-hidden /><span className="hidden sm:inline">Save search</span></button></span>
+      <FloatingPanel anchor={anchor} open={open} onClose={() => setOpen(false)} minWidth={320} className="!rounded-3xl !p-4">
         {!user ? (
-          <p className="text-sm"><Link to="/auth" search={{ redirect: "/" }} className="font-bold text-primary underline">Sign in</Link> to save this search and get told when new properties match it.</p>
+          <p className="text-sm"><Link to="/auth" search={{ redirect: "/" }} onClick={() => setOpen(false)} className="font-bold text-primary underline">Sign in</Link> to save this search and get told when new properties match it.</p>
         ) : (
-          <form className="grid gap-3" onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>
+          <form className="grid gap-3 overflow-y-auto" onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>
             <div><label htmlFor="ss-name" className="text-xs font-bold text-muted-foreground">Name</label><input id="ss-name" value={name} maxLength={60} onChange={(e) => setName(e.target.value)} className="auth-input mt-1 h-10" /></div>
-            <div><label htmlFor="ss-freq" className="text-xs font-bold text-muted-foreground">Tell me</label>
-              <Sel id="ss-freq" value={frequency} onChange={(e) => setFrequency(e.target.value as keyof typeof FREQUENCY_LABEL)} className="auth-input mt-1 h-10">
-                {(["instant", "daily", "weekly"] as const).map((f) => <option key={f} value={f}>{FREQUENCY_LABEL[f]}</option>)}
-              </Sel></div>
+            <div role="radiogroup" aria-label="How often to tell me"><span className="text-xs font-bold text-muted-foreground">Tell me</span>
+              <div className="mt-1 grid gap-1.5">
+                {(["instant", "daily", "weekly"] as const).map((f) => <button key={f} type="button" role="radio" aria-checked={frequency === f} onClick={() => setFrequency(f)} className={`flex h-10 items-center justify-between rounded-xl border px-3 text-sm ${frequency === f ? "border-foreground/30 bg-foreground/10 font-bold" : "border-foreground/10 text-muted-foreground"}`}>{FREQUENCY_LABEL[f]}{frequency === f && <Check className="size-4" aria-hidden />}</button>)}
+              </div></div>
             <button disabled={save.isPending} className="h-10 rounded-full bg-primary font-bold text-primary-foreground">Save this search</button>
           </form>
         )}
-      </PopoverContent>
-    </Popover>
+      </FloatingPanel>
+    </>
   );
 }

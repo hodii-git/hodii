@@ -20,9 +20,13 @@ type Props = {
   /** A first button above the list, such as "Use my location". */ leading?: { label: string; onClick: () => void; icon?: React.ReactNode };
   /** Extra classes for the open list. */ panelClassName?: string;
   /** Lets people type their own number; the label shows how a typed value reads. */ custom?: { placeholder: string; label: (v: string) => string };
+  /** Draw the list in place (no button, no pop-up). Use it inside another floating panel, because two panels must never be open inside each other. */ inline?: boolean;
 };
 
-export function Pick({ value, onChange, options, label, clearLabel, searchable, className = "", id, disabled, panelClassName = "", custom, leading, pillText }: Props & { pillText?: string }) {
+/** Phones and tablets: do not pop the keyboard up on their own, it covers the list. */
+const typesOnOpen = () => typeof window === "undefined" || !window.matchMedia("(pointer: coarse)").matches;
+
+export function Pick({ value, onChange, options, label, clearLabel, searchable, className = "", id, disabled, panelClassName = "", custom, leading, pillText, inline = false }: Props & { pillText?: string }) {
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState("");
   const [openGroups, setOpenGroups] = useState<Set<string>>(new Set());
@@ -45,11 +49,12 @@ export function Pick({ value, onChange, options, label, clearLabel, searchable, 
   }, [open]);
 
   // Show the group that holds the current choice when opening.
+  const isOpen = inline || open;
   useEffect(() => {
-    if (!open) { setQ(""); return; }
+    if (!isOpen) { setQ(""); return; }
     const holder = options.filter((o) => o.children && flat(o.children).some((c) => c.value === value && value !== "")).map((o) => o.label);
     setOpenGroups(new Set(holder));
-  }, [open, options, value]);
+  }, [isOpen, options, value]);
 
   const pick = (v: string) => { onChange(v); setOpen(false); root.current?.querySelector("button")?.focus(); };
   const row = "flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-sm hover:bg-muted focus-visible:bg-muted focus-visible:outline-hidden";
@@ -75,7 +80,7 @@ export function Pick({ value, onChange, options, label, clearLabel, searchable, 
     }
     return (
       <li key={o.value ?? o.label}>
-        <button type="button" role="option" aria-selected={value === o.value} onClick={() => pick(o.value ?? "")} className={`${row} ${value === o.value ? "font-bold text-primary" : ""}`} style={indent}>
+        <button type="button" role="option" aria-selected={value === o.value} onClick={() => pick(o.value ?? "")} className={`${row} ${value === o.value ? "font-bold text-foreground" : ""}`} style={indent}>
           <span className="min-w-0 flex-1 break-words">{o.label}{o.hint && <span className="ml-2 text-xs text-muted-foreground">{o.hint}</span>}</span>{value === o.value && <Check className="h-4 w-4 shrink-0" aria-hidden />}
         </button>
       </li>
@@ -83,6 +88,30 @@ export function Pick({ value, onChange, options, label, clearLabel, searchable, 
   };
 
   const shown = options.map((o) => render(o, 0)).filter(Boolean);
+  const body = (
+        <>
+          {leading && (
+            <div className="p-1.5 pb-0"><button type="button" onClick={() => { setOpen(false); leading.onClick(); }} className="flex h-10 w-full items-center gap-2 rounded-xl bg-foreground/10 px-3 text-sm font-bold text-primary hover:bg-foreground/15">{leading.icon}{leading.label}</button></div>
+          )}
+          {custom && (
+            <form className="flex gap-1.5 p-1.5" onSubmit={(e) => { e.preventDefault(); e.stopPropagation(); const n = typed.replace(/[^0-9]/g, ""); if (n) { pick(n); setTyped(""); } }}>
+              <input autoFocus={typesOnOpen()} inputMode="numeric" value={typed} onChange={(e) => setTyped(e.target.value.replace(/[^0-9,]/g, ""))} aria-label={custom.placeholder} placeholder={custom.placeholder} className="h-10 min-w-0 flex-1 rounded-xl border border-input bg-background/70 px-3 text-sm outline-hidden focus-visible:ring-2 focus-visible:ring-ring" />
+              <button type="submit" className="cta h-10 shrink-0 rounded-xl px-3 text-sm font-semibold">Set</button>
+            </form>
+          )}
+          {showSearch && (
+            <div className="relative p-1.5">
+              <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+              <input autoFocus={!inline && typesOnOpen()} value={q} onChange={(e) => setQ(e.target.value)} aria-label={`Search ${label}`} placeholder="Type to find…" className="h-9 w-full rounded-lg border border-input bg-background pl-8 pr-2 text-sm outline-hidden focus-visible:ring-2 focus-visible:ring-ring" />
+            </div>
+          )}
+          <ul id={`${uid}-list`} role="listbox" aria-label={label} className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain">
+            {clearLabel && !query && <li><button type="button" role="option" aria-selected={value === ""} onClick={() => pick("")} className={`${row} ${value === "" ? "font-bold text-foreground" : ""}`}><span className="min-w-0 flex-1 break-words">{clearLabel}</span>{value === "" && <Check className="h-4 w-4" aria-hidden />}</button></li>}
+            {shown.length ? shown : <li className="px-3 py-2 text-sm text-muted-foreground">Nothing matches “{q}”.</li>}
+          </ul>
+        </>
+  );
+  if (inline) return <div className="flex min-h-0 flex-1 flex-col">{body}</div>;
   return (
     <div ref={root} className="relative min-w-0">
       <button type="button" id={id} disabled={disabled} aria-haspopup="listbox" aria-expanded={open} aria-controls={`${uid}-list`} aria-label={`${label}: ${chosen?.label ?? clearLabel ?? "none chosen"}`} onClick={() => setOpen((o) => !o)}
@@ -91,27 +120,7 @@ export function Pick({ value, onChange, options, label, clearLabel, searchable, 
         <ChevronDown className={`h-4 w-4 shrink-0 text-muted-foreground transition ${open ? "rotate-180" : ""}`} aria-hidden />
       </button>
       <FloatingPanel anchor={root} open={open} onClose={() => setOpen(false)} className={panelClassName}>
-        <>
-          {leading && (
-            <div className="p-1.5 pb-0"><button type="button" onClick={() => { setOpen(false); leading.onClick(); }} className="flex h-10 w-full items-center gap-2 rounded-xl bg-foreground/10 px-3 text-sm font-bold text-primary hover:bg-foreground/15">{leading.icon}{leading.label}</button></div>
-          )}
-          {custom && (
-            <form className="flex gap-1.5 p-1.5" onSubmit={(e) => { e.preventDefault(); e.stopPropagation(); const n = typed.replace(/[^0-9]/g, ""); if (n) { pick(n); setTyped(""); } }}>
-              <input autoFocus inputMode="numeric" value={typed} onChange={(e) => setTyped(e.target.value.replace(/[^0-9,]/g, ""))} aria-label={custom.placeholder} placeholder={custom.placeholder} className="h-10 min-w-0 flex-1 rounded-xl border border-input bg-background/70 px-3 text-sm outline-hidden focus-visible:ring-2 focus-visible:ring-ring" />
-              <button type="submit" className="cta h-10 shrink-0 rounded-xl px-3 text-sm font-semibold">Set</button>
-            </form>
-          )}
-          {showSearch && (
-            <div className="relative p-1.5">
-              <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-              <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} aria-label={`Search ${label}`} placeholder="Type to find…" className="h-9 w-full rounded-lg border border-input bg-background pl-8 pr-2 text-sm outline-hidden focus-visible:ring-2 focus-visible:ring-ring" />
-            </div>
-          )}
-          <ul id={`${uid}-list`} role="listbox" aria-label={label} className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain">
-            {clearLabel && !query && <li><button type="button" role="option" aria-selected={value === ""} onClick={() => pick("")} className={`${row} ${value === "" ? "font-bold text-primary" : ""}`}><span className="min-w-0 flex-1 break-words">{clearLabel}</span>{value === "" && <Check className="h-4 w-4" aria-hidden />}</button></li>}
-            {shown.length ? shown : <li className="px-3 py-2 text-sm text-muted-foreground">Nothing matches “{q}”.</li>}
-          </ul>
-        </>
+        {body}
       </FloatingPanel>
     </div>
   );

@@ -11,5 +11,5 @@ export function ShareButton({ title, label = "Share", className = "" }: { title:
     if (r === "copied") toast.success("Link copied. Paste it anywhere to share.");
     else if (r === "failed") toast.error("Could not share. Copy the address from your browser instead.");
   };
-  return <span className="relative inline-flex">{hint.bubble}<button type="button" onClick={go} aria-label={label} {...hint.handlers} className={`tool-btn ${className}`}><Share2 className="size-4" aria-hidden /><span className="hidden sm:inline">{label}</span></button></span>;
+  return <span className="inline-flex">{hint.bubble}<button type="button" onClick={go} aria-label={label} {...hint.handlers} className={`tool-btn ${className}`}><Share2 className="size-4" aria-hidden /><span className="hidden sm:inline">{label}</span></button></span>;
 }

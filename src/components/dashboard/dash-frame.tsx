@@ -25,7 +25,8 @@ const MOBILE = "(max-width: 1023px)";
  * button at the bottom), and on the right a header, the page and the footer. On phones the menu stays on the side
  * as a narrow icon strip and opens over the page when you tap the arrow.
  */
-export function DashFrame({ brand, groups, bar, children, footer = "site", extra, label }: {
+export function DashFrame({ brand, groups, bar, children, footer = "site", extra, label, logo = true }: {
+  /** Show the logo at the top of the collapsed menu. The admin has none. */ logo?: boolean;
   brand: ReactNode; groups: SideGroup[]; bar: ReactNode; children: ReactNode; footer?: "site" | "slim"; extra?: ReactNode; label: string;
 }) {
   const [open, setOpen] = useState(true);
@@ -120,7 +121,7 @@ export function DashFrame({ brand, groups, bar, children, footer = "site", extra
       {/* The spacer keeps the page from jumping when the menu opens over it on a phone. */}
       <div className={`relative shrink-0 transition-[width] duration-300 ${hiddenAll ? "w-0 overflow-hidden" : mobile ? "w-[4.25rem]" : open ? "w-[16.5rem]" : "w-[4.5rem]"}`}>
         <aside aria-label={label} className={`${mobile && !open ? "hidden " : ""}dash-side flex flex-col border-r border-border bg-card/95 backdrop-blur-xl transition-[width] duration-300 ${overlay ? "fixed inset-y-0 left-0 z-[60] w-[17rem] !bg-card shadow-2xl" : "sticky top-0 h-dvh w-full"}`}>
-          {!wide && (
+          {!wide && logo && (
           <div className="flex h-16 shrink-0 items-center justify-center border-b border-border">
             <L to="/" aria-label={`${BRAND.name} home`} className="flex items-center gap-2 font-extrabold"><HodiiLogo outline size="h-9 w-9" />{wide && <span className="brand-word text-xl">{BRAND.name}</span>}</L>
           </div>

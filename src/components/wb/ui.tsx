@@ -77,7 +77,7 @@ export function Pic({ img, className, eager }: { img: WbImage; className?: strin
   );
 }
 
-export function PageArt({ img, dark = false }: { img: WbImage; dark?: boolean }) {
+export function PageArt({ img, dark = true }: { img: WbImage; dark?: boolean }) {
   return (
     <div className={`page-art ${dark ? "hero-dark" : ""}`} style={{ background: img.ph }}>
       <Pic img={img} eager className="hero-photo hero-paint absolute inset-0 h-full w-full" />
@@ -89,7 +89,7 @@ export function PageArt({ img, dark = false }: { img: WbImage; dark?: boolean })
 }
 
 /** Photographic hero used by guide, company and help pages (copy sits over the painted picture). */
-export function PageHero({ img, eyebrow, title, description, align = "center", children, aside, dark = false }: { dark?: boolean; img: WbImage; eyebrow?: ReactNode; title: ReactNode; description: ReactNode; align?: "center" | "left"; children?: ReactNode; aside?: ReactNode }) {
+export function PageHero({ img, eyebrow, title, description, align = "center", children, aside, dark = true }: { dark?: boolean; img: WbImage; eyebrow?: ReactNode; title: ReactNode; description: ReactNode; align?: "center" | "left"; children?: ReactNode; aside?: ReactNode }) {
   const left = align === "left";
   return (
     <section className="page-hero home-style-hero">

@@ -39,7 +39,7 @@ function Compare() {
   ];
   return (
     <WbBody>
-      <PageHero dark img={paintings.pines} eyebrow="Compare" title="Compare properties" description={<p>Up to four listings side by side. Copy the address of this page to share your comparison.</p>} />
+      <PageHero img={paintings.pines} eyebrow="Compare" title="Compare properties" description={<p>Up to four listings side by side. Copy the address of this page to share your comparison.</p>} />
       <div className="mx-auto mt-[clamp(2rem,4vw,3.5rem)] w-[var(--site-w)] max-w-[82rem] pb-20">
       {ids.length === 0 ? (
         <div className="info-card mt-2"><p className="font-semibold">Nothing to compare yet.</p><p className="mt-1 text-sm text-muted-foreground">Use the Compare button on a listing, then come back here.</p><Link to="/" className="mt-4 inline-block rounded-full bg-primary px-5 py-2 font-bold text-primary-foreground">Browse properties</Link></div>
@@ -52,7 +52,7 @@ function Compare() {
                   <div className="group relative">
                     <Link to="/property/$slug" params={{ slug: p.slug }} className="absolute inset-0 z-0" aria-label={p.title} />
                     {p.image ? <img src={p.image.thumbUrl ?? p.image.url} alt={p.image.alt || p.title} loading="lazy" className="aspect-[4/3] w-full rounded-2xl bg-skeleton object-cover" /> : <div className="aspect-[4/3] w-full rounded-2xl bg-skeleton" />}
-                    {!raw && <button type="button" onClick={() => toggleCompare(p.id)} aria-label={`Remove ${p.title} from compare`} className="close-circle absolute right-2 top-2 z-10"><X className="size-4" aria-hidden /></button>}
+                    {!raw && <button type="button" onClick={() => toggleCompare(p.id)} aria-label={`Remove ${p.title} from compare`} className="close-glass absolute right-2 top-2 z-10"><X className="size-3.5" aria-hidden /></button>}
                     <div className="px-0.5 pt-2"><span className="line-clamp-2 text-[0.8rem] font-normal leading-snug text-muted-foreground sm:text-[0.8125rem]">{p.title}</span></div>
                   </div>
                 </th>))}</tr>

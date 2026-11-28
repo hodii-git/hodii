@@ -75,7 +75,7 @@ export function MobileTabBar() {
       <Link to="/compare" className={item(on.compare)} aria-current={current(on.compare)}>
         <span className="relative">
           <Scale {...ico(on.compare)} />
-          {compareCount > 0 && <span className="absolute -right-3 -top-2 grid min-w-[1.15rem] place-items-center rounded-full bg-[#fbbf24] px-1 text-[0.6rem] font-extrabold leading-[1.1rem] text-black" aria-label={`${compareCount} to compare`}>{compareCount}</span>}
+          {compareCount > 0 && !on.compare && <span className="absolute -right-3 -top-2 grid min-w-[1.15rem] place-items-center rounded-full bg-[#fbbf24] px-1 text-[0.6rem] font-extrabold leading-[1.1rem] text-black" aria-label={`${compareCount} to compare`}>{compareCount}</span>}
         </span>
         Compare
       </Link>

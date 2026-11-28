@@ -85,8 +85,8 @@ export function LocationBar({ label, onChange, onFilters, withLayout = true, com
       <FloatingPanel anchor={anchor} open={open} onClose={() => setOpen(false)} minWidth={300} className="!rounded-3xl !p-3">
         <div role="group" aria-label="Choose where to look" className="flex min-h-0 flex-1 flex-col gap-2">
           <p className="shrink-0 px-1 text-[0.7rem] font-bold uppercase text-muted-foreground">Where to look</p>
-          <button type="button" onClick={locate} className="flex h-11 w-full shrink-0 items-center gap-3 rounded-2xl px-3 text-sm font-semibold transition hover:bg-foreground/5">
-            <span className="grid size-8 place-items-center rounded-full bg-foreground text-background"><LocateFixed className="size-4" aria-hidden /></span>Use my location
+          <button type="button" onClick={locate} className="flex h-11 w-full shrink-0 items-center justify-center gap-2 rounded-full border border-foreground/25 bg-foreground/[0.07] px-5 text-sm font-bold transition hover:bg-foreground/[0.12] active:scale-[0.99]">
+            <LocateFixed className="size-4" aria-hidden />Use my location
           </button>
           <p className="shrink-0 px-1 pt-1 text-[0.7rem] font-bold uppercase text-muted-foreground">Or choose a county</p>
           <Pick inline label="County" value="" onChange={(v) => { if (v) { onChange({ countyCode: Number(v) }); onFilters?.({ countyCodes: [Number(v)], circle: undefined, polygon: undefined }); setOpen(false); } }} options={COUNTY_OPTIONS} searchable />

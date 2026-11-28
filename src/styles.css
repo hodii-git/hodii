@@ -2005,7 +2005,7 @@ html:root:has(.props-page) .solid-head, html:root:has(.props-page) .wb.wb-site .
 .page-hero + * { position: relative; z-index: 1; }
 
 /* The result count sits left of the title as a small gradient badge, so it can never read as part of the title ("1 2+ bedroom..."). */
-.count-chip { display: inline-grid; place-items: center; flex: none; min-width: 1.75rem; height: 1.75rem; padding: 0 .5rem; border-radius: 9999px; background: var(--brand-gradient); color: #fff; font-size: .85rem; font-weight: 800; line-height: 1; }
+.count-chip { display: inline-grid; place-items: center; flex: none; min-width: 1.75rem; height: 1.75rem; padding: 0 .5rem; border-radius: 9999px; background: rgb(255 255 255 / .1); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .14); color: #f4f4f5; font-size: .85rem; font-weight: 800; line-height: 1; }
 
 /* Send and mic: the arrow is solid white on the gradient; the mic glyph carries the gradient. Both react to hover and press. */
 html:root .send-icon.send-icon svg { color: #fff !important; stroke: #fff !important; opacity: 1 !important; filter: drop-shadow(0 1px 2px rgb(0 0 0 / .25)); }
@@ -2040,3 +2040,13 @@ html:root [data-floating-panel] [role="option"][aria-selected="true"] { color: #
 html:root [data-floating-panel] [role="option"][aria-selected="true"] svg { color: #fd267a; }
 /* Bottom-sheet dropdowns on phones: a little more room to tap. */
 html:root [data-floating-panel][data-sheet] [role="option"], html:root [data-floating-panel][data-sheet] ul > li > button { min-height: 2.75rem; }
+
+/* Phones: the home and search header is a floating rounded bar like the dashboard's, not a flat strip edge to edge. */
+@media (max-width: 767px) {
+  html:root .wb.wb-site :is(.solid-head, .solid-head.glass-nav, .solid-head.glass-nav.is-scrolled),
+  html:root[data-listing-dark="1"] .wb.wb-site :is(.solid-head, .solid-head.glass-nav, .solid-head.glass-nav.is-scrolled) {
+    left: .75rem !important; right: .75rem !important; top: .5rem !important; width: auto !important;
+    border-radius: 1rem !important; background: #141416 !important; border: 1px solid rgb(255 255 255 / .08) !important;
+    box-shadow: 0 14px 32px -18px rgb(0 0 0 / .7) !important; backdrop-filter: none !important;
+  }
+}

@@ -77,9 +77,9 @@ export function Pic({ img, className, eager }: { img: WbImage; className?: strin
   );
 }
 
-export function PageArt({ img }: { img: WbImage }) {
+export function PageArt({ img, dark = false }: { img: WbImage; dark?: boolean }) {
   return (
-    <div className="page-art" style={{ background: img.ph }}>
+    <div className={`page-art ${dark ? "hero-dark" : ""}`} style={{ background: img.ph }}>
       <Pic img={img} eager className="hero-photo hero-paint absolute inset-0 h-full w-full" />
       <div className="hero-shade absolute inset-0" />
       <div className="grain absolute inset-0" />
@@ -89,11 +89,11 @@ export function PageArt({ img }: { img: WbImage }) {
 }
 
 /** Photographic hero used by guide, company and help pages (copy sits over the painted picture). */
-export function PageHero({ img, eyebrow, title, description, align = "center", children, aside }: { img: WbImage; eyebrow?: ReactNode; title: ReactNode; description: ReactNode; align?: "center" | "left"; children?: ReactNode; aside?: ReactNode }) {
+export function PageHero({ img, eyebrow, title, description, align = "center", children, aside, dark = false }: { dark?: boolean; img: WbImage; eyebrow?: ReactNode; title: ReactNode; description: ReactNode; align?: "center" | "left"; children?: ReactNode; aside?: ReactNode }) {
   const left = align === "left";
   return (
     <section className="page-hero home-style-hero">
-      <PageArt img={img} />
+      <PageArt img={img} dark={dark} />
       <HeroRipples />
       <div className={`page-hero-body relative mx-auto w-[var(--site-w)] max-w-full pb-14 text-cream ${left ? "" : "text-center"}`}>
         <div className={left && aside ? "grid items-end gap-12 lg:grid-cols-[1.25fr_1fr]" : ""}>

@@ -2053,3 +2053,8 @@ html:root .wb.wb-site .solid-head::after { content: ""; position: absolute; z-in
 html:root .wb.wb-site .nav-blur-zone { background: #1c1c1f !important; backdrop-filter: blur(14px) saturate(160%) !important;
   -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 calc(var(--nav-top) + var(--nav-pill) + .5rem), transparent 100%) !important; mask-image: linear-gradient(to bottom, #000 0%, #000 calc(var(--nav-top) + var(--nav-pill) + .5rem), transparent 100%) !important; }
 @media (max-width: 639px) { html:root .wb.wb-site .nav-blur-zone { --nav-top: .75rem; --nav-pill: 3.25rem; --nav-fade: 1.75rem; } }
+
+/* Dark overlay on a hero picture: the painted/gradient art is dimmed to near-black so the page matches the dark theme and the text and cards on top stay readable. */
+html:root .wb .hero-dark .hero-paint { filter: blur(3px) saturate(.8) brightness(.55); }
+html:root .wb .hero-dark .hero-shade { background: linear-gradient(180deg, rgb(10 10 12 / .72) 0%, rgb(10 10 12 / .6) 40%, rgb(10 10 12 / .72) 75%, rgb(10 10 12 / .9) 100%); }
+html:root .wb .hero-dark .hero-fade { background: linear-gradient(180deg, transparent 0%, rgb(0 0 0 / .55) 55%, #000 100%); }

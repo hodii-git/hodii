@@ -24,7 +24,7 @@ export function UserShell({ title, sub, children, aside, attention = [] }: { tit
       label="Account sections"
       homeTo={{ to: "/dashboard" }}
       bar={<DashHeader framed />}
-      brand={<L to="/profile" aria-label="Open your profile" className="flex items-center gap-3 rounded-2xl border border-border bg-card p-3 transition hover:bg-foreground/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"><UserAvatar name={name} src={user?.avatarUrl} size="md" /><div className="min-w-0"><p className="truncate font-extrabold">{name}</p><p className="text-xs text-muted-foreground">Your account</p></div></L>}
+      brand={<L to="/dashboard" aria-label="Dashboard home" className="flex items-center gap-3 rounded-2xl border border-border bg-card p-3 transition hover:bg-foreground/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"><UserAvatar name={name} src={user?.avatarUrl} size="md" /><div className="min-w-0"><p className="truncate font-extrabold">{name}</p><p className="text-xs text-muted-foreground">Your account</p></div></L>}
       groups={[{ items: [
         { key: "profile", to: "/profile", label: "Profile", icon: UserRound },
         { key: "enq", to: "/dashboard", label: "Enquiries", icon: Inbox, exact: true },

@@ -191,14 +191,14 @@ export function AboutView({ page }: { page: InfoPage }) {
         <HeroRipples />
         <div className="page-hero-body about-hero-body relative mx-auto w-[var(--site-w)] max-w-full pb-6 text-cream sm:pb-8 lg:pb-10">
           <div className="grid items-end gap-12 lg:grid-cols-[1.25fr_1fr]">
-            <div className="text-left">
+            <div className="text-center md:text-left">
               <span className="chip-dark rise"><Sparkles className="h-3.5 w-3.5" />About {BRAND.name}</span>
               <h1 className="mt-6 font-display text-[clamp(2rem,4.2vw,3.5rem)] font-semibold leading-[1.05]" aria-live="polite">
                 <span key={`a${step}`} className="rise block" style={{ animationDelay: "50ms" }}>{founder.titles[step]?.[0]}</span>
                 <span key={`b${step}`} className="rise block" style={{ animationDelay: "180ms" }}><span className="text-cocoa-hero">{founder.titles[step]?.[1]}</span></span>
               </h1>
-              <p key={`p${step}`} className="rise mt-5 max-w-xl text-[clamp(1rem,1.6vw,1.25rem)] text-cream/75" style={{ animationDelay: "320ms" }}>{founder.lines[step]}</p>
-              <div className="rise mt-9" style={{ animationDelay: "450ms" }}><DarkBtn to="/">Browse properties</DarkBtn></div>
+              <p key={`p${step}`} className="rise mx-auto mt-5 max-w-xl text-[clamp(1rem,1.6vw,1.25rem)] text-cream/75 md:mx-0" style={{ animationDelay: "320ms" }}>{founder.lines[step]}</p>
+              <div className="rise mt-9 flex justify-center md:justify-start" style={{ animationDelay: "450ms" }}><DarkBtn to="/">Browse properties</DarkBtn></div>
             </div>
             <div className="about-ai-panel rise text-left" style={{ animationDelay: "520ms" }}>
               <p className="about-ai-label">What we stand for</p>
@@ -232,9 +232,9 @@ export function AboutView({ page }: { page: InfoPage }) {
 
       {/* Founder story */}
       <Wrap className="pb-[clamp(4rem,8vw,7rem)]">
-        <div className="reveal info-card grid items-center gap-10 !p-6 sm:!p-10 lg:grid-cols-[1fr_1.35fr] lg:gap-14">
+        <div className="reveal info-card grid items-center gap-10 !p-6 sm:!p-10 lg:grid-cols-[1fr_1.35fr] lg:gap-14" style={{ background: "linear-gradient(135deg, color-mix(in oklab, var(--brand-a) 9%, var(--paper)), color-mix(in oklab, var(--brand-b) 6%, var(--paper)))" }}>
           <div>
-            <div className="relative aspect-[4/5] overflow-hidden rounded-[1.5rem]" style={{ background: "var(--ph-founder)" }}>
+            <div className="relative aspect-[4/5] overflow-hidden rounded-[1.5rem]" style={{ background: "linear-gradient(135deg, color-mix(in oklab, var(--brand-a) 30%, transparent), color-mix(in oklab, var(--brand-b) 22%, transparent))" }}>
               <Pic img={paintings.founder} className="absolute inset-0 h-full w-full object-cover" />
               <div className="absolute inset-x-0 bottom-0 p-5 text-cream" style={{ background: "linear-gradient(0deg, color-mix(in oklab, var(--ink) 75%, transparent), transparent)" }}>
                 <p className="font-display text-lg font-semibold">{founder.name}</p><p className="text-sm opacity-80">{founder.role}</p>
@@ -244,7 +244,7 @@ export function AboutView({ page }: { page: InfoPage }) {
           <div>
             <Badge>Our story</Badge>
             <h2 className="display-title mt-5 !text-[clamp(2rem,4vw,3.4rem)]">Why we built Hodii</h2>
-            <blockquote className="mt-6 border-l-2 pl-5 font-display text-[clamp(1.15rem,1.8vw,1.5rem)] leading-snug" style={{ borderColor: "var(--cocoa-2)" }}>“{founder.quote}”</blockquote>
+            <blockquote className="mt-6 pl-5 font-display text-[clamp(1.15rem,1.8vw,1.5rem)] leading-snug" style={{ borderLeft: "3px solid transparent", borderImage: "linear-gradient(180deg, color-mix(in oklab, var(--brand-a) 45%, transparent), color-mix(in oklab, var(--brand-b) 35%, transparent)) 1" }}>“{founder.quote}”</blockquote>
             {founder.story.map((p, i) => <p key={i} className="mt-5 text-[1.02rem] leading-relaxed opacity-70">{p}</p>)}
           </div>
         </div>

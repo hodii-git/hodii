@@ -10,7 +10,7 @@ const E = BRAND.emails;
 export const companyPages: Record<string, InfoPage> = {
   "about-us": {
     title: "About Hodii",
-    text: `In Swahili, “hodi!” is what you call at a door before you step in. ${BRAND.name} is Kenya's property marketplace: a place to find a home, a plot or a commercial space, and to deal with people who are who they say they are.`,
+    text: `“Hodi” is the Swahili call you make at a gate or door to ask if you may come in. The person inside replies “karibu”, welcome. ${BRAND.name} is Kenya's property marketplace, a place to find a home, a plot or a commercial space and to deal with people who are who they say they are.`,
     facts: [
       { label: "Based in", value: "Nairobi, Kenya" },
       { label: "Listings", value: "Sale · Rent · Land · Commercial" },
@@ -20,8 +20,8 @@ export const companyPages: Record<string, InfoPage> = {
       {
         heading: "Why we exist",
         body: [
-          "Finding a place in Kenya still means too many phone calls, out-of-date adverts and photos that do not match the house. Good listings are scattered across social media, notice boards and agents' contact lists, and scams take advantage of the gaps.",
-          "Hodii brings listings into one place and holds them to a standard: real photos, clear prices, an exact location and an agency that stands behind each one.",
+          "Looking for a place in Kenya still means too many phone calls, out-of-date adverts and photos that don't match the house. Good listings are scattered across social media, notice boards and agents' contact lists, and scammers use those gaps.",
+          "Hodii puts listings in one place and holds them to a standard: real photos, clear prices, an exact location, and an agency that stands behind each one.",
         ],
       },
       {

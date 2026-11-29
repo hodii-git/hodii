@@ -215,7 +215,7 @@ function PropertyPage() {
                 {NEARBY_CATEGORIES.map((c) => { const items = p.nearby.filter((n) => n.category === c.key); if (!items.length) return null; const ni = NEARBY_ICON[c.key] ?? NEARBY_ICON["other"]!; const NI = ni.icon; return (
                   <div key={c.key} className="rounded-xl border border-border bg-background p-3">
                     <h3 className="mb-2 flex items-center gap-2 text-sm font-bold"><span className={`grid size-7 place-items-center rounded-lg ${ni.tone}`}><NI className="size-4" aria-hidden /></span>{c.label}</h3>
-                    <ul className="space-y-1.5">{items.map((n, i) => <li key={`${n.name}-${i}`} className="flex items-baseline justify-between gap-3 text-sm"><span className="min-w-0 truncate">{n.name}</span>{n.distanceM !== null && <span className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-xs font-semibold text-muted-foreground">{formatDistance(n.distanceM)}</span>}</li>)}</ul></div>); })}
+                    <ul className="space-y-1.5">{items.map((n, i) => <li key={`${n.name}-${i}`} className="flex items-start gap-2 text-sm"><span className="grid h-5 w-7 shrink-0 place-items-center" aria-hidden><i className="size-2 rounded-full" style={{ background: "var(--brand-gradient)" }} /></span><span className="min-w-0 flex-1 truncate leading-5">{n.name}</span>{n.distanceM !== null && <span className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-xs font-semibold leading-4 text-muted-foreground">{formatDistance(n.distanceM)}</span>}</li>)}</ul></div>); })}
               </div>
               <p className="mt-3 text-xs text-muted-foreground">Listed by the agent. Check distances when you visit.</p>
             </section>

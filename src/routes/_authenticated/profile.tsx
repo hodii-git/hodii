@@ -20,6 +20,9 @@ import { deleteMyAccount, exportMyData, setMyAvatar, getMyAccount, updateMyUsern
 import { deleteComment, getMyComments } from "@/lib/comments.functions";
 import { LIMITS, passwordError, usernameSchema, type FormErrors, fieldError } from "@/lib/community-rules";
 
+/** A card that fills its grid cell: the content stays at the top and the action button sits at the bottom. */
+const FCARD = `${CARD} flex flex-col`;
+
 const accountQuery = queryOptions({ queryKey: ["me", "account"], queryFn: () => getMyAccount() });
 
 export const Route = createFileRoute("/_authenticated/profile")({
@@ -73,10 +76,10 @@ function ProfilePage() {
       </dl>
 
       <div className="mt-4 grid items-start gap-4">
-        <div className="columns-1 gap-4 lg:columns-2 [&>*]:mb-4 [&>*]:break-inside-avoid [&>.contents>*]:mb-4 [&>.contents>*]:break-inside-avoid">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 [&>*]:!mt-0">
           <AiAllowanceCard />
           {a.agencies.length > 0 && (
-            <section className={CARD}>
+            <section className={FCARD}>
               <h2 className="flex items-center gap-2 text-lg font-extrabold"><Building2 className="h-5 w-5" /> Your agencies</h2>
               <ul className="mt-3 grid gap-2">
                 {a.agencies.map((g) => (
@@ -85,7 +88,7 @@ function ProfilePage() {
               </ul>
             </section>
           )}
-          <MyComments />
+          <MyComments wide={a.agencies.length > 0} />
         </div>
         <Settings username={a.username} email={a.email} onSignOut={signOut} />
       </div>
@@ -93,7 +96,7 @@ function ProfilePage() {
   );
 }
 
-function MyComments() {
+function MyComments({ wide = false }: { wide?: boolean }) {
   const qc = useQueryClient();
   const list = useQuery({ queryKey: ["me", "comments"], queryFn: () => getMyComments() });
   const del = useMutation({
@@ -102,7 +105,7 @@ function MyComments() {
     onError: (e) => toast.error((e as Error).message),
   });
   return (
-    <section className={CARD} aria-labelledby="my-comments">
+    <section className={`${FCARD} ${wide ? "lg:col-span-2" : ""}`} aria-labelledby="my-comments">
       <h2 id="my-comments" className="text-xl font-extrabold">Your comments</h2>
       {list.isPending && <div className="mt-4"><Loader size="sm" label="Loading" /></div>}
       {list.data && list.data.length === 0 && <div className="empty-card"><p className="text-sm font-semibold text-muted-foreground">You haven't commented on a listing yet. Ask a question on any property page and it will show up here.</p></div>}
@@ -143,17 +146,17 @@ function Settings({ username, email, onSignOut }: { username: string; email: str
     if (!err) save.mutate();
   };
   return (
-    <div className="columns-1 gap-4 md:columns-2 xl:columns-3 [&>*]:mb-4 [&>*]:break-inside-avoid [&>.contents>*]:mb-4 [&>.contents>*]:break-inside-avoid">
+    <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
       <div className="contents">
-        <form onSubmit={submit} noValidate className={CARD}>
+        <form onSubmit={submit} noValidate className={FCARD}>
           <h2 className="text-xl font-extrabold">Username</h2>
-          <div className="mt-5 grid gap-4">
+          <div className="mt-5 flex flex-1 flex-col gap-4">
             <div>
               <div className="flex justify-between"><label htmlFor="pf-u" className="auth-label">Username</label><span className="text-xs text-muted-foreground">{name.length}/{LIMITS.usernameMax}</span></div>
               <input id="pf-u" className="auth-input" value={name} onChange={(e) => setName(e.target.value)} aria-invalid={!!errors.username} />
               {errors.username && <p role="alert" className="auth-error">{errors.username}</p>}
             </div>
-            <Button type="submit" disabled={save.isPending || name.trim() === username} className="h-12 rounded-full font-bold">{save.isPending && <Loader size="xs" />}Save</Button>
+            <Button type="submit" disabled={save.isPending || name.trim() === username} className="mt-auto h-12 rounded-full font-bold">{save.isPending && <Loader size="xs" />}Save</Button>
           </div>
         </form>
         <ChangePassword email={email} />
@@ -161,7 +164,7 @@ function Settings({ username, email, onSignOut }: { username: string; email: str
         <RecoverySettings />
         <DownloadData />
       </div>
-      <section className={CARD}>
+      <section className={FCARD}>
         <h2 className="flex items-center gap-2 text-xl font-extrabold"><ShieldCheck className="h-5 w-5" /> Account & sessions</h2>
         <p className="mt-2 text-sm text-muted-foreground">Signed in as <strong className="text-foreground">{email}</strong>. You stay signed in on this device until you sign out, or after {LIMITS.sessionIdleDays} days without a visit.</p>
         <div className="mt-5 flex flex-wrap gap-2">
@@ -193,14 +196,14 @@ function ChangePassword({ email }: { email: string }) {
     toast.success("Password changed");
   };
   return (
-    <form onSubmit={submit} noValidate className={CARD}>
+    <form onSubmit={submit} noValidate className={FCARD}>
       <h2 className="text-xl font-extrabold">Change password</h2>
-      <div className="mt-5 grid gap-4">
+      <div className="mt-5 flex flex-1 flex-col gap-4">
         <PasswordField label="Current password" value={current} onChange={setCurrent} error={errors.current} autoComplete="current-password" />
         <PasswordField label="New password" value={next} onChange={setNext} error={errors.next} autoComplete="new-password" showStrength context={[(email.split("@")[0] ?? "")]} maxLength={LIMITS.passwordMax} />
         <PasswordField label="Confirm new password" value={confirm} onChange={setConfirm} error={errors.confirm} autoComplete="new-password" />
         {errors.form && <p role="alert" className="auth-banner">{errors.form}</p>}
-        <Button type="submit" disabled={busy} className="h-12 rounded-full font-bold">{busy && <Loader size="xs" />}Update password</Button>
+        <Button type="submit" disabled={busy} className="mt-auto h-12 rounded-full font-bold">{busy && <Loader size="xs" />}Update password</Button>
       </div>
     </form>
   );
@@ -251,14 +254,14 @@ function ChangeEmail({ email }: { email: string }) {
     toast.success("Email changed. Use it the next time you sign in.");
   };
   return (
-    <form onSubmit={submit} className={CARD}>
+    <form onSubmit={submit} className={FCARD}>
       <h2 className="text-xl font-extrabold">Change email</h2>
       <p className="mt-1 text-sm text-muted-foreground">You sign in with <strong className="text-foreground">{email}</strong>.</p>
-      <div className="mt-5 grid gap-4">
+      <div className="mt-5 flex flex-1 flex-col gap-4">
         <div><label htmlFor="ce-e" className="auth-label">New email</label><input id="ce-e" type="email" autoComplete="email" required className="auth-input" value={next} onChange={(e) => setNext(e.target.value)} /></div>
         <PasswordField label="Your password" value={pw} onChange={setPw} autoComplete="current-password" />
         {error && <p role="alert" className="auth-error">{error}</p>}
-        <Button type="submit" disabled={busy || !next || !pw} className="h-12 rounded-full font-bold">{busy && <Loader size="xs" />}Change email</Button>
+        <Button type="submit" disabled={busy || !next || !pw} className="mt-auto h-12 rounded-full font-bold">{busy && <Loader size="xs" />}Change email</Button>
       </div>
     </form>
   );
@@ -279,18 +282,18 @@ function RecoverySettings() {
     setCodes(res.codes); setPw("");
   };
   return (
-    <section className={CARD}>
+    <section className={FCARD}>
       <h2 className="text-xl font-extrabold">Recovery codes</h2>
       <p className="mt-1 text-sm text-muted-foreground">Codes are how you get back in if you forget your password. {data ? `You have ${data.codesLeft} of ${data.codesTotal} left.` : ""}{data && data.codesLeft <= 2 ? " Make a new set soon." : ""}</p>
       {codes ? <div className="mt-5"><RecoveryCodes codes={codes} doneLabel="Done" onDone={() => { setCodes(null); setOpen(false); refetch(); }} /></div>
         : open ? (
-          <form onSubmit={make} className="mt-5 grid gap-4">
+          <form onSubmit={make} className="mt-5 flex flex-1 flex-col gap-4">
             <p className="text-sm">A new set replaces your old codes, which stop working.</p>
             <PasswordField label="Your password" value={pw} onChange={setPw} autoComplete="current-password" />
             {error && <p role="alert" className="auth-error">{error}</p>}
-            <Button type="submit" disabled={busy || !pw} className="h-12 rounded-full font-bold">{busy && <Loader size="xs" />}Make new codes</Button>
+            <Button type="submit" disabled={busy || !pw} className="mt-auto h-12 rounded-full font-bold">{busy && <Loader size="xs" />}Make new codes</Button>
           </form>
-        ) : <Button variant="outline" className="mt-5 rounded-full" onClick={() => setOpen(true)}>Make new recovery codes</Button>}
+        ) : <div className="mt-auto pt-5"><Button variant="outline" className="rounded-full" onClick={() => setOpen(true)}>Make new recovery codes</Button></div>}
     </section>
   );
 }
@@ -334,13 +337,13 @@ function DownloadData() {
     toast.success("Your data was downloaded");
   };
   return (
-    <form onSubmit={go} className={CARD}>
+    <form onSubmit={go} className={FCARD}>
       <h2 className="text-xl font-extrabold">Download your data</h2>
       <p className="mt-1 text-sm text-muted-foreground">A file with your account details, saved homes and searches, enquiries and replies, reviews and comments.</p>
-      <div className="mt-5 grid gap-4">
+      <div className="mt-5 flex flex-1 flex-col gap-4">
         <PasswordField label="Your password" value={pw} onChange={setPw} autoComplete="current-password" />
         {error && <p role="alert" className="auth-error">{error}</p>}
-        <Button type="submit" disabled={busy || !pw} className="h-12 rounded-full font-bold">{busy && <Loader size="xs" />}Download my data</Button>
+        <Button type="submit" disabled={busy || !pw} className="mt-auto h-12 rounded-full font-bold">{busy && <Loader size="xs" />}Download my data</Button>
       </div>
     </form>
   );

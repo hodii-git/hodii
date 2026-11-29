@@ -1785,7 +1785,7 @@ html:root .popup-scrim { z-index: 80; }
 @media (max-width: 767px) { html:root .m-sheet[data-open][data-ai] { height: min(72dvh, calc(100dvh - var(--kb, 0px) - 6rem)); } }
 
 /* ---- Header: roomier on every screen; the search bar and the chips follow the scroll ---- */
-.solid-head { --bar0: 4.75rem; --bar1: 3.25rem; --dock-pt: .5rem; --dock-pb: 1.75rem; --hdr-row: 5rem; --chips-h: 5.5rem; }
+.solid-head { --bar0: 4.75rem; --bar1: 3.25rem; --dock-pt: .5rem; --dock-pb: .75rem; --hdr-row: 5rem; --chips-h: 5.5rem; }
 .hdr-nav { opacity: calc(1 - var(--sp, 0) * 2); }
 .solid-head[data-collapsed] .hdr-nav { pointer-events: none; }
 /* Phones and tablets: the chips fold away as you scroll down and unfold as you scroll up. */
@@ -2094,4 +2094,7 @@ html[data-listing-dark="1"] .wb.wb-site .menu-scrim { z-index: 10; }
 /* Homepage header, every screen size: full width from the very top edge, no rounded card and no band behind it. Its colour fades from the header tone into the app's own background as it reaches the page. */
 html:root:has(.props-page) .wb.wb-site :is(.solid-head, .solid-head.glass-nav, .solid-head.glass-nav.is-scrolled) { left: 0 !important; right: 0 !important; top: 0 !important; border-radius: 0 !important; }
 html:root:has(.props-page) .wb.wb-site .solid-head::before { display: none; }
-html:root:has(.props-page) .wb.wb-site .solid-head::after { border-radius: 0; bottom: 0; box-shadow: none; background: linear-gradient(to bottom, var(--card) 0, var(--card) calc(100% - 2.25rem), var(--background) 100%); }
+html:root:has(.props-page) .wb.wb-site .solid-head::after { border-radius: 0; bottom: 0; box-shadow: none; background: linear-gradient(to top, var(--card) 0, var(--card) calc(100% - 2.25rem), var(--background) 100%); }
+
+/* Search page on tablets: the in-page search bar sits close under the header instead of floating far below it. */
+@media (min-width: 768px) and (max-width: 1023px) { html:root .props-page .home-search { margin-top: 0 !important; } }

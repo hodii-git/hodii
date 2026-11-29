@@ -25,7 +25,8 @@ const MOBILE = "(max-width: 1023px)";
  * button at the bottom), and on the right a header, the page and the footer. On phones the menu stays on the side
  * as a narrow icon strip and opens over the page when you tap the arrow.
  */
-export function DashFrame({ brand, groups, bar, children, footer = "site", extra, label, logo = true }: {
+export function DashFrame({ brand, groups, bar, children, footer = "site", extra, label, logo = true, homeTo }: {
+  /** Where the logo at the top of the collapsed menu goes: the dashboard home, never the public site. */ homeTo?: { to: string; params?: Record<string, string> };
   /** Show the logo at the top of the collapsed menu. The admin has none. */ logo?: boolean;
   brand: ReactNode; groups: SideGroup[]; bar: ReactNode; children: ReactNode; footer?: "site" | "slim"; extra?: ReactNode; label: string;
 }) {
@@ -123,7 +124,7 @@ export function DashFrame({ brand, groups, bar, children, footer = "site", extra
         <aside aria-label={label} className={`${mobile && !open ? "hidden " : ""}dash-side flex flex-col border-r border-border bg-card/95 backdrop-blur-xl transition-[width] duration-300 ${overlay ? "fixed inset-y-0 left-0 z-[60] w-[17rem] !bg-card shadow-2xl" : "sticky top-0 h-dvh w-full"}`}>
           {!wide && logo && (
           <div className="flex h-16 shrink-0 items-center justify-center border-b border-border">
-            <L to="/" aria-label={`${BRAND.name} home`} className="flex items-center gap-2 font-extrabold"><HodiiLogo outline size="h-9 w-9" />{wide && <span className="brand-word text-xl">{BRAND.name}</span>}</L>
+            <L {...(homeTo ? { to: homeTo.to, ...(homeTo.params ? { params: homeTo.params } : {}) } : { to: "/" })} aria-label="Dashboard home" className="flex items-center gap-2 font-extrabold"><HodiiLogo outline size="h-9 w-9" />{wide && <span className="brand-word text-xl">{BRAND.name}</span>}</L>
           </div>
           )}
           {wide && <div className="shrink-0 px-3 pb-1 pt-4">{brand}</div>}
@@ -151,7 +152,7 @@ export function DashFrame({ brand, groups, bar, children, footer = "site", extra
       </div>
       <div className="flex min-w-0 flex-1 flex-col" style={{ ["--site-w" as string]: "100%", ...(mobile ? { paddingBottom: "var(--tab-h, 0px)" } : {}) }}>
         {bar}
-        <main id="main" className="mx-auto w-full max-w-[96rem] flex-1 px-4 pb-16 pt-6 max-lg:pb-24 md:px-8">
+        <main id="main" className="mx-auto w-full max-w-[96rem] flex-1 px-4 pb-6 pt-6 max-lg:pb-8 md:px-8">
           {children}
         </main>
         {footer === "site"

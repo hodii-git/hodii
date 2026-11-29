@@ -106,10 +106,10 @@ export function WbFooter() {
   useReveal(`footer-${path}`);
   return (
     <div className="wb wb-footer">
-      <footer className="mx-auto w-[var(--site-w)] max-w-full pb-6 pt-16">
-        <div className="footer-card relative overflow-hidden rounded-[2rem] px-6 pt-12 sm:px-10 lg:px-14 lg:pt-16">
+      <footer className="mx-auto w-[var(--site-w)] max-w-full pb-6 pt-8">
+        <div className="footer-card relative overflow-hidden rounded-[2rem] px-5 pt-8 sm:px-8 lg:px-12 lg:pt-10">
           <div className="footer-ribs pointer-events-none absolute inset-0" />
-          <div className="relative grid gap-10 2xl:grid-cols-[1fr_2.6fr]">
+          <div className="relative grid gap-6 2xl:grid-cols-[1fr_2.6fr]">
             <div>
               <span className="chip-dark"><span className="status-dot" />Verified agents online</span>
               <h2 className="mt-6 font-display text-[clamp(1.9rem,3.6vw,3rem)] font-semibold leading-tight">Ready to find<br />your place?</h2>
@@ -121,14 +121,14 @@ export function WbFooter() {
               {footerSections.map((col) => col.heading === "Properties" ? { ...col, links: [...new Set([...col.links, ...primaryCategories, ...moreCategories])] } : col).map((col) => (
                 <div key={col.heading} className="footer-panel rounded-2xl p-5">
                   <h3 className="footer-muted text-[0.8rem] font-medium uppercase">{col.heading}</h3>
-                  <ul className="mt-4 space-y-1.5 text-[0.95rem]">
+                  <ul className="mt-3 space-y-1 text-[0.95rem]">
                     {col.links.map((l) => (<li key={l}><FooterLink label={l} kind={col.kind} /></li>))}
                   </ul>
                 </div>
               ))}
-              <div className="footer-panel rounded-2xl p-5">
+              <div className="footer-panel rounded-2xl p-4">
                 <h3 className="footer-muted text-[0.8rem] font-medium uppercase">Explore {BRAND.name}</h3>
-                <ul className="mt-4 space-y-1.5 text-[0.95rem]">
+                <ul className="mt-3 space-y-1 text-[0.95rem]">
                   <li><Link to="/agencies" className="foot-link"><Bold t="Agents and developers" /></Link></li>
                   <li><Link to="/tools" className="foot-link"><Bold t="Calculators" /></Link></li>
                   <li><Link to="/compare" className="foot-link"><Bold t="Compare" /></Link></li>
@@ -137,7 +137,7 @@ export function WbFooter() {
               </div>
             </div>
           </div>
-          <div className="relative mt-14 flex flex-wrap items-center justify-between gap-4 text-[0.85rem]">
+          <div className="relative mt-8 flex flex-wrap items-center justify-between gap-4 text-[0.85rem]">
             <span className="footer-muted">© {new Date().getFullYear()} {BRAND.legalName}. All rights reserved.</span>
             <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
               {["Privacy", "Terms", "Cookies", "Accessibility"].map((l) => (
@@ -149,7 +149,7 @@ export function WbFooter() {
               <Link to="/admin" aria-label="Admin" title="Admin" className="foot-link inline-flex size-6 items-center justify-center rounded-full text-[0.7rem] font-bold leading-none opacity-50 ring-1 ring-current transition hover:opacity-100" style={{ padding: 0 }}>A</Link>
             </div>
           </div>
-          <div aria-hidden="true" className="footer-word relative mt-6 select-none whitespace-nowrap text-center font-display">{BRAND.name}</div>
+          <div aria-hidden="true" className="footer-word relative mt-3 select-none whitespace-nowrap text-center font-display">{BRAND.name}</div>
         </div>
       </footer>
     </div>

@@ -56,6 +56,7 @@ function AgencyLayout() {
   return (
     <DashFrame
       label="Dashboard sections"
+      homeTo={{ to: "/dashboard/agency/$slug", params: { slug } }}
       bar={<DashHeader framed />}
       brand={
         <Link to="/agency/$slug" params={{ slug }} aria-label={`Open ${data.agency.name} public page`} className="flex items-center gap-3 rounded-2xl border border-border bg-card p-3 transition hover:bg-foreground/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">

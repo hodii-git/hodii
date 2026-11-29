@@ -34,10 +34,20 @@ function PlainHouse({ className }: { className?: string }) {
   return <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M3.5 11 12 3.75 20.5 11" /><path d="M5.5 9.5V19a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1V9.5" /></svg>;
 }
 
-/** A button on every dashboard header that goes back to the public homepage. Same circle as the bell. */
+/** Where "home" is inside the management area: the platform console, the agency overview, or the person's own dashboard. Never the public site. */
+function useDashHome(): { to: string; params?: Record<string, string> } {
+  const path = useRouterState({ select: (s) => s.location.pathname });
+  const slug = useRouterState({ select: (s) => (s.matches.find((m) => m.routeId === "/_authenticated/dashboard/agency/$slug")?.params as { slug?: string } | undefined)?.slug });
+  if (path.startsWith("/admin")) return { to: "/admin" };
+  if (slug) return { to: "/dashboard/agency/$slug", params: { slug } };
+  return { to: "/dashboard" };
+}
+
+/** A button on every dashboard header that goes back to the dashboard home. Same circle as the bell. */
 function HomeButton({ hideFromMd = false }: { hideFromMd?: boolean }) {
+  const home = useDashHome();
   return (
-    <L to="/" aria-label="Back to homepage" title="Back to homepage" className={`inline-flex shrink-0 items-center justify-center rounded-full hdr-circle header-circle header-size ${hideFromMd ? "md:hidden" : ""}`}>
+    <L {...home} aria-label="Dashboard home" title="Dashboard home" className={`inline-flex shrink-0 items-center justify-center rounded-full hdr-circle header-circle header-size ${hideFromMd ? "md:hidden" : ""}`}>
       <PlainHouse className="size-[1.1rem]" />
     </L>
   );
@@ -61,6 +71,7 @@ export function DashHeader({ framed = false }: { framed?: boolean } = {}) {
   const section = SECTION[last] ?? (agencyMatch ? "Overview" : path.startsWith("/dashboard") ? "Enquiries" : "");
 
   const isAdmin = path.startsWith("/admin");
+  const home = useDashHome();
   const bar = "sq-light";
 
   let left: ReactNode; let right: ReactNode = null; let tone: "admin" | "agency" | "user" = "user";
@@ -124,7 +135,7 @@ export function DashHeader({ framed = false }: { framed?: boolean } = {}) {
       <div className={`${bar} sq-bar flex w-full items-center gap-3 px-3 md:px-5`}>
         {!framed && (
           <>
-            <L to="/" className="flex shrink-0 items-center gap-2 pl-1 font-extrabold" aria-label={`${BRAND.name} home`}>
+            <L {...home} className="flex shrink-0 items-center gap-2 pl-1 font-extrabold" aria-label="Dashboard home">
               {isAdmin ? <ShieldCheck className="size-6" /> : <HodiiLogo outline />}
               {!isAdmin && <span className="brand-word hidden text-xl lg:inline">{BRAND.name}</span>}
             </L>
@@ -155,7 +166,7 @@ export function AdminBar({ framed = false }: { framed?: boolean } = {}) {
       <div className="sq-bar flex w-full items-center gap-3 px-3 text-foreground md:px-5">
         {!framed && (
           <>
-            <L to="/" className="flex shrink-0 items-center gap-2 pl-1 font-extrabold" aria-label={`${BRAND.name} home`}>
+            <L to="/admin" className="flex shrink-0 items-center gap-2 pl-1 font-extrabold" aria-label="Dashboard home">
               <ShieldCheck className="size-6" /><span className="hidden text-xl sm:inline">{BRAND.name}</span>
             </L>
             <span aria-hidden className="hidden h-6 w-px bg-current opacity-20 sm:block" />

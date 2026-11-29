@@ -2106,3 +2106,9 @@ html:root:root main :is(.ls-card .home-search .input-glass, .home-search .input-
 html:root:root main :is(.ls-card .home-search .input-glass, .home-search .input-glass):has(textarea, input[type="text"], input[type="search"]):focus-within {
   border-color: color-mix(in srgb, currentColor 32%, transparent) !important;
 }
+
+/* Rows of buttons that scroll sideways: a soft blur-fade on both edges instead of a hard cut, and the row's own side padding stays clear of the fade. */
+.edge-fade { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; -ms-overflow-style: none; scroll-padding-inline: 0.75rem; -webkit-mask-image: linear-gradient(to right, transparent 0, #000 0.75rem, #000 calc(100% - 0.75rem), transparent 100%); mask-image: linear-gradient(to right, transparent 0, #000 0.75rem, #000 calc(100% - 0.75rem), transparent 100%); }
+.edge-fade::-webkit-scrollbar { display: none; }
+/* The search pill on page-level cards is a filled, outlined field so it never melts into the card. */
+.home-search .search-pill { background: #1c1c1f !important; border: 1px solid rgb(255 255 255 / .22) !important; }

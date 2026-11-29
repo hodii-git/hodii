@@ -54,13 +54,15 @@ export function AgencyListingSearch({ value, onChange }: { value: SearchParams; 
   return (
     <>
     <form role="search" aria-label="Search this agency's listings" onSubmit={(e) => { e.preventDefault(); clearTimeout(timer.current); search(text); }} className="home-search glass-solid mt-6 flex flex-col gap-3 rounded-[2rem] p-3 sm:p-4">
-      <div className="inline-flex max-w-full self-start overflow-x-auto rounded-full border border-border bg-muted p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="tablist" aria-label="Listing type">
+      <div className="edge-fade -mx-3 px-3 sm:-mx-4 sm:px-4">
+      <div className="inline-flex w-max rounded-full border border-border bg-muted p-1" role="tablist" aria-label="Listing type">
         {[{ key: undefined as string | undefined, label: "All" }, ...LISTING_TYPES.map((t) => ({ key: t.key as string | undefined, label: t.short }))].map((t) => (
           <Button variant="ghost" key={t.label} type="button" role="tab" aria-selected={value.listingType === t.key} onClick={() => onChange({ listingType: (filterSelection(value.listingType ?? "", t.key ?? "", true) || undefined) as SearchParams["listingType"], priceMin: undefined, priceMax: undefined, page: 1 })} className={chip(value.listingType === t.key)}>{t.label}</Button>
         ))}
         <Link to="/developments" search={county ? { county } : {}} className="inline-flex shrink-0 items-center rounded-full px-3.5 py-1.5 text-sm font-semibold text-muted-foreground transition hover:text-foreground">Developments</Link>
       </div>
-      <div className="input-glass relative flex min-w-0 items-center gap-3 rounded-[1.5rem] px-5 py-3">
+      </div>
+      <div className="input-glass search-pill relative flex min-w-0 items-center gap-3 rounded-[1.5rem] px-5 py-3">
         <Search className="size-5 shrink-0" strokeWidth={1.7} aria-hidden />
         <label htmlFor="agency-listing-q" className="sr-only">Search this agency's listings</label>
         <input id="agency-listing-q" data-bare type="text" inputMode="search" maxLength={300} value={text} placeholder="Search homes, places…"
@@ -71,7 +73,7 @@ export function AgencyListingSearch({ value, onChange }: { value: SearchParams; 
         <button type="submit" aria-label="Search" className="send-icon absolute right-1.5 top-1/2 grid size-9 -translate-y-1/2 place-items-center rounded-full"><Send className="size-5" aria-hidden /></button>
       </div>
       {placeWords(text).length >= 3 && <PlaceSuggest text={text} onPick={pickPlace} />}
-      <div className="flex min-w-0 flex-row flex-nowrap items-center gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div className="edge-fade -mx-3 flex min-w-0 flex-row flex-nowrap items-center gap-2 px-3 sm:-mx-4 sm:px-4">
         <button type="button" aria-haspopup="dialog" onClick={() => setPopup("filters")} className="input-glass flex h-10 shrink-0 items-center gap-2 rounded-full px-4 text-sm font-semibold">
           <span className="relative grid shrink-0"><FiltersIcon className="size-[1.15rem] text-foreground" strokeWidth={2.4} /><FilterBadge n={n} /></span>
           <span className="whitespace-nowrap">Filters</span>

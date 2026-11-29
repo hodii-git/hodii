@@ -19,10 +19,10 @@ export const Route = createFileRoute("/tools")({
 
 
 type Tab = "loan" | "borrow" | "rent";
-const TABS: { id: Tab; label: string; icon: typeof Home }[] = [
-  { id: "loan", label: "Monthly repayment", icon: Calculator },
-  { id: "borrow", label: "How much can I borrow?", icon: Wallet },
-  { id: "rent", label: "Renting costs", icon: KeyRound },
+const TABS: { id: Tab; label: string; short: string; icon: typeof Home }[] = [
+  { id: "loan", label: "Monthly repayment", short: "Repayment", icon: Calculator },
+  { id: "borrow", label: "How much can I borrow?", short: "Borrowing", icon: Wallet },
+  { id: "rent", label: "Renting costs", short: "Renting", icon: KeyRound },
 ];
 
 function Field({ id, label, value, onChange, suffix, step = 1, max }: { id: string; label: string; value: number; onChange: (n: number) => void; suffix?: string; step?: number; max?: number }) {
@@ -84,11 +84,11 @@ function Tools() {
       <h1 className="font-display text-4xl font-extrabold leading-[1.05] sm:text-5xl">Plan your move, in numbers.</h1>
       <p className="mt-4 max-w-2xl text-lg text-muted-foreground">Quick estimates for a home loan, what you can borrow, and what moving in really costs. Rates change and lenders decide, so treat these as a guide.</p>
 
-      <div role="tablist" aria-label="Calculators" className="mt-8 inline-flex max-w-full flex-wrap gap-1 rounded-full border border-border bg-card p-1">
-        {TABS.map(({ id, label, icon: Icon }) => (
-          <button key={id} role="tab" aria-selected={tab === id} onClick={() => setTab(id)}
-            className={`inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-sm font-bold transition ${tab === id ? "bg-foreground text-background shadow-float" : "text-muted-foreground hover:text-foreground"}`}>
-            <Icon className="h-4 w-4" aria-hidden />{label}
+      <div role="tablist" aria-label="Calculators" className="mt-8 grid w-full grid-cols-3 gap-1 rounded-2xl border border-border bg-card p-1 sm:inline-grid sm:w-auto sm:rounded-full">
+        {TABS.map(({ id, label, short, icon: Icon }) => (
+          <button key={id} role="tab" aria-selected={tab === id} aria-label={label} onClick={() => setTab(id)}
+            className={`flex min-w-0 flex-col items-center justify-center gap-1.5 rounded-xl px-2 py-3 text-center text-[0.78rem] font-bold leading-none transition sm:flex-row sm:gap-2 sm:rounded-full sm:px-5 sm:py-2.5 sm:text-sm ${tab === id ? "seg-on" : "text-muted-foreground hover:text-foreground"}`}>
+            <Icon className="size-5 shrink-0 sm:size-4" aria-hidden /><span className="truncate sm:hidden">{short}</span><span className="hidden whitespace-nowrap sm:inline">{label}</span>
           </button>
         ))}
       </div>

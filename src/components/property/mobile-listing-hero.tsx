@@ -1,4 +1,5 @@
 import { Link, useNavigate } from "@tanstack/react-router";
+import { scrollToId } from "@/lib/scroll-to";
 import { Car } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -100,15 +101,7 @@ export function MobileListingHeroBody({
   const [activeShort, setActiveShort] = useState(shortcuts[0]?.id ?? "");
   const dockShown = useScrollFade();
 
-  const scrollTo = (id: string, focusInput = false) => {
-    const el = document.getElementById(id);
-    if (!el) return false;
-    el.scrollIntoView({ behavior: "smooth", block: "start" });
-    if (focusInput) {
-      setTimeout(() => { el.querySelector<HTMLElement>("input,textarea")?.focus({ preventScroll: true }); }, 350);
-    }
-    return true;
-  };
+  const scrollTo = (id: string, focusInput = false) => scrollToId(id, { focusInput });
 
   const handleSave = async () => {
     if (!user) { navigate({ to: "/auth", search: { redirect: window.location.pathname + window.location.search } }); return; }
@@ -137,7 +130,7 @@ export function MobileListingHeroBody({
   useEffect(() => {
     if (!shown?.phone || !wantPhoneScroll.current) return;
     wantPhoneScroll.current = false;
-    const t = setTimeout(() => document.getElementById("agent-phone")?.scrollIntoView({ behavior: "smooth", block: "center" }), 80);
+    const t = setTimeout(() => scrollToId("agent-phone", { block: "center" }), 80);
     return () => clearTimeout(t);
   }, [shown?.phone]);
 

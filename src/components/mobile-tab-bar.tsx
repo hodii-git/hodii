@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { scrollToId } from "@/lib/scroll-to";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { Heart, Home, MessageCircle, Scale, UserRound } from "lucide-react";
@@ -89,7 +90,7 @@ export function MobileTabBar() {
       {signedIn ? (
         <Link to="/notifications" className={item(on.inquiries)} aria-current={current(on.inquiries)}>{inquiryInner}</Link>
       ) : isPropertyPage ? (
-        <a href="#enquiry-form" onClick={(e) => { e.preventDefault(); const el = document.getElementById("enquiry-form"); if (el) { el.scrollIntoView({ behavior: "smooth", block: "start" }); const inp = el.querySelector<HTMLElement>("input,textarea"); inp?.focus({ preventScroll: true }); } }} className={item(false)}>{inquiryInner}</a>
+        <a href="#enquiry-form" onClick={(e) => { e.preventDefault(); scrollToId("enquiry-form", { focusInput: true }); }} className={item(false)}>{inquiryInner}</a>
       ) : (
         <Link to="/auth" search={back} className={item(false)}>{inquiryInner}</Link>
       )}

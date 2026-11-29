@@ -4,32 +4,106 @@ const TEXTY = /^(text|search|email|tel|url|number|password|)$/i;
 const isField = (el: EventTarget | null): el is HTMLElement =>
   el instanceof HTMLTextAreaElement || (el instanceof HTMLInputElement && TEXTY.test(el.type)) || (el instanceof HTMLElement && el.isContentEditable);
 
+/** Room kept between the line being typed on and the top of the on-screen keyboard, so the cursor never sits against it. */
+const GAP_BELOW = 104;
+/** Room kept above the line, so it never hides under the header or the browser bar. */
+const GAP_ABOVE = 96;
+
+const MIRROR_PROPS = [
+  "boxSizing", "width", "borderTopWidth", "borderRightWidth", "borderBottomWidth", "borderLeftWidth", "paddingTop", "paddingRight", "paddingBottom", "paddingLeft",
+  "fontStyle", "fontVariant", "fontWeight", "fontSize", "fontFamily", "lineHeight", "letterSpacing", "textTransform", "textIndent", "wordSpacing", "tabSize",
+] as const;
+
+/** Viewport rectangle (top, bottom) of the line the cursor is on. Text areas are measured with a hidden copy; everything else is one line. */
+function caretBand(el: HTMLElement): { top: number; bottom: number } {
+  const r = el.getBoundingClientRect();
+  if (!(el instanceof HTMLTextAreaElement)) return { top: r.top, bottom: r.bottom };
+  const cs = getComputedStyle(el);
+  const mirror = document.createElement("div");
+  const ms = mirror.style;
+  ms.position = "absolute"; ms.visibility = "hidden"; ms.top = "0"; ms.left = "-9999px"; ms.whiteSpace = "pre-wrap"; ms.overflowWrap = "break-word"; ms.height = "auto";
+  for (const p of MIRROR_PROPS) ms[p] = cs[p];
+  mirror.textContent = el.value.slice(0, el.selectionEnd ?? el.value.length);
+  const marker = document.createElement("span"); marker.textContent = "\u200b"; mirror.appendChild(marker);
+  document.body.appendChild(mirror);
+  const line = parseFloat(cs.lineHeight) || (parseFloat(cs.fontSize) || 16) * 1.4;
+  const y = marker.offsetTop - el.scrollTop + (parseFloat(cs.borderTopWidth) || 0);
+  document.body.removeChild(mirror);
+  const top = r.top + Math.min(Math.max(y, 0), r.height - line);
+  return { top, bottom: top + line };
+}
+
+/** Nearest ancestor that can scroll (a sheet or popup); the page itself when there is none. */
+function scroller(el: HTMLElement): HTMLElement | null {
+  let p = el.parentElement;
+  while (p && p !== document.body && p !== document.documentElement) {
+    const o = getComputedStyle(p).overflowY;
+    if ((o === "auto" || o === "scroll") && p.scrollHeight > p.clientHeight + 1) return p;
+    p = p.parentElement;
+  }
+  return null;
+}
+
 /**
- * When any text field is tapped, keep it (and its cursor) visible a little above the on-screen keyboard, even before
- * the person has typed. Runs again when the keyboard finishes opening, because the visible height changes then.
+ * Keeps the text being typed visible and comfortably clear of the on-screen keyboard on every page and input:
+ * on focus, when the keyboard finishes opening, while typing (the cursor moves down as a text box grows) and when the cursor moves.
+ * Also publishes the keyboard height as --kb and sets data-kb on <html> so the CSS can add room at the bottom of the page.
  */
 export function useKeyboardSafeFocus() {
   useEffect(() => {
     const vv = window.visualViewport;
+    const root = document.documentElement;
     let active: HTMLElement | null = null;
-    const GAP = 28;
+    let raf = 0;
+
+    const measure = () => {
+      if (!vv) return;
+      const kb = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
+      const open = kb > 120;
+      root.style.setProperty("--kb", open ? `${Math.round(kb)}px` : "0px");
+      root.style.setProperty("--vv-top", open ? `${Math.round(vv.offsetTop)}px` : "0px");
+      if (open) root.dataset["kb"] = "open"; else delete root.dataset["kb"];
+    };
+
     const reveal = () => {
       const el = active; if (!el || !document.contains(el)) return;
       const h = vv?.height ?? window.innerHeight, top = vv?.offsetTop ?? 0;
+      const visibleTop = top + GAP_ABOVE * 0.6, visibleBottom = top + h - GAP_BELOW;
       const r = el.getBoundingClientRect();
-      const bottomLimit = top + h - GAP;
-      if (r.bottom > bottomLimit) {
-        const by = r.bottom - bottomLimit;
-        // A scrollable parent (a sheet or popup) moves first; otherwise the page does.
-        let p: HTMLElement | null = el.parentElement, done = false;
-        while (p && p !== document.body) { const o = getComputedStyle(p).overflowY; if ((o === "auto" || o === "scroll") && p.scrollHeight > p.clientHeight) { p.scrollBy({ top: by, behavior: "smooth" }); done = true; break; } p = p.parentElement; }
-        if (!done) window.scrollBy({ top: by, behavior: "smooth" });
-      } else if (r.top < top + 8) window.scrollBy({ top: r.top - top - 80, behavior: "smooth" });
+      // A short field must be fully in view; a tall one only needs the line the cursor is on.
+      const band = r.height <= (h - GAP_BELOW - GAP_ABOVE) * 0.5 ? { top: r.top, bottom: r.bottom } : caretBand(el);
+      let by = 0;
+      if (band.bottom > visibleBottom) by = band.bottom - visibleBottom;
+      else if (band.top < visibleTop) by = band.top - visibleTop;
+      if (Math.abs(by) < 2) return;
+      const s = scroller(el);
+      if (s) s.scrollBy({ top: by, behavior: "auto" }); else window.scrollBy({ top: by, behavior: "auto" });
     };
-    const onFocus = (e: FocusEvent) => { if (!isField(e.target)) return; active = e.target; setTimeout(reveal, 60); setTimeout(reveal, 320); };
+    const soon = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(reveal); };
+
+    const onFocus = (e: FocusEvent) => {
+      if (!isField(e.target)) return;
+      active = e.target; measure();
+      // The keyboard animates open, so check again as it settles.
+      setTimeout(reveal, 60); setTimeout(reveal, 200); setTimeout(reveal, 400); setTimeout(reveal, 700);
+    };
     const onBlur = () => { active = null; };
+    const onInput = (e: Event) => { if (e.target === active) soon(); };
+    const onSelection = () => { if (active && document.activeElement === active) soon(); };
+    const onViewport = () => { measure(); soon(); };
+
+    measure();
     document.addEventListener("focusin", onFocus); document.addEventListener("focusout", onBlur);
-    vv?.addEventListener("resize", reveal);
-    return () => { document.removeEventListener("focusin", onFocus); document.removeEventListener("focusout", onBlur); vv?.removeEventListener("resize", reveal); };
+    document.addEventListener("input", onInput, true); document.addEventListener("selectionchange", onSelection);
+    vv?.addEventListener("resize", onViewport); vv?.addEventListener("scroll", measure);
+    window.addEventListener("orientationchange", onViewport);
+    return () => {
+      cancelAnimationFrame(raf);
+      document.removeEventListener("focusin", onFocus); document.removeEventListener("focusout", onBlur);
+      document.removeEventListener("input", onInput, true); document.removeEventListener("selectionchange", onSelection);
+      vv?.removeEventListener("resize", onViewport); vv?.removeEventListener("scroll", measure);
+      window.removeEventListener("orientationchange", onViewport);
+      root.style.removeProperty("--kb"); root.style.removeProperty("--vv-top"); delete root.dataset["kb"];
+    };
   }, []);
 }

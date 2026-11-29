@@ -2143,3 +2143,25 @@ html:root .calc-step:last-child { margin-right: .5rem; }
 html:root .calc-step:hover { background: rgb(255 255 255 / .16); }
 html:root .calc-step:active { transform: scale(.92); }
 html:root .calc-step svg { width: 1rem; height: 1rem; }
+
+/* ---- On-screen keyboard: always leave room around the text being typed ----
+   The keyboard covers the page instead of resizing it, so while it is open the page gets the keyboard's height as extra bottom space
+   (fields at the very bottom can then scroll up above it) and every scroll-into-view keeps a comfortable margin around the field. */
+html { scroll-padding-top: 6rem; scroll-padding-bottom: calc(var(--kb, 0px) + 7rem); }
+html[data-kb] body { padding-bottom: var(--kb, 0px); }
+:is(input, textarea, select, [contenteditable="true"]) { scroll-margin-block: 6.5rem; }
+html[data-kb] .m-sheet[data-open][data-ai] { padding-bottom: 1.25rem; }
+html[data-kb] .m-sheet[data-open] { scroll-padding-bottom: 6rem; }
+
+/* Popups (filters, Ask AI, feedback, ...) are centred on the screen, so the keyboard used to cover their lower half and the text box with it.
+   While the keyboard is open they sit in the space above it instead: pinned near the top of the visible area, only as tall as that space, and their content scrolls inside. */
+@media (max-width: 767px) {
+  html[data-kb] .popup-frame[role="dialog"] {
+    top: calc(var(--vv-top, 0px) + 0.75rem) !important;
+    --tw-translate-y: 0px !important;
+    translate: -50% 0 !important;
+    transform: none !important;
+    max-height: calc(100dvh - var(--kb, 0px) - var(--vv-top, 0px) - 1.5rem) !important;
+  }
+  html[data-kb] .popup-frame .popup-inner { max-height: calc(100dvh - var(--kb, 0px) - var(--vv-top, 0px) - 1.5rem) !important; }
+}

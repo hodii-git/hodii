@@ -22,14 +22,7 @@ export function MobileTabBar() {
   const back = useAuthReturn();
   useEffect(() => { if (!isSearchPage(path)) setSheet(false); }, [path]);
   const nav = useRef<HTMLElement>(null);
-  /** The keyboard covers the page instead of pushing the bar up; --kb tells the search sheet how high the keyboard is so it can rest on top of it. */
-  useEffect(() => {
-    const vv = window.visualViewport; if (!vv) return;
-    const root = document.documentElement;
-    const f = () => { const kb = Math.max(0, window.innerHeight - vv.height - vv.offsetTop); root.style.setProperty("--kb", kb > 120 ? `${Math.round(kb)}px` : "0px"); };
-    f(); vv.addEventListener("resize", f); vv.addEventListener("scroll", f);
-    return () => { vv.removeEventListener("resize", f); vv.removeEventListener("scroll", f); root.style.removeProperty("--kb"); };
-  }, []);
+  // --kb (the keyboard height) is published globally by useKeyboardSafeFocus in lib/keyboard-focus.ts.
   useEffect(() => {
     const shown = true;
     const root = document.documentElement;

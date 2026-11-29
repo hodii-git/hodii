@@ -1,4 +1,5 @@
 import { Loader } from "@/components/loader";
+import type { getMyNeighbourhoodState } from "@/lib/neighbourhoods.functions";
 import { VoiceButton } from "@/components/property/voice-button";
 import { LoaderBlock } from "@/components/loader";
 import { useState } from "react";
@@ -42,13 +43,18 @@ export function SignInNote({ path, action }: { path: string; action: string }) {
 }
 
 export function ReviewForm({ areaKey, path }: { areaKey: string; path: string }) {
-  const qc = useQueryClient();
   const { data: me, isPending } = useQuery(myStateQuery(areaKey));
+  if (isPending) return <LoaderBlock className="py-10" />;
+  if (!me) return <SignInNote path={path} action="rate this neighbourhood" />;
+  return <ReviewEditor areaKey={areaKey} me={me} />;
+}
+
+/** Holds every hook of the form. It is only drawn once the signed-in state is known, so the number of hooks never changes between renders (changing it crashed the page with "This page didn't load"). */
+function ReviewEditor({ areaKey, me }: { areaKey: string; me: NonNullable<Awaited<ReturnType<typeof getMyNeighbourhoodState>>> }) {
+  const qc = useQueryClient();
   const [ratings, setRatings] = useState<Ratings | null>(null);
   const [text, setText] = useState<string | null>(null);
   const [relation, setRelation] = useState<string | null>(null);
-  if (isPending) return <LoaderBlock className="py-10" />;
-  if (!me) return <SignInNote path={path} action="rate this neighbourhood" />;
   const r = ratings ?? me.review?.ratings ?? {}, t = text ?? me.review?.text ?? "", rel = relation ?? me.review?.relation ?? "live";
   const done = () => { void qc.invalidateQueries({ queryKey: ["neighbourhood", areaKey] }); void qc.invalidateQueries({ queryKey: ["neighbourhoods"] }); };
   const save = useMutation({ mutationFn: () => saveNeighbourhoodReview({ data: { areaKey, ratings: r as never, text: t, relation: rel as never } }), onSuccess: () => { toast.success("Thanks, your review is saved"); done(); }, onError: (e) => toast.error(errorText(e)) });

@@ -2095,3 +2095,14 @@ html[data-listing-dark="1"] .wb.wb-site .menu-scrim { z-index: 10; }
 html:root:has(.props-page) .wb.wb-site :is(.solid-head, .solid-head.glass-nav, .solid-head.glass-nav.is-scrolled) { left: 0 !important; right: 0 !important; top: 0 !important; border-radius: 0 !important; }
 html:root:has(.props-page) .wb.wb-site .solid-head::before { display: none; }
 html:root:has(.props-page) .wb.wb-site .solid-head::after { border-radius: 0; bottom: 0; box-shadow: none; background: linear-gradient(to bottom, var(--card) 0, var(--card) calc(100% - 2.25rem), var(--background) 100%); }
+
+/* Page-level search cards: the field gets its own filled, outlined pill so it never blends into the card around it.
+   Scoped to <main> so the Filters / Ask AI sheets and pop-ups keep their current look. */
+html:root:root main :is(.ls-card .home-search .input-glass, .home-search .input-glass):has(textarea, input[type="text"], input[type="search"]) {
+  background: color-mix(in srgb, currentColor 7%, transparent) !important;
+  border: 1px solid color-mix(in srgb, currentColor 16%, transparent) !important;
+  box-shadow: none !important;
+}
+html:root:root main :is(.ls-card .home-search .input-glass, .home-search .input-glass):has(textarea, input[type="text"], input[type="search"]):focus-within {
+  border-color: color-mix(in srgb, currentColor 32%, transparent) !important;
+}

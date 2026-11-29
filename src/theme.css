@@ -184,10 +184,10 @@
 /* "Price drop" pill: the same green gradient as the WhatsApp icon. */
 .pill-drop { background: var(--whatsapp-gradient); color: #052e16; }
 
-/* Main header tabs on large screens: an illustrated icon beside the label, like the Homes / Experiences tabs on Airbnb. The current tab keeps the header's own underline. */
+/* Main header tabs on large screens: an illustrated icon above the label, like the Homes / Experiences tabs on Airbnb. The current tab keeps the header's own underline. */
 .nav-tab-ico { display: none; }
 @media (min-width: 1024px) {
-  .nav-tab { display: inline-flex; align-items: center; gap: 0.55rem; }
-  .nav-tab-ico { display: block; width: 2.9rem; height: 2.9rem; flex: none; filter: saturate(.85); opacity: .85; transition: transform .18s, opacity .18s, filter .18s; }
+  .nav-tab { display: inline-flex; flex-direction: column; align-items: center; gap: 0.15rem; }
+  .nav-tab-ico { display: block; width: 2.7rem; height: 2.7rem; flex: none; filter: saturate(.85); opacity: .85; transition: transform .18s, opacity .18s, filter .18s; }
   .nav-tab:hover .nav-tab-ico, .nav-tab.is-current .nav-tab-ico { opacity: 1; filter: none; transform: translateY(-1px) scale(1.06); }
 }

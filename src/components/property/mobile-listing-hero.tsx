@@ -125,23 +125,24 @@ export function MobileListingHeroBody({
     else toast("Location details are shown below");
   };
 
-  // After the number is revealed, bring the Agent phone card into the middle of the screen so it is never left out of sight.
-  const wantPhoneScroll = useRef(false);
-  useEffect(() => {
-    if (!shown?.phone || !wantPhoneScroll.current) return;
-    wantPhoneScroll.current = false;
-    const t = setTimeout(() => scrollToId("agent-phone", { block: "center", exact: true }), 80);
-    return () => clearTimeout(t);
-  }, [shown?.phone]);
+  // After the number is revealed, bring the Agent phone card into the middle of the screen. The card is drawn by React a moment after
+  // the reveal finishes, so keep looking for it for about 2 seconds instead of checking once (checking once found nothing and never scrolled).
+  const scrollToPhoneCard = () => {
+    let tries = 0;
+    const tick = () => {
+      if (scrollToId("agent-phone", { block: "center", exact: true })) return;
+      if (++tries < 40) window.setTimeout(tick, 50);
+    };
+    tick();
+  };
 
   const handlePhone = async () => {
     if (shown?.phone) {
       window.location.href = `tel:${shown.phone}`;
       return;
     }
-    wantPhoneScroll.current = true;
     await onReveal("phone");
-    if (!document.getElementById("agent-phone")) wantPhoneScroll.current = false;
+    scrollToPhoneCard();
   };
 
   const locText = [p.areaName, p.county].filter(Boolean).join(", ");

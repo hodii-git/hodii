@@ -2068,3 +2068,9 @@ html:root .wb .hero-dark .hero-fade { background: linear-gradient(180deg, transp
 html:root .wb .legal-bg .legal-wash { opacity: .12; }
 html:root .wb .legal-bg { background: #0a0a0c; }
 html:root .wb .legal-bg .sec-pines-shade { opacity: .25; }
+
+/* Painted sections lower down the page get the same dark overlay as the hero pictures: the FAQ clouds and the closing call-to-action band. */
+html:root .wb .sec-clouds-img { filter: brightness(.3) saturate(.65); }
+html:root .wb .sec-clouds::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(180deg, #000 0%, rgb(8 8 10 / .6) 18%, rgb(8 8 10 / .6) 82%, #000 100%); }
+html:root .wb .cta-band { box-shadow: inset 0 0 0 1px rgb(255 255 255 / .08); }
+html:root .wb .cta-band::before { background: rgb(8 8 10 / .78); }

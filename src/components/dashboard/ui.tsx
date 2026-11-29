@@ -18,10 +18,10 @@ export function PageTitle({ title, right }: { title: ReactNode; sub?: ReactNode;
 
 export function PageHeader({ title, sub, right }: { title: string; sub?: string; right?: ReactNode }) {
   return (
-    <>
+    <div className="min-w-0 w-full flex-1">
       <PageTitle title={title} sub={sub} right={right} />
       <AttentionSlot />
-    </>
+    </div>
   );
 }
 

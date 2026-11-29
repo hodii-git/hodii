@@ -28,6 +28,8 @@ export const Route = createFileRoute("/agencies")({
       ...(SORTS.some(([k]) => k === s["sort"]) ? { sort: s["sort"] as NonNullable<Search["sort"]> } : {}), ...(n(s["page"]) && n(s["page"])! > 1 ? { page: n(s["page"])! } : {}),
     };
   },
+  // Changing a filter or the search only swaps the results: the page stays put (no skeleton, no jump) until the new ones arrive.
+  pendingMs: 600_000,
   loaderDeps: ({ search }) => ({ search }),
   loader: ({ deps, context }) => context.queryClient.ensureQueryData(agencyDirectoryQuery(toParams(deps.search))),
   head: () => ({ meta: [{ title: "Estate agents and property developers in Kenya — Hodii" }, { name: "description", content: "Find verified estate agencies, developers and property managers in Kenya. Read reviews and browse their listings." }], links: [{ rel: "canonical", href: absUrl("/agencies") }] }),
@@ -57,16 +59,16 @@ function AgencySearch({ q, onQ, children, more, onClear, active }: { q: string; 
         <div className="input-glass flex w-auto shrink-0 items-center rounded-xl px-3">
           <Button variant="ghost" type="button" aria-expanded={moreOpen} onClick={() => setMoreOpen(true)} className="flex h-10 items-center gap-2 bg-transparent p-0 text-sm hover:bg-transparent">
             <FiltersIcon className="size-[1.1rem] shrink-0" strokeWidth={2.4} />
-            <span className="relative whitespace-nowrap pr-2 font-semibold">More filters{active > 0 && <span className="cta absolute -right-0.5 -top-3 grid h-[1.1rem] min-w-[1.1rem] place-items-center rounded-full px-1 text-[0.65rem] font-bold leading-none">{active}</span>}</span>
+            <span className="relative whitespace-nowrap pr-2 font-semibold">Filters{active > 0 && <span className="cta absolute -right-0.5 -top-3 grid h-[1.1rem] min-w-[1.1rem] place-items-center rounded-full px-1 text-[0.65rem] font-bold leading-none">{active}</span>}</span>
           </Button>
         </div>
         {children}
-        {(active > 0 || text) && <button type="button" data-tour="clear-all" onClick={clearAll} className="ml-auto inline-flex h-10 shrink-0 items-center gap-1 whitespace-nowrap rounded-xl px-3 text-sm font-semibold"><X className="size-4" aria-hidden />Clear all</button>}
+        {(active > 0 || text) && <button type="button" data-tour="clear-all" onClick={clearAll} className="ml-auto inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-foreground/25 bg-foreground/[0.04] px-4 text-sm font-bold text-foreground transition hover:border-foreground/45 hover:bg-foreground/10"><X className="size-4" aria-hidden />Clear all</button>}
       </div>
       {moreOpen && typeof document !== "undefined" && createPortal(<div aria-hidden className="popup-scrim fixed inset-0 z-[55]" onClick={() => setMoreOpen(false)} />, document.body)}
       <Dialog open={moreOpen} onOpenChange={setMoreOpen} modal={false}>
         <DialogContent className={`${POPUP_CARD} z-[81] sm:max-w-md`}>
-          <DialogHeader className="text-left"><DialogTitle>More filters</DialogTitle><DialogDescription className="sr-only">Sort and narrow the list of agents and developers</DialogDescription></DialogHeader>
+          <DialogHeader className="text-left"><DialogTitle>Filters</DialogTitle><DialogDescription className="sr-only">Sort and narrow the list of agents and developers</DialogDescription></DialogHeader>
           <div className="mt-2 flex flex-col gap-3">{more}</div>
         </DialogContent>
       </Dialog>
@@ -78,17 +80,17 @@ function Directory() {
   const data = Route.useLoaderData();
   const search = Route.useSearch();
   const navigate = useNavigate({ from: "/agencies" });
-  const set = (next: Partial<Search>) => navigate({ search: { ...search, ...next, page: next.page } as Search });
+  const set = (next: Partial<Search>) => navigate({ search: { ...search, ...next, page: next.page } as Search, resetScroll: false, replace: true });
   return (
     <main className="mx-auto max-w-[112rem] px-4 pt-36 pb-24">
       <h1 className="text-2xl font-extrabold md:text-3xl">Agents and developers</h1>
       <p className="mt-2 text-muted-foreground">Find who you are dealing with before you get in touch.</p>
-      <AgencySearch q={search.q ?? ""} onQ={(q) => set({ q: q || undefined })} active={[search.county, search.kind, search.verified, search.sort && search.sort !== "rating"].filter(Boolean).length} onClear={() => navigate({ search: {} as never })} more={<>
+      <AgencySearch q={search.q ?? ""} onQ={(q) => set({ q: q || undefined })} active={[search.county, search.kind, search.verified, search.sort && search.sort !== "rating"].filter(Boolean).length} onClear={() => navigate({ search: {} as never, resetScroll: false, replace: true })} more={<>
         <Pick label="Sort by" value={search.sort ?? "rating"} onChange={(v) => set({ sort: v as Search["sort"] })} options={SORTS.map(([k, l]) => ({ value: k, label: l }))} />
         <button type="button" aria-pressed={!!search.verified} onClick={() => set({ verified: search.verified ? undefined : true })} className={`inline-flex h-11 items-center justify-center gap-1.5 rounded-xl px-4 text-sm font-bold ${search.verified ? "bg-foreground text-background" : "bg-card shadow-[var(--btn-shadow)]"}`}><BadgeCheck className="size-4" aria-hidden />Verified only</button>
       </>}>
-        <Pick label="County" clearLabel="All counties" value={search.county ? String(search.county) : ""} onChange={(v) => set({ county: v ? Number(v) : undefined })} options={COUNTY_OPTIONS} searchable />
-        <Pick label="Type" clearLabel="All types" value={search.kind ?? ""} onChange={(v) => set({ kind: v || undefined })} options={toOptions(AGENCY_KINDS)} />
+        <div className="w-44 shrink-0 sm:w-52"><Pick label="County" clearLabel="All counties" value={search.county ? String(search.county) : ""} onChange={(v) => set({ county: v ? Number(v) : undefined })} options={COUNTY_OPTIONS} searchable /></div>
+        <div className="w-44 shrink-0 sm:w-52"><Pick label="Type" clearLabel="All types" value={search.kind ?? ""} onChange={(v) => set({ kind: v || undefined })} options={toOptions(AGENCY_KINDS)} /></div>
       </AgencySearch>
       <p className="mt-6 text-sm font-semibold text-muted-foreground" aria-live="polite">{data.total.toLocaleString("en-KE")} {data.total === 1 ? "agency" : "agencies"}</p>
       {data.items.length === 0 ? <p className="mt-6 rounded-2xl bg-[var(--surface)] p-10 text-center text-muted-foreground">No agencies match. Try a different county or clear the filters.</p> : (

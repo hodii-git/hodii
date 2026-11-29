@@ -23,6 +23,8 @@ const SOCIAL_ICON = { facebook: Facebook, instagram: Instagram, linkedin: Linked
 
 export const Route = createFileRoute("/agency/$slug")({
   validateSearch: (s): SearchUrl => Object.fromEntries(KEYS.flatMap((k) => (typeof s[k] === "string" || typeof s[k] === "number" ? [[k, String(s[k])]] : []))),
+  // Changing a filter or the search only swaps the results: the page stays put (no skeleton, no jump) until the new ones arrive.
+  pendingMs: 600_000,
   loaderDeps: ({ search }) => ({ search }),
   loader: async ({ params, deps, context }) => {
     const r = await context.queryClient.ensureQueryData(agencyPageQuery(params.slug, paramsFromUrl(deps.search)));
@@ -50,7 +52,7 @@ function AgencyPage() {
   const params = paramsFromUrl(search);
   const tabNow: Tab = TABS.find((t) => t === (search as Record<string, string>)["tab"]) ?? "listings";
   const goTab = (t: Tab) => navigate({ search: (t === "listings" ? {} : { tab: t }) as never, resetScroll: false });
-  const change = (next: Partial<SearchParams>) => navigate({ search: urlFromParams({ ...params, ...next }), resetScroll: false });
+  const change = (next: Partial<SearchParams>) => navigate({ search: urlFromParams({ ...params, ...next }), resetScroll: false, replace: true });
   const [more, setMore] = useState(false);
   const story = a.story || a.description;
   const long = story.length > 600;

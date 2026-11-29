@@ -74,12 +74,12 @@ export function AgencyListingSearch({ value, onChange }: { value: SearchParams; 
       <div className="flex min-w-0 flex-row flex-nowrap items-center gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         <button type="button" aria-haspopup="dialog" onClick={() => setPopup("filters")} className="input-glass flex h-10 shrink-0 items-center gap-2 rounded-full px-4 text-sm font-semibold">
           <span className="relative grid shrink-0"><FiltersIcon className="size-[1.15rem] text-foreground" strokeWidth={2.4} /><FilterBadge n={n} /></span>
-          <span className="whitespace-nowrap">More filters</span>
+          <span className="whitespace-nowrap">Filters</span>
         </button>
         <button type="button" data-tour="ask-ai" aria-haspopup="dialog" onClick={openAi} className="xbtn relative inline-flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border px-4 text-sm font-semibold text-foreground transition active:scale-95 focus-visible:ring-2 focus-visible:ring-ring">
           <Sparkles className="size-4" style={{ stroke: "url(#hodii-grad)" }} aria-hidden />Ask AI
         </button>
-        {(hasFilters(value) || text.length > 0) && <button type="button" data-tour="clear-all" onClick={clearAll} className="ml-auto inline-flex h-10 shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-3.5 text-sm font-bold text-foreground transition hover:bg-muted"><X className="size-3.5" aria-hidden />Clear all</button>}
+        {(hasFilters(value) || text.length > 0) && <button type="button" data-tour="clear-all" onClick={clearAll} className="ml-auto inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-foreground/25 bg-foreground/[0.04] px-4 text-sm font-bold text-foreground transition hover:border-foreground/45 hover:bg-foreground/10"><X className="size-4" aria-hidden />Clear all</button>}
       </div>
       {notes.length > 0 && <p className="px-2 text-sm text-muted-foreground">Understood: {notes.join(" · ")}</p>}
     </form>

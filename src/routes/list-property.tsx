@@ -8,7 +8,6 @@ import { can } from "@/lib/access";
  * signed in without an agency → the page that creates one.
  */
 export const Route = createFileRoute("/list-property")({
-  ssr: false,
   head: () => ({ meta: [{ title: "List a property — Hodii" }, { name: "robots", content: "noindex" }] }),
   beforeLoad: async ({ context }) => {
     const me = await context.queryClient.ensureQueryData(meQuery);

@@ -73,9 +73,8 @@ function ProfilePage() {
       </dl>
 
       <div className="mt-4 grid items-start gap-4">
-        {/* The AI search card sits on the left and stretches down to the bottom of the cards beside it, so it leaves no empty space under it. Nothing else stretches. */}
-        <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
-          <div className={`empty:hidden [&>section]:!mt-0 [&>section]:flex [&>section]:h-full [&>section]:flex-col [&>section]:justify-center lg:self-stretch ${a.agencies.length > 0 ? "lg:row-span-2" : ""}`}><AiAllowanceCard /></div>
+        <div className="columns-1 gap-4 lg:columns-2 [&>*]:mb-4 [&>*]:break-inside-avoid [&>.contents>*]:mb-4 [&>.contents>*]:break-inside-avoid">
+          <AiAllowanceCard />
           {a.agencies.length > 0 && (
             <section className={CARD}>
               <h2 className="flex items-center gap-2 text-lg font-extrabold"><Building2 className="h-5 w-5" /> Your agencies</h2>

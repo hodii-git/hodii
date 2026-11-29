@@ -49,7 +49,7 @@ export function HeaderPills({ fade = "card" }: { fade?: "card" | "page" }) {
   const pill = "ld-pill shrink-0 whitespace-nowrap !h-10 !text-[0.9rem]";
   const edge = fade === "page" ? "var(--background)" : "var(--card)";
   return (
-    <div role="group" aria-label="Property types" data-tour="type-pills" className="flex items-center gap-2 overflow-x-auto py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" style={{ "--fade-bg": edge, WebkitMaskImage: "linear-gradient(to right, transparent 0, #000 10px, #000 calc(100% - 28px), transparent 100%)", maskImage: "linear-gradient(to right, transparent 0, #000 10px, #000 calc(100% - 28px), transparent 100%)" } as React.CSSProperties}>
+    <div role="group" aria-label="Property types" data-tour="type-pills" className="-ml-3 flex items-center gap-2 overflow-x-auto py-1 pl-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" style={{ "--fade-bg": edge, WebkitMaskImage: "linear-gradient(to right, transparent 0, #000 10px, #000 calc(100% - 28px), transparent 100%)", maskImage: "linear-gradient(to right, transparent 0, #000 10px, #000 calc(100% - 28px), transparent 100%)" } as React.CSSProperties}>
       <button type="button" aria-pressed={none} onClick={() => void navigate({ to: "/", search: { ...urlFromParams({ ...params, propertyTypes: undefined, page: 1 }), ...keepView(search) }, replace: true, resetScroll: false })} className={`${pill} ${none ? "ld-pill-on" : ""}`}>All</button>
       <MobileTypePills pill={pill} />
     </div>

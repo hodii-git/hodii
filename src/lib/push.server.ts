@@ -1,5 +1,5 @@
 import type { Db } from "mongodb";
-import webpush from "web-push";
+import * as webpush from "web-push";
 import type { NotificationKind } from "./notifications.server";
 
 // Server-only: Web Push to phones, tablets and computers (Android, iPhone and iPad home-screen apps, Windows, Mac, Linux).

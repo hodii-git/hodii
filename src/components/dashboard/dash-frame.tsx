@@ -53,6 +53,17 @@ export function DashFrame({ brand, groups, bar, children, footer = "site", extra
   const overlay = mobile && open;
   const hiddenAll = mobile;
   const wide = open;
+  // The profile card and the logo at the top of the menu: going to the dashboard home closes the phone menu; when you are already
+  // on the home page there is nowhere to go, so the same tap opens the menu (and closes it again on a phone if it is already open).
+  const homePath = homeTo ? homeTo.to.replace(/\$(\w+)/g, (_m, k: string) => homeTo.params?.[k] ?? "") : null;
+  const atHome = !!homePath && path.replace(/\/$/, "") === homePath.replace(/\/$/, "");
+  const onHomeTap = (e: { preventDefault: () => void }) => {
+    if (atHome) {
+      e.preventDefault();
+      if (mobile) setOpen((o) => !o);
+      else if (!open) { setOpen(true); try { localStorage.setItem("hodii.side", "0"); } catch { /* private mode */ } }
+    } else if (mobile) setOpen(false);
+  };
 
   // Phone bottom bar: Menu on the far left (opens the full list), then the first four real pages from the menu with the first one on the far right.
   const pages = groups.flatMap((g) => g.items).filter((it) => !it.sub && !it.danger && (it.to || it.onClick)).slice(0, 4);
@@ -128,10 +139,10 @@ export function DashFrame({ brand, groups, bar, children, footer = "site", extra
         <aside aria-label={label} className={`${mobile && !open ? "hidden " : ""}dash-side flex flex-col border-r border-border bg-card/95 backdrop-blur-xl transition-[width] duration-300 ${overlay ? "fixed inset-y-0 left-0 z-[60] w-[17rem] !bg-card shadow-2xl" : "sticky top-0 h-dvh w-full"}`}>
           {!wide && logo && (
           <div className="flex h-16 shrink-0 items-center justify-center border-b border-border">
-            <L {...(homeTo ? { to: homeTo.to, ...(homeTo.params ? { params: homeTo.params } : {}) } : { to: "/" })} aria-label="Dashboard home" className="flex items-center gap-2 font-extrabold"><HodiiLogo outline size="h-9 w-9" />{wide && <span className="brand-word text-xl">{BRAND.name}</span>}</L>
+            <L {...(homeTo ? { to: homeTo.to, ...(homeTo.params ? { params: homeTo.params } : {}) } : { to: "/" })} aria-label="Dashboard home" onClick={onHomeTap} className="flex items-center gap-2 font-extrabold"><HodiiLogo outline size="h-9 w-9" />{wide && <span className="brand-word text-xl">{BRAND.name}</span>}</L>
           </div>
           )}
-          {wide && <div className="shrink-0 px-3 pb-1 pt-4">{brand}</div>}
+          {wide && <div className="shrink-0 px-3 pb-1 pt-4" onClickCapture={(e) => { if ((e.target as HTMLElement).closest("a")) onHomeTap(e); }}>{brand}</div>}
           <nav aria-label={label} className="dash-nav min-h-0 flex-1 space-y-4 overflow-y-auto overflow-x-hidden px-2.5 pad-fixed">
             {groups.map((g, i) => g.items.length > 0 && (
               <div key={g.title ?? i} className="space-y-1">

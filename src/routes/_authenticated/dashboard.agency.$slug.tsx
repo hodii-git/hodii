@@ -52,7 +52,7 @@ function AgencyLayout() {
   if (frozen > 0) attention.push({ id: "frozen", level: "warn", title: `${frozen} listing${frozen === 1 ? " is" : "s are"} frozen`, text: "You are over your free space. Free some room or go Premium to bring them back.", to: "/dashboard/agency/$slug/space", params: { slug }, cta: "See space" });
   const rejected = Number((data.statuses as Record<string, number>)?.["rejected"] ?? 0);
   if (rejected > 0) attention.push({ id: "rej", level: "urgent", title: `${rejected} listing${rejected === 1 ? " was" : "s were"} rejected`, text: "Open the listing to see what to fix, then submit it again.", to: "/dashboard/agency/$slug/listings", params: { slug }, cta: "Review" });
-  const sideGroups = groups.map((g) => ({ title: g.title, items: g.items.filter((t) => t.show).map((t) => ({ key: t.to, to: t.to, params: { slug }, label: t.label, icon: t.icon, exact: t.exact, tour: `tab-${t.label.toLowerCase().replace(/\s+/g, "-")}`, badge: t.label === "Enquiries" ? data.newLeads : 0 })) }));
+  const sideGroups = groups.map((g) => ({ title: g.title, items: g.items.filter((t) => t.show).map((t) => ({ key: t.to, to: t.to, params: { slug }, label: t.label, icon: t.icon, exact: t.exact, tour: `tab-${t.label.toLowerCase().replace(/\s+/g, "-")}`, badge: t.label === "Enquiries" ? data.newLeads : 0, ...(t.label === "Listings" ? { avoid: "/listings/new" } : {}) })) }));
   return (
     <DashFrame
       label="Dashboard sections"

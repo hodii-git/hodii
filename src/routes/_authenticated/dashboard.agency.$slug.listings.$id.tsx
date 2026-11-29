@@ -204,8 +204,8 @@ function Editor() {
         </div>
       )}
 
-      <nav ref={stepNav} aria-label="Steps" className="edge-fade relative -mx-4 flex snap-x gap-2 px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:[mask-image:none] sm:[-webkit-mask-image:none]">
-        {STEPS.map((t, i) => <button key={t} type="button" aria-current={step === i ? "step" : undefined} onClick={() => goTo(i)} className={`inline-flex h-10 w-[8.25rem] shrink-0 snap-start items-center justify-center truncate whitespace-nowrap rounded-full border px-3 text-sm font-bold transition ${step === i ? "border-foreground bg-foreground text-background" : i < step ? "border-foreground/40 bg-foreground/[0.06] text-foreground" : "border-foreground/25 bg-foreground/[0.04] text-muted-foreground hover:border-foreground/45"}`}>{i + 1}. {t}</button>)}
+      <nav ref={stepNav} aria-label="Steps" className="edge-fade relative -mx-4 flex gap-2 px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:[mask-image:none] sm:[-webkit-mask-image:none]">
+        {STEPS.map((t, i) => <button key={t} type="button" aria-current={step === i ? "step" : undefined} onClick={() => goTo(i)} className={`inline-flex h-10 w-[8.25rem] shrink-0 items-center justify-center truncate whitespace-nowrap rounded-full border px-3 text-sm font-bold transition ${step === i ? "border-foreground bg-foreground text-background" : i < step ? "border-foreground/40 bg-foreground/[0.06] text-foreground" : "border-foreground/25 bg-foreground/[0.04] text-muted-foreground hover:border-foreground/45"}`}>{i + 1}. {t}</button>)}
       </nav>
 
       <StepPane n={0} step={step}>

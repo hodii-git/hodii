@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ComponentType, type ReactNode } from "react";
-import { Link } from "@tanstack/react-router";
+import { Link, useRouterState } from "@tanstack/react-router";
 import { ChevronDown, Menu, X, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { HodiiLogo } from "@/components/brand-logo";
 import { WbFooter } from "@/components/wb/shell";
@@ -11,6 +11,8 @@ export type SideItem = {
   key: string; label: string; icon: ComponentType<{ className?: string; strokeWidth?: number; "aria-hidden"?: boolean }>;
   to?: string; params?: Record<string, string>; exact?: boolean; active?: boolean; onClick?: () => void;
   badge?: number; tour?: string; danger?: boolean;
+  /** Not lit while the address ends with this, e.g. Listings while the "new listing" page (its own tab) is open. */
+  avoid?: string;
   /** A filled button-style row, for the main action such as Add listing. */
   cta?: boolean;
   /** Rows that open underneath this one when it is clicked. */
@@ -30,6 +32,8 @@ export function DashFrame({ brand, groups, bar, children, footer = "site", extra
   /** Show the logo at the top of the collapsed menu. The admin has none. */ logo?: boolean;
   brand: ReactNode; groups: SideGroup[]; bar: ReactNode; children: ReactNode; footer?: "site" | "slim"; extra?: ReactNode; label: string;
 }) {
+  const path = useRouterState({ select: (st) => st.location.pathname });
+  const off = (it: SideItem) => !!it.avoid && path.endsWith(it.avoid);
   const [open, setOpen] = useState(true);
   const [mobile, setMobile] = useState(false);
   const [openSub, setOpenSub] = useState<string | null>(null);
@@ -111,7 +115,7 @@ export function DashFrame({ brand, groups, bar, children, footer = "site", extra
     );
     if (it.to) {
       return <L key={it.key} to={it.to} {...(it.params ? { params: it.params } : {})} activeOptions={{ exact: !!it.exact }} title={it.label} data-tour={it.tour} onClick={() => mobile && setOpen(false)}
-        className={base} activeProps={{ className: `${base} ${on}`, "aria-current": "page" }}>{inner}</L>;
+        className={base} activeProps={off(it) ? { className: base } : { className: `${base} ${on}`, "aria-current": "page" }}>{inner}</L>;
     }
     return <button key={it.key} type="button" title={it.label} data-tour={it.tour} aria-current={it.active ? "page" : undefined} onClick={() => { it.onClick?.(); if (mobile) setOpen(false); }} className={`w-full ${base} ${it.active ? on : ""}`}>{inner}</button>;
   };
@@ -165,7 +169,7 @@ export function DashFrame({ brand, groups, bar, children, footer = "site", extra
           {barItems.map((it) => {
             const inner = (active: boolean) => (<><span className="relative"><it.icon {...ico(active)} />{!!it.badge && it.badge > 0 && <span className="absolute -right-3 -top-2 grid min-w-[1.15rem] place-items-center rounded-full bg-[#fbbf24] px-1 text-[0.6rem] font-extrabold leading-[1.1rem] text-black" aria-label={`${it.badge > 99 ? "More than 99" : it.badge} new`}>{it.badge > 99 ? "99+" : it.badge}</span>}</span><span className="max-w-full truncate px-1">{it.label}</span></>);
             return it.to
-              ? <L key={it.key} to={it.to} {...(it.params ? { params: it.params } : {})} activeOptions={{ exact: !!it.exact }} className={barOff} activeProps={{ className: barOn, "aria-current": "page" }}>{({ isActive }: { isActive: boolean }) => inner(isActive)}</L>
+              ? <L key={it.key} to={it.to} {...(it.params ? { params: it.params } : {})} activeOptions={{ exact: !!it.exact }} className={barOff} activeProps={off(it) ? { className: barOff } : { className: barOn, "aria-current": "page" }}>{({ isActive }: { isActive: boolean }) => inner(isActive && !off(it))}</L>
               : <button key={it.key} type="button" onClick={it.onClick} aria-current={it.active ? "page" : undefined} className={it.active ? barOn : barOff}>{inner(!!it.active)}</button>;
           })}
         </nav>

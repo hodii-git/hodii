@@ -2108,7 +2108,7 @@ html:root:root main :is(.ls-card .home-search .input-glass, .home-search .input-
 }
 
 /* Rows of buttons that scroll sideways: a soft blur-fade on both edges instead of a hard cut, and the row's own side padding stays clear of the fade. */
-.edge-fade { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; -ms-overflow-style: none; scroll-padding-inline: 0.75rem; -webkit-mask-image: linear-gradient(to right, transparent 0, #000 0.75rem, #000 calc(100% - 0.75rem), transparent 100%); mask-image: linear-gradient(to right, transparent 0, #000 0.75rem, #000 calc(100% - 0.75rem), transparent 100%); }
+.edge-fade { --fade-l: 1rem; --fade-r: 1.75rem; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; -ms-overflow-style: none; -webkit-mask-image: linear-gradient(to right, transparent 0, #000 var(--fade-l), #000 calc(100% - var(--fade-r)), transparent 100%); mask-image: linear-gradient(to right, transparent 0, #000 var(--fade-l), #000 calc(100% - var(--fade-r)), transparent 100%); }
 .edge-fade::-webkit-scrollbar { display: none; }
 /* The search pill on page-level cards is a filled, outlined field so it never melts into the card. */
 .home-search .search-pill { background: #1c1c1f !important; border: 1px solid rgb(255 255 255 / .22) !important; }
@@ -2122,3 +2122,7 @@ html:root .field-outlined:focus, html:root .field-outlined:focus-visible { borde
   .dash-top { background: transparent; isolation: isolate; }
   .dash-top::before { content: ""; position: absolute; inset: 0 0 -2.5rem 0; z-index: -1; pointer-events: none; backdrop-filter: blur(14px) saturate(160%); -webkit-mask-image: linear-gradient(to bottom, black 0%, black 55%, transparent 100%); mask-image: linear-gradient(to bottom, black 0%, black 55%, transparent 100%); }
 }
+
+/* The field rule above beats .field-outlined inside role="search" forms (it forces a transparent input), so this one is stacked higher. */
+html:root:root:root .field-outlined { background-color: #1c1c1f !important; border: 1px solid rgb(255 255 255 / .28) !important; }
+html:root:root:root .field-outlined:focus, html:root:root:root .field-outlined:focus-visible { border-color: rgb(255 255 255 / .55) !important; }

@@ -116,21 +116,27 @@ export function PageHero({ img, eyebrow, title, description, align = "center", c
  */
 export function useReveal(key: string) {
   useEffect(() => {
+    // A block is only touched once React has taken it over. Adding the class to server-drawn HTML that React has not reached yet made the
+    // browser's version differ from the server's, so React threw the page away and rebuilt it (the flicker, and sometimes the error screen).
+    const owned = (el: Element) => Object.keys(el).some((k) => k.startsWith("__reactFiber$"));
+    const show = (el: Element, force = false) => { if (force || owned(el)) el.classList.add("in"); };
     const pending = () => Array.from(document.querySelectorAll<HTMLElement>(".wb .reveal:not(.in)"));
-    const sweep = () => pending().forEach((e) => { const r = e.getBoundingClientRect(); if (r.top < window.innerHeight * 0.92) e.classList.add("in"); });
+    const sweep = () => pending().forEach((e) => { const r = e.getBoundingClientRect(); if (r.top < window.innerHeight * 0.92) show(e); });
     let raf = 0;
     const later = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(sweep); };
-    const io = typeof IntersectionObserver === "undefined" ? null : new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && e.target.classList.add("in")), { threshold: 0.05 });
+    const io = typeof IntersectionObserver === "undefined" ? null : new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && show(e.target)), { threshold: 0.05 });
     const watch = () => pending().forEach((el) => io?.observe(el));
     watch(); later();
     const mo = new MutationObserver(() => { watch(); later(); });
     mo.observe(document.body, { childList: true, subtree: true });
     window.addEventListener("scroll", later, { passive: true });
     window.addEventListener("resize", later);
+    // Hydration does not change the page's structure, so keep looking until every block on screen has been taken over.
+    const poll = setInterval(() => { watch(); sweep(); }, 250);
     const t1 = setTimeout(sweep, 300), t2 = setTimeout(sweep, 1200);
-    // Last resort: nothing stays invisible for more than a few seconds.
-    const t3 = setTimeout(() => pending().forEach((e) => e.classList.add("in")), 4000);
-    return () => { io?.disconnect(); mo.disconnect(); cancelAnimationFrame(raf); clearTimeout(t1); clearTimeout(t2); clearTimeout(t3); window.removeEventListener("scroll", later); window.removeEventListener("resize", later); };
+    // Last resort: nothing stays invisible for more than a few seconds, even if hydration is very slow.
+    const t3 = setTimeout(() => { clearInterval(poll); pending().forEach((e) => show(e, true)); }, 8000);
+    return () => { io?.disconnect(); mo.disconnect(); cancelAnimationFrame(raf); clearInterval(poll); clearTimeout(t1); clearTimeout(t2); clearTimeout(t3); window.removeEventListener("scroll", later); window.removeEventListener("resize", later); };
   }, [key]);
 }
 

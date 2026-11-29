@@ -1,5 +1,6 @@
 import { PageTitle } from "@/components/dashboard/ui";
-import type { ReactNode } from "react";
+import type { ComponentType, ReactNode } from "react";
+import { Link } from "@tanstack/react-router";
 import { Bell, Building2, Heart, Inbox, UserRound } from "lucide-react";
 import { UserAvatar } from "@/components/account-button";
 import { useAuth } from "@/hooks/use-auth";
@@ -7,6 +8,8 @@ import { useUnread } from "@/components/notification-bell";
 import { DashFrame } from "@/components/dashboard/dash-frame";
 import { DashHeader } from "@/components/dashboard/dash-header";
 import { AttentionCard, type Attention } from "@/components/dashboard/attention";
+
+const L = Link as unknown as ComponentType<Record<string, unknown>>;
 
 /** The personal account area: Profile first, then Enquiries, Saved and Notifications. */
 export function UserShell({ title, sub, children, aside, attention = [] }: { title: string; sub?: string; children: ReactNode; aside?: ReactNode; attention?: Attention[] }) {
@@ -20,7 +23,7 @@ export function UserShell({ title, sub, children, aside, attention = [] }: { tit
     <DashFrame
       label="Account sections"
       bar={<DashHeader framed />}
-      brand={<div className="flex items-center gap-3 rounded-2xl border border-border bg-card p-3"><UserAvatar name={name} src={user?.avatarUrl} size="md" /><div className="min-w-0"><p className="truncate font-extrabold">{name}</p><p className="text-xs text-muted-foreground">Your account</p></div></div>}
+      brand={<L to="/profile" aria-label="Open your profile" className="flex items-center gap-3 rounded-2xl border border-border bg-card p-3 transition hover:bg-foreground/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"><UserAvatar name={name} src={user?.avatarUrl} size="md" /><div className="min-w-0"><p className="truncate font-extrabold">{name}</p><p className="text-xs text-muted-foreground">Your account</p></div></L>}
       groups={[{ items: [
         { key: "profile", to: "/profile", label: "Profile", icon: UserRound },
         { key: "enq", to: "/dashboard", label: "Enquiries", icon: Inbox, exact: true },

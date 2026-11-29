@@ -1,7 +1,7 @@
 import { WaveHand } from "@/components/wave-hand";
 import { VoiceButton } from "@/components/property/voice-button";
 import { PageTitle } from "@/components/dashboard/ui";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useMutation, useQueryClient, useInfiniteQuery } from "@tanstack/react-query";
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -159,7 +159,7 @@ function Dashboard({ me }: { me: Me }) {
     <Shell bar={false}>
       <DashFrame
         label="Admin sections" logo={false} bar={<AdminBar framed />}
-        brand={<div className="flex items-center gap-3 rounded-2xl border border-border bg-card p-3"><span aria-hidden className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary text-lg font-extrabold text-primary-foreground">{me.username.slice(0, 1).toUpperCase()}</span><div className="min-w-0"><p className="truncate font-extrabold">{me.username}</p><p className="text-xs text-muted-foreground">{me.role === "admin" ? "Admin" : "Editor"}</p></div></div>}
+        brand={<Link to="/admin" aria-label="Open the admin overview" className="flex items-center gap-3 rounded-2xl border border-border bg-card p-3 transition hover:bg-foreground/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"><span aria-hidden className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary text-lg font-extrabold text-primary-foreground">{me.username.slice(0, 1).toUpperCase()}</span><div className="min-w-0"><p className="truncate font-extrabold">{me.username}</p><p className="text-xs text-muted-foreground">{me.role === "admin" ? "Admin" : "Editor"}</p></div></Link>}
         groups={sideGroups}
       >
         <AttentionProvider items={attention}>

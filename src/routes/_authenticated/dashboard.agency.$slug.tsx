@@ -58,13 +58,13 @@ function AgencyLayout() {
       label="Dashboard sections"
       bar={<DashHeader framed />}
       brand={
-        <div className="flex items-center gap-3 rounded-2xl border border-border bg-card p-3">
+        <Link to="/agency/$slug" params={{ slug }} aria-label={`Open ${data.agency.name} public page`} className="flex items-center gap-3 rounded-2xl border border-border bg-card p-3 transition hover:bg-foreground/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
           <span aria-hidden className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary text-lg font-extrabold text-primary-foreground">{data.agency.name.slice(0, 1).toUpperCase()}</span>
           <div className="min-w-0">
             <p className="flex items-center gap-1 font-extrabold"><span className="truncate">{data.agency.name}</span>{v === "verified" && <BadgeCheck className="size-4 shrink-0 text-primary" aria-label="Verified" />}</p>
             <p className="text-xs capitalize text-muted-foreground">{roleOf(r)}{r.permissions ? " · custom access" : ""}</p>
           </div>
-        </div>
+        </Link>
       }
       groups={[...(can(r, "listing.create") ? [{ items: [{ key: "add", to: "/dashboard/agency/$slug/listings/$id", params: { slug, id: "new" }, label: "Add listing", icon: Plus, cta: true, tour: "add-listing" }] }] : []), ...sideGroups]}
       extra={<>

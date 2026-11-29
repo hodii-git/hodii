@@ -81,8 +81,8 @@ function Tools() {
 
   return (
     <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-32 lg:pt-40 pb-24">
-      <h1 className="font-display text-4xl font-extrabold leading-[1.05] sm:text-5xl">Plan your move, in numbers.</h1>
-      <p className="mt-4 max-w-2xl text-lg text-muted-foreground">Quick estimates for a home loan, what you can borrow, and what moving in really costs. Rates change and lenders decide, so treat these as a guide.</p>
+      <h1 className="font-display text-2xl font-extrabold leading-[1.1] sm:text-4xl md:text-5xl">Plan your move, in numbers.</h1>
+      <p className="mt-3 max-w-2xl text-base text-muted-foreground md:mt-4 md:text-lg">Quick estimates for a home loan, what you can borrow, and what moving in really costs. Rates change and lenders decide, so treat these as a guide.</p>
 
       <div role="tablist" aria-label="Calculators" className="mt-8 grid w-full grid-cols-3 gap-1 rounded-2xl border border-border bg-card p-1 sm:inline-grid sm:w-auto sm:rounded-full">
         {TABS.map(({ id, label, short, icon: Icon }) => (

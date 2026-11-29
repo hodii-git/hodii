@@ -19,7 +19,7 @@ function Compare() {
   return (
     <main className="mx-auto max-w-6xl px-4 pt-28 pb-24">
       <Link to="/neighbourhoods" className="text-sm font-bold text-primary hover:underline">← All neighbourhoods</Link>
-      <h1 className="mt-2 text-3xl font-extrabold md:text-4xl">Compare neighbourhoods</h1>
+      <h1 className="mt-2 text-2xl font-extrabold md:text-4xl">Compare neighbourhoods</h1>
       {keys.length === 0 ? <p className="mt-6 text-muted-foreground">Pick two or three neighbourhoods on the list first.</p> : isPending ? <div className="mt-6 h-64 skeleton !rounded-2xl" /> : isError || !data ? <p role="alert" className="mt-6 text-destructive">Could not load the comparison. Please try again.</p> : (
         <div className="mt-6 overflow-x-auto rounded-2xl border border-border">
           <table className="w-full min-w-[34rem] text-left text-sm">

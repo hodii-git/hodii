@@ -7,12 +7,12 @@ const L = Link as unknown as ComponentType<Record<string, unknown>>;
 export type Level = "urgent" | "warn" | "info" | "good";
 export type Attention = { id: string; level: Level; title: string; text?: ReactNode; to?: string; params?: Record<string, string>; search?: Record<string, string>; cta?: string };
 
-/* Each level has one colour; the items inside are a see-through tint of that same colour, never white. */
+/* Each level has one colour; the items inside are a see-through tint of that same colour, never white. The icon tile and the button use the exact same fill. */
 const LOOK: Record<Level, { box: string; row: string; icon: ComponentType<{ className?: string }>; ic: string; btn: string; rank: number }> = {
-  urgent: { box: "border-red-500/35 bg-red-500/10 text-foreground", row: "border-red-500/25 bg-red-500/10", icon: AlertOctagon, ic: "bg-red-500 text-white", btn: "bg-red-600 text-white hover:bg-red-700", rank: 0 },
-  warn: { box: "border-amber-500/35 bg-amber-500/10 text-foreground", row: "border-amber-500/25 bg-amber-500/10", icon: AlertTriangle, ic: "bg-amber-400 text-amber-950", btn: "bg-amber-500 text-amber-950 hover:bg-amber-400", rank: 1 },
-  info: { box: "border-sky-500/35 bg-sky-500/10 text-foreground", row: "border-sky-500/25 bg-sky-500/10", icon: Info, ic: "bg-sky-500 text-white", btn: "bg-sky-600 text-white hover:bg-sky-700", rank: 2 },
-  good: { box: "border-emerald-500/35 bg-emerald-500/10 text-foreground", row: "border-emerald-500/25 bg-emerald-500/10", icon: CheckCircle2, ic: "bg-emerald-500 text-white", btn: "bg-emerald-600 text-white hover:bg-emerald-700", rank: 3 },
+  urgent: { box: "border-red-500/35 bg-red-500/10 text-foreground", row: "border-red-500/25 bg-red-500/10", icon: AlertOctagon, ic: "bg-red-600 text-white", btn: "bg-red-600 text-white hover:bg-red-700", rank: 0 },
+  warn: { box: "border-amber-500/35 bg-amber-500/10 text-foreground", row: "border-amber-500/25 bg-amber-500/10", icon: AlertTriangle, ic: "bg-amber-500 text-amber-950", btn: "bg-amber-500 text-amber-950 hover:bg-amber-400", rank: 1 },
+  info: { box: "border-sky-500/35 bg-sky-500/10 text-foreground", row: "border-sky-500/25 bg-sky-500/10", icon: Info, ic: "bg-sky-600 text-white", btn: "bg-sky-600 text-white hover:bg-sky-700", rank: 2 },
+  good: { box: "border-emerald-500/35 bg-emerald-500/10 text-foreground", row: "border-emerald-500/25 bg-emerald-500/10", icon: CheckCircle2, ic: "bg-emerald-600 text-white", btn: "bg-emerald-600 text-white hover:bg-emerald-700", rank: 3 },
 };
 
 const Ctx = createContext<Attention[]>([]);

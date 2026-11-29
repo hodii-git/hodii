@@ -34,7 +34,7 @@ function Page() {
     <main className="mx-auto max-w-5xl px-4 pt-28 pb-24">
       <nav aria-label="Breadcrumb" className="text-sm text-muted-foreground"><Link to="/neighbourhoods" className="hover:underline">Neighbourhoods</Link> / <span>{a.name}</span></nav>
       <div className="mt-3 flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0"><h1 className="text-3xl font-extrabold md:text-4xl">{a.name}</h1><p className="mt-1 flex items-center gap-1 text-muted-foreground"><MapPin className="size-4" aria-hidden />{a.county}</p></div>
+        <div className="min-w-0"><h1 className="text-2xl font-extrabold md:text-4xl">{a.name}</h1><p className="mt-1 flex items-center gap-1 text-muted-foreground"><MapPin className="size-4" aria-hidden />{a.county}</p></div>
         <ShareButton title={`${a.name}, ${a.county}`} />
       </div>
       <section aria-label="Summary" className="mt-6 grid gap-6 rounded-3xl border border-border p-5 md:grid-cols-[14rem_1fr]">

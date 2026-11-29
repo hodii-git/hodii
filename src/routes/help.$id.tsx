@@ -14,7 +14,7 @@ function Article() {
   return (
     <main id="main" className="mx-auto w-full max-w-3xl px-4 pb-20 pt-32 lg:pt-44">
       <Link to="/help" search={{ for: a.audience }} className="text-sm underline">← All guides</Link>
-      <h1 className="mt-3 text-3xl font-extrabold">{a.title}</h1>
+      <h1 className="mt-3 text-2xl font-extrabold md:text-3xl">{a.title}</h1>
       <p className="mt-1 text-muted-foreground">{a.summary}</p>
       <div className="mt-6"><GuideBody blocks={a.body} /></div>
       {rel.length > 0 && <aside className="mt-10"><h2 className="font-bold">Related</h2><ul className="mt-2 list-disc pl-5">{rel.map((r) => <li key={r.id}><Link to="/help/$id" params={{ id: r.id }} className="underline">{r.title}</Link></li>)}</ul></aside>}

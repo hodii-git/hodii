@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate, useRouterState } from "@tanstack/react-router";
-import { Search, X } from "lucide-react";
+import { Send, X } from "lucide-react";
 import { TypePills } from "@/components/property/type-pills";
 import { PROPERTY_TYPES } from "@/lib/mongodb/taxonomy";
 import { VoiceButton } from "@/components/property/voice-button";
@@ -35,7 +35,7 @@ export function HeaderSearch() {
         className="min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground md:placeholder:text-[0.875rem] [&::-webkit-search-cancel-button]:hidden" />
       {text && <button type="button" aria-label="Clear search" onClick={() => { setText(""); run(""); }} className="grid size-8 shrink-0 place-items-center rounded-full hover:bg-foreground/5"><X className="size-4" aria-hidden /></button>}
       <VoiceButton inline onText={(t) => { setText(t); clearTimeout(timer.current); run(t); }} />
-      <button type="submit" aria-label="Search" className="hdr-search-go grid shrink-0 place-items-center rounded-full text-white transition hover:brightness-110" style={{ background: "var(--brand-gradient)" }}><Search className="size-5" strokeWidth={2.4} aria-hidden /></button>
+      <button type="submit" aria-label="Search" className="hdr-search-go grid shrink-0 place-items-center rounded-full text-white transition hover:brightness-110" style={{ background: "var(--brand-gradient)" }}><Send className="size-5" aria-hidden /></button>
     </form>
   );
 }

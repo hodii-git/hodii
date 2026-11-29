@@ -5,7 +5,7 @@ import { useState } from "react";
 import { ShareButton } from "@/components/share-button";
 import { Stars } from "@/components/agency/stars";
 import { AgencyReviews } from "@/components/agency/reviews";
-import { SearchForm } from "@/components/property/search-form";
+import { AgencyListingSearch } from "@/components/agency/listing-search";
 import { paramsFromUrl, urlFromParams, type SearchUrl } from "@/lib/search-url";
 import { COUNTY_LIST } from "@/lib/mongodb/kenya";
 import { AGENCY_KINDS } from "@/lib/mongodb/taxonomy";
@@ -81,14 +81,14 @@ function AgencyPage() {
           </div>
         </div>
       </header>
-      <nav aria-label="Agency sections" role="tablist" className="sticky top-16 z-10 mt-4 flex gap-2 overflow-x-auto py-2 [scrollbar-width:none]">
-        {nav.map(([t, l]) => <button key={t} type="button" role="tab" aria-selected={tabNow === t} onClick={() => goTab(t)} className={`h-11 shrink-0 rounded-full px-5 text-sm font-bold shadow-[var(--lift-shadow)] ${tabNow === t ? "bg-foreground text-background" : "bg-card text-foreground hover:bg-[var(--surface)]"}`}>{l}</button>)}
+      <nav aria-label="Agency sections" role="tablist" className="agency-tabs sticky z-20 mt-4 flex gap-2 overflow-x-auto rounded-[1.75rem] bg-card p-2 shadow-[var(--lift-shadow)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" style={{ top: "calc(var(--head-h, 5rem) + 0.5rem)" }}>
+        {nav.map(([t, l]) => <button key={t} type="button" role="tab" aria-selected={tabNow === t} onClick={() => goTab(t)} className={`inline-flex h-11 shrink-0 items-center justify-center whitespace-nowrap rounded-full px-5 text-sm font-bold leading-none transition ${tabNow === t ? "seg-on" : "bg-foreground/[0.06] text-foreground hover:bg-foreground/10"}`}>{l}</button>)}
       </nav>
 
       {tabNow === "listings" && <section id="listings" className="mt-8 scroll-mt-28" aria-labelledby="l-h">
         <h2 id="l-h" className="text-2xl font-extrabold">Listings from {a.name}</h2>
         <p className="mt-1 text-sm text-muted-foreground">{a.listingCounts["sale"] ? `${a.listingCounts["sale"]} for sale` : ""}{a.listingCounts["sale"] && a.listingCounts["rent"] ? " · " : ""}{a.listingCounts["rent"] ? `${a.listingCounts["rent"]} to rent` : ""}{a.listingCounts["short_stay"] ? ` · ${a.listingCounts["short_stay"]} short stays` : ""}</p>
-        <div className="mt-4"><SearchForm value={params} onChange={change} /></div>
+        <AgencyListingSearch value={params} onChange={change} />
         <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
           <p className="text-sm font-semibold text-muted-foreground" aria-live="polite">{total.toLocaleString("en-KE")} {total === 1 ? "property" : "properties"}{filtered ? " match" : ""}</p>
           <label className="flex items-center gap-2 text-sm"><span className="text-muted-foreground">Sort by</span>

@@ -4,7 +4,7 @@ import { Pick } from "@/components/ui/pick";
 import { createPortal } from "react-dom";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { FiltersIcon } from "@/components/ui/filters-icon";
-import { ArrowUp, BadgeCheck, MapPin, Search, X } from "lucide-react";
+import { BadgeCheck, MapPin, Search, Send, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { VoiceButton } from "@/components/property/voice-button";
 import { POPUP_CARD, Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -51,7 +51,7 @@ function AgencySearch({ q, onQ, children, more, onClear, active }: { q: string; 
         <label htmlFor="agency-q" className="sr-only">Search agents and developers</label>
         <input id="agency-q" data-bare type="text" inputMode="search" maxLength={120} value={text} onChange={(e) => run(e.target.value)} placeholder="Search agents and developers by name" className="min-h-6 min-w-0 flex-1 bg-transparent pr-[5.4rem] text-base leading-6 outline-hidden placeholder:text-muted-foreground md:text-[1.05rem]" />
         <span className="ai-mic inline-flex"><VoiceButton onText={(t) => run(t, 0)} /></span>
-        <button type="submit" aria-label="Search" className="cta-ink absolute right-1.5 top-1/2 grid size-9 -translate-y-1/2 place-items-center rounded-full"><ArrowUp className="size-4" /></button>
+        <button type="submit" aria-label="Search" className="send-icon absolute right-1.5 top-1/2 grid size-9 -translate-y-1/2 place-items-center rounded-full"><Send className="size-5" aria-hidden /></button>
       </div>
       <div className="flex min-w-0 flex-row flex-nowrap items-center gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         <div className="input-glass flex w-auto shrink-0 items-center rounded-xl px-3">

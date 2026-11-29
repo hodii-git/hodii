@@ -136,15 +136,15 @@ export function SiteHeader() {
   /** Second phone row: the filters icon, the search bar, and the round AI button. */
   const phoneRow = (
     <div className="flex items-center gap-2.5">
-      <button type="button" aria-label="Filters" aria-haspopup="dialog" onClick={() => popup("filters")} className="ph-filter relative grid size-11 shrink-0 place-items-center rounded-full text-white active:scale-95">
+      <button type="button" aria-label="Filters" aria-haspopup="dialog" onClick={() => popup("filters")} className="ph-filter relative grid size-12 shrink-0 place-items-center rounded-full text-white active:scale-95">
         <svg viewBox="0 0 28 28" className="size-[26px]" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" aria-hidden><path d="M3 8h11M22 8h3M3 20h3M14 20h11" /><circle cx="18" cy="8" r="3.4" /><circle cx="10" cy="20" r="3.4" /></svg>
         <svg viewBox="0 0 28 28" className="size-[26px] ph-filter-grad" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" aria-hidden><path d="M3 8h11M22 8h3M3 20h3M14 20h11" /><circle cx="18" cy="8" r="3.4" /><circle cx="10" cy="20" r="3.4" /></svg>
         <FilterBadge n={filterN} />
       </button>
-      <button type="button" onClick={openSearch} aria-expanded={sheet} aria-label="Search properties" className="flex h-11 min-w-0 flex-1 items-center gap-2.5 rounded-full bg-foreground/[0.06] px-4 text-left text-[0.95rem] font-medium text-muted-foreground">
+      <button type="button" onClick={openSearch} aria-expanded={sheet} aria-label="Search properties" className="flex h-12 min-w-0 flex-1 items-center gap-2.5 rounded-full bg-foreground/[0.06] px-4 text-left text-[0.95rem] font-medium text-muted-foreground">
         <Search className="size-[1.1rem] shrink-0 text-foreground" aria-hidden /><span className="truncate">Search homes, places…</span>
       </button>
-      <button type="button" aria-label="Ask AI" aria-haspopup="dialog" onClick={() => popup("ai")} className="ph-ai grid size-11 shrink-0 place-items-center rounded-full text-white active:scale-95" style={{ background: "var(--brand-gradient)" }}>
+      <button type="button" aria-label="Ask AI" aria-haspopup="dialog" onClick={() => popup("ai")} className="ph-ai grid size-12 shrink-0 place-items-center rounded-full text-white active:scale-95" style={{ background: "var(--brand-gradient)" }}>
         <Sparkles className="size-5" aria-hidden />
       </button>
     </div>

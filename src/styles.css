@@ -1785,7 +1785,7 @@ html:root .popup-scrim { z-index: 80; }
 @media (max-width: 767px) { html:root .m-sheet[data-open][data-ai] { height: min(72dvh, calc(100dvh - var(--kb, 0px) - 6rem)); } }
 
 /* ---- Header: roomier on every screen; the search bar and the chips follow the scroll ---- */
-.solid-head { --bar0: 4.25rem; --bar1: 3rem; --dock-pt: .5rem; --dock-pb: 1.75rem; --hdr-row: 5rem; --chips-h: 5.5rem; }
+.solid-head { --bar0: 4.75rem; --bar1: 3.25rem; --dock-pt: .5rem; --dock-pb: 1.75rem; --hdr-row: 5rem; --chips-h: 5.5rem; }
 .hdr-nav { opacity: calc(1 - var(--sp, 0) * 2); }
 .solid-head[data-collapsed] .hdr-nav { pointer-events: none; }
 /* Phones and tablets: the chips fold away as you scroll down and unfold as you scroll up. */
@@ -1886,7 +1886,7 @@ html:has(.site-menu-panel[data-open="true"]) body, html:has([role="dialog"][data
   .ph-r1-in { height: var(--r1); }
   .solid-head[data-collapsed] .ph-r1 { pointer-events: none; }
   .ph-menu { position: absolute; right: .5rem; top: .875rem; width: 2.5rem; height: 2.5rem; z-index: 3; }
-  .ph-ai { width: calc(2.75rem * (1 - var(--sp, 0))); height: calc(2.75rem * (1 - var(--sp, 0))); margin-left: calc(-.625rem * var(--sp, 0)); opacity: calc(1 - var(--sp, 0) * 1.6); overflow: visible; pointer-events: auto; }
+  .ph-ai { width: calc(3rem * (1 - var(--sp, 0))); height: calc(3rem * (1 - var(--sp, 0))); margin-left: calc(-.625rem * var(--sp, 0)); opacity: calc(1 - var(--sp, 0) * 1.6); overflow: visible; pointer-events: auto; }
   .ph-ai > svg { transform: scale(calc(1 - var(--sp, 0))); }
   .solid-head[data-collapsed] .ph-ai { pointer-events: none; }
   /* On scroll the icon lines (not the button) take the gradient: a second gradient-stroked copy fades in over the white one. */
@@ -2090,3 +2090,8 @@ html:root .wb .cta-band::before { background: rgb(8 8 10 / .78); }
 .wb-site [data-floating] > header { position: relative; z-index: 0; }
 .wb-site [data-floating] .site-menu-panel { position: relative; z-index: 20; }
 html[data-listing-dark="1"] .wb.wb-site .menu-scrim { z-index: 10; }
+
+/* Homepage header, every screen size: full width from the very top edge, no rounded card and no band behind it. Its colour fades from the header tone into the app's own background as it reaches the page. */
+html:root:has(.props-page) .wb.wb-site :is(.solid-head, .solid-head.glass-nav, .solid-head.glass-nav.is-scrolled) { left: 0 !important; right: 0 !important; top: 0 !important; border-radius: 0 !important; }
+html:root:has(.props-page) .wb.wb-site .solid-head::before { display: none; }
+html:root:has(.props-page) .wb.wb-site .solid-head::after { border-radius: 0; bottom: 0; box-shadow: none; background: linear-gradient(to bottom, var(--card) 0, var(--card) calc(100% - 2.25rem), var(--background) 100%); }

@@ -130,7 +130,7 @@ export function MobileListingHeroBody({
   useEffect(() => {
     if (!shown?.phone || !wantPhoneScroll.current) return;
     wantPhoneScroll.current = false;
-    const t = setTimeout(() => scrollToId("agent-phone", { block: "center" }), 80);
+    const t = setTimeout(() => scrollToId("agent-phone", { block: "center", exact: true }), 80);
     return () => clearTimeout(t);
   }, [shown?.phone]);
 

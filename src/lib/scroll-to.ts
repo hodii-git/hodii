@@ -4,11 +4,11 @@
  * measuring the real header height means nothing slides underneath it on phones.
  * Returns false when no element has that id (or it is not on screen), so callers can fall back.
  */
-export function scrollToId(id: string, opts: { focusInput?: boolean; block?: "start" | "center" } = {}): boolean {
+export function scrollToId(id: string, opts: { focusInput?: boolean; block?: "start" | "center"; exact?: boolean } = {}): boolean {
   if (typeof document === "undefined") return false;
   const el = document.getElementById(id);
   if (!el) return false;
-  const card = el.closest<HTMLElement>("section, aside, form") ?? el;
+  const card = opts.exact ? el : (el.closest<HTMLElement>("section, aside, form") ?? el);
   const rect = card.getBoundingClientRect();
   if (rect.width === 0 && rect.height === 0) return false; // hidden at this screen size
   const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;

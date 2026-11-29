@@ -2132,3 +2132,14 @@ html:root:root:root .field-outlined:focus, html:root:root:root .field-outlined:f
   .edge-fade-phone { --fade-l: 1rem; --fade-r: 1.75rem; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; -webkit-mask-image: linear-gradient(to right, transparent 0, #000 var(--fade-l), #000 calc(100% - var(--fade-r)), transparent 100%); mask-image: linear-gradient(to right, transparent 0, #000 var(--fade-l), #000 calc(100% - var(--fade-r)), transparent 100%); }
   .edge-fade-phone::-webkit-scrollbar { display: none; }
 }
+
+
+/* Calculator boxes: a clearly visible field (so people can see where to type) with small + and - buttons. */
+html:root .calc-field { display: flex; align-items: center; border-radius: 1rem; background: #222226; border: 1px solid rgb(255 255 255 / .16); transition: border-color .15s ease, box-shadow .15s ease; }
+html:root .calc-field:focus-within { border-color: rgb(255 255 255 / .55); box-shadow: 0 0 0 3px rgb(253 38 122 / .25); }
+html:root .calc-field input { background: transparent !important; border: 0 !important; box-shadow: none !important; outline: none; }
+html:root .calc-step { display: grid; place-items: center; flex-shrink: 0; width: 2rem; height: 2rem; margin-right: .375rem; border-radius: 9999px; background: rgb(255 255 255 / .08); color: #e4e4e7; transition: background .15s ease, transform .1s ease; }
+html:root .calc-step:last-child { margin-right: .5rem; }
+html:root .calc-step:hover { background: rgb(255 255 255 / .16); }
+html:root .calc-step:active { transform: scale(.92); }
+html:root .calc-step svg { width: 1rem; height: 1rem; }

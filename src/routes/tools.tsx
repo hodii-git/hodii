@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { BRAND } from "@/lib/brand";
 import { absUrl } from "@/lib/site";
-import { Calculator, Home, KeyRound, Wallet } from "lucide-react";
+import { Calculator, Home, KeyRound, Minus, Plus, RotateCcw, Wallet } from "lucide-react";
 import { affordableLoan, affordableRent, mortgage, rentUpfront } from "@/lib/calculators";
 
 const kes = (n: number) => `KES ${Math.round(n).toLocaleString("en-KE")}`;
@@ -26,14 +26,23 @@ const TABS: { id: Tab; label: string; short: string; icon: typeof Home }[] = [
 ];
 
 function Field({ id, label, value, onChange, suffix, step = 1, max }: { id: string; label: string; value: number; onChange: (n: number) => void; suffix?: string; step?: number; max?: number }) {
+  // While the box has focus it shows exactly what was typed (so "1." and an empty box work); otherwise a tidy, grouped number.
+  const [draft, setDraft] = useState<string | null>(null);
+  const clamp = (n: number) => Math.min(max ?? Infinity, Math.max(0, n));
+  const shown = draft ?? (Number.isFinite(value) ? value.toLocaleString("en-KE", { maximumFractionDigits: 2 }) : "0");
+  const nudge = (dir: 1 | -1) => { setDraft(null); onChange(clamp(Math.round(((value || 0) + dir * step) * 100) / 100)); };
   return (
-    <div>
+    <div className="min-w-0">
       <label htmlFor={id} className="mb-1.5 block text-sm font-bold">{label}</label>
-      <div className="relative rounded-2xl border border-border bg-card/70 shadow-sm focus-within:border-border focus-within:bg-card">
-        <input id={id} inputMode="decimal" type="number" min={0} max={max} step={step} value={Number.isFinite(value) ? value : 0}
-          onChange={(e) => onChange(Math.max(0, Number(e.target.value) || 0))}
-          className="h-12 w-full rounded-2xl bg-transparent px-4 pr-16 text-base font-semibold outline-none" />
-        {suffix && <span className="pointer-events-none absolute inset-y-0 right-4 grid place-items-center text-xs font-bold text-muted-foreground">{suffix}</span>}
+      <div className="calc-field">
+        <input id={id} inputMode="decimal" autoComplete="off" value={shown}
+          onFocus={(e) => { const el = e.currentTarget; setDraft(String(value)); requestAnimationFrame(() => el.select()); }}
+          onBlur={() => setDraft(null)}
+          onChange={(e) => { const t = e.target.value.replace(/[^0-9.]/g, "").replace(/(\..*)\./g, "$1"); setDraft(t); const n = parseFloat(t); onChange(Number.isFinite(n) ? clamp(n) : 0); }}
+          className="h-12 w-0 min-w-0 flex-1 px-4 text-base font-semibold" />
+        {suffix && <span className="shrink-0 pr-2 text-xs font-bold text-muted-foreground">{suffix}</span>}
+        <button type="button" className="calc-step" aria-label={`Decrease ${label}`} onClick={() => nudge(-1)}><Minus aria-hidden /></button>
+        <button type="button" className="calc-step" aria-label={`Increase ${label}`} onClick={() => nudge(1)}><Plus aria-hidden /></button>
       </div>
     </div>
   );
@@ -78,6 +87,8 @@ function Tools() {
   const upfront = rentUpfront(rent, depositMonths, advance, fee);
   const comfy = affordableRent(income, debts);
   const maxPrice = depositPct < 100 ? borrow / (1 - depositPct / 100) : 0;
+  const head = tab === "loan" ? { label: "Monthly repayment", value: kes(m.monthly) } : tab === "borrow" ? { label: "You could borrow about", value: kes(borrow) } : { label: "Comfortable rent (30% of income)", value: kes(comfy) };
+  const reset = () => { setPrice(search.price ?? 10_000_000); setDepositPct(20); setRate(13); setYears(20); setIncome(200_000); setDebts(0); setRent(search.rent ?? 40_000); setDepositMonths(2); setAdvance(1); setFee(0); };
 
   return (
     <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-32 lg:pt-40 pb-24">
@@ -94,15 +105,23 @@ function Tools() {
       </div>
 
       <section className="mt-6 rounded-[2rem] border border-border bg-card p-6 shadow-sm md:p-8" aria-live="polite">
+        <div className="mb-5 flex items-center justify-between gap-3">
+          <p className="text-sm text-muted-foreground">Change any number, or use the + and − buttons. Your results update as you type.</p>
+          <button type="button" onClick={reset} className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-white/[0.07] px-3 py-1.5 text-sm font-bold text-foreground hover:bg-white/[0.12]"><RotateCcw className="size-4" aria-hidden />Reset</button>
+        </div>
+        {/* Phones: the main answer stays in view while you edit the boxes below it. */}
+        <div className="sticky top-[calc(var(--head-h,5.75rem)+0.5rem)] z-20 mb-5 lg:hidden">
+          <div className="flex items-center justify-between gap-3 rounded-2xl bg-primary px-4 py-3 text-primary-foreground shadow-lg"><span className="min-w-0 text-xs font-semibold leading-tight opacity-80">{head.label}</span><span className="shrink-0 whitespace-nowrap font-display text-lg font-extrabold">{head.value}</span></div>
+        </div>
         {tab === "loan" && (<>
-          <div className="grid gap-8 lg:grid-cols-2"><div className="grid content-start gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-2"><div className="grid min-w-0 grid-cols-1 content-start gap-4 sm:grid-cols-2">
             <Field id="price" label="Property price" value={price} onChange={setPrice} suffix="KES" step={100000} />
             <Field id="dep" label="Deposit" value={depositPct} onChange={(n) => setDepositPct(Math.min(100, n))} suffix="%" />
             <Field id="rate" label="Interest a year" value={rate} onChange={setRate} suffix="%" step={0.25} />
             <Field id="yrs" label="Loan term" value={years} onChange={(n) => setYears(Math.min(40, n))} suffix="years" />
           </div>
-          <div className="grid content-start gap-3 sm:grid-cols-2">
-            <div className="sm:col-span-2"><Result big label="Monthly repayment" value={kes(m.monthly)} /></div>
+          <div className="grid min-w-0 grid-cols-1 content-start gap-3 sm:grid-cols-2">
+            <div className="max-lg:hidden sm:col-span-2"><Result big label="Monthly repayment" value={kes(m.monthly)} /></div>
             <Result label="Deposit to save" value={kes(m.deposit)} />
             <Result label="Loan amount" value={kes(m.loan)} />
             <div className="sm:col-span-2"><Result label="Total interest" value={kes(m.totalInterest)} /></div>
@@ -111,32 +130,32 @@ function Tools() {
         </>)}
         {tab === "borrow" && (<>
           <p className="mb-4 text-sm text-muted-foreground">Lenders usually let repayments take up to about a third of your income. This uses the rate, term and deposit from the repayment tab.</p>
-          <div className="grid gap-8 lg:grid-cols-2"><div className="grid content-start gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-2"><div className="grid min-w-0 grid-cols-1 content-start gap-4 sm:grid-cols-2">
             <Field id="inc" label="Monthly income (before tax)" value={income} onChange={setIncome} suffix="KES" step={5000} />
             <Field id="debt" label="Loan repayments you already make" value={debts} onChange={setDebts} suffix="KES" step={1000} />
             <Field id="rate2" label="Interest a year" value={rate} onChange={setRate} suffix="%" step={0.25} />
             <Field id="dep2" label="Deposit" value={depositPct} onChange={(n) => setDepositPct(Math.min(100, n))} suffix="%" />
           </div>
-          <div className="grid content-start gap-3">
-            <Result big label="You could borrow about" value={kes(borrow)} />
+          <div className="grid min-w-0 grid-cols-1 content-start gap-3">
+            <div className="max-lg:hidden"><Result big label="You could borrow about" value={kes(borrow)} /></div>
             <Result label="Property price with your deposit" value={kes(maxPrice)} />
           </div></div>
-          {borrow > 0 && <Link to="/" search={{ max: String(Math.round(maxPrice)), for: "sale" }} className="cta cta-ink mt-6 inline-flex">See homes up to this price →</Link>}
+          {borrow > 0 && <Link to="/" search={{ max: String(Math.round(maxPrice)), for: "sale" }} className="mt-6 inline-flex items-center gap-2 text-base font-bold text-primary">See homes up to this price →</Link>}
         </>)}
         {tab === "rent" && (<>
-          <div className="grid gap-8 lg:grid-cols-2"><div className="grid content-start gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-2"><div className="grid min-w-0 grid-cols-1 content-start gap-4 sm:grid-cols-2">
             <Field id="rinc" label="Monthly income" value={income} onChange={setIncome} suffix="KES" step={5000} />
             <Field id="rent" label="Rent you are considering" value={rent} onChange={setRent} suffix="KES" step={1000} />
             <Field id="dm" label="Deposit (months of rent)" value={depositMonths} onChange={setDepositMonths} step={0.5} />
             <Field id="adv" label="Rent in advance (months)" value={advance} onChange={setAdvance} />
             <Field id="fee" label="Agent fee (% of one month)" value={fee} onChange={setFee} suffix="%" />
           </div>
-          <div className="grid content-start gap-3">
-            <Result big label="Comfortable rent (30% of income)" value={kes(comfy)} />
+          <div className="grid min-w-0 grid-cols-1 content-start gap-3">
+            <div className="max-lg:hidden"><Result big label="Comfortable rent (30% of income)" value={kes(comfy)} /></div>
             <Result label="Cash needed to move in" value={kes(upfront)} />
             <Result label="Rent as a share of income" value={income > 0 ? `${Math.round((rent / income) * 100)}%` : "—"} />
           </div></div>
-          <Link to="/" search={{ for: "rent", max: String(comfy) }} className="cta cta-ink mt-6 inline-flex">See rentals within this budget →</Link>
+          <Link to="/" search={{ for: "rent", max: String(comfy) }} className="mt-6 inline-flex items-center gap-2 text-base font-bold text-primary">See rentals within this budget →</Link>
         </>)}
       </section>
     </main>

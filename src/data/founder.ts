@@ -6,18 +6,18 @@
 export const founder = {
   name: "The founder of Hodii",
   role: "Founder, Hodii Limited",
-  quote: "Finding a home in Kenya should feel like knocking on a door and being welcomed, not like walking into a maze.",
+  quote: "You should be able to see what a place costs, where it is and who is behind the listing before you ever pick up the phone.",
   story: [
-    "Hodii started with a very ordinary frustration. Looking for a place in Nairobi meant ten WhatsApp groups, adverts that were weeks out of date, and viewings that ended with “that one is already taken”. Photos rarely matched the house, and a deposit asked before a viewing was always a risk.",
-    "We kept asking the same question: why is it so hard to find out what a place really costs, where it really is, and who is really behind it? Good agents wanted the same thing from the other side: a way to be found, and to be trusted, without paying for a billboard.",
-    "So we began building one place where every listing has a named agency or owner, a clear price in shillings, an exact location and real photographs. Where reporting something suspicious takes a minute, and where saying “hodi” at a door is the beginning of a straight conversation.",
+    "Searching for a home in Kenya usually means a lot of phone calls. Adverts are out of date, photos do not match the house, and a deposit is often asked for before anyone has seen the property. That is a poor way to make one of the biggest decisions in your life.",
+    "Agents run into the other side of the same problem. Many of them are honest and hardworking, but they have to compete with anonymous adverts and have few ways to show that they can be trusted.",
+    "Hodii is our answer to both. Every listing sits under a named agency or owner, with the price in shillings, an exact location and real photographs. If something looks wrong, anyone can report it in a few seconds.",
   ],
   steps: ["Who we are", "What we believe", "How we work", "Where we're going"],
-  titles: [["Hodi!", "Come on in."], ["Trust comes", "before everything."], ["Clear listings,", "real people."], ["Every county,", "every kind of home."]] as [string, string][],
+  titles: [["Hodi!", "Come on in."], ["Every listing has", "a name behind it."], ["Plain prices,", "real photos."], ["All 47 counties,", "one marketplace."]] as [string, string][],
   lines: [
-    "In Swahili, “hodi” is what you call at a door before you step in. Hodii is Kenya's property marketplace, built so that finding a place feels exactly like that.",
-    "Every listing belongs to a named agency or owner, and we remove those that mislead. Trust is the product.",
-    "Real photos, plain prices, exact locations. Agents manage their listings and teams from one dashboard.",
-    "From a bedsitter in Eastlands to land in Kajiado, we want every kind of property in one honest place.",
+    "“Hodi” is what you call out in Swahili when you arrive at someone's home and want to ask if you may come in. The host answers “karibu”, which means welcome. Hodii is a property marketplace for Kenya, and we want finding a place to start the same way: with a polite knock and a straight answer.",
+    "Each listing belongs to a named agency or owner who stands behind it. If a listing turns out to be misleading, we take it down.",
+    "Listings carry real photos, prices in shillings and an exact location. Agents manage their listings, enquiries and teams from one dashboard.",
+    "From a bedsitter in Eastlands to land in Kajiado, the aim is to have every kind of property in one place, with the same standard for all of it.",
   ],
 };

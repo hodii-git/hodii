@@ -10,7 +10,7 @@ const E = BRAND.emails;
 export const companyPages: Record<string, InfoPage> = {
   "about-us": {
     title: "About Hodii",
-    text: `In Swahili, “hodi!” is what you call at a door before you step in. ${BRAND.name} is Kenya's property marketplace: a place to find a home, a plot or a commercial space, and to deal with people who are who they say they are.`,
+    text: `${BRAND.name} is a property marketplace for Kenya. You can look for a home, a plot or commercial space, and deal directly with the agency or owner who listed it.`,
     facts: [
       { label: "Based in", value: "Nairobi, Kenya" },
       { label: "Listings", value: "Sale · Rent · Land · Commercial" },
@@ -20,18 +20,18 @@ export const companyPages: Record<string, InfoPage> = {
       {
         heading: "Why we exist",
         body: [
-          "Finding a place in Kenya still means too many phone calls, out-of-date adverts and photos that do not match the house. Good listings are scattered across social media, notice boards and agents' contact lists, and scams take advantage of the gaps.",
-          "Hodii brings listings into one place and holds them to a standard: real photos, clear prices, an exact location and an agency that stands behind each one.",
+          "Finding a place in Kenya often takes many phone calls, and the adverts you find are out of date or show photos that do not match the property. Good listings are spread across social media, notice boards and agents' contact lists, and scammers use those gaps.",
+          "Hodii puts listings in one place and holds them to a standard: real photos, clear prices, an exact location, and an agency or owner who stands behind each one.",
         ],
       },
       {
         heading: "What we stand for",
         bullets: [
-          "Trust — every listing belongs to a named agency or owner, and we remove those that mislead.",
-          "Clarity — price, size, location and features are stated plainly, in Kenya shillings.",
-          "Fairness — buyers, tenants, landlords and agents all get a straight deal.",
-          "Safety — we publish fraud guidance and make it easy to report a listing.",
-          "Respect for your data — we ask for what we need and say what we do with it.",
+          "Accountability — every listing belongs to a named agency or owner, and we remove listings that mislead.",
+          "Clear information — price, size, location and features are stated plainly, in Kenya shillings.",
+          "Fair dealing — buyers, tenants, landlords and agents all get a straight deal.",
+          "Safety — we publish guidance on fraud and make it easy to report a listing.",
+          "Privacy — we ask only for what we need and say what we do with it.",
         ],
       },
       {

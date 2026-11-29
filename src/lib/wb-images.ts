@@ -9,7 +9,7 @@ export const paintings = {
   pines: { src: "", ph: "var(--ph-pines)", alt: "Painting of layered forested hills sinking into pink and violet mist at sunset." },
   clouds: { src: "", ph: "var(--ph-clouds)", alt: "Painting of soft white clouds on both sides of a calm lavender-blue sky." },
   // Not shipped yet: their gradient shows until the file is added to /public/images.
-  founder: { src: "/images/founder-portrait.jpg", ph: "var(--ph-founder)", alt: "Portrait of the Hodii founder." },
+  founder: { src: "/images/founder-portrait.jpg", ph: "radial-gradient(60% 55% at 50% 45%, rgb(253 38 122 / .16), transparent 72%), linear-gradient(135deg, rgb(253 38 122 / .20), rgb(255 96 54 / .12) 60%, rgb(255 96 54 / .06))", alt: "Portrait of the Hodii founder." },
   team: { src: "/images/team-nairobi.jpg", ph: "var(--ph-studio)", alt: "The Hodii team at work in Nairobi." },
 } satisfies Record<string, WbImage>;
 

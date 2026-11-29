@@ -167,7 +167,7 @@ function PropertyPage() {
                 {allMedia.map((im, k) => (
                   <li key={im.url} className="shrink-0">
                     <button type="button" onClick={() => { setPhotoIdx(k); window.scrollTo({ top: 0, behavior: "smooth" }); }} aria-label={k >= p.images.length ? `Show floor plan ${k - p.images.length + 1}` : `Show photo ${k + 1}`} aria-current={k === photoIdx} className={`block overflow-hidden rounded-xl border-2 transition ${k === photoIdx ? "border-zinc-500" : "border-transparent opacity-70"}`}>
-                      <img src={im.thumbUrl ?? im.url} alt="" width={88} height={64} loading="lazy" className={`h-16 w-[5.5rem] ${k >= p.images.length ? "bg-zinc-300 object-contain" : "object-cover"}`} />
+                      <img src={im.thumbUrl ?? im.url} alt="" width={88} height={64} loading="lazy" className={`h-16 w-[5.5rem] ${k >= p.images.length ? "bg-zinc-400 object-contain" : "object-cover"}`} />
                     </button>
                   </li>
                 ))}

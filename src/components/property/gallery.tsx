@@ -106,7 +106,7 @@ export function Gallery({
           <button key={im.url} type="button" onClick={() => open(k)} aria-label={k >= photos.length ? "View floor plan full screen" : `View photo ${k + 1} full screen`}
             className={`group relative overflow-hidden bg-muted ${k === 0 ? (tiles.length >= 3 ? "col-span-2 row-span-2" : "") : ""}`}>
             <img src={k === 0 ? im.url : im.thumbUrl ?? im.url} alt={im.alt || (k >= photos.length ? `${title}, floor plan` : `${title}, photo ${k + 1}`)} width={im.width || 1200} height={im.height || 800} loading={k === 0 ? "eager" : "lazy"}
-              className={`h-full w-full transition duration-500 group-hover:scale-[1.03] ${k >= photos.length ? "bg-zinc-300 object-contain" : "object-cover"}`} />
+              className={`h-full w-full transition duration-500 group-hover:scale-[1.03] ${k >= photos.length ? "bg-zinc-400 object-contain" : "object-cover"}`} />
             {k >= photos.length && <span className="absolute left-3 top-3 rounded-full bg-background/95 px-3 py-1 text-xs font-bold shadow">Floor plan</span>}
           </button>
         ))}
@@ -120,8 +120,8 @@ export function Gallery({
             <span className="pointer-events-none absolute right-3 top-3 z-10 ld-font rounded-full bg-black/75 px-4 py-1 text-[12px] font-medium tabular-nums text-[#f3ead7] backdrop-blur-md">{i + 1} / {n}</span>
             <div ref={hero} onScroll={onHeroScroll} className="flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               {images.map((im, k) => (
-                <button key={im.url} type="button" onClick={() => setFull(true)} className={`block w-full shrink-0 snap-center snap-always cursor-zoom-in ${isPlan(k) ? "bg-zinc-300" : "bg-[#141416]"}`} aria-label={`View photo ${k + 1} full screen`}>
-                  <img src={im.url} alt={im.alt || (isPlan(k) ? `${title}, floor plan` : `${title}, photo ${k + 1}`)} width={im.width || 1200} height={im.height || 800} draggable={false} loading={Math.abs(k - i) <= 1 ? "eager" : "lazy"} className={`h-[52svh] min-h-[360px] max-h-[500px] w-full select-none ${isPlan(k) ? "bg-zinc-300 object-contain" : "object-cover"}`} fetchPriority={k === 0 ? "high" : "auto"} />
+                <button key={im.url} type="button" onClick={() => setFull(true)} className={`block w-full shrink-0 snap-center snap-always cursor-zoom-in ${isPlan(k) ? "bg-zinc-400" : "bg-[#141416]"}`} aria-label={`View photo ${k + 1} full screen`}>
+                  <img src={im.url} alt={im.alt || (isPlan(k) ? `${title}, floor plan` : `${title}, photo ${k + 1}`)} width={im.width || 1200} height={im.height || 800} draggable={false} loading={Math.abs(k - i) <= 1 ? "eager" : "lazy"} className={`h-[52svh] min-h-[360px] max-h-[500px] w-full select-none ${isPlan(k) ? "bg-zinc-400 object-contain" : "object-cover"}`} fetchPriority={k === 0 ? "high" : "auto"} />
                 </button>
               ))}
             </div>
@@ -146,7 +146,7 @@ export function Gallery({
           <div {...swipe} className="relative overflow-hidden rounded-3xl bg-muted">
             {actions && <div className="absolute right-2.5 top-2.5 z-10 flex items-center gap-1.5">{actions}</div>}
             <button type="button" onClick={() => setFull(true)} className="block w-full cursor-zoom-in" aria-label="View photo full screen">
-              <img src={cur.url} alt={cur.alt || (isPlan(i) ? `${title}, floor plan` : `${title}, photo ${i + 1}`)} width={cur.width || 1200} height={cur.height || 800} className={`aspect-[4/3] w-full ${isPlan(i) ? "bg-zinc-300 object-contain" : "object-cover"}`} fetchPriority={i === 0 ? "high" : "auto"} />
+              <img src={cur.url} alt={cur.alt || (isPlan(i) ? `${title}, floor plan` : `${title}, photo ${i + 1}`)} width={cur.width || 1200} height={cur.height || 800} className={`aspect-[4/3] w-full ${isPlan(i) ? "bg-zinc-400 object-contain" : "object-cover"}`} fetchPriority={i === 0 ? "high" : "auto"} />
             </button>
             {n > 1 && (<>
               <button type="button" onClick={() => go(-1)} aria-label="Previous photo" className="absolute left-3 top-1/2 hidden -translate-y-1/2 rounded-full glass-chevron p-2 sm:block"><ChevronLeft className="h-5 w-5" /></button>
@@ -161,7 +161,7 @@ export function Gallery({
               {images.map((im, k) => (
                 <li key={im.url} className="shrink-0">
                   <button type="button" onClick={() => setI(k)} aria-label={isPlan(k) ? `Show floor plan ${k - photos.length + 1}` : `Show photo ${k + 1}`} aria-current={k === i} className={`block overflow-hidden rounded-xl border-2 ${k === i ? "border-foreground/60" : "border-transparent opacity-80"}`}>
-                    <img src={im.thumbUrl ?? im.url} alt="" width={96} height={72} loading="lazy" className={`h-[4.5rem] w-24 ${isPlan(k) ? "bg-zinc-300 object-contain" : "object-cover"}`} />
+                    <img src={im.thumbUrl ?? im.url} alt="" width={96} height={72} loading="lazy" className={`h-[4.5rem] w-24 ${isPlan(k) ? "bg-zinc-400 object-contain" : "object-cover"}`} />
                   </button>
                 </li>
               ))}

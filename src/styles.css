@@ -2182,3 +2182,7 @@ html:root:root .input-glass[data-multi] textarea { padding-right: 0 !important; 
 }
 html:root:root .input-glass[data-multi] .ai-star { margin-left: 0 !important; }
 html:root:root .input-glass[data-multi] { gap: .6rem; }
+
+/* Header menu: regular weight text, nothing bold. */
+html:root .wb.wb-site .site-menu-panel,
+html:root .wb.wb-site .site-menu-panel * { font-weight: 400 !important; }

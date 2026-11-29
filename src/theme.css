@@ -183,3 +183,14 @@
 
 /* "Price drop" pill: the same green gradient as the WhatsApp icon. */
 .pill-drop { background: var(--whatsapp-gradient); color: #052e16; }
+
+/* Main header tabs on md and up: a gradient icon above the label and a bar under the current one, like Airbnb's category tabs. */
+.nav-tab-ico { display: none; }
+@media (min-width: 768px) {
+  .nav-tab { display: inline-flex; flex-direction: column; align-items: center; gap: 0.2rem; padding: 0.45rem 0.9rem 0.5rem; position: relative; opacity: .72; transition: opacity .15s, transform .15s; }
+  .nav-tab:hover, .nav-tab.is-current { opacity: 1; }
+  .nav-tab:hover .nav-tab-ico { transform: translateY(-1px) scale(1.06); }
+  .nav-tab-ico { display: block; width: 1.9rem; height: 1.9rem; stroke: url(#nav-grad); transition: transform .15s; }
+  .nav-tab::after { content: ""; position: absolute; left: 22%; right: 22%; bottom: 0; height: 2px; border-radius: 2px; background: var(--brand-gradient); transform: scaleX(0); transition: transform .18s; }
+  .nav-tab.is-current::after { transform: scaleX(1); }
+}

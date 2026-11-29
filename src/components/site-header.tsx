@@ -22,6 +22,8 @@ type NavItem =
 /** The pill look shared with the listing page's top bar. */
 const PILL = "ld-pill shrink-0 whitespace-nowrap";
 
+/** The icon above each main tab (md and up), drawn with the brand gradient: the strip works like the category tabs on Airbnb. */
+const NAV_ICON: Record<string, typeof Tag> = { "For sale": Tag, "To rent": KeyRound, "Short stays": BedDouble, Developments: Building2, Neighbourhoods: MapPinned };
 const NAV: NavItem[] = [
   { label: "For sale", to: "/", search: { for: "sale" }, on: (p, s) => p.startsWith("/") && s.includes("for=sale") },
   { label: "To rent", to: "/", search: { for: "rent" }, on: (p, s) => p.startsWith("/") && s.includes("for=rent") },
@@ -227,13 +229,16 @@ export function SiteHeader() {
             <HodiiLogo outline size="h-9 w-9 lg:h-10 lg:w-10" />
             <span className="brand-word max-sm:hidden truncate font-display text-[1.2rem] font-semibold leading-none">{BRAND.name}</span>
           </Link>
+          <svg width="0" height="0" className="absolute" aria-hidden focusable="false"><defs><linearGradient id="nav-grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#fd267a" /><stop offset="1" stopColor="#ff6036" /></linearGradient></defs></svg>
           <nav aria-label="Main" className={`hdr-nav hidden lg:flex items-center justify-center gap-7 text-[0.875rem] font-medium text-foreground/80`}>
             {ctxFor && !isPropertyPage && !explore ? ctxFor.links.map((l) => ctxLink(l, "nav-link")) : NAV.map((n) => {
               const cur = n.on(path, searchStr);
-              const cls = `nav-link${cur ? " is-current" : ""}`;
+              const cls = `nav-link nav-tab${cur ? " is-current" : ""}`;
+              const Ico = NAV_ICON[n.label] ?? Tag;
+              const inner = <><Ico className="nav-tab-ico" strokeWidth={1.6} aria-hidden /><span>{n.label}</span></>;
               return n.to !== "/"
-                ? <Link key={n.label} to={n.to} aria-current={cur ? "page" : undefined} className={cls}>{n.label}</Link>
-                : <Link key={n.label} to="/" search={n.search} aria-current={cur ? "page" : undefined} className={cls}>{n.label}</Link>;
+                ? <Link key={n.label} to={n.to} aria-current={cur ? "page" : undefined} className={cls}>{inner}</Link>
+                : <Link key={n.label} to="/" search={n.search} aria-current={cur ? "page" : undefined} className={cls}>{inner}</Link>;
             })}
           </nav>
           <div className="flex items-center justify-end gap-1.5">

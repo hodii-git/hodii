@@ -2124,5 +2124,5 @@ html:root .field-outlined:focus, html:root .field-outlined:focus-visible { borde
 }
 
 /* The field rule above beats .field-outlined inside role="search" forms (it forces a transparent input), so this one is stacked higher. */
-html:root:root:root .field-outlined { background-color: #1c1c1f !important; border: 1px solid rgb(255 255 255 / .28) !important; }
-html:root:root:root .field-outlined:focus, html:root:root:root .field-outlined:focus-visible { border-color: rgb(255 255 255 / .55) !important; }
+html:root:root:root .field-outlined { background-color: #1c1c1f !important; border: 1px solid transparent !important; }
+html:root:root:root .field-outlined:focus, html:root:root:root .field-outlined:focus-visible { border-color: rgb(255 255 255 / .28) !important; }

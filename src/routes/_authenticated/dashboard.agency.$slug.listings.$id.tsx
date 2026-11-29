@@ -3,6 +3,7 @@ import { moneyDefault } from "@/components/input-guards";
 import { createFileRoute, getRouteApi, Link, useNavigate } from "@tanstack/react-router";
 import { Sel } from "@/components/ui/sel";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { StepNav, BackChevron, backButtonClass } from "@/components/dashboard/step-nav";
 import { Banknote, BedDouble, CalendarDays, Camera, Check, CreditCard, FileText, Home, KeyRound, LocateFixed, MapPin, Phone, Sparkles, Train } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { toast } from "sonner";
@@ -177,7 +178,7 @@ function Editor() {
     <form onSubmit={(e) => { e.preventDefault(); if (step === STEPS.length - 1) save("publish"); else next(); }} className="space-y-6" noValidate>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3"><h1 className="text-2xl font-extrabold md:text-3xl">{listingId ? "Edit listing" : "New listing"}</h1>{listingId && <Badge value={status} />}</div>
-        <span className="flex items-center gap-3">{savedAt && <span aria-live="polite" className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">Draft saved {savedAt.toLocaleTimeString("en-KE", { hour: "2-digit", minute: "2-digit" })}</span>}<Link to="/dashboard/agency/$slug/listings" params={{ slug }} className="text-sm font-semibold text-muted-foreground hover:underline">Back to listings</Link></span>
+        <span className="flex items-center gap-3">{savedAt && <span aria-live="polite" className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">Draft saved {savedAt.toLocaleTimeString("en-KE", { hour: "2-digit", minute: "2-digit" })}</span>}<Link to="/dashboard/agency/$slug/listings" params={{ slug }} className={backButtonClass}><BackChevron />Back to listings</Link></span>
       </div>
       {loaded?.rejectionReason && <p role="note" className="rounded-2xl bg-red-500/10 p-4 text-sm text-red-700 dark:text-red-300"><strong>Not approved:</strong> {loaded.rejectionReason}. Fix this and publish again.</p>}
       {limit && (
@@ -198,9 +199,7 @@ function Editor() {
         </div>
       )}
 
-      <nav aria-label="Steps" className="flex flex-wrap gap-2">
-        {STEPS.map((t, i) => <button key={t} type="button" aria-current={step === i ? "step" : undefined} onClick={() => goTo(i)} className={`rounded-full border px-4 py-1.5 text-sm font-bold ${step === i ? "border-foreground bg-foreground text-background" : i < step ? "border-foreground/30" : "border-border text-muted-foreground"}`}>{i + 1}. {t}</button>)}
-      </nav>
+      <StepNav steps={STEPS} step={step} onSelect={goTo} />
 
       <StepPane n={0} step={step}>
       <Section id="s-basics" title="What are you listing?">

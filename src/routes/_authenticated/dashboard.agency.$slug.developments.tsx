@@ -3,6 +3,7 @@ import { LoaderBlock } from "@/components/loader";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, type ReactNode } from "react";
+import { StepNav, BackChevron, backButtonClass } from "@/components/dashboard/step-nav";
 import { Building2, FileText, Image as ImageIcon, Link2, MapPin, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { PhotoManager } from "@/components/dashboard/photo-manager";
@@ -79,11 +80,9 @@ function DevForm({ slug, start, onDone }: { slug: string; start: DevelopmentInpu
     <form className="space-y-6" noValidate onSubmit={(e) => { e.preventDefault(); setMsg(null); if (step === last) save.mutate(true); else setStep(step + 1); }}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-extrabold md:text-3xl">{f.id ? "Edit development" : "New development"}</h1>
-        <button type="button" className="text-sm font-semibold text-muted-foreground hover:underline" onClick={onDone}>Back to developments</button>
+        <button type="button" className={backButtonClass} onClick={onDone}><BackChevron />Back to developments</button>
       </div>
-      <nav aria-label="Steps" className="flex flex-wrap gap-2">
-        {stepsList.map((t, i) => <button key={t} type="button" aria-current={step === i ? "step" : undefined} onClick={() => setStep(i)} className={`rounded-full border px-4 py-1.5 text-sm font-bold ${step === i ? "border-foreground bg-foreground text-background" : i < step ? "border-foreground/30" : "border-border text-muted-foreground"}`}>{i + 1}. {t}</button>)}
-      </nav>
+      <StepNav steps={stepsList} step={step} onSelect={setStep} />
       <Pane n={0}><Sec id="d-s-basics" title="About the project" icon={<FileText />} tone="bg-foreground/10 text-primary">
       <Field id="d-name" label="Project name"><input id="d-name" className={inputCls} value={f.name} maxLength={DEVELOPMENT_LIMITS.nameMax} onChange={(e) => up("name", e.target.value)} required /></Field>
       <Field id="d-stage" label="Stage"><Pick label="Stage" value={f.status} onChange={(v) => up("status", v as DevelopmentInput["status"])} options={STAGES.map(([k, l]) => ({ value: k, label: l }))} /></Field>

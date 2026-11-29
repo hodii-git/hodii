@@ -2098,3 +2098,16 @@ html:root:has(.props-page) .wb.wb-site .solid-head::after { border-radius: 0; bo
 
 /* Search page on tablets: the in-page search bar sits close under the header instead of floating far below it. */
 @media (min-width: 768px) and (max-width: 1023px) { html:root .props-page .home-search { margin-top: 0 !important; } }
+
+/* Form steps and "Back to" buttons: always outlined buttons, same height; the step row scrolls sideways and keeps the current step first. */
+.step-nav { display: flex; flex-wrap: nowrap; gap: .5rem; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; overscroll-behavior-x: contain; padding-block: .125rem; }
+.step-nav::-webkit-scrollbar { display: none; }
+@media (min-width: 1024px) { .step-nav { flex-wrap: wrap; overflow: visible; } }
+html:root .step-pill { flex: none; display: inline-flex; align-items: center; height: 2.5rem; padding-inline: 1rem; border-radius: 9999px; font-size: .875rem; font-weight: 700; white-space: nowrap; color: var(--muted-foreground); background: transparent; border: 1px solid color-mix(in oklab, var(--foreground) 18%, transparent) !important; scroll-snap-align: start; transition: background .15s, color .15s, border-color .15s, transform .1s; }
+html:root .step-pill[data-done="true"] { color: var(--foreground); }
+html:root .step-pill:hover { border-color: color-mix(in oklab, var(--foreground) 32%, transparent) !important; color: var(--foreground); }
+html:root .step-pill:active { transform: scale(.97); }
+html:root .step-pill[aria-current="step"] { background: var(--foreground); color: var(--background); border-color: var(--foreground) !important; }
+html:root .back-btn { display: inline-flex; align-items: center; gap: .25rem; height: 2.25rem; padding: 0 .9rem 0 .5rem; border-radius: 9999px; font-size: .875rem; font-weight: 600; color: var(--foreground); background: transparent; border: 1px solid color-mix(in oklab, var(--foreground) 18%, transparent) !important; transition: background .15s, border-color .15s, transform .1s; }
+html:root .back-btn:hover { background: color-mix(in oklab, var(--foreground) 6%, transparent); border-color: color-mix(in oklab, var(--foreground) 32%, transparent) !important; }
+html:root .back-btn:active { transform: scale(.97); }

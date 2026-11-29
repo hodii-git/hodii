@@ -49,7 +49,8 @@ export function SearchPage({ search, go }: { search: SearchUrl; go: (s: SearchUr
   const setGeo = (g: Pick<SearchParams, "circle" | "polygon">) => change({ circle: undefined, polygon: undefined, ...g, page: 1 });
   // What the location dropdown says it is looking near.
   const countyName = params.countyCodes?.[0] ? COUNTY_LIST.find((c) => c.code === params.countyCodes![0])?.name : undefined;
-  const placeLabel = params.circle ? "you" : params.polygon ? "your drawn area" : countyName ?? null;
+  const areaName = params.areaSlugs?.length ? params.areaSlugs[0]!.split("-").map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(" ") : undefined;
+  const placeLabel = params.circle ? "you" : params.polygon ? "your drawn area" : areaName ?? countyName ?? null;
   // The location pill is the first button in the row. It stays a pill (pin + place name) and turns into a round pin only when the row has no room left for it.
   const toolRow = useRef<HTMLDivElement>(null);
   const [iconOnly, setIconOnly] = useState(false);
@@ -92,11 +93,11 @@ export function SearchPage({ search, go }: { search: SearchUrl; go: (s: SearchUr
           {heading.subtitle && <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{heading.subtitle}</p>}
         </div>
         <div ref={toolRow} className="flex items-center gap-1.5 pb-1 pt-3 flex-nowrap sm:gap-2 sm:justify-between sm:overflow-x-auto sm:gap-3 md:shrink-0 md:justify-end md:pt-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          <LocationBar className="max-sm:!shrink max-sm:min-w-0" withLayout={false} compact={iconOnly} label={placeLabel} onChange={() => undefined} onFilters={(f) => change({ ...f, page: 1 })} />
+          <LocationBar className="max-sm:order-last max-sm:ml-auto max-sm:!shrink max-sm:min-w-0" withLayout={false} compact={iconOnly} label={placeLabel} onChange={() => undefined} onFilters={(f) => change({ ...f, page: 1 })} />
           <span data-tour="layout" className="inline-flex"><LayoutPill /></span>
           <span className="inline-flex"><SaveSearchButton params={params} /></span>
           <span className="inline-flex"><ShareButton title={heading.title} /></span>
-          <div className="w-[4.9rem] shrink-0 max-sm:ml-auto sm:w-44"><Pick label="Sort by" pillText="Sort" value={params.sort} onChange={(v) => change({ sort: v as SearchParams["sort"], page: 1 })} options={SORTS.map(([k, l]) => ({ value: k, label: l }))} className="h-10" /></div>
+          <div className="w-[4.9rem] shrink-0 sm:w-44"><Pick label="Sort by" pillText="Sort" value={params.sort} onChange={(v) => change({ sort: v as SearchParams["sort"], page: 1 })} options={SORTS.map(([k, l]) => ({ value: k, label: l }))} className="h-10" /></div>
         </div>
       </div>
       {!map && (params.circle || params.polygon) && (

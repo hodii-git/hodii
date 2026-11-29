@@ -12,7 +12,7 @@ import type { PropertyCard as Card } from "@/lib/property-dto";
 const PILL: Record<Card["tier"], string> = {
   premium: "bg-gradient-to-r from-amber-400 to-orange-500 text-black",
   boost: "bg-gradient-to-r from-zinc-100 via-zinc-300 to-zinc-400 text-zinc-900",
-  none: "bg-background/90 backdrop-blur",
+  none: "bg-background/55 backdrop-blur-md",
 };
 
 /** Photos in a swipe strip with Instagram-style dots: the active dot is wide, the rest shrink toward the right. */
@@ -59,7 +59,7 @@ export function PropertyCard({ p, saved, priority = false }: { p: Card; saved?: 
         <CardPhotos p={p} priority={priority} />
         <div className="ph-tags absolute left-2 top-2 flex flex-wrap gap-1 sm:left-3 sm:top-3 sm:gap-1.5">
           <span className={`ph-pill rounded-full px-2 py-0.5 text-[0.7rem] font-medium shadow-sm sm:px-2.5 sm:py-1 sm:text-xs ${PILL[p.tier]}`}>{listingTypeLabel(p.listingType)}</span>
-          {p.priceDrop && <span className="ph-pill inline-flex items-center gap-1 rounded-full bg-emerald-600 px-2.5 py-1 text-xs font-medium text-white"><TrendingDown className="h-3 w-3" aria-hidden />Price drop</span>}
+          {p.priceDrop && <span className="ph-pill inline-flex items-center gap-1 rounded-full pill-drop px-2.5 py-1 text-xs font-medium"><TrendingDown className="h-3 w-3" aria-hidden />Price drop</span>}
         </div>
         <div className="ph-actions absolute right-2 top-2 flex items-center gap-0.5 sm:right-3 sm:top-3 sm:gap-1"><CompareButton propertyId={p.id} /><SaveButton propertyId={p.id} saved={saved} /></div>
       </div>

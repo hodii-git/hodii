@@ -66,6 +66,7 @@
   --brand-b: #ff6036;
   --like: #f4f4f5;
   --brand-gradient: linear-gradient(135deg, #fd267a 0%, #ff6036 100%);
+  --whatsapp-gradient: linear-gradient(135deg, #9be33a 0%, #74cf38 50%, #2bb55a 100%);
   /* Mobile dark listing theme tokens */
   --ld-bg: #000000;
   --ld-surface: #141416;
@@ -179,3 +180,6 @@
       var(--brand-gradient) border-box !important;
   }
 }
+
+/* "Price drop" pill: the same green gradient as the WhatsApp icon. */
+.pill-drop { background: var(--whatsapp-gradient); color: #052e16; }

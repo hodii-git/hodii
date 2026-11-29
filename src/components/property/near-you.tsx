@@ -79,7 +79,7 @@ export function LocationBar({ label, onChange, onFilters, withLayout = true, com
   return (
     <div className={withLayout ? "flex w-full items-center justify-between gap-2 sm:w-auto sm:justify-start" : `inline-flex shrink-0 ${className}`}>
     <div ref={anchor} className="relative min-w-0">
-      <button type="button" data-loc-pill onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-label={`Location: ${label ?? "All of Kenya"}`} className={`glass-menu pill-lift group inline-flex h-10 min-w-0 max-w-full items-center rounded-full text-sm ${compact ? "w-10 justify-center p-0" : "gap-2 pl-2 pr-3.5"} ${open ? "ring-2 ring-ring/30" : ""}`}>
+      <button type="button" data-loc-pill onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-label={`Location: ${label ?? "Kenya"}`} className={`glass-menu pill-lift group inline-flex h-10 min-w-0 max-w-full items-center rounded-full text-sm ${compact ? "w-10 justify-center p-0" : "gap-2 pl-2 pr-3.5"} ${open ? "ring-2 ring-ring/30" : ""}`}>
         <span className={`grid shrink-0 place-items-center rounded-full bg-foreground text-background ${compact ? "size-8" : "size-7"}`}><MapPin className="size-3.5" aria-hidden /></span>
         {!compact && <>
           <strong className="min-w-0 max-w-[9.5rem] truncate font-semibold sm:hidden">{clipWords(label ?? "Kenya", 3)}</strong>

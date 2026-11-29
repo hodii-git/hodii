@@ -14,17 +14,14 @@ export function searchHeading(p: Partial<SearchParams>): { title: string; subtit
   const beds = p.bedroomsMin ? `${p.bedroomsMin}+ bedroom ` : "";
   const mode = p.listingType === "rent" ? " to rent" : p.listingType === "sale" ? " for sale" : p.listingType === "short_stay" ? " for short stay" : "";
   const radius = p.circle ? (p.circle.radiusM < 1000 ? `${p.circle.radiusM} m` : `${p.circle.radiusM / 1000} km`) : "";
-  // Places read like an address: "Kilimani, Nairobi", "Nairobi, Kenya", "Nairobi or Kiambu, Kenya".
-  const slugName = (x: string) => x.split("-").map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
-  const area = p.areaSlugs?.length ? p.areaSlugs.slice(0, 2).map(slugName).join(" or ") : "";
-  const place = p.circle ? ` within ${radius} of your pin` : p.polygon ? " in the area you drew" : area ? ` in ${area}${county ? `, ${county}` : ", Kenya"}` : county ? ` in ${county}, Kenya` : p.q ? "" : " in Kenya";
+  const place = p.circle ? ` within ${radius} of your pin` : p.polygon ? " in the area you drew" : county ? ` in ${county}` : p.q ? "" : " in Kenya";
   const kw = p.q ? keyWords(p.q) : "";
   const near = kw ? ` matching “${kw}”` : "";
   const lead = beds ? beds + what.charAt(0).toLowerCase() + what.slice(1) : what;
   const title = `${lead}${mode}${place}${near}`;
   const money = (n: number) => `KES ${n.toLocaleString("en-KE")}`;
   const price = p.priceMin && p.priceMax ? `${money(p.priceMin)} to ${money(p.priceMax)}` : p.priceMax ? `up to ${money(p.priceMax)}` : p.priceMin ? `from ${money(p.priceMin)}` : "";
-  const filtered = !!(area || p.circle || p.polygon || county || p.q || types.length || p.bedroomsMin || price || p.features?.length || p.furnishing || p.verifiedOnly);
+  const filtered = !!(p.circle || p.polygon || county || p.q || types.length || p.bedroomsMin || price || p.features?.length || p.furnishing || p.verifiedOnly);
   const subtitle = filtered ? ["Matching your search", price, p.furnishing ? p.furnishing.replace("_", "-") : "", p.verifiedOnly ? "verified agencies only" : ""].filter(Boolean).join(", ") + "." : "Homes, land and commercial property from verified agents and owners.";
   return { title, subtitle };
 }

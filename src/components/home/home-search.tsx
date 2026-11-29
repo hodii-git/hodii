@@ -186,6 +186,8 @@ export function HomeSearch({ value, onChange, result, deferred = false, pinned =
           </Dialog>
     </>
   );
+  /** A chat in progress or filters that have not been reset: the sheet then reopens at the height it was left at. */
+  const keepSheet = ai.hasChat || hasFilters(value);
   const sheetBody = (
     <div className={`flex min-w-0 flex-col ${ai.open ? "ai-layout" : ""}`}>
       <form role="search" aria-label="Search properties" data-tour="hero-search" onSubmit={(e) => { e.preventDefault(); submit(); }} className={`home-search glass-solid ${ai.open ? "order-2 mt-3" : "mt-8 lg:mt-12"} flex w-full min-w-0 flex-col gap-3 rounded-[2rem] p-3 sm:p-4 ${typing || sheetLike ? "" : "2xl:flex-row 2xl:items-center"}`}>
@@ -227,7 +229,7 @@ export function HomeSearch({ value, onChange, result, deferred = false, pinned =
     return (
       <>
         {filtersDialog}
-        {phone ? (ownSheet ? <SearchSheet ai={ai.open}>{sheetBody}</SearchSheet> : null) : <Dialog open={popup === "ai"} onOpenChange={(o) => { if (!o) onPopupClose?.(); }} modal={false}>
+        {phone ? (ownSheet ? <SearchSheet ai={ai.open} keepHeight={keepSheet}>{sheetBody}</SearchSheet> : null) : <Dialog open={popup === "ai"} onOpenChange={(o) => { if (!o) onPopupClose?.(); }} modal={false}>
           {popup === "ai" && typeof document !== "undefined" && createPortal(<div aria-hidden className="popup-scrim fixed inset-0 z-[80]" onClick={() => onPopupClose?.()} />, document.body)}
           <DialogContent onInteractOutside={(e) => { if (moreOpen || (e.target as Element | null)?.closest?.("[data-floating-panel], [data-filters-popup]")) e.preventDefault(); }} onEscapeKeyDown={(e) => { if (moreOpen) e.preventDefault(); }} className={`${POPUP_CARD} z-[81] sm:max-w-xl md:max-w-2xl [&>*]:min-w-0`}>
             <DialogHeader className="mb-1 text-left"><DialogTitle className="flex items-center gap-3"><span className="ai-tile" aria-hidden><Sparkles className="size-5 text-white" /></span>Ask AI</DialogTitle><DialogDescription className="sr-only">Tell me what you want in your own words, then keep refining it.</DialogDescription></DialogHeader>
@@ -238,7 +240,7 @@ export function HomeSearch({ value, onChange, result, deferred = false, pinned =
     );
   }
   return (
-    <SearchSheet ai={ai.open} pinned={pinned && !phone}>
+    <SearchSheet ai={ai.open} pinned={pinned && !phone} keepHeight={keepSheet}>
       {sheetBody}
     </SearchSheet>
   );

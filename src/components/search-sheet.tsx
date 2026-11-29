@@ -8,14 +8,17 @@ import { setSheet, useSheetOpen } from "@/lib/search-sheet";
  * On a phone it is hidden until the search bar (or the bottom bar's Search icon) opens it, then it slides up from the bottom and rests on the bottom bar.
  * The card stays mounted, so what was typed, picked or chatted is never lost by closing it.
  */
-export function SearchSheet({ children, ai = false, pinned = false }: { children: ReactNode; ai?: boolean; pinned?: boolean }) {
+export function SearchSheet({ children, ai = false, pinned = false, keepHeight = false }: { children: ReactNode; ai?: boolean; pinned?: boolean; /** There is an active chat or filters that have not been reset: the sheet then reopens at the height the person left it. */ keepHeight?: boolean }) {
   const open = useSheetOpen();
   const box = useRef<HTMLDivElement>(null);
   const anchor = useRef<HTMLDivElement>(null);
   const [h, setH] = useState<number | null>(null);
   const drag = useRef<{ y: number; h: number } | null>(null);
-  // Every reopen (and every switch into or out of Ask AI) starts from the default height; the user can stretch again.
-  useEffect(() => { setH(null); }, [open, ai]);
+  // Closing the sheet puts it back to the default height, so it always reopens that way and the user can stretch it again.
+  // The exception is an active chat or filters that were not reset: then it keeps the height it was left at.
+  useEffect(() => { if (!open && !keepHeight) setH(null); }, [open, keepHeight]);
+  // Switching into or out of Ask AI also starts from the default height.
+  useEffect(() => { setH(null); }, [ai]);
   /** Drag the handle: pull down to shrink the sheet and see more listings, pull up to grow it. */
   const limits = () => { const tab = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--tab-h")) || 0; return [140, Math.max(220, Math.round(window.innerHeight * 0.7) - 0 * tab)] as const; };
   useEffect(() => {

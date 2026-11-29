@@ -117,16 +117,16 @@ export function WbFooter() {
               <p className="footer-muted mt-3 text-[0.9rem]">Or email <a href={`mailto:${BRAND.emails.general}`} className="foot-link inline"><Bold t={BRAND.emails.general} /></a></p>
               <Link to="/list-property" className="btn-dark mt-8" onMouseMove={magnet} onMouseLeave={unmagnet}>List a property<ArrowRight className="btn-arrow h-4 w-4" /></Link>
             </div>
-            <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
+            <div className="columns-1 gap-4 sm:columns-2 sm:gap-5 lg:columns-3">
               {footerSections.map((col) => col.heading === "Properties" ? { ...col, links: [...new Set([...col.links, ...primaryCategories, ...moreCategories])] } : col).map((col) => (
-                <div key={col.heading} className="footer-panel rounded-2xl p-5">
+                <div key={col.heading} className="footer-panel mb-4 break-inside-avoid rounded-2xl p-4 sm:mb-5">
                   <h3 className="footer-muted text-[0.8rem] font-medium uppercase">{col.heading}</h3>
                   <ul className="mt-3 space-y-1 text-[0.95rem]">
                     {col.links.map((l) => (<li key={l}><FooterLink label={l} kind={col.kind} /></li>))}
                   </ul>
                 </div>
               ))}
-              <div className="footer-panel rounded-2xl p-4">
+              <div className="footer-panel mb-4 break-inside-avoid rounded-2xl p-4 sm:mb-5">
                 <h3 className="footer-muted text-[0.8rem] font-medium uppercase">Explore {BRAND.name}</h3>
                 <ul className="mt-3 space-y-1 text-[0.95rem]">
                   <li><Link to="/agencies" className="foot-link"><Bold t="Agents and developers" /></Link></li>

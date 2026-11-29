@@ -73,7 +73,7 @@ function ProfilePage() {
       </dl>
 
       <div className="mt-4 grid items-start gap-4">
-        <div className="grid items-start gap-4 lg:grid-cols-2">
+        <div className="columns-1 gap-4 lg:columns-2 [&>*]:mb-4 [&>*]:break-inside-avoid [&>.contents>*]:mb-4 [&>.contents>*]:break-inside-avoid">
           <AiAllowanceCard />
           {a.agencies.length > 0 && (
             <section className={CARD}>
@@ -143,7 +143,7 @@ function Settings({ username, email, onSignOut }: { username: string; email: str
     if (!err) save.mutate();
   };
   return (
-    <div className="grid items-start gap-4 md:grid-cols-2 xl:grid-cols-3">
+    <div className="columns-1 gap-4 md:columns-2 xl:columns-3 [&>*]:mb-4 [&>*]:break-inside-avoid [&>.contents>*]:mb-4 [&>.contents>*]:break-inside-avoid">
       <div className="contents">
         <form onSubmit={submit} noValidate className={CARD}>
           <h2 className="text-xl font-extrabold">Username</h2>

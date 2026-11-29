@@ -2126,3 +2126,9 @@ html:root .field-outlined:focus, html:root .field-outlined:focus-visible { borde
 /* The field rule above beats .field-outlined inside role="search" forms (it forces a transparent input), so this one is stacked higher. */
 html:root:root:root .field-outlined { background-color: #1c1c1f !important; border: 1px solid transparent !important; }
 html:root:root:root .field-outlined:focus, html:root:root:root .field-outlined:focus-visible { border-color: rgb(255 255 255 / .28) !important; }
+
+/* Phones only: the step row scrolls sideways with a soft fade on both edges; on larger screens it simply wraps. */
+@media (max-width: 639px) {
+  .edge-fade-phone { --fade-l: 1rem; --fade-r: 1.75rem; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; -webkit-mask-image: linear-gradient(to right, transparent 0, #000 var(--fade-l), #000 calc(100% - var(--fade-r)), transparent 100%); mask-image: linear-gradient(to right, transparent 0, #000 var(--fade-l), #000 calc(100% - var(--fade-r)), transparent 100%); }
+  .edge-fade-phone::-webkit-scrollbar { display: none; }
+}

@@ -835,12 +835,20 @@ h3, h4, legend { font-weight: 700; }
 /* Columns follow the space the grid really has (so a sidebar or a map beside it counts), not the screen.
    A card is never squeezed below about 225px on a big screen: 3 columns from 780px of room, 4 from 1100,
    5 from 1450, then 6 only from 1950, 7 from 2600 and 8 from 3300, so each new column starts with wider cards than the last. */
-@container (width >= 780px) { .card-grid { --cols: 3; } }
-@container (width >= 1100px) { .card-grid { --cols: 4; } }
-@container (width >= 1450px) { .card-grid { --cols: 5; } }
-@container (width >= 1950px) { .card-grid { --cols: 6; } }
-@container (width >= 2600px) { .card-grid { --cols: 7; } }
-@container (width >= 3300px) { .card-grid { --cols: 8; } }
+@container (width >= 560px) { .card-grid { --cols: 3; } }
+@container (width >= 780px) { .card-grid { --cols: 4; } }
+@container (width >= 1000px) { .card-grid { --cols: 5; } }
+@container (width >= 1240px) { .card-grid { --cols: 6; } }
+@container (width >= 1500px) { .card-grid { --cols: 7; } }
+@container (width >= 1800px) { .card-grid { --cols: 8; } }
+@container (width >= 2150px) { .card-grid { --cols: 9; } }
+@container (width >= 2500px) { .card-grid { --cols: 10; } }
+/* Card text follows the card's own width, so a narrower card (more columns) gets smaller words, never cut-off ones. */
+.card-art { container-type: inline-size; }
+.card-grid:not([data-layout=row]) .card-art .card-body { padding: clamp(0.45rem, 4.6cqw, 0.9rem); gap: clamp(0.15rem, 1.4cqw, 0.35rem); }
+.card-grid:not([data-layout=row]) .card-art .card-price { font-size: clamp(0.74rem, 6.6cqw, 1rem); }
+.card-grid:not([data-layout=row]) .card-art .card-price span { font-size: clamp(0.58rem, 4.6cqw, 0.75rem); }
+.card-grid:not([data-layout=row]) .card-art .card-desc { font-size: clamp(0.68rem, 5.6cqw, 0.875rem); }
 /* Horizontal cards: 1 on narrow room, then 2 / 3 / 4 / 5 / 6 at 700 / 1300 / 1900 / 2500 / 3100px. */
 @container (width < 760px) { .card-grid[data-layout=single], .card-grid[data-layout=row] { --cols: 1; } }
 @container (width >= 760px) { .card-grid[data-layout=row] { --cols: 2; } }
@@ -1342,10 +1350,10 @@ input.bg-transparent:focus, textarea.bg-transparent:focus { box-shadow: none !im
 
 /* Listing page menu on phones: a right-hand sidebar over a dark overlay. The transparent border is outside the scrolling area, so the top and bottom padding stays put while the list scrolls. */
 @media screen {
-  html[data-listing-dark="1"] .wb.wb-site .menu-scrim { position: fixed; inset: 0; z-index: -1; background: rgb(0 0 0 / 0.7); opacity: 0; visibility: hidden; transition: opacity .3s ease, visibility 0s linear .3s; }
+  html[data-listing-dark="1"] .wb.wb-site .menu-scrim { position: fixed; inset: 0; z-index: 10; background: rgb(0 0 0 / 0.7); opacity: 0; visibility: hidden; transition: opacity .3s ease, visibility 0s linear .3s; }
   html[data-listing-dark="1"] .wb.wb-site .menu-scrim[data-open="true"] { opacity: 1; visibility: visible; transition: opacity .3s ease, visibility 0s; }
   html[data-listing-dark="1"] .wb.wb-site .site-menu-panel {
-    position: fixed; top: 0; bottom: 0; right: 0; left: auto; margin: 0; z-index: 1;
+    position: fixed; top: 0; bottom: 0; right: 0; left: auto; margin: 0; z-index: 20;
     width: min(21rem, 86vw); max-width: none; height: 100dvh; max-height: none;
     border-radius: 1.5rem 0 0 1.5rem; padding-inline: .75rem;
     border-block: 1rem solid transparent; background-clip: padding-box;
@@ -2074,3 +2082,10 @@ html:root .wb .sec-clouds-img { filter: brightness(.3) saturate(.65); }
 html:root .wb .sec-clouds::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(180deg, #000 0%, rgb(8 8 10 / .6) 18%, rgb(8 8 10 / .6) 82%, #000 100%); }
 html:root .wb .cta-band { box-shadow: inset 0 0 0 1px rgb(255 255 255 / .08); }
 html:root .wb .cta-band::before { background: rgb(8 8 10 / .78); }
+
+/* The menu is always the top layer: one dark overlay over the whole screen (header, page, tab bar, floating buttons), with the panel above it. */
+.wb-site .menu-scrim { position: fixed; inset: 0; z-index: 1; background: rgb(0 0 0 / .66); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); opacity: 0; visibility: hidden; transition: opacity .25s ease, visibility 0s linear .25s; }
+.wb-site .menu-scrim[data-open="true"] { opacity: 1; visibility: visible; transition: opacity .25s ease, visibility 0s; }
+.wb-site [data-floating] > header { position: relative; z-index: 0; }
+.wb-site [data-floating] .site-menu-panel { position: relative; z-index: 20; }
+html[data-listing-dark="1"] .wb.wb-site .menu-scrim { z-index: 1; }

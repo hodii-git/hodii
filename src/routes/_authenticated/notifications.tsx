@@ -5,6 +5,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { Loader } from "@/components/loader";
 import { NotificationRow, listKey, useNotificationActions } from "@/components/notification-bell";
+import { NotificationSettings } from "@/components/notification-settings";
 import { getMyNotifications } from "@/lib/notifications.functions";
 
 export const Route = createFileRoute("/_authenticated/notifications")({
@@ -17,6 +18,7 @@ function NotificationsPage() {
   const actions = useNotificationActions();
   return (
     <UserShell title="Notifications" sub="New matches for your saved searches, price drops, enquiries, team invitations and decisions on your listings. Kept for 90 days.">
+      <NotificationSettings />
       {!!list.data?.unread && <div className="mb-3 text-right"><button type="button" onClick={() => actions.read.mutate("all")} className="text-sm font-bold text-primary">Mark all read</button></div>}
       <div className="rounded-2xl border border-border bg-card p-2 shadow-sm">
         {list.isPending ? <div className="grid place-items-center py-10"><Loader size="md" label="Loading" /></div>

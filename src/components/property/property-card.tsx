@@ -54,7 +54,7 @@ function CardPhotos({ p, priority }: { p: Card; priority: boolean }) {
 export function PropertyCard({ p, saved, priority = false }: { p: Card; saved?: boolean | undefined; priority?: boolean }) {
   const navigate = useNavigate();
   return (
-    <article onPointerEnter={() => setHoverPin(p.id)} onPointerLeave={() => setHoverPin(null)} onFocusCapture={() => setHoverPin(p.id)} onBlurCapture={() => setHoverPin(null)} className="surface group relative flex min-w-0 flex-col overflow-hidden rounded-2xl">
+    <article onPointerEnter={() => setHoverPin(p.id)} onPointerLeave={() => setHoverPin(null)} onFocusCapture={() => setHoverPin(p.id)} onBlurCapture={() => setHoverPin(null)} className="surface card-art group relative flex min-w-0 flex-col overflow-hidden rounded-2xl">
       <div onClick={() => navigate({ to: "/property/$slug", params: { slug: p.slug } })} className="card-ph group/ph relative z-[1] aspect-[4/3] cursor-pointer bg-skeleton">
         <CardPhotos p={p} priority={priority} />
         <div className="ph-tags absolute left-2 top-2 flex flex-wrap gap-1 sm:left-3 sm:top-3 sm:gap-1.5">
@@ -63,11 +63,11 @@ export function PropertyCard({ p, saved, priority = false }: { p: Card; saved?: 
         </div>
         <div className="ph-actions absolute right-2 top-2 flex items-center gap-0.5 sm:right-3 sm:top-3 sm:gap-1"><CompareButton propertyId={p.id} /><SaveButton propertyId={p.id} saved={saved} /></div>
       </div>
-      <div className="flex flex-1 flex-col gap-1 p-2.5 sm:gap-1.5 sm:p-3.5">
+      <div className="card-body flex flex-1 flex-col gap-1 p-2.5 sm:gap-1.5 sm:p-3.5">
         {(() => { const [amt, per] = formatPrice(p.price).split(" / "); return (
-          <p className="text-[0.8rem] font-bold leading-tight sm:text-base lg:text-[0.9rem] lg:font-semibold">{amt}{per && <span className="ml-0.5 text-[0.62rem] font-medium text-muted-foreground sm:text-xs lg:text-[0.7rem] lg:font-normal"> / {per}</span>}</p>
+          <p className="card-price text-[0.8rem] font-bold leading-tight sm:text-base lg:text-[0.9rem] lg:font-semibold">{amt}{per && <span className="ml-0.5 text-[0.62rem] font-medium text-muted-foreground sm:text-xs lg:text-[0.7rem] lg:font-normal"> / {per}</span>}</p>
         ); })()}
-        <h3 className="line-clamp-2 text-[0.8125rem] font-normal leading-snug text-muted-foreground sm:text-sm lg:text-[0.8rem]">
+        <h3 className="card-desc line-clamp-2 text-[0.8125rem] font-normal leading-snug text-muted-foreground sm:text-sm lg:text-[0.8rem]">
           <Link to="/property/$slug" params={{ slug: p.slug }} className="after:absolute after:inset-0 after:content-['']">{describeListing(p)}</Link>
         </h3>
       </div>

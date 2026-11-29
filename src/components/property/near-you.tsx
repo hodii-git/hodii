@@ -62,7 +62,7 @@ type GeoFilters = { countyCodes?: number[] | undefined; circle?: { lat: number; 
 /** At most `n` words, with an ellipsis when it was cut, so a long place name can never stretch the pill. */
 const clipWords = (t: string, n: number) => { const w = t.trim().split(/\s+/); return w.length > n ? `${w.slice(0, n).join(" ")}…` : t; };
 
-export function LocationBar({ label, onChange, onFilters, withLayout = true, compact = false }: { label: string | null; onChange: (p: HomePlace | null) => void; onFilters?: (f: GeoFilters) => void; /** Show the card layout pill beside it (the default). */ withLayout?: boolean; /** Show only the round pin. The row turns this on only when the pill no longer fits beside the other buttons. */ compact?: boolean }) {
+export function LocationBar({ label, onChange, onFilters, withLayout = true, compact = false, className = "" }: { className?: string; label: string | null; onChange: (p: HomePlace | null) => void; onFilters?: (f: GeoFilters) => void; /** Show the card layout pill beside it (the default). */ withLayout?: boolean; /** Show only the round pin. The row turns this on only when the pill no longer fits beside the other buttons. */ compact?: boolean }) {
   const [open, setOpen] = useState(false);
   const anchor = useRef<HTMLDivElement>(null);
   const locate = () => {
@@ -77,7 +77,7 @@ export function LocationBar({ label, onChange, onFilters, withLayout = true, com
     );
   };
   return (
-    <div className={withLayout ? "flex w-full items-center justify-between gap-2 sm:w-auto sm:justify-start" : "inline-flex shrink-0"}>
+    <div className={withLayout ? "flex w-full items-center justify-between gap-2 sm:w-auto sm:justify-start" : `inline-flex shrink-0 ${className}`}>
     <div ref={anchor} className="relative min-w-0">
       <button type="button" data-loc-pill onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-label={`Location: ${label ?? "All of Kenya"}`} className={`glass-menu pill-lift group inline-flex h-10 items-center rounded-full text-sm ${compact ? "w-10 justify-center p-0" : "gap-2 pl-2 pr-3.5"} ${open ? "ring-2 ring-ring/30" : ""}`}>
         <span className={`grid place-items-center rounded-full bg-foreground text-background ${compact ? "size-8" : "size-7"}`}><MapPin className="size-3.5" aria-hidden /></span>

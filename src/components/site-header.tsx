@@ -194,9 +194,8 @@ export function SiteHeader() {
   return (
     <div className="wb wb-site">
       {/* Same full-screen dark overlay as the dashboard side menus; tapping it closes the menu. (Listing pages keep their own, inside the header.) */}
-      {!isPropertyPage && <div className="hdr-scrim" data-open={open} onClick={close} aria-hidden="true" />}
       {!solid && <div aria-hidden="true" className={`nav-blur-zone ${isPropertyPage ? "max-lg:hidden" : ""} ${on ? "is-scrolled" : ""}`} />}
-      <div ref={ref} className={solid ? "solid-head glass-nav pointer-events-auto fixed inset-x-0 top-0 z-50" : `pointer-events-none fixed inset-x-0 z-50 mx-auto w-[var(--site-w)] ${isPropertyPage ? "top-12 md:top-4 lg:top-5" : "top-3 sm:top-4 lg:top-5"}`} data-floating>
+      <div ref={ref} className={solid ? "solid-head glass-nav pointer-events-auto fixed inset-x-0 top-0 z-50" : `pointer-events-none fixed inset-x-0 z-50 mx-auto w-[var(--site-w)] ${isPropertyPage ? "top-12 md:top-4 lg:top-5" : "top-3 sm:top-4 lg:top-5"}`} data-floating style={open ? { zIndex: 2147483000 } : undefined}>
         {explore && solid && (<>
           <div className="ph-r1 md:hidden"><div className="ph-r1-in flex items-center gap-2 pl-3 pr-14">
             <Link to="/" className="logo flex shrink-0 items-center gap-2 pr-1 text-foreground" aria-label={`${BRAND.name} home`}><HodiiLogo outline size="h-9 w-9" /></Link>
@@ -248,7 +247,7 @@ export function SiteHeader() {
           </div>
         </header>
         {solid && <ExtraRows search={showHeaderSearch} phoneRow={phoneRow} />}
-        {isPropertyPage && <div className="menu-scrim pointer-events-auto" data-open={open} onClick={close} aria-hidden="true" />}
+        <div className="menu-scrim pointer-events-auto" data-open={open} onClick={close} aria-hidden="true" />
         <div id="site-menu" data-open={open} className="menu-panel site-menu-panel glass-menu pointer-events-auto mt-3 rounded-[1.75rem] lg:ml-auto lg:w-[34rem]"><div className="menu-scroll">
           {(isPropertyPage || explore) && (
             <div className={isPropertyPage ? "" : "md:hidden"}>

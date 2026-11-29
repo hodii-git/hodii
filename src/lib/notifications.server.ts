@@ -25,7 +25,10 @@ export async function notify(db: Db, userIds: string[], n: NotifyInput) {
       });
     } catch (e) {
       if ((e as { code?: number }).code !== 11000) console.error("notify", e);
+      continue;
     }
+    // The same message also goes to the person's phones and computers, if they switched notifications on there.
+    try { const { pushTo } = await import("./push.server"); await pushTo(db, [userId], n.kind, { title: n.title, ...(n.body ? { body: n.body } : {}), ...(n.link ? { url: n.link } : {}), tag: n.dedupeKey ?? n.kind }); } catch { /* never break the action that caused it */ }
   }
 }
 

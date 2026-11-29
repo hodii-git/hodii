@@ -59,7 +59,10 @@ export function scopeText(scopes: Scope[]) {
 type GeoFilters = { countyCodes?: number[] | undefined; circle?: { lat: number; lng: number; radiusM: number } | undefined; polygon?: undefined };
 
 /** "Showing listings near …" with a frosted Change pill. Choices also fill the search filters when onFilters is given. */
-export function LocationBar({ label, onChange, onFilters, withLayout = true, compact = false }: { label: string | null; onChange: (p: HomePlace | null) => void; onFilters?: (f: GeoFilters) => void; /** Show the card layout pill beside it (the default). */ withLayout?: boolean; /** On phones show only the pin, so it fits in a row of icons. */ compact?: boolean }) {
+/** At most `n` words, with an ellipsis when it was cut, so a long place name can never stretch the pill. */
+const clipWords = (t: string, n: number) => { const w = t.trim().split(/\s+/); return w.length > n ? `${w.slice(0, n).join(" ")}…` : t; };
+
+export function LocationBar({ label, onChange, onFilters, withLayout = true, compact = false }: { label: string | null; onChange: (p: HomePlace | null) => void; onFilters?: (f: GeoFilters) => void; /** Show the card layout pill beside it (the default). */ withLayout?: boolean; /** Show only the round pin. The row turns this on only when the pill no longer fits beside the other buttons. */ compact?: boolean }) {
   const [open, setOpen] = useState(false);
   const anchor = useRef<HTMLDivElement>(null);
   const locate = () => {
@@ -76,11 +79,13 @@ export function LocationBar({ label, onChange, onFilters, withLayout = true, com
   return (
     <div className={withLayout ? "flex w-full items-center justify-between gap-2 sm:w-auto sm:justify-start" : "inline-flex shrink-0"}>
     <div ref={anchor} className="relative min-w-0">
-      <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-label={`Location: ${label ?? "All of Kenya"}`} className={`glass-menu pill-lift group inline-flex h-10 items-center gap-2 rounded-full pl-2 pr-4 text-sm ${compact ? "max-sm:w-10 max-sm:justify-center max-sm:gap-0 max-sm:p-0" : ""} ${open ? "ring-2 ring-ring/30" : ""}`}>
-        <span className="grid size-7 place-items-center rounded-full bg-foreground text-background"><MapPin className="size-3.5" aria-hidden /></span>
-        <span className={`text-muted-foreground ${compact ? "max-sm:hidden" : ""}`}>Near</span>
-        <strong className={`max-w-[12rem] truncate font-semibold ${compact ? "max-sm:hidden" : ""}`}>{label ?? "All of Kenya"}</strong>
-        <ChevronDown className={`size-4 text-muted-foreground transition ${compact ? "max-sm:hidden" : ""} ${open ? "rotate-180" : ""}`} aria-hidden />
+      <button type="button" data-loc-pill onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-label={`Location: ${label ?? "All of Kenya"}`} className={`glass-menu pill-lift group inline-flex h-10 items-center rounded-full text-sm ${compact ? "w-10 justify-center p-0" : "gap-2 pl-2 pr-3.5"} ${open ? "ring-2 ring-ring/30" : ""}`}>
+        <span className={`grid place-items-center rounded-full bg-foreground text-background ${compact ? "size-8" : "size-7"}`}><MapPin className="size-3.5" aria-hidden /></span>
+        {!compact && <>
+          <strong className="max-w-[9.5rem] truncate font-semibold sm:hidden">{clipWords(label ?? "All of Kenya", 3)}</strong>
+          <strong className="hidden max-w-[16rem] truncate font-semibold sm:inline">{clipWords(label ?? "All of Kenya", 5)}</strong>
+          <ChevronDown className={`size-4 shrink-0 text-muted-foreground transition ${open ? "rotate-180" : ""}`} aria-hidden />
+        </>}
       </button>
       <FloatingPanel anchor={anchor} open={open} onClose={() => setOpen(false)} minWidth={300} className="!rounded-3xl !p-3">
         <div role="group" aria-label="Choose where to look" className="flex min-h-0 flex-1 flex-col gap-2">

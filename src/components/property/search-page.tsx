@@ -91,13 +91,12 @@ export function SearchPage({ search, go }: { search: SearchUrl; go: (s: SearchUr
           <h1 title={`${countBadge ? countBadge + " " : ""}${countTitle}`} className="flex items-center gap-2.5 font-display text-xl font-extrabold leading-tight">{countBadge && <span className="count-chip" aria-label={`${countBadge} results`}>{countBadge}</span>}<span className="line-clamp-1 min-w-0">{countBadge ? countTitle : heading.title}</span></h1>
           {heading.subtitle && <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{heading.subtitle}</p>}
         </div>
-        <div ref={toolRow} className="flex items-center gap-2 pb-1 pt-3 max-sm:flex-wrap sm:flex-nowrap sm:justify-between sm:overflow-x-auto sm:gap-3 md:shrink-0 md:justify-end md:pt-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          <LocationBar className="max-sm:order-1" withLayout={false} compact={iconOnly} label={placeLabel} onChange={() => undefined} onFilters={(f) => change({ ...f, page: 1 })} />
-          <span data-tour="layout" className="inline-flex max-sm:order-4"><LayoutPill /></span>
-          <span className="inline-flex max-sm:order-4"><SaveSearchButton params={params} /></span>
-          <span className="inline-flex max-sm:order-4"><ShareButton title={heading.title} /></span>
-          <span aria-hidden className="hidden h-0 basis-full max-sm:order-3 max-sm:block" />
-          <div className="w-32 shrink-0 max-sm:order-2 max-sm:ml-auto sm:w-44"><Pick label="Sort by" pillText="Sort by" value={params.sort} onChange={(v) => change({ sort: v as SearchParams["sort"], page: 1 })} options={SORTS.map(([k, l]) => ({ value: k, label: l }))} className="h-10" /></div>
+        <div ref={toolRow} className="flex items-center gap-1.5 pb-1 pt-3 flex-nowrap sm:gap-2 sm:justify-between sm:overflow-x-auto sm:gap-3 md:shrink-0 md:justify-end md:pt-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <LocationBar className="max-sm:!shrink max-sm:min-w-0" withLayout={false} compact={iconOnly} label={placeLabel} onChange={() => undefined} onFilters={(f) => change({ ...f, page: 1 })} />
+          <span data-tour="layout" className="inline-flex"><LayoutPill /></span>
+          <span className="inline-flex"><SaveSearchButton params={params} /></span>
+          <span className="inline-flex"><ShareButton title={heading.title} /></span>
+          <div className="w-[4.9rem] shrink-0 max-sm:ml-auto sm:w-44"><Pick label="Sort by" pillText="Sort" value={params.sort} onChange={(v) => change({ sort: v as SearchParams["sort"], page: 1 })} options={SORTS.map(([k, l]) => ({ value: k, label: l }))} className="h-10" /></div>
         </div>
       </div>
       {!map && (params.circle || params.polygon) && (

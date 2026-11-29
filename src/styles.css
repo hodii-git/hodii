@@ -2084,8 +2084,8 @@ html:root .wb .cta-band { box-shadow: inset 0 0 0 1px rgb(255 255 255 / .08); }
 html:root .wb .cta-band::before { background: rgb(8 8 10 / .78); }
 
 /* The menu is always the top layer: one dark overlay over the whole screen (header, page, tab bar, floating buttons), with the panel above it. */
-.wb-site .menu-scrim { position: fixed; inset: 0; z-index: 1; background: rgb(0 0 0 / .66); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); opacity: 0; visibility: hidden; transition: opacity .25s ease, visibility 0s linear .25s; }
+.wb-site .menu-scrim { position: fixed; inset: 0; z-index: 10; background: rgb(0 0 0 / .66); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); opacity: 0; visibility: hidden; transition: opacity .25s ease, visibility 0s linear .25s; }
 .wb-site .menu-scrim[data-open="true"] { opacity: 1; visibility: visible; transition: opacity .25s ease, visibility 0s; }
 .wb-site [data-floating] > header { position: relative; z-index: 0; }
 .wb-site [data-floating] .site-menu-panel { position: relative; z-index: 20; }
-html[data-listing-dark="1"] .wb.wb-site .menu-scrim { z-index: 1; }
+html[data-listing-dark="1"] .wb.wb-site .menu-scrim { z-index: 10; }

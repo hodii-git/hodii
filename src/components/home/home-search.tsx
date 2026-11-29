@@ -37,6 +37,10 @@ const BEDS: PickOption[] = [1, 2, 3, 4, 5].map((n) => ({ value: String(n), label
 const BATHS: PickOption[] = [1, 2, 3, 4].map((n) => ({ value: String(n), label: `${n}+ baths` }));
 const num = (s: string) => { const n = Number(s.replace(/[, ]/g, "")); return s.trim() !== "" && Number.isFinite(n) && n >= 0 ? Math.floor(n) : undefined; };
 
+/** How many phone search sheets (the plain search card) are mounted, and the event that asks one of them to open with the AI chat. */
+let phoneHosts = 0;
+const OPEN_AI_SHEET = "hodii:open-ai-sheet";
+
 /** The homepage search bar: location, price, a "More filters" panel and an AI button. Filters apply on the page, without leaving it. */
 export function HomeSearch({ value, onChange, result, deferred = false, pinned = false, popup, onPopupClose }: { /** Large screens: when set (even to null) this renders only popups, opened from the Filters and Ask AI buttons beside the type chips. */ popup?: "ai" | "filters" | null; onPopupClose?: () => void; pinned?: boolean; value: SearchParams; onChange: (next: Partial<SearchParams>) => void; result?: AiResult; /** Homepage: nothing searches while typing; Enter, a filter or Ask AI sends the person to the search page. */ deferred?: boolean }) {
   const set = (p: Partial<SearchParams>) => onChange({ ...p, page: 1 });
@@ -83,6 +87,27 @@ export function HomeSearch({ value, onChange, result, deferred = false, pinned =
   // Pinned (map page on wide screens): the chat is open from the start.
   useEffect(() => { if (pinned && !phone) ai.show(); }, [pinned, phone]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (popup === "ai") ai.show(); }, [popup]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Small screens never get the Ask AI popup. The request opens the slide-up chat sheet instead: the page's own phone sheet when it has one, otherwise this card's own.
+  const [ownSheet, setOwnSheet] = useState(false);
+  const sheetSeen = useRef(false);
+  const aiRef = useRef(ai); aiRef.current = ai;
+  useEffect(() => {
+    if (isPopup) return;
+    phoneHosts++;
+    const on = () => { if (!window.matchMedia("(max-width: 767px)").matches) return; aiRef.current.show(); setSheet(true); };
+    window.addEventListener(OPEN_AI_SHEET, on);
+    return () => { phoneHosts--; window.removeEventListener(OPEN_AI_SHEET, on); };
+  }, [isPopup]);
+  useEffect(() => {
+    if (!isPopup || !phone || popup !== "ai") { setOwnSheet(false); sheetSeen.current = false; return; }
+    if (phoneHosts > 0) { window.dispatchEvent(new Event(OPEN_AI_SHEET)); onPopupClose?.(); return; }
+    setOwnSheet(true); setSheet(true);
+  }, [isPopup, phone, popup]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (!ownSheet) return;
+    if (sheetOpen) sheetSeen.current = true;
+    else if (sheetSeen.current) { sheetSeen.current = false; setOwnSheet(false); onPopupClose?.(); }
+  }, [ownSheet, sheetOpen]); // eslint-disable-line react-hooks/exhaustive-deps
   const clearAll = () => { clearTimeout(timer.current); ai.close(); ai.reset(); setText(""); setNotes([]); fromText.current = []; applied.current = ""; onChange({ ...CLEAR_ALL }); };
   /** The X: closes the chat and clears the box. Words typed without chat only lose what they set. */
   const clearBox = () => { clearTimeout(timer.current); if (ai.open) { clearAll(); return; } setText(""); search(""); };
@@ -202,13 +227,13 @@ export function HomeSearch({ value, onChange, result, deferred = false, pinned =
     return (
       <>
         {filtersDialog}
-        <Dialog open={popup === "ai"} onOpenChange={(o) => { if (!o) onPopupClose?.(); }} modal={false}>
+        {phone ? (ownSheet ? <SearchSheet ai={ai.open}>{sheetBody}</SearchSheet> : null) : <Dialog open={popup === "ai"} onOpenChange={(o) => { if (!o) onPopupClose?.(); }} modal={false}>
           {popup === "ai" && typeof document !== "undefined" && createPortal(<div aria-hidden className="popup-scrim fixed inset-0 z-[80]" onClick={() => onPopupClose?.()} />, document.body)}
           <DialogContent onInteractOutside={(e) => { if (moreOpen || (e.target as Element | null)?.closest?.("[data-floating-panel], [data-filters-popup]")) e.preventDefault(); }} onEscapeKeyDown={(e) => { if (moreOpen) e.preventDefault(); }} className={`${POPUP_CARD} z-[81] sm:max-w-xl md:max-w-2xl [&>*]:min-w-0`}>
             <DialogHeader className="mb-1 text-left"><DialogTitle className="flex items-center gap-3"><span className="ai-tile" aria-hidden><Sparkles className="size-5 text-white" /></span>Ask AI</DialogTitle><DialogDescription className="sr-only">Tell me what you want in your own words, then keep refining it.</DialogDescription></DialogHeader>
             {sheetBody}
           </DialogContent>
-        </Dialog>
+        </Dialog> }
       </>
     );
   }

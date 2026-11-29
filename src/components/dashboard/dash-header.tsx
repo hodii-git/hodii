@@ -43,11 +43,10 @@ function useDashHome(): { to: string; params?: Record<string, string> } {
   return { to: "/dashboard" };
 }
 
-/** A button on every dashboard header that goes back to the dashboard home. Same circle as the bell. */
+/** A button on every dashboard header that goes to the public site's homepage. Same circle as the bell. */
 function HomeButton({ hideFromMd = false }: { hideFromMd?: boolean }) {
-  const home = useDashHome();
   return (
-    <L {...home} aria-label="Dashboard home" title="Dashboard home" className={`inline-flex shrink-0 items-center justify-center rounded-full hdr-circle header-circle header-size ${hideFromMd ? "md:hidden" : ""}`}>
+    <L to="/" aria-label="Back to homepage" title="Back to homepage" className={`inline-flex shrink-0 items-center justify-center rounded-full hdr-circle header-circle header-size ${hideFromMd ? "md:hidden" : ""}`}>
       <PlainHouse className="size-[1.1rem]" />
     </L>
   );

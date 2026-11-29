@@ -2115,3 +2115,10 @@ html:root:root main :is(.ls-card .home-search .input-glass, .home-search .input-
 /* Dashboard fields: the global field rule makes every input #141416 with no border, which melts into the page. These stay filled and outlined. */
 html:root .field-outlined { background-color: #1c1c1f !important; border: 1px solid rgb(255 255 255 / .28) !important; }
 html:root .field-outlined:focus, html:root .field-outlined:focus-visible { border-color: rgb(255 255 255 / .55) !important; }
+
+/* Tablet and small laptop (md, lg): no grey backing behind any header; the blur and the soft fade at the bottom stay exactly as they were. */
+@media (min-width: 768px) and (max-width: 1279px) {
+  .header-veil::before { background: transparent !important; }
+  .dash-top { background: transparent; isolation: isolate; }
+  .dash-top::before { content: ""; position: absolute; inset: 0 0 -2.5rem 0; z-index: -1; pointer-events: none; backdrop-filter: blur(14px) saturate(160%); -webkit-mask-image: linear-gradient(to bottom, black 0%, black 55%, transparent 100%); mask-image: linear-gradient(to bottom, black 0%, black 55%, transparent 100%); }
+}

@@ -204,8 +204,8 @@ function Editor() {
         </div>
       )}
 
-      <nav ref={stepNav} aria-label="Steps" className="edge-fade relative -mx-4 flex gap-2 px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:[mask-image:none] sm:[-webkit-mask-image:none]">
-        {STEPS.map((t, i) => <button key={t} type="button" aria-current={step === i ? "step" : undefined} onClick={() => goTo(i)} className={`shrink-0 whitespace-nowrap rounded-full border px-4 py-1.5 text-sm font-bold transition ${step === i ? "border-foreground bg-foreground text-background" : i < step ? "border-foreground/40 bg-foreground/[0.06] text-foreground" : "border-foreground/25 bg-foreground/[0.04] text-muted-foreground hover:border-foreground/45"}`}>{i + 1}. {t}</button>)}
+      <nav ref={stepNav} aria-label="Steps" className="edge-fade relative -mx-4 flex snap-x gap-2 px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:[mask-image:none] sm:[-webkit-mask-image:none]">
+        {STEPS.map((t, i) => <button key={t} type="button" aria-current={step === i ? "step" : undefined} onClick={() => goTo(i)} className={`inline-flex h-10 w-[8.25rem] shrink-0 snap-start items-center justify-center truncate whitespace-nowrap rounded-full border px-3 text-sm font-bold transition ${step === i ? "border-foreground bg-foreground text-background" : i < step ? "border-foreground/40 bg-foreground/[0.06] text-foreground" : "border-foreground/25 bg-foreground/[0.04] text-muted-foreground hover:border-foreground/45"}`}>{i + 1}. {t}</button>)}
       </nav>
 
       <StepPane n={0} step={step}>
@@ -328,13 +328,13 @@ function Editor() {
         </Section>
       </StepPane>
 
-      <div className="sticky bottom-[var(--tab-h,0px)] z-[46] -mx-4 flex flex-wrap items-center justify-between gap-3 border-t border-border bg-background/90 px-4 py-4 backdrop-blur">
-        <button type="button" onClick={() => goTo(step - 1)} disabled={step === 0} className={btnGhost}>Back</button>
-        <div className="flex flex-wrap items-center gap-3">
-          {!isLive && <button type="button" disabled={busy !== null} onClick={() => save("draft")} className={btnGhost}>{busy === "draft" ? <Loader size="xs" label="Saving" /> : "Save draft"}</button>}
+      <div className="sticky bottom-[var(--tab-h,0px)] z-[46] -mx-4 border-t border-border bg-background/90 px-4 py-4 backdrop-blur">
+        <div className="mx-auto flex w-full max-w-xl items-center gap-3 sm:ml-auto sm:mr-0">
+          <button type="button" onClick={() => goTo(step - 1)} disabled={step === 0} className={`${btnGhost} flex-1`}>Back</button>
+          {!isLive && <button type="button" disabled={busy !== null} onClick={() => save("draft")} className={`${btnGhost} flex-1`}>{busy === "draft" ? <Loader size="xs" label="Saving" /> : "Save draft"}</button>}
           {step < STEPS.length - 1
-            ? <button type="button" disabled={busy !== null} onClick={next} className={btnPrimary}>{busy === "draft" ? <Loader size="xs" label="Saving" /> : "Continue"}</button>
-            : <button disabled={busy !== null || !can(role, "listing.create")} className={btnPrimary}>{busy === "publish" ? <Loader size="xs" label="Saving" /> : isLive ? "Save changes" : vis.plan === "boost" ? "Publish and pay" : "Publish"}</button>}
+            ? <button type="button" disabled={busy !== null} onClick={next} className={`${btnPrimary} flex-1`}>{busy === "draft" ? <Loader size="xs" label="Saving" /> : "Continue"}</button>
+            : <button disabled={busy !== null || !can(role, "listing.create")} className={`${btnPrimary} flex-1`}>{busy === "publish" ? <Loader size="xs" label="Saving" /> : isLive ? "Save changes" : vis.plan === "boost" ? "Publish and pay" : "Publish"}</button>}
         </div>
       </div>
     </form>

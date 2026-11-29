@@ -82,8 +82,8 @@ export function LocationBar({ label, onChange, onFilters, withLayout = true, com
       <button type="button" data-loc-pill onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-label={`Location: ${label ?? "All of Kenya"}`} className={`glass-menu pill-lift group inline-flex h-10 min-w-0 max-w-full items-center rounded-full text-sm ${compact ? "w-10 justify-center p-0" : "gap-2 pl-2 pr-3.5"} ${open ? "ring-2 ring-ring/30" : ""}`}>
         <span className={`grid shrink-0 place-items-center rounded-full bg-foreground text-background ${compact ? "size-8" : "size-7"}`}><MapPin className="size-3.5" aria-hidden /></span>
         {!compact && <>
-          <strong className="min-w-0 max-w-[9.5rem] truncate font-semibold sm:hidden">{clipWords(label ?? "All of Kenya", 3)}</strong>
-          <strong className="hidden max-w-[16rem] truncate font-semibold sm:inline">{clipWords(label ?? "All of Kenya", 5)}</strong>
+          <strong className="min-w-0 max-w-[9.5rem] truncate font-semibold sm:hidden">{clipWords(label ?? "Kenya", 3)}</strong>
+          <strong className="hidden max-w-[16rem] truncate font-semibold sm:inline">{clipWords(label ?? "Kenya", 5)}</strong>
           <ChevronDown className={`size-4 shrink-0 text-muted-foreground transition ${open ? "rotate-180" : ""}`} aria-hidden />
         </>}
       </button>

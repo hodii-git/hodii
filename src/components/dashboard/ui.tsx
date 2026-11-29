@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { AttentionSlot } from "@/components/dashboard/attention";
 
-export const inputCls = "h-11 w-full rounded-xl border border-white/20 bg-secondary px-3 text-sm outline-hidden focus-visible:ring-2 focus-visible:ring-ring";
+export const inputCls = "field-outlined h-11 w-full rounded-xl border border-white/20 bg-secondary px-3 text-sm outline-hidden focus-visible:ring-2 focus-visible:ring-ring";
 export const areaCls = "w-full rounded-xl border border-input bg-background px-3 py-2.5 text-sm outline-hidden focus-visible:ring-2 focus-visible:ring-ring";
 export const btnPrimary = "inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-primary px-5 text-sm font-bold text-primary-foreground disabled:opacity-60";
 export const btnGhost = "inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-white/20 bg-secondary px-5 text-sm font-bold disabled:opacity-60";

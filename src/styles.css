@@ -2112,3 +2112,6 @@ html:root:root main :is(.ls-card .home-search .input-glass, .home-search .input-
 .edge-fade::-webkit-scrollbar { display: none; }
 /* The search pill on page-level cards is a filled, outlined field so it never melts into the card. */
 .home-search .search-pill { background: #1c1c1f !important; border: 1px solid rgb(255 255 255 / .22) !important; }
+/* Dashboard fields: the global field rule makes every input #141416 with no border, which melts into the page. These stay filled and outlined. */
+html:root .field-outlined { background-color: #1c1c1f !important; border: 1px solid rgb(255 255 255 / .28) !important; }
+html:root .field-outlined:focus, html:root .field-outlined:focus-visible { border-color: rgb(255 255 255 / .55) !important; }

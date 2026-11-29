@@ -204,7 +204,7 @@ function Editor() {
         </div>
       )}
 
-      <nav ref={stepNav} aria-label="Steps" className="relative -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden">
+      <nav ref={stepNav} aria-label="Steps" className="edge-fade relative -mx-4 flex gap-2 px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:[mask-image:none] sm:[-webkit-mask-image:none]">
         {STEPS.map((t, i) => <button key={t} type="button" aria-current={step === i ? "step" : undefined} onClick={() => goTo(i)} className={`shrink-0 whitespace-nowrap rounded-full border px-4 py-1.5 text-sm font-bold transition ${step === i ? "border-foreground bg-foreground text-background" : i < step ? "border-foreground/40 bg-foreground/[0.06] text-foreground" : "border-foreground/25 bg-foreground/[0.04] text-muted-foreground hover:border-foreground/45"}`}>{i + 1}. {t}</button>)}
       </nav>
 
@@ -328,7 +328,7 @@ function Editor() {
         </Section>
       </StepPane>
 
-      <div className="sticky bottom-0 z-10 -mx-4 flex flex-wrap items-center justify-between gap-3 border-t border-border bg-background/90 px-4 py-4 backdrop-blur">
+      <div className="sticky bottom-[var(--tab-h,0px)] z-[46] -mx-4 flex flex-wrap items-center justify-between gap-3 border-t border-border bg-background/90 px-4 py-4 backdrop-blur">
         <button type="button" onClick={() => goTo(step - 1)} disabled={step === 0} className={btnGhost}>Back</button>
         <div className="flex flex-wrap items-center gap-3">
           {!isLive && <button type="button" disabled={busy !== null} onClick={() => save("draft")} className={btnGhost}>{busy === "draft" ? <Loader size="xs" label="Saving" /> : "Save draft"}</button>}

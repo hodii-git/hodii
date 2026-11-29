@@ -2165,3 +2165,20 @@ html[data-kb] .m-sheet[data-open] { scroll-padding-bottom: 6rem; }
   }
   html[data-kb] .popup-frame .popup-inner { max-height: calc(100dvh - var(--kb, 0px) - var(--vv-top, 0px) - 1.5rem) !important; }
 }
+
+/* ===== Mic and send icons: text uses the full width, buttons sit in the bottom corner once it wraps ===== */
+html:root:root .input-glass[data-multi] :is(.send-icon, .ai-mic .voice-btn) { top: auto !important; bottom: .55rem !important; --tw-translate-y: 0px !important; translate: none !important; transform: none !important; }
+html:root:root .input-glass[data-multi] .send-icon:hover { transform: scale(1.07) !important; }
+html:root:root .input-glass[data-multi] .send-icon:active { transform: scale(.92) !important; }
+html:root:root .input-glass[data-multi] .close-circle { top: auto !important; bottom: .7rem !important; --tw-translate-y: 0px !important; translate: none !important; transform: none !important; }
+html:root:root .input-glass[data-multi] textarea { padding-right: 0 !important; padding-bottom: 1.6rem; }
+
+/* ===== Smooth keyboard: sheets, popups and the page glide to their new place instead of jumping ===== */
+@media (prefers-reduced-motion: no-preference) {
+  .m-sheet[data-open] { transition: bottom .22s cubic-bezier(.2,.8,.2,1), height .22s cubic-bezier(.2,.8,.2,1), max-height .22s cubic-bezier(.2,.8,.2,1); }
+  .popup-frame[role="dialog"] { transition: top .24s cubic-bezier(.2,.8,.2,1), translate .24s cubic-bezier(.2,.8,.2,1), max-height .24s cubic-bezier(.2,.8,.2,1); }
+  .popup-frame .popup-inner { transition: max-height .24s cubic-bezier(.2,.8,.2,1); }
+  html[data-kb] body, body { transition: padding-bottom .22s cubic-bezier(.2,.8,.2,1); }
+}
+html:root:root .input-glass[data-multi] .ai-star { margin-left: 0 !important; }
+html:root:root .input-glass[data-multi] { gap: .6rem; }

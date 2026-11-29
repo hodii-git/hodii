@@ -56,14 +56,23 @@ export function useKeyboardSafeFocus() {
     let active: HTMLElement | null = null;
     let raf = 0;
 
-    const measure = () => {
+    let last = "";
+    let mraf = 0;
+    let settle = 0;
+    const apply = () => {
+      mraf = 0;
       if (!vv) return;
       const kb = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
       const open = kb > 120;
+      // One write per frame, and only when something changed, so the layout is never touched twice for the same keyboard state.
+      const key = open ? `${Math.round(kb)}|${Math.round(vv.offsetTop)}` : "closed";
+      if (key === last) return;
+      last = key;
       root.style.setProperty("--kb", open ? `${Math.round(kb)}px` : "0px");
       root.style.setProperty("--vv-top", open ? `${Math.round(vv.offsetTop)}px` : "0px");
       if (open) root.dataset["kb"] = "open"; else delete root.dataset["kb"];
     };
+    const measure = () => { if (!mraf) mraf = requestAnimationFrame(apply); };
 
     const reveal = () => {
       const el = active; if (!el || !document.contains(el)) return;
@@ -84,13 +93,13 @@ export function useKeyboardSafeFocus() {
     const onFocus = (e: FocusEvent) => {
       if (!isField(e.target)) return;
       active = e.target; measure();
-      // The keyboard animates open, so check again as it settles.
-      setTimeout(reveal, 60); setTimeout(reveal, 200); setTimeout(reveal, 400); setTimeout(reveal, 700);
+      // The keyboard animates open: one check right away and one when it has settled (the viewport listener below also checks once it stops moving).
+      setTimeout(reveal, 80); setTimeout(reveal, 420);
     };
     const onBlur = () => { active = null; };
     const onInput = (e: Event) => { if (e.target === active) soon(); };
     const onSelection = () => { if (active && document.activeElement === active) soon(); };
-    const onViewport = () => { measure(); soon(); };
+    const onViewport = () => { measure(); clearTimeout(settle); settle = window.setTimeout(reveal, 110); };
 
     measure();
     document.addEventListener("focusin", onFocus); document.addEventListener("focusout", onBlur);
@@ -98,7 +107,7 @@ export function useKeyboardSafeFocus() {
     vv?.addEventListener("resize", onViewport); vv?.addEventListener("scroll", measure);
     window.addEventListener("orientationchange", onViewport);
     return () => {
-      cancelAnimationFrame(raf);
+      cancelAnimationFrame(raf); cancelAnimationFrame(mraf); clearTimeout(settle);
       document.removeEventListener("focusin", onFocus); document.removeEventListener("focusout", onBlur);
       document.removeEventListener("input", onInput, true); document.removeEventListener("selectionchange", onSelection);
       vv?.removeEventListener("resize", onViewport); vv?.removeEventListener("scroll", measure);

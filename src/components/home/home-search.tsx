@@ -1,6 +1,6 @@
 import { createPortal } from "react-dom";
 import { Link } from "@tanstack/react-router";
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Send, Bath, BedDouble, Building2, Coins, LayoutGrid, LocateFixed, MapPin, Ruler, Search, ShieldCheck, Sofa, Sparkles, Star, Wallet, Wrench, X, type LucideIcon } from "lucide-react";
 import { ToneIcon, type Tone } from "@/components/ui/tone-icon";
 import { Pick, type PickOption } from "@/components/ui/pick";
@@ -62,7 +62,18 @@ export function HomeSearch({ value, onChange, result, deferred = false, pinned =
   useEffect(() => () => clearTimeout(timer.current), []);
   // The box grows with what is typed, up to a share of the screen height, then scrolls.
   const typing = text.length > 0;
-  useEffect(() => { const el = box.current; if (!el) return; if (!typing) { el.style.height = ""; return; } el.style.height = "auto"; el.style.height = `${Math.min(el.scrollHeight, Math.max(120, window.innerHeight * 0.3))}px`; }, [text, typing]);
+  useLayoutEffect(() => {
+    const el = box.current; if (!el) return;
+    const wrap = el.closest<HTMLElement>(".input-glass");
+    if (!typing) { el.style.height = ""; wrap?.removeAttribute("data-multi"); return; }
+    el.style.height = "auto";
+    // More than one line (24px each): the mic and send buttons drop to the bottom corner and the text spreads the full width.
+    const multi = el.scrollHeight > 30;
+    if (multi) wrap?.setAttribute("data-multi", ""); else wrap?.removeAttribute("data-multi");
+    // Measured again after the bottom padding for the buttons is in place, so the box is exactly as tall as its text plus that strip.
+    el.style.height = "auto";
+    el.style.height = `${Math.min(el.scrollHeight, Math.max(120, window.innerHeight * 0.3))}px`;
+  }, [text, typing]);
   const chatOpen = useRef(false);
   const ai = useAiSearch({ value, result, onApply: (n) => { setNotes([]); fromText.current = []; onChange(n); } });
   /** Everything back to nothing: the words, the filters, the map area and any chat. */

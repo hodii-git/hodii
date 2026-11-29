@@ -76,7 +76,7 @@ function useHeaderScroll(el: RefObject<HTMLDivElement | null>, on: boolean) {
     let target = 0, cur = 0, last = window.scrollY, raf = 0;
     const paint = () => { node.style.setProperty("--sp", cur.toFixed(4)); if (cur > 0.6) node.setAttribute("data-collapsed", ""); else node.removeAttribute("data-collapsed"); };
     const loop = () => {
-      cur += (target - cur) * (calm ? 1 : phone.matches ? 0.3 : 0.14);
+      cur += (target - cur) * (calm ? 1 : phone.matches ? 0.38 : 0.32);
       if (Math.abs(target - cur) < 0.002) cur = target;
       paint();
       raf = cur === target ? 0 : requestAnimationFrame(loop);
@@ -84,7 +84,7 @@ function useHeaderScroll(el: RefObject<HTMLDivElement | null>, on: boolean) {
     const kick = () => { if (!raf) raf = requestAnimationFrame(loop); };
     const onScroll = () => {
       const y = window.scrollY, dy = y - last; last = y;
-      target = y < 24 ? 0 : Math.min(1, Math.max(0, target + dy / (phone.matches ? 130 : 240)));
+      target = y < 24 ? 0 : Math.min(1, Math.max(0, target + dy / (phone.matches ? 100 : 110)));
       kick();
     };
     const size = () => {

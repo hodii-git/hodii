@@ -3,7 +3,7 @@ import { moneyDefault } from "@/components/input-guards";
 import { createFileRoute, getRouteApi, Link, useNavigate } from "@tanstack/react-router";
 import { Sel } from "@/components/ui/sel";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Banknote, BedDouble, CalendarDays, Camera, Check, CreditCard, FileText, Home, KeyRound, LocateFixed, MapPin, Phone, Sparkles, Train } from "lucide-react";
+import { Banknote, BedDouble, CalendarDays, Camera, Check, ChevronLeft, CreditCard, FileText, Home, KeyRound, LocateFixed, MapPin, Phone, Sparkles, Train } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { Badge, Field, areaCls, btnGhost, btnPrimary, errorText, inputCls } from "@/components/dashboard/ui";
@@ -94,6 +94,12 @@ function Editor() {
     (p) => setLoc({ point: { lat: Math.round(p.coords.latitude * 1e5) / 1e5, lng: Math.round(p.coords.longitude * 1e5) / 1e5 } }),
     () => toast.error("Could not read your location. Enter the coordinates instead, or leave them blank."), { timeout: 8000 });
 
+  // On phones the step buttons scroll sideways; the current step is always brought to the front so the ones still to do stay in view.
+  const stepNav = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const nav = stepNav.current; const el = nav?.children[step] as HTMLElement | undefined;
+    if (nav && el) nav.scrollTo({ left: Math.max(0, el.offsetLeft - 4), behavior: "smooth" });
+  }, [step]);
   const goTo = (n: number) => { setStep(n); window.scrollTo({ top: 0, behavior: "smooth" }); };
   /** Continue: from the last details step the draft is saved first, so the visibility step can price this property. */
   const next = async () => {
@@ -177,7 +183,7 @@ function Editor() {
     <form onSubmit={(e) => { e.preventDefault(); if (step === STEPS.length - 1) save("publish"); else next(); }} className="space-y-6" noValidate>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3"><h1 className="text-2xl font-extrabold md:text-3xl">{listingId ? "Edit listing" : "New listing"}</h1>{listingId && <Badge value={status} />}</div>
-        <span className="flex items-center gap-3">{savedAt && <span aria-live="polite" className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">Draft saved {savedAt.toLocaleTimeString("en-KE", { hour: "2-digit", minute: "2-digit" })}</span>}<Link to="/dashboard/agency/$slug/listings" params={{ slug }} className="text-sm font-semibold text-muted-foreground hover:underline">Back to listings</Link></span>
+        <span className="flex items-center gap-3">{savedAt && <span aria-live="polite" className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">Draft saved {savedAt.toLocaleTimeString("en-KE", { hour: "2-digit", minute: "2-digit" })}</span>}<Link to="/dashboard/agency/$slug/listings" params={{ slug }} className="inline-flex items-center gap-1 rounded-full border border-foreground/25 bg-foreground/[0.04] py-1.5 pl-2 pr-4 text-sm font-semibold text-muted-foreground transition hover:border-foreground/45 hover:text-foreground"><ChevronLeft className="size-4" aria-hidden />Back to listings</Link></span>
       </div>
       {loaded?.rejectionReason && <p role="note" className="rounded-2xl bg-red-500/10 p-4 text-sm text-red-700 dark:text-red-300"><strong>Not approved:</strong> {loaded.rejectionReason}. Fix this and publish again.</p>}
       {limit && (
@@ -198,8 +204,8 @@ function Editor() {
         </div>
       )}
 
-      <nav aria-label="Steps" className="flex flex-wrap gap-2">
-        {STEPS.map((t, i) => <button key={t} type="button" aria-current={step === i ? "step" : undefined} onClick={() => goTo(i)} className={`rounded-full border px-4 py-1.5 text-sm font-bold ${step === i ? "border-foreground bg-foreground text-background" : i < step ? "border-foreground/30" : "border-border text-muted-foreground"}`}>{i + 1}. {t}</button>)}
+      <nav ref={stepNav} aria-label="Steps" className="relative -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden">
+        {STEPS.map((t, i) => <button key={t} type="button" aria-current={step === i ? "step" : undefined} onClick={() => goTo(i)} className={`shrink-0 whitespace-nowrap rounded-full border px-4 py-1.5 text-sm font-bold transition ${step === i ? "border-foreground bg-foreground text-background" : i < step ? "border-foreground/40 bg-foreground/[0.06] text-foreground" : "border-foreground/25 bg-foreground/[0.04] text-muted-foreground hover:border-foreground/45"}`}>{i + 1}. {t}</button>)}
       </nav>
 
       <StepPane n={0} step={step}>

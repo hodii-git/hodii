@@ -40,3 +40,14 @@ describe("agency import mapping", () => {
     expect(clip("short", 30)).toBe("short");
   });
 });
+
+describe("cleanStreet", () => {
+  it("drops badges and bare numbers, keeps real addresses", async () => {
+    const { cleanStreet } = await import("@/lib/import/agency-map");
+    expect(cleanStreet("Featured")).toBeNull();
+    expect(cleanStreet("43844")).toBeNull();
+    expect(cleanStreet("P.O. Box 43844")).toBeNull();
+    expect(cleanStreet(null)).toBeNull();
+    expect(cleanStreet("Western Heights, Waiyaki Way, Westlands")).toBe("Western Heights, Waiyaki Way, Westlands");
+  });
+});

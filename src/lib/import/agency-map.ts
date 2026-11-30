@@ -36,6 +36,13 @@ export function clip(text: string, max: number): string {
   return (end > max * 0.6 ? cut.slice(0, end + 1) : cut.slice(0, cut.lastIndexOf(" ")).replace(/[,;:\s]+$/, "") + "…").trim();
 }
 
+/** The site's address line is often a badge or a box number ("Featured", "43844"). Only keep text that reads like a real address. */
+export function cleanStreet(line: string | null | undefined): string | null {
+  const t = (line ?? "").replace(/\s+/g, " ").trim();
+  if (t.length < 6 || !/[a-z]/i.test(t) || /^(featured|premium|verified|sponsored|new)$/i.test(t) || /^(p\.?\s?o\.?\s?box\s*)?[\d\s-]+(\s*(-|,)?\s*\d+)?$/i.test(t)) return null;
+  return clip(t, 200);
+}
+
 export type AgencyBuild = { doc: z.infer<typeof agencySchema>; importKey: string; raw: ScrapedAgency; problems: string[] };
 
 export function buildAgency(rec: ScrapedAgency, opts: { createdBy: string; contact: ImportContact; now?: Date; id?: string; slugTaken?: (slug: string) => boolean }): AgencyBuild {
@@ -48,12 +55,12 @@ export function buildAgency(rec: ScrapedAgency, opts: { createdBy: string; conta
   const description = clip(p.about?.trim() || (p.tagline ? `${p.tagline}.` : `${name} is a real estate agency.`), AGENCY_LIMITS.descriptionMax);
   const doc = {
     _id: opts.id ?? randomUUID(), schemaVersion: 1 as const, slug, name: clip(name, AGENCY_LIMITS.nameMax), kind: kindOf(p.agencyType), legalName: null, description,
-    logo: p.logo ?? null, cover: null,
+    logo: p.logo ? { url: p.logo.url, width: p.logo.width, height: p.logo.height } : null, cover: null,
     contact: { phone: opts.contact.phone, whatsapp: null, email: opts.contact.email, website: null },
-    address: { countyCode: county?.code ?? null, area, street: null },
+    address: { countyCode: county?.code ?? null, area, street: cleanStreet(p.addressLine) },
     serviceAreas: county ? [county.code] : [],
     ...(p.tagline ? { tagline: clip(p.tagline, AGENCY_LIMITS.taglineMax) } : {}),
-    ...(p.serviceAreas.length ? { story: clip(`Service areas: ${p.serviceAreas.join(", ")}.`, AGENCY_LIMITS.storyMax) } : {}),
+    ...((p.serviceAreas?.length ?? 0) ? { story: clip(`Service areas: ${(p.serviceAreas ?? []).join(", ")}.`, AGENCY_LIMITS.storyMax) } : {}),
     registration: { earbNumber: null, businessRegNumber: null },
     verification: { status: "unverified" as const, submittedAt: null, reviewedAt: null, reviewedBy: null, rejectionReason: null, documents: [] },
     status: "active" as const, suspendedReason: null, createdBy: opts.createdBy, createdAt: now, updatedAt: now,

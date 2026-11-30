@@ -20,7 +20,8 @@ export function SearchSheet({ children, ai = false, pinned = false, keepHeight =
   // Switching into or out of Ask AI also starts from the default height.
   useEffect(() => { setH(null); }, [ai]);
   /** Drag the handle: pull down to shrink the sheet and see more listings, pull up to grow it. */
-  const limits = () => { const cs = getComputedStyle(document.documentElement); const tab = parseFloat(cs.getPropertyValue("--tab-h")) || 0; const kb = parseFloat(cs.getPropertyValue("--kb")) || 0; return [140, Math.max(220, Math.round(window.innerHeight - Math.max(tab, kb) - 96))] as const; };
+  /** The sheet is never taller than 650px, however tall the screen is. */
+  const limits = () => { const cs = getComputedStyle(document.documentElement); const tab = parseFloat(cs.getPropertyValue("--tab-h")) || 0; const kb = parseFloat(cs.getPropertyValue("--kb")) || 0; return [140, Math.min(650, Math.max(220, Math.round(window.innerHeight - Math.max(tab, kb) - 96)))] as const; };
   useEffect(() => {
     if (!open) return;
     const key = (e: KeyboardEvent) => { if (e.key === "Escape") setSheet(false); };

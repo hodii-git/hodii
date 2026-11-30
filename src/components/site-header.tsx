@@ -5,7 +5,7 @@ import { FilterBadge, countFilters } from "@/components/ui/filters-icon";
 import { paramsFromUrl, type SearchUrl } from "@/lib/search-url";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { SaleIcon, RentIcon, StayIcon, DevelopmentIcon, AreaIcon } from "@/components/nav-icons";
-import { BadgeDollarSign, BookOpen, Cookie, Flag, FileText, ListChecks, LifeBuoy, Mail, ShieldCheck, Bell, Download, RefreshCw, Tag, KeyRound, BedDouble, Construction, MapPinned, LandPlot, Landmark, HardHat, DoorOpen, Building, Building2, BedSingle, GraduationCap, ConciergeBell, Briefcase, Store, Warehouse, Tractor, Palmtree, ArrowRight, Calculator, ChevronRight, Home, PlusCircle, Scale, Search, Sparkles, UserRound, Users, X } from "lucide-react";
+import { BadgeDollarSign, BookOpen, Cookie, Flag, FileText, ListChecks, LifeBuoy, Mail, ShieldCheck, Bell, Download, RefreshCw, Tag, KeyRound, BedDouble, Construction, MapPinned, LandPlot, Landmark, HardHat, DoorOpen, Building, Building2, BedSingle, GraduationCap, ConciergeBell, Briefcase, Store, Warehouse, Tractor, Palmtree, ArrowRight, Calculator, ChevronRight, Home, PlusCircle, Scale, Search, Sparkles, UserRound, Users, X, MessageSquareText } from "lucide-react";
 import { useCompare } from "@/lib/compare";
 import { NotificationBell } from "@/components/notification-bell";
 import { AccountButton } from "@/components/account-button";
@@ -283,6 +283,7 @@ export function SiteHeader() {
             <Link to="/agencies" className={row} onClick={close}>{Tile(Users)}<span className="mr-auto">Agents and developers</span>{Chev}</Link>
             <Link to="/tools" className={row} onClick={close}>{Tile(Calculator)}<span className="mr-auto">Calculators</span>{Chev}</Link>
             {!compareCount && compareLink}
+            <Link to="/feedback" className={row} onClick={close}>{Tile(MessageSquareText)}<span className="mr-auto">Feedback</span>{Chev}</Link>
           </div>
         </div>
         {/* Pinned under the scrolling list, so Compare (when something is picked) and List a property never need a scroll to reach. */}

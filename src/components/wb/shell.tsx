@@ -133,6 +133,7 @@ export function WbFooter() {
                   <li><Link to="/tools" className="foot-link"><Bold t="Calculators" /></Link></li>
                   <li><Link to="/compare" className="foot-link"><Bold t="Compare" /></Link></li>
                   <li><Link to="/list-property" className="foot-link"><Bold t="List a property" /></Link></li>
+                  <li><Link to="/feedback" className="foot-link"><Bold t="Feedback" /></Link></li>
                 </ul>
               </div>
             </div>

@@ -71,6 +71,7 @@ function AgencyLayout() {
       extra={<>
         <Link to="/help" search={{ for: "agency" }} className="flex items-center justify-between rounded-xl border border-border bg-card px-4 py-2.5 text-sm font-semibold hover:bg-muted">Dashboard guide<span aria-hidden>→</span></Link>
         <Link to="/agency/$slug" params={{ slug }} className="flex items-center justify-between rounded-xl border border-border bg-card px-4 py-2.5 text-sm font-semibold hover:bg-muted">View public page<span aria-hidden>→</span></Link>
+        <Link to="/feedback" className="flex items-center justify-between rounded-xl border border-border bg-card px-4 py-2.5 text-sm font-semibold hover:bg-muted">Send feedback<span aria-hidden>→</span></Link>
       </>}
     >
       <AttentionProvider items={attention}><Outlet /></AttentionProvider>

@@ -233,9 +233,10 @@ export function SiteHeader() {
           <nav aria-label="Main" className={`hdr-nav hidden lg:flex items-center justify-center gap-7 text-[0.875rem] font-medium text-foreground/80`}>
             {ctxFor && !isPropertyPage && !explore ? ctxFor.links.map((l) => ctxLink(l, "nav-link")) : NAV.map((n) => {
               const cur = n.on(path, searchStr);
-              const cls = `nav-link nav-tab${cur ? " is-current" : ""}`;
+              // The illustrated icons belong to the homepage only; every other page gets plain text links.
+              const cls = `nav-link${solid ? " nav-tab" : ""}${cur ? " is-current" : ""}`;
               const Ico = NAV_ICON[n.label] ?? SaleIcon;
-              const inner = <><Ico className="nav-tab-ico" /><span>{n.label}</span></>;
+              const inner = solid ? <><Ico className="nav-tab-ico" /><span>{n.label}</span></> : n.label;
               return n.to !== "/"
                 ? <Link key={n.label} to={n.to} aria-current={cur ? "page" : undefined} className={cls}>{inner}</Link>
                 : <Link key={n.label} to="/" search={n.search} aria-current={cur ? "page" : undefined} className={cls}>{inner}</Link>;

@@ -14,13 +14,13 @@ export function SearchSheet({ children, ai = false, pinned = false, keepHeight =
   const anchor = useRef<HTMLDivElement>(null);
   const [h, setH] = useState<number | null>(null);
   const drag = useRef<{ y: number; h: number } | null>(null);
-  // Closing the sheet puts it back to the default height, so it always reopens that way and the user can stretch it again.
+  // The default height is whatever fits the content (the CSS gives the sheet no fixed height). Closing the sheet drops any dragged height, so it always reopens that way and the user can drag it again.
   // The exception is an active chat or filters that were not reset: then it keeps the height it was left at.
   useEffect(() => { if (!open && !keepHeight) setH(null); }, [open, keepHeight]);
   // Switching into or out of Ask AI also starts from the default height.
   useEffect(() => { setH(null); }, [ai]);
   /** Drag the handle: pull down to shrink the sheet and see more listings, pull up to grow it. */
-  const limits = () => { const tab = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--tab-h")) || 0; return [140, Math.max(220, Math.round(window.innerHeight * 0.7) - 0 * tab)] as const; };
+  const limits = () => { const cs = getComputedStyle(document.documentElement); const tab = parseFloat(cs.getPropertyValue("--tab-h")) || 0; const kb = parseFloat(cs.getPropertyValue("--kb")) || 0; return [140, Math.max(220, Math.round(window.innerHeight - Math.max(tab, kb) - 96))] as const; };
   useEffect(() => {
     if (!open) return;
     const key = (e: KeyboardEvent) => { if (e.key === "Escape") setSheet(false); };

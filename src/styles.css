@@ -1042,7 +1042,7 @@ html[data-sheet] .mobile-tabbar { border-top-color: transparent; }
 /* Chat mode on a phone: the chat fills the sheet and scrolls by touch; the input (with mic and send arrow) stays fixed at the bottom, on top of the bottom bar */
 .ai-mic .voice-btn { right: 3rem !important; }
 @media (max-width: 767px) {
-  .m-sheet[data-open][data-ai] { display: flex; flex-direction: column; height: 72dvh; max-height: none; overflow: hidden; }
+  .m-sheet[data-open][data-ai] { display: flex; flex-direction: column; height: auto; max-height: min(72dvh, calc(100dvh - var(--kb) - 5rem)); overflow: hidden; }
   .m-sheet[data-ai] > .m-grab, .m-sheet[data-ai] > .m-sheet-bar { flex-shrink: 0; }
   .m-sheet[data-ai] > p { display: none; }
   .m-sheet[data-ai] .ai-chat { order: 1; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; margin-top: .25rem; box-shadow: none; padding: .25rem 0 0; }
@@ -1061,7 +1061,7 @@ html[data-sheet] .mobile-tabbar { border-top-color: transparent; }
 .card-grid:not([data-layout=row]) .ph-pill { white-space: nowrap; }
 @media (max-width: 767px) {
   .m-sheet[data-open] { max-height: min(58dvh, calc(100dvh - var(--kb) - 5rem)); }
-  .m-sheet[data-open][data-ai] { max-height: none; height: min(72dvh, calc(100dvh - var(--kb) - 5rem)); }
+  .m-sheet[data-open][data-ai] { height: auto; max-height: min(72dvh, calc(100dvh - var(--kb) - 5rem)); }
 }
 
 /* Overlays never blur: a plain dim layer can't get stuck after closing, and the header sits behind any open overlay. */
@@ -1072,7 +1072,7 @@ html[data-sheet] .wb.wb-site .nav-blur-zone { backdrop-filter: none !important; 
 
 /* Ask AI is the same bottom sheet on every screen size: a centred sheet on wide screens, never a popup. */
 @media (min-width: 768px) {
-  .m-sheet[data-open][data-ai]:not([data-pinned]) { position: fixed; left: 50%; width: min(44rem, 100%); bottom: var(--kb, 0px); z-index: 44; display: flex; flex-direction: column; height: min(72dvh, calc(100dvh - var(--kb) - 3rem)); max-height: none; overflow: hidden; background: #141416; border-radius: 1.5rem 1.5rem 0 0; box-shadow: 0 -18px 50px -20px rgb(24 24 27 / .45); padding: 0 .75rem 1rem; animation: sheet-rise .3s cubic-bezier(.2,.8,.2,1); }
+  .m-sheet[data-open][data-ai]:not([data-pinned]) { position: fixed; left: 50%; width: min(44rem, 100%); bottom: var(--kb, 0px); z-index: 44; display: flex; flex-direction: column; height: auto; max-height: min(72dvh, calc(100dvh - var(--kb) - 3rem)); overflow: hidden; background: #141416; border-radius: 1.5rem 1.5rem 0 0; box-shadow: 0 -18px 50px -20px rgb(24 24 27 / .45); padding: 0 .75rem 1rem; animation: sheet-rise .3s cubic-bezier(.2,.8,.2,1); }
   .m-sheet[data-open][data-ai] .m-grab { display: block; position: relative; flex-shrink: 0; width: 100%; height: 1.25rem; background: #141416; cursor: ns-resize; touch-action: none; }
   .m-sheet[data-open][data-ai] .m-grab::after { content: ""; position: absolute; left: 50%; top: .5rem; width: 2.5rem; height: .25rem; border-radius: 9999px; background: rgb(24 24 27 / .2); transform: translateX(-50%); }
   .m-sheet[data-open][data-ai] .m-sheet-bar { display: flex; flex-shrink: 0; align-items: center; justify-content: space-between; background: #141416; padding: .4rem .25rem .6rem; }
@@ -1782,7 +1782,7 @@ html:root .popup-scrim { z-index: 80; }
 }
 @keyframes sheet-pop { from { opacity: 0; transform: translate(-50%, -48%) scale(.97); } to { opacity: 1; transform: translate(-50%, -50%); } }
 /* Phones: the Ask AI sheet leaves room under the header so it never reaches it. */
-@media (max-width: 767px) { html:root .m-sheet[data-open][data-ai] { height: min(72dvh, calc(100dvh - var(--kb, 0px) - 6rem)); } }
+@media (max-width: 767px) { html:root .m-sheet[data-open][data-ai] { height: auto; max-height: min(72dvh, calc(100dvh - var(--kb, 0px) - 6rem)); } }
 
 /* ---- Header: roomier on every screen; the search bar and the chips follow the scroll ---- */
 .solid-head { --bar0: 4.75rem; --bar1: 3.25rem; --dock-pt: .5rem; --dock-pb: 1.75rem; --hdr-row: 5rem; --chips-h: 5.5rem; }

@@ -1,3 +1,4 @@
+import { AgencyStatsSection } from "@/components/agency/stats";
 import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-router";
 import { Pick } from "@/components/ui/pick";
 import { BadgeCheck, Calendar, Clock, Facebook, Globe, Instagram, Linkedin, MapPin, Users, Youtube } from "lucide-react";
@@ -117,6 +118,7 @@ function AgencyPage() {
           {Object.entries(a.socials).length > 0 && <ul className="flex flex-wrap gap-2">{Object.entries(a.socials).map(([k, v]) => { const Icon = SOCIAL_ICON[k as keyof typeof SOCIAL_ICON] ?? Globe; return <li key={k}><a href={v} target="_blank" rel="noopener noreferrer nofollow" aria-label={k} className="inline-flex h-10 items-center gap-2 rounded-full border border-input px-3 font-semibold capitalize"><Icon className="h-4 w-4" aria-hidden />{k}</a></li>; })}</ul>}
           <p className="text-xs text-muted-foreground">On Hodii since {new Date(a.memberSince ?? Date.now()).toLocaleDateString("en-KE", { month: "long", year: "numeric" })}. Phone numbers are on each listing.</p>
         </aside>
+      <div className="lg:col-span-2"><AgencyStatsSection stats={a.stats} name={a.name} /></div>
       </section>}
 
       {tabNow === "team" && team.length > 0 && (

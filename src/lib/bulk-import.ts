@@ -13,7 +13,7 @@ export const MAX_IMPORT_ROWS = 200;
 
 export const TEMPLATE_HEADERS = [
   "title", "description", "listing_type", "property_type", "price", "currency", "price_period", "negotiable", "county", "area", "address", "landmark",
-  "latitude", "longitude", "hide_exact_location", "bedrooms", "bathrooms", "parking_spaces", "floor_area_sqm", "plot_area", "plot_area_unit", "features", "highlights", "external_ref", "contact_phone",
+  "latitude", "longitude", "hide_exact_location", "bedrooms", "bathrooms", "parking_spaces", "floor_area_sqm", "plot_area", "plot_area_unit", "features", "highlights", "external_ref", "contact_phone", "contact_email",
 ] as const;
 
 export const TEMPLATE_EXAMPLE = [
@@ -92,6 +92,7 @@ export function rowToForm(rec: Record<string, string>, rowNumber: number): RowRe
   f.highlights = list(g("highlights")).slice(0, 8);
   f.externalRef = g("external_ref") || null;
   f.contactPhone = g("contact_phone") || null;
+  f.contactEmail = g("contact_email") || null;
 
   const shape = listingFormSchema.safeParse(f);
   if (!shape.success) for (const i of shape.error.issues.slice(0, 3)) errors.push(`${i.path.join(".") || "row"}: ${i.message}`);

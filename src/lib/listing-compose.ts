@@ -43,6 +43,7 @@ export const listingFormSchema = z.object({
   videoUrl: z.string().max(500).regex(/^https:\/\//).nullable(),
   virtualTourUrl: z.string().max(500).regex(/^https:\/\//).nullable(),
   contactPhone: z.string().nullable(),
+  contactEmail: z.string().max(254).regex(/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/, "Enter a valid email address").nullable().optional(),
 }).strict();
 export type ListingForm = z.infer<typeof listingFormSchema>;
 
@@ -109,6 +110,7 @@ export function composeListing(a: ComposeArgs): PropertyDocument {
     features: form.features, customFeatures: form.customFeatures, nearby: form.nearby,
     images: ordered(form.images), floorPlans: ordered(form.floorPlans), videoUrl: form.videoUrl, virtualTourUrl: form.virtualTourUrl,
     contactPhone: form.contactPhone,
+    contactEmail: form.contactEmail ? form.contactEmail.trim().toLowerCase() : null,
     status, closedReason: base?.closedReason && status === "closed" ? base.closedReason : null,
     moderation: base?.moderation ?? { reviewedBy: null, reviewedAt: null, rejectionReason: null },
     verified: base?.verified ?? { isVerified: false, verifiedAt: null },
@@ -128,7 +130,7 @@ export function blankListingForm(): ListingForm {
     location: { countyCode: null, subCounty: null, areaName: "", address: null, landmark: null, point: null, hideExactLocation: false },
     details: { bedrooms: null, bathrooms: null, ensuiteBedrooms: null, servantQuarters: null, parkingSpaces: null, floorAreaSqm: null, plotAreaValue: null, plotAreaUnit: null, floorLevel: null, totalFloors: null, yearBuilt: null, condition: null, furnishing: null, zoning: null },
     legal: { titleType: null, leaseYearsRemaining: null, titleDeedReady: null },
-    rental: null, shortStay: null, sale: null, features: [], customFeatures: [], nearby: [], images: [], floorPlans: [], videoUrl: null, virtualTourUrl: null, contactPhone: null,
+    rental: null, shortStay: null, sale: null, features: [], customFeatures: [], nearby: [], images: [], floorPlans: [], videoUrl: null, virtualTourUrl: null, contactPhone: null, contactEmail: null,
   };
 }
 
@@ -142,6 +144,6 @@ export function formFromListing(p: PropertyDocument): ListingForm {
     details, legal: p.legal,
     rental: p.rental ? { ...p.rental, availableFrom: p.rental.availableFrom ? p.rental.availableFrom.toISOString() : null } : null,
     shortStay: p.shortStay, sale: p.sale, features: p.features, customFeatures: p.customFeatures, nearby: p.nearby ?? [],
-    images: p.images.map(({ order: _o, ...i }) => i), floorPlans: p.floorPlans.map(({ order: _o, ...i }) => i), videoUrl: p.videoUrl, virtualTourUrl: p.virtualTourUrl, contactPhone: p.contactPhone,
+    images: p.images.map(({ order: _o, ...i }) => i), floorPlans: p.floorPlans.map(({ order: _o, ...i }) => i), videoUrl: p.videoUrl, virtualTourUrl: p.virtualTourUrl, contactPhone: p.contactPhone, contactEmail: p.contactEmail ?? null,
   };
 }

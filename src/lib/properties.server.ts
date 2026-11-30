@@ -1,3 +1,4 @@
+import { buildAgencyStats } from "./agency-stats";
 import { DEFAULT_AGENCY_COVER } from "./agency-defaults";
 import { revealLimits } from "./reveal-cap";
 import { rank, rankDocOf } from "./rank";
@@ -278,12 +279,14 @@ export async function loadAgencyPage(db: Db, slug: string, p: SearchParams) {
   if (!a) return null;
   const agencyId = String(a["_id"]);
   const filter = { ...buildSearchFilter(p), agencyId };
-  const [docs, total, liveTotal, members, byType] = await Promise.all([
+  const [docs, total, liveTotal, members, byType, statRows] = await Promise.all([
     propertiesCol(db).aggregate([{ $match: filter }, { $sort: buildSort(p.sort) }, { $skip: (p.page - 1) * p.pageSize }, { $limit: p.pageSize }, { $project: CARD_PROJECTION }]).toArray(),
     propertiesCol(db).countDocuments(filter as never),
     propertiesCol(db).countDocuments({ ...liveFilter(new Date()), agencyId } as never),
     db.collection("agencyMembers").find({ agencyId, status: "active" }).limit(24).toArray(),
     propertiesCol(db).aggregate([{ $match: { ...liveFilter(new Date()), agencyId } }, { $group: { _id: "$listingType", n: { $sum: 1 } } }]).toArray(),
+    // The profile's statistics: always worked out from live listings, never stored.
+    propertiesCol(db).aggregate([{ $match: { ...liveFilter(new Date()), agencyId } }, { $group: { _id: { listingType: "$listingType", propertyType: "$propertyType" }, n: { $sum: 1 }, min: { $min: "$price.amountKes" }, max: { $max: "$price.amountKes" } } }]).toArray(),
   ]);
   const names = new Map((await db.collection("users").find({ _id: { $in: members.map((m) => m["userId"]) as never[] } }, { projection: { username: 1, avatar: 1 } }).toArray()).map((u) => [String(u["_id"]), u]));
   const badge = agencyBadge(a)!;
@@ -299,6 +302,7 @@ export async function loadAgencyPage(db: Db, slug: string, p: SearchParams) {
       serviceAreaNames: ((a["serviceAreaNames"] as string[]) ?? []).map(String), specialities: ((a["specialities"] as string[]) ?? []).map(String),
       website: typeof contact["website"] === "string" ? contact["website"] : null, area: typeof address["area"] === "string" ? address["area"] : null, countyCode: numOrNull(address["countyCode"]),
       serviceAreas: (a["serviceAreas"] as number[]) ?? [], teamSize: members.length, liveTotal,
+      stats: buildAgencyStats(str(a["name"]), statRows.map((r) => ({ listingType: str((r["_id"] as Document)["listingType"]), propertyType: str((r["_id"] as Document)["propertyType"]), n: Number(r["n"]), min: numOrNull(r["min"]), max: numOrNull(r["max"]) }))),
       listingCounts: Object.fromEntries(byType.map((r) => [String(r["_id"]), Number(r["n"])])),
       socials: Object.fromEntries(["facebook", "instagram", "x", "tiktok", "linkedin", "youtube"].flatMap((k) => (typeof socials[k] === "string" ? [[k, socials[k] as string]] : []))) as Record<string, string>,
       id: agencyId,

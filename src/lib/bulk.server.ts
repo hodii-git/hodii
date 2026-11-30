@@ -98,6 +98,6 @@ export async function exportListingsCsv(db: Db, m: Member) {
   return toCsv([HEAD, ...rows.map((p) => [
     p.referenceCode, p.status, p.title, p.description, p.listingType, p.propertyType, p.price?.amount ?? "", p.price?.currency ?? "", p.price?.period ?? "", p.price?.negotiable ? "yes" : "no",
     p.location.county ?? "", p.location.areaName, p.location.address ?? "", p.location.landmark ?? "", p.location.point?.coordinates[1] ?? "", p.location.point?.coordinates[0] ?? "", p.location.hideExactLocation ? "yes" : "no",
-    p.details.bedrooms ?? "", p.details.bathrooms ?? "", p.details.parkingSpaces ?? "", p.details.floorAreaSqm ?? "", p.details.plotAreaValue ?? "", p.details.plotAreaUnit ?? "", p.features.join("; "), p.highlights.join("; "), p.externalRef ?? "", p.contactPhone ?? "",
+    p.details.bedrooms ?? "", p.details.bathrooms ?? "", p.details.parkingSpaces ?? "", p.details.floorAreaSqm ?? "", p.details.plotAreaValue ?? "", p.details.plotAreaUnit ?? "", p.features.join("; "), p.highlights.join("; "), p.externalRef ?? "", p.contactPhone ?? "", p.contactEmail ?? "",
   ])]);
 }

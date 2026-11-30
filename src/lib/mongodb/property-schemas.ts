@@ -160,6 +160,8 @@ const propertyShape = {
   virtualTourUrl: httpsUrl.nullable(),
   /** Optional phone for this listing only, instead of the agent's or agency's. */
   contactPhone: phone.nullable(),
+  /** Where email enquiries about this listing can be sent. Blank means the agency's email is used. */
+  contactEmail: email.nullable().optional(),
 
   status: z.enum(LISTING_STATUSES),
   closedReason: z.enum(CLOSED_REASONS).nullable(),
@@ -200,7 +202,7 @@ export const propertySchema = propertyBase.superRefine(checkProperty);
 export const propertyInputSchema = propertyBase.pick({
   agentId: true, externalRef: true, listingType: true, category: true, propertyType: true, title: true, description: true, highlights: true,
   price: true, location: true, details: true, legal: true, rental: true, shortStay: true, sale: true, features: true, customFeatures: true, nearby: true,
-  images: true, floorPlans: true, videoUrl: true, virtualTourUrl: true, contactPhone: true,
+  images: true, floorPlans: true, videoUrl: true, virtualTourUrl: true, contactPhone: true, contactEmail: true,
 }).strict();
 export type PropertyInput = z.infer<typeof propertyInputSchema>;
 export type PropertyDocument = z.infer<typeof propertyBase>;

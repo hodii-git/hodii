@@ -2320,6 +2320,18 @@
                 }
               ]
             },
+            "contactEmail": {
+              "anyOf": [
+                {
+                  "bsonType": "string",
+                  "maxLength": 254,
+                  "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$"
+                },
+                {
+                  "bsonType": "null"
+                }
+              ]
+            },
             "status": {
               "bsonType": "string",
               "enum": [

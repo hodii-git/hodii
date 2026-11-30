@@ -1,0 +1,80 @@
+"""A polite HTTP client: identifies itself, obeys robots.txt, spaces requests out, retries with back-off and caches every page on disk."""
+from __future__ import annotations
+
+import hashlib
+import random
+import time
+from pathlib import Path
+from urllib.parse import urlparse
+from urllib.robotparser import RobotFileParser
+
+import requests
+
+USER_AGENT = "HodiiImporter/1.0 (+https://hodii.co.ke; info@hodii.co.ke)"
+
+
+class Blocked(Exception):
+    """robots.txt disallows this path for our user-agent."""
+
+
+class Fetcher:
+    def __init__(self, cache_dir: str | Path = "out/cache", delay: float = 1.5, jitter: float = 0.8, timeout: float = 30, retries: int = 4, respect_robots: bool = True):
+        self.cache = Path(cache_dir)
+        self.cache.mkdir(parents=True, exist_ok=True)
+        self.delay, self.jitter, self.timeout, self.retries, self.respect_robots = delay, jitter, timeout, retries, respect_robots
+        self.s = requests.Session()
+        self.s.headers.update({"User-Agent": USER_AGENT, "Accept": "text/html,application/xhtml+xml,image/webp,*/*;q=0.8", "Accept-Language": "en-KE,en;q=0.9"})
+        self._robots: dict[str, RobotFileParser] = {}
+        self._last = 0.0
+
+    def _allowed(self, url: str) -> bool:
+        if not self.respect_robots:
+            return True
+        host = "{0.scheme}://{0.netloc}".format(urlparse(url))
+        rp = self._robots.get(host)
+        if rp is None:
+            rp = RobotFileParser()
+            try:
+                r = self.s.get(host + "/robots.txt", timeout=self.timeout)
+                rp.parse(r.text.splitlines() if r.status_code == 200 else [])
+            except requests.RequestException:
+                rp.parse([])
+            self._robots[host] = rp
+        return rp.can_fetch(USER_AGENT, url)
+
+    def _wait(self) -> None:
+        gap = self.delay + random.random() * self.jitter - (time.monotonic() - self._last)
+        if gap > 0:
+            time.sleep(gap)
+        self._last = time.monotonic()
+
+    def request(self, method: str, url: str, **kw) -> requests.Response:
+        if not self._allowed(url):
+            raise Blocked(url)
+        err: Exception | None = None
+        for attempt in range(self.retries + 1):
+            self._wait()
+            try:
+                r = self.s.request(method, url, timeout=self.timeout, **kw)
+                if r.status_code in (429, 500, 502, 503, 504):
+                    wait = float(r.headers.get("Retry-After", "") or 0) or min(120, 5 * 2 ** attempt)
+                    time.sleep(wait)
+                    err = RuntimeError(f"{r.status_code} for {url}")
+                    continue
+                return r
+            except requests.RequestException as e:
+                err = e
+                time.sleep(min(60, 3 * 2 ** attempt))
+        raise RuntimeError(f"giving up on {url}: {err}")
+
+    def html(self, url: str, refresh: bool = False) -> str:
+        """The page text. A page already saved is read from disk, so a re-run never asks the site twice."""
+        f = self.cache / (hashlib.sha1(url.encode()).hexdigest() + ".html")
+        if f.exists() and not refresh:
+            return f.read_text(encoding="utf-8")
+        r = self.request("GET", url)
+        if r.status_code == 404:
+            raise FileNotFoundError(url)
+        r.raise_for_status()
+        f.write_text(r.text, encoding="utf-8")
+        return r.text

@@ -1,0 +1,106 @@
+"""The crawl: agencies first, then each agency's listings. Everything is written as JSON under `out/` and a re-run resumes where it stopped."""
+from __future__ import annotations
+
+import json
+import time
+from datetime import datetime, timezone
+from pathlib import Path
+
+from .http import Fetcher
+from .images import measure
+from .parse import BASE, absolute, parse_agency, parse_directory, parse_listing, parse_search
+
+now = lambda: datetime.now(timezone.utc).isoformat()
+
+
+def write_json(path: Path, data: object) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
+    tmp.replace(path)                                                            # never leaves a half-written file
+
+
+def crawl_agencies(f: Fetcher, out: Path, limit: int | None = None, refresh: bool = False, log=print) -> list[dict]:
+    """Directory pages -> every agency card -> each profile. One file per agency in out/agencies/, plus out/agencies.index.json."""
+    first = parse_directory(f.html(f"{BASE}/estate-agents", refresh))
+    cards, page, max_page = list(first["agencies"]), 1, first["max_page"]
+    while page < max_page:
+        page += 1
+        d = parse_directory(f.html(f"{BASE}/estate-agents?page={page}", refresh))
+        cards += d["agencies"]
+        max_page = max(max_page, d["max_page"])
+    seen: dict[str, dict] = {}
+    for c in cards:
+        seen.setdefault(c["slug"], c)
+    cards = list(seen.values())
+    log(f"directory: {len(cards)} agencies found (site says {first['total']})")
+    done: list[dict] = []
+    for i, c in enumerate(cards[:limit], 1):
+        target = out / "agencies" / f"{c['slug']}.json"
+        if target.exists() and not refresh:
+            done.append(json.loads(target.read_text(encoding="utf-8")))
+            continue
+        try:
+            prof = parse_agency(f.html(c["url"], refresh), c["url"])
+        except FileNotFoundError:
+            log(f"  [{i}/{len(cards)}] {c['slug']}: profile page gone, skipped")
+            continue
+        logo = measure(f, prof["logoUrl"]) if hasattr(f, "request") and prof.get("logoUrl") else None
+        rec = {"source": {"kind": "scraper", "site": "buyrentkenya.com", "directorySlug": c["slug"], "url": c["url"], "scrapedAt": now()}, "card": c, "profile": {**prof, "logo": ({"url": prof["logoUrl"], **logo} if logo else None)}}
+        write_json(target, rec)
+        done.append(rec)
+        log(f"  [{i}/{len(cards)}] {prof['name']} ({prof.get('listingCount')} listings)")
+    write_json(out / "agencies.index.json", {"scrapedAt": now(), "siteTotal": first["total"], "found": len(cards), "saved": len(done), "slugs": [r["card"]["slug"] for r in done]})
+    return done
+
+
+def listing_urls(f: Fetcher, agency: dict, refresh: bool = False, log=print) -> tuple[list[dict], int | None]:
+    """Every listing card of one agency, page by page. Returns (cards, total the site announces)."""
+    slug = agency["profile"].get("searchSlug") or agency["profile"].get("slug") or agency["card"]["slug"]
+    cards, total, page = [], None, 1
+    while True:
+        url = f"{BASE}/search?agencySlug={slug}" + (f"&page={page}" if page > 1 else "")
+        res = parse_search(f.html(url, refresh))
+        total = res["total"] if total is None else total
+        cards += res["cards"]
+        if not res["cards"] or page >= res["max_page"] or (total is not None and len(cards) >= total):
+            break
+        page += 1
+    uniq = {c["url"]: c for c in cards}
+    return list(uniq.values()), total
+
+
+def crawl_listings(f: Fetcher, out: Path, agency: dict, limit: int | None = None, refresh: bool = False, photos: bool = True, log=print) -> dict:
+    name = agency["profile"].get("name") or agency["card"]["name"]
+    cards, total = listing_urls(f, agency, refresh, log)
+    expected = agency["profile"].get("listingCount") or agency["card"].get("listingCount")
+    log(f"{name}: {len(cards)} listing cards, site says {total} (profile {expected})")
+    saved = skipped = failed = 0
+    for i, c in enumerate(cards[:limit], 1):
+        key = c["listingNumber"] or c["sourcePropertyId"]
+        target = out / "listings" / agency["card"]["slug"] / f"{key}.json"
+        if target.exists() and not refresh:
+            skipped += 1
+            continue
+        try:
+            d = parse_listing(f.html(c["url"], refresh), c["url"])
+            imgs = []
+            for im in d["images"]:
+                m = measure(f, im["url"]) if photos else None
+                if m or not photos:
+                    imgs.append({**im, **(m or {})})
+            rec = {"source": {"kind": "scraper", "site": "buyrentkenya.com", "externalId": key, "url": c["url"], "scrapedAt": now()},
+                   "agencySlug": agency["card"]["slug"], "card": {k: v for k, v in c.items() if k != "images"}, "cardImages": c["images"], "detail": {**d, "images": imgs}}
+            write_json(target, rec)
+            saved += 1
+        except FileNotFoundError:
+            failed += 1
+            log(f"  gone: {c['url']}")
+        except Exception as e:                                                   # one bad page must not stop the agency
+            failed += 1
+            log(f"  failed: {c['url']}: {e}")
+        if i % 10 == 0:
+            log(f"  {i}/{len(cards)}")
+    report = {"agency": agency["card"]["slug"], "name": name, "siteTotal": total, "profileTotal": expected, "cards": len(cards), "saved": saved, "alreadyHad": skipped, "failed": failed, "complete": failed == 0 and (total is None or len(cards) >= total), "at": now()}
+    write_json(out / "reports" / f"{agency['card']['slug']}.json", report)
+    return report

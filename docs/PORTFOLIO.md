@@ -177,7 +177,7 @@ Agencies can bulk upload listings (CSV and file import with validation and per-r
 
 ### 5.5 Importers
 
-A separate path lets trusted importers write straight to MongoDB (documented in `docs/importing.md`). Such listings are covered by the same sweeps (alerts, expiry). A listing scraper in Python is planned but not built.
+A separate path lets trusted importers write straight to MongoDB (documented in `docs/importing.md`). Such listings are covered by the same sweeps (alerts, expiry). A listing scraper in `scraper/` (Python) collects agencies and listings from a public source, and `scripts/import-scraped.ts` validates and imports them. Agencies are built; listings are in progress.
 
 ## 6. The business model: Basic, boosts, Premium and space
 

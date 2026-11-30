@@ -138,7 +138,7 @@ Backups, restores, error alerts and staff two-step sign-in are in `docs/operatio
 - No email or SMS provider: notifications are in-app only.
 - No automatic M-Pesa reversal; refunds are recorded and the money is returned manually.
 - Terms re-acceptance after a change is not built.
-- The Python listing scraper is not built.
+- The listing scraper lives in `scraper/` (Python, collects) with `scripts/import-scraped.ts` (maps and writes). Agency import is built; listing import is next. See `scraper/README.md`.
 - Nothing has been exercised against live Safaricom, Cloudinary or Groq from the build environment; test those flows in a staging deployment first.
 
 ## Part 13k notes

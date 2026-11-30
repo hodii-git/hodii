@@ -13,6 +13,10 @@ import requests
 USER_AGENT = "HodiiImporter/1.0 (+https://hodii.co.ke; info@hodii.co.ke)"
 
 
+class AccessDenied(Exception):
+    """The site answered 401/403: it does not let this client in. We stop instead of trying to get around it."""
+
+
 class Blocked(Exception):
     """robots.txt disallows this path for our user-agent."""
 
@@ -75,6 +79,8 @@ class Fetcher:
         r = self.request("GET", url)
         if r.status_code == 404:
             raise FileNotFoundError(url)
+        if r.status_code in (401, 403):
+            raise AccessDenied(f"{r.status_code} for {url}. The site is refusing automated access from this machine. Ask the site owner to allow the HodiiImporter user-agent or your IP address; this scraper will not try to disguise itself.")
         r.raise_for_status()
         f.write_text(r.text, encoding="utf-8")
         return r.text

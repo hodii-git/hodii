@@ -8,11 +8,19 @@ import argparse
 import json
 from pathlib import Path
 
-from .http import Fetcher
+from .http import AccessDenied, Fetcher
 from .pipeline import crawl_agencies, crawl_development, crawl_listings
 
 
 def main(argv: list[str] | None = None) -> int:
+    try:
+        return _main(argv)
+    except AccessDenied as e:
+        print(f"\nStopped: {e}")
+        return 3
+
+
+def _main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="brk")
     p.add_argument("--out", default="out", help="folder for the collected data")
     p.add_argument("--delay", type=float, default=1.5, help="seconds between requests")

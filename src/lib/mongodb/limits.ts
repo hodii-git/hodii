@@ -58,6 +58,8 @@ export const AGENCY_LIMITS = {
   reviewBodyMax: 1500,
   membersMax: 50,
   serviceAreasMax: 47,
+  serviceAreaNamesMax: 30,
+  specialitiesMax: 12,
   registrationNumberMax: 40,
 } as const;
 

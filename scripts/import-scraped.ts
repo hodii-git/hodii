@@ -42,7 +42,7 @@ try {
     if (!db) { created++; continue; }
     const { _id, createdAt, ...rest2 } = b.doc as Record<string, unknown> & { _id: string; createdAt: Date };
     const r = await db.collection("agencies").updateOne({ _id: _id as never }, { $set: { ...rest2, updatedAt: new Date() }, $setOnInsert: { createdAt } }, { upsert: true });
-    await db.collection("importSources").updateOne({ _id: key as never }, { $set: { kind: "agency", agencyId: _id, sourceUrl: rec.source.url, sourceId: rec.profile.sourceAgencyId, scrapedAt: new Date(rec.source.scrapedAt), importedAt: new Date(), raw: rec } }, { upsert: true });
+    await db.collection("importSources").updateOne({ _id: key as never }, { $set: { kind: "agency", agencyId: _id, scraped: { listingCount: rec.profile.listingCount ?? rec.card.listingCount, forSaleCount: rec.profile.forSaleCount ?? null, forRentCount: rec.profile.forRentCount ?? null, statisticsText: rec.profile.statisticsText ?? null, listingMix: rec.profile.listingMix ?? null, salePriceRangeKes: rec.profile.salePriceRangeKes ?? null, rentPriceRangeKes: rec.profile.rentPriceRangeKes ?? null, serviceAreasPreview: rec.card.serviceAreasPreview, featured: rec.card.featured, addressLine: rec.profile.addressLine, logoThumbUrl: (rec.card as { logoThumbUrl?: string }).logoThumbUrl ?? null }, sourceUrl: rec.source.url, sourceId: rec.profile.sourceAgencyId, scrapedAt: new Date(rec.source.scrapedAt), importedAt: new Date(), raw: rec } }, { upsert: true });
     r.upsertedCount ? created++ : updated++;
   }
 } finally { await client?.close(); }

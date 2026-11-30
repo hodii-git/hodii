@@ -107,7 +107,8 @@ function AgencyPage() {
             {long && <button type="button" onClick={() => setMore(!more)} className="mt-2 text-sm font-bold underline">{more ? "Show less" : "Read more"}</button>}
           </> : <p className="mt-3 text-sm text-muted-foreground">This agency has not written its story yet.</p>}
           {a.services.length > 0 && <div className="mt-6"><h3 className="text-sm font-bold uppercase text-muted-foreground">Services</h3><ul className="mt-2 flex flex-wrap gap-2">{a.services.map((x) => <li key={x} className="rounded-full bg-muted px-3 py-1.5 text-sm font-semibold">{x}</li>)}</ul></div>}
-          {counties.length > 0 && <div className="mt-6"><h3 className="text-sm font-bold uppercase text-muted-foreground">Areas covered</h3><p className="mt-2 text-sm">{counties.join(", ")}</p></div>}
+          {a.specialities.length > 0 && <div className="mt-6"><h3 className="text-sm font-bold uppercase text-muted-foreground">Specialises in</h3><ul className="mt-2 flex flex-wrap gap-2">{a.specialities.map((x) => <li key={x} className="rounded-full bg-muted px-3 py-1.5 text-sm font-semibold">{x}</li>)}</ul></div>}
+          {(a.serviceAreaNames.length > 0 || counties.length > 0) && <div className="mt-6"><h3 className="text-sm font-bold uppercase text-muted-foreground">Areas covered</h3><p className="mt-2 text-sm">{(a.serviceAreaNames.length ? a.serviceAreaNames : counties).join(", ")}</p></div>}
         </div>
         <aside className="h-fit space-y-4 rounded-3xl bg-card p-5 text-sm shadow-[var(--lift-shadow)]" aria-label="Agency details">
           {a.area && <p className="flex gap-2"><MapPin className="mt-0.5 h-4 w-4 shrink-0" aria-hidden /><span>{a.area}{a.countyCode ? `, ${COUNTY_LIST.find((c) => c.code === a.countyCode)?.name}` : ""}</span></p>}

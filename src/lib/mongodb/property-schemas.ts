@@ -363,6 +363,10 @@ export const agencySchema = z.object({
   story: z.string().max(AGENCY_LIMITS.storyMax).optional(),
   services: z.array(z.string().min(1).max(40)).max(AGENCY_LIMITS.servicesMax).optional(),
   hours: z.string().max(200).nullable().optional(),
+  /** The neighbourhoods the agency works in (the counties above are the coarse version of this). */
+  serviceAreaNames: z.array(z.string().min(1).max(60)).max(AGENCY_LIMITS.serviceAreaNamesMax).optional(),
+  /** The kinds of property the agency deals in, e.g. "Apartments", "Residential land". */
+  specialities: z.array(z.string().min(1).max(40)).max(AGENCY_LIMITS.specialitiesMax).optional(),
   foundedYear: z.number().int().min(1900).max(2100).nullable().optional(),
   socials: z.object({ facebook: httpsUrl.nullable().optional(), instagram: httpsUrl.nullable().optional(), x: httpsUrl.nullable().optional(), tiktok: httpsUrl.nullable().optional(), linkedin: httpsUrl.nullable().optional(), youtube: httpsUrl.nullable().optional() }).strict().optional(),
   /** Kept up to date whenever a review is written, edited or removed, so cards and sorting need no extra query. */

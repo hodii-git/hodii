@@ -1,3 +1,4 @@
+import { DEFAULT_AGENCY_COVER } from "./agency-defaults";
 import { revealLimits } from "./reveal-cap";
 import { rank, rankDocOf } from "./rank";
 import { mixPaid, tierNow } from "./promotions";
@@ -294,7 +295,8 @@ export async function loadAgencyPage(db: Db, slug: string, p: SearchParams) {
     agency: {
       ...badge, description: str(a["description"]), story: str(a["story"]), tagline: str(a["tagline"]), services: ((a["services"] as string[]) ?? []).map(String),
       hours: typeof a["hours"] === "string" ? a["hours"] : null, foundedYear: numOrNull(a["foundedYear"]), memberSince: iso(a["createdAt"]),
-      cover: cover && typeof cover["url"] === "string" ? cover["url"] : null,
+      cover: cover && typeof cover["url"] === "string" ? cover["url"] : DEFAULT_AGENCY_COVER,
+      serviceAreaNames: ((a["serviceAreaNames"] as string[]) ?? []).map(String), specialities: ((a["specialities"] as string[]) ?? []).map(String),
       website: typeof contact["website"] === "string" ? contact["website"] : null, area: typeof address["area"] === "string" ? address["area"] : null, countyCode: numOrNull(address["countyCode"]),
       serviceAreas: (a["serviceAreas"] as number[]) ?? [], teamSize: members.length, liveTotal,
       listingCounts: Object.fromEntries(byType.map((r) => [String(r["_id"]), Number(r["n"])])),

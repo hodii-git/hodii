@@ -440,6 +440,24 @@
                 }
               ]
             },
+            "serviceAreaNames": {
+              "bsonType": "array",
+              "items": {
+                "bsonType": "string",
+                "minLength": 1,
+                "maxLength": 60
+              },
+              "maxItems": 30
+            },
+            "specialities": {
+              "bsonType": "array",
+              "items": {
+                "bsonType": "string",
+                "minLength": 1,
+                "maxLength": 40
+              },
+              "maxItems": 12
+            },
             "foundedYear": {
               "anyOf": [
                 {

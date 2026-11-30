@@ -94,9 +94,9 @@ function Directory() {
       </AgencySearch>
       <p className="mt-6 text-sm font-semibold text-muted-foreground" aria-live="polite">{data.total.toLocaleString("en-KE")} {data.total === 1 ? "agency" : "agencies"}</p>
       {data.items.length === 0 ? <p className="mt-6 rounded-2xl bg-[var(--surface)] p-10 text-center text-muted-foreground">No agencies match. Try a different county or clear the filters.</p> : (
-        <ul className="mt-4 flex flex-wrap gap-4">
+        <ul className="mt-4 grid gap-4 [grid-template-columns:repeat(auto-fill,minmax(min(100%,18rem),1fr))]">
           {data.items.map((a) => (
-            <li key={a.slug} className="min-w-0 grow basis-[min(100%,18rem)]">
+            <li key={a.slug} className="min-w-0">
               <Link to="/agency/$slug" params={{ slug: a.slug }} className="agent-card flex h-full gap-4 rounded-2xl bg-card p-4">
                 {a.logo ? <img src={a.logo} alt="" width={64} height={64} loading="lazy" className="h-16 w-16 shrink-0 rounded-xl bg-white object-contain p-1" /> : <span aria-hidden className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-muted text-2xl font-extrabold">{a.name[0]}</span>}
                 <span className="min-w-0">

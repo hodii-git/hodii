@@ -30,7 +30,7 @@ export function AiAllowanceCard() {
   if (!data || !data.enabled) return null;
   const spent = data.remaining === 0 && cd.left !== null && cd.left > 0;
   return (
-    <section className="glass mt-6 rounded-[2rem] p-6" aria-label="AI search allowance">
+    <section className="rounded-2xl border border-border bg-card p-5 shadow-sm md:p-6" aria-label="AI search allowance">
       <h2 className="flex items-center gap-2 text-xl font-extrabold"><Sparkles className="h-5 w-5" aria-hidden /> AI search</h2>
       <p className="mt-1 text-sm text-muted-foreground">{WHO[data.tier]}: {data.limit} AI searches every {data.windowHours >= 24 && data.windowHours % 24 === 0 ? `${data.windowHours / 24} day${data.windowHours === 24 ? "" : "s"}` : `${data.windowHours} hours`}. Normal searching is always free and unlimited.</p>
       <div className="mt-4 flex flex-wrap items-end gap-x-8 gap-y-3">

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate, useRouterState } from "@tanstack/react-router";
-import { Send, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Send, X } from "lucide-react";
 import { TypePills } from "@/components/property/type-pills";
 import { PROPERTY_TYPES } from "@/lib/mongodb/taxonomy";
 import { VoiceButton } from "@/components/property/voice-button";
@@ -48,10 +48,29 @@ export function HeaderPills({ fade = "card" }: { fade?: "card" | "page" }) {
   const none = !params.propertyTypes?.length;
   const pill = "ld-pill shrink-0 whitespace-nowrap !h-10 !text-[0.9rem]";
   const edge = fade === "page" ? "var(--background)" : "var(--card)";
+  const row = useRef<HTMLDivElement>(null);
+  const [more, setMore] = useState({ left: false, right: false });
+  const measure = () => {
+    const el = row.current; if (!el) return;
+    setMore({ left: el.scrollLeft > 4, right: el.scrollLeft + el.clientWidth < el.scrollWidth - 4 });
+  };
+  useEffect(() => {
+    measure();
+    const el = row.current; if (!el) return;
+    const ro = new ResizeObserver(measure); ro.observe(el);
+    const t = window.setTimeout(measure, 400);
+    return () => { ro.disconnect(); window.clearTimeout(t); };
+  }, []);
+  const go = (dir: 1 | -1) => row.current?.scrollBy({ left: dir * Math.max(240, (row.current?.clientWidth ?? 0) * 0.7), behavior: "smooth" });
+  const chev = "pointer-events-auto hidden size-7 place-items-center rounded-full glass-chevron md:grid";
   return (
-    <div role="group" aria-label="Property types" data-tour="type-pills" className="-ml-3 flex items-center gap-2 overflow-x-auto py-1 pl-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" style={{ "--fade-bg": edge, WebkitMaskImage: "linear-gradient(to right, transparent 0, #000 10px, #000 calc(100% - 28px), transparent 100%)", maskImage: "linear-gradient(to right, transparent 0, #000 10px, #000 calc(100% - 28px), transparent 100%)" } as React.CSSProperties}>
-      <button type="button" aria-pressed={none} onClick={() => void navigate({ to: "/", search: { ...urlFromParams({ ...params, propertyTypes: undefined, page: 1 }), ...keepView(search) }, replace: true, resetScroll: false })} className={`${pill} ${none ? "ld-pill-on" : ""}`}>All</button>
-      <MobileTypePills pill={pill} />
+    <div className="relative min-w-0" style={{ "--fade-bg": edge } as React.CSSProperties}>
+      <div className="pill-edge pill-edge-l" data-show={more.left || undefined} aria-hidden={!more.left}><button type="button" tabIndex={more.left ? 0 : -1} aria-label="Scroll left" onClick={() => go(-1)} className={chev}><ChevronLeft className="size-4" aria-hidden /></button></div>
+      <div ref={row} onScroll={measure} role="group" aria-label="Property types" data-tour="type-pills" className="-ml-3 flex items-center gap-2 overflow-x-auto scroll-smooth py-1 pl-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" style={{ WebkitMaskImage: "linear-gradient(to right, transparent 0, #000 10px, #000 calc(100% - 28px), transparent 100%)", maskImage: "linear-gradient(to right, transparent 0, #000 10px, #000 calc(100% - 28px), transparent 100%)" }}>
+        <button type="button" aria-pressed={none} onClick={() => void navigate({ to: "/", search: { ...urlFromParams({ ...params, propertyTypes: undefined, page: 1 }), ...keepView(search) }, replace: true, resetScroll: false })} className={`${pill} ${none ? "ld-pill-on" : ""}`}>All</button>
+        <MobileTypePills pill={pill} />
+      </div>
+      <div className="pill-edge pill-edge-r" data-show={more.right || undefined} aria-hidden={!more.right}><button type="button" tabIndex={more.right ? 0 : -1} aria-label="Scroll right" onClick={() => go(1)} className={chev}><ChevronRight className="size-4" aria-hidden /></button></div>
     </div>
   );
 }

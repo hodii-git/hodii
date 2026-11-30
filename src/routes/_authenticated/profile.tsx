@@ -109,7 +109,7 @@ function MyComments() {
       {list.data && list.data.length > 0 && (
         <ul className="mt-4 grid gap-3">
           {list.data.map((c) => (
-            <li key={c.id} className="comment-card">
+            <li key={c.id} className="comment-card !border-0 !shadow-none">
               <p className="text-xs text-muted-foreground">{c.isReply ? "Reply on" : "Comment on"} {c.property ? <Link to="/property/$slug" params={{ slug: c.property.slug }} hash="comments" className="font-semibold underline">{c.property.title}</Link> : "a listing that is no longer online"} · {fmtDate(c.at)}</p>
               <p className="mt-2 whitespace-pre-wrap break-words">{c.text}</p>
               <button type="button" onClick={() => del.mutate(c.id)} className="comment-action mt-2 text-xs font-semibold hover:text-destructive"><Trash2 className="h-3.5 w-3.5" /> Delete</button>

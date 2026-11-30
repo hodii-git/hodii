@@ -53,7 +53,7 @@ export function AgencyListingSearch({ value, onChange }: { value: SearchParams; 
 
   return (
     <>
-    <form role="search" aria-label="Search this agency's listings" onSubmit={(e) => { e.preventDefault(); clearTimeout(timer.current); search(text); }} className="home-search glass-solid mt-6 flex flex-col gap-3 rounded-[2rem] p-3 sm:p-4">
+    <form role="search" aria-label="Search this agency's listings" onSubmit={(e) => { e.preventDefault(); clearTimeout(timer.current); search(text); }} className="agency-search home-search glass-solid mt-6 flex flex-col gap-3 rounded-[2rem] p-3 sm:p-4">
       <div className="edge-fade -mx-3 px-3 sm:-mx-4 sm:px-4">
       <div className="inline-flex w-max rounded-full border border-border bg-muted p-1" role="tablist" aria-label="Listing type">
         {[{ key: undefined as string | undefined, label: "All" }, ...LISTING_TYPES.map((t) => ({ key: t.key as string | undefined, label: t.short }))].map((t) => (
@@ -78,8 +78,8 @@ export function AgencyListingSearch({ value, onChange }: { value: SearchParams; 
           <span className="relative grid shrink-0"><FiltersIcon className="size-[1.15rem] text-foreground" strokeWidth={2.4} /><FilterBadge n={n} /></span>
           <span className="whitespace-nowrap">Filters</span>
         </button>
-        <button type="button" data-tour="ask-ai" aria-haspopup="dialog" onClick={openAi} className="xbtn relative inline-flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border px-4 text-sm font-semibold text-foreground transition active:scale-95 focus-visible:ring-2 focus-visible:ring-ring">
-          <Sparkles className="size-4" style={{ stroke: "url(#hodii-grad)" }} aria-hidden />Ask AI
+        <button type="button" data-tour="ask-ai" aria-haspopup="dialog" onClick={openAi} className="input-glass flex h-10 shrink-0 items-center gap-2 rounded-full px-4 text-sm font-semibold">
+          <Sparkles className="size-[1.15rem]" style={{ stroke: "url(#hodii-grad)" }} aria-hidden /><span className="whitespace-nowrap">Ask AI</span>
         </button>
         {(hasFilters(value) || text.length > 0) && <button type="button" data-tour="clear-all" onClick={clearAll} className="ml-auto inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-foreground/25 bg-foreground/[0.04] px-4 text-sm font-bold text-foreground transition hover:border-foreground/45 hover:bg-foreground/10"><X className="size-4" aria-hidden />Clear all</button>}
       </div>

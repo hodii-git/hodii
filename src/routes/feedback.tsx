@@ -10,7 +10,7 @@ export const Route = createFileRoute("/feedback")({
 function FeedbackPage() {
   const { from } = Route.useSearch();
   return (
-    <main id="main" className="mx-auto w-full max-w-2xl px-4 pb-16 pt-28">
+    <main id="main" className="mx-auto w-full max-w-2xl px-4 pb-16 pt-[calc(var(--head-h,7rem)+1.5rem)]">
       <h1 className="text-2xl font-extrabold md:text-3xl">Feedback</h1>
       <p className="mt-2 text-muted-foreground">Quick selection, then a few words. Good or bad, we read all of it.</p>
       <div className="glass mt-6 rounded-3xl p-5 sm:p-7"><FeedbackForm {...(from ? { from } : {})} /></div>

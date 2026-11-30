@@ -105,7 +105,7 @@ export const getMyEnquiries = createServerFn({ method: "GET" }).handler(async ()
   return authDb(async (db) => {
     const rows = await db.collection("enquiries").find({ userId: me.id }).sort({ createdAt: -1 }).limit(50).toArray();
     const unread = await (await threads()).unreadByEnquiry(db, me.id, rows.map((r) => String(r["_id"])));
-    return rows.map((r) => ({ id: String(r["_id"]), propertyId: String(r["propertyId"]), propertyRef: String(r["propertyRef"]), propertyTitle: String(r["propertyTitle"]), message: String(r["message"]), status: String(r["status"]), createdAt: (r["createdAt"] as Date).toISOString(), unread: unread.get(String(r["_id"])) ?? 0 }));
+    return rows.map((r) => ({ id: String(r["_id"]), propertyId: typeof r["propertyId"] === "string" ? r["propertyId"] : null, propertyRef: typeof r["propertyRef"] === "string" ? r["propertyRef"] : null, propertyTitle: typeof r["propertyTitle"] === "string" ? r["propertyTitle"] : null, message: String(r["message"]), status: String(r["status"]), createdAt: (r["createdAt"] as Date).toISOString(), unread: unread.get(String(r["_id"])) ?? 0 }));
   });
 });
 

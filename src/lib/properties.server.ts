@@ -381,7 +381,10 @@ export async function checkRevealCap(db: Db, propertyId: string, visitorId: stri
 }
 
 /** The phone numbers are never in the page: they are fetched when someone asks, which is also what lets us count that. */
-export async function revealContact(db: Db, propertyId: string, visitorId: string, userId: string | null, via: "phone" | "whatsapp") {
+/** The email a listing is reached on: the one set on the listing, otherwise the agency's (when it has one). */
+export const listingEmail = (own: unknown, agencyContact: Document | undefined) => str(own) || str(agencyContact?.["email"]);
+
+export async function revealContact(db: Db, propertyId: string, visitorId: string, userId: string | null, via: "phone" | "whatsapp" | "email") {
   const p = await propertiesCol(db).findOne({ _id: propertyId, ...liveFilter(new Date()) } as Filter<PropertyDocument>);
   if (!p) return null;
   const [agency, member] = await Promise.all([
@@ -395,8 +398,9 @@ export async function revealContact(db: Db, propertyId: string, visitorId: strin
   const resolvedPhone = p.contactPhone ?? (str(member?.["phone"]) || str(contact["phone"]));
   const whatsapp = str(member?.["whatsapp"]) || str(contact["whatsapp"]) || resolvedPhone;
   void phone;
-  await recordEvent(db, { property: p, kind: via === "phone" ? "phone_reveal" : "whatsapp_click", userId, visitorId, source: "other", ipHash: reveal.ipHash });
-  return { phone: resolvedPhone, whatsapp, name: str(agency?.["name"]), reference: p.referenceCode, title: p.title };
+  // Asking for the email is limited the same way, but it is not a phone reveal, so it is not counted as one.
+  if (via !== "email") await recordEvent(db, { property: p, kind: via === "phone" ? "phone_reveal" : "whatsapp_click", userId, visitorId, source: "other", ipHash: reveal.ipHash });
+  return { phone: resolvedPhone, whatsapp, email: listingEmail(p.contactEmail, contact), name: str(agency?.["name"]), reference: p.referenceCode, title: p.title };
 }
 
 /* ───────────────────────────── Saves, enquiries, reports ───────────────────────────── */
@@ -458,6 +462,52 @@ export async function createEnquiry(db: Db, input: EnquiryInput, user: { id: str
     const { notify, agencyPeople } = await import("./notifications.server");
     await notify(db, await agencyPeople(db, p.agencyId, ["owner", "admin"], [p.agentId]), { kind: "enquiry", title: `New enquiry: ${p.title.slice(0, 80)}`, body: `${input.name} wrote to you about ${p.referenceCode}.`, link: `/dashboard/agency/${(await db.collection("agencies").findOne({ _id: p.agencyId as never }, { projection: { slug: 1 } }))?.["slug"] ?? ""}/enquiries` });
   } catch (e) { console.error("enquiry notification", e); }
+  return { ok: true as const };
+}
+
+/* ───────────────────────────── Contacting an agency directly (not about one listing) ───────────────────────────── */
+
+// Best effort per server instance: the numbers are not in the page, and one connection cannot pull them for every agency.
+const agencyRevealLog = new Map<string, { n: number; resetAt: number }>();
+function agencyRevealAllowed(key: string, perHour = 30): boolean {
+  const now = Date.now();
+  const e = agencyRevealLog.get(key);
+  if (!e || e.resetAt < now) { agencyRevealLog.set(key, { n: 1, resetAt: now + 3_600_000 }); if (agencyRevealLog.size > 5000) agencyRevealLog.clear(); return true; }
+  e.n += 1;
+  return e.n <= perHour;
+}
+
+/** Phone, WhatsApp and email of an agency, fetched when someone asks. */
+export async function revealAgencyContact(db: Db, slug: string) {
+  if (!agencyRevealAllowed(await hashIp("agency-reveal"))) return { ok: false as const, error: "Too many contact details were opened from this connection. Please try again later, or send the agency an enquiry." };
+  const a = await db.collection("agencies").findOne({ slug, status: "active" }, { projection: { contact: 1, name: 1 } });
+  if (!a) return { ok: false as const, error: "This agency is not available." };
+  const c = (a["contact"] ?? {}) as Document;
+  const phone = str(c["phone"]);
+  return { ok: true as const, name: str(a["name"]), phone, whatsapp: str(c["whatsapp"]) || phone, email: str(c["email"]) };
+}
+
+export type AgencyEnquiryInput = { slug: string; name: string; email: string; phone: string | null; message: string };
+/** An enquiry to the agency itself. It has no listing, so it goes to the owners and admins. */
+export async function createAgencyEnquiry(db: Db, input: AgencyEnquiryInput, user: { id: string } | null) {
+  await ensurePropertyIndexes(db);
+  const ip = await hashIp("enquiry");
+  const hourAgo = new Date(Date.now() - 3_600_000);
+  if ((await db.collection("enquiries").countDocuments({ ipHash: ip, createdAt: { $gte: hourAgo } })) >= 5) return { ok: false as const, error: "You have sent several enquiries in a short time. Please try again in an hour." };
+  const agency = await db.collection("agencies").findOne({ slug: input.slug, status: "active" }, { projection: { _id: 1, slug: 1 } });
+  if (!agency) return { ok: false as const, error: "This agency is not accepting enquiries right now." };
+  const agencyId = String(agency["_id"]);
+  const now = new Date();
+  const doc = enquirySchema.parse({
+    _id: crypto.randomUUID(), schemaVersion: 1, propertyId: null, agencyId, propertyRef: null, propertyTitle: null,
+    agentId: null, userId: user?.id ?? null, name: input.name, emailEnc: await encrypt(input.email.toLowerCase()), phoneEnc: input.phone ? await encrypt(input.phone) : null,
+    message: input.message, channel: "form", preferredViewingAt: null, consent: true, status: "new", assignedTo: null, notes: [], firstResponseAt: null, ipHash: ip, createdAt: now, updatedAt: now,
+  });
+  await db.collection("enquiries").insertOne(doc as never);
+  try {
+    const { notify, agencyPeople } = await import("./notifications.server");
+    await notify(db, await agencyPeople(db, agencyId, ["owner", "admin"], []), { kind: "enquiry", title: "New enquiry for your agency", body: `${input.name} wrote to you through your Hodii profile.`, link: `/dashboard/agency/${str(agency["slug"])}/enquiries` });
+  } catch (e) { console.error("agency enquiry notification", e); }
   return { ok: true as const };
 }
 

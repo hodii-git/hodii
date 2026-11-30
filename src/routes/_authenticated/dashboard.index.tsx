@@ -45,8 +45,8 @@ function PersonalDashboard() {
           <ul className="grid gap-3 xl:grid-cols-2">
             {enquiries.data.map((e) => (
               <li key={e.id} className="rounded-2xl border border-border bg-card p-4 shadow-sm">
-                <div className="flex flex-wrap items-center justify-between gap-2"><p className="font-bold">{e.propertyTitle}</p><Badge value={e.status} /></div>
-                <p className="mt-1 text-xs text-muted-foreground">Ref {e.propertyRef} · {timeAgo(e.createdAt)}</p>
+                <div className="flex flex-wrap items-center justify-between gap-2"><p className="font-bold">{e.propertyTitle ?? "Your enquiry to an agency"}</p><Badge value={e.status} /></div>
+                <p className="mt-1 text-xs text-muted-foreground">{e.propertyRef ? `Ref ${e.propertyRef} · ` : ""}{timeAgo(e.createdAt)}</p>
                 <p className="mt-2 line-clamp-2 text-sm">{e.message}</p>
                 <button type="button" aria-expanded={chat === e.id} onClick={() => setChat(chat === e.id ? null : e.id)} className="mt-2 text-sm font-semibold text-primary">{chat === e.id ? "Hide conversation" : "Conversation"}{e.unread > 0 && chat !== e.id ? ` (${e.unread} new)` : ""}</button>
                 {chat === e.id && <div className="mt-3 border-t border-border pt-3"><EnquiryThread queryKey={["me", "thread", e.id]} load={() => getMyThread({ data: { enquiryId: e.id } })} send={(body) => replyAsEnquirer({ data: { enquiryId: e.id, body } })} note="The agency has not written yet. Their reply will appear here and in your notifications." placeholder="Write back to the agency" /></div>}

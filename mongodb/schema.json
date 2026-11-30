@@ -3648,9 +3648,16 @@
               ]
             },
             "propertyId": {
-              "bsonType": "string",
-              "minLength": 1,
-              "maxLength": 64
+              "anyOf": [
+                {
+                  "bsonType": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                {
+                  "bsonType": "null"
+                }
+              ]
             },
             "agencyId": {
               "bsonType": "string",
@@ -3658,12 +3665,26 @@
               "maxLength": 64
             },
             "propertyRef": {
-              "bsonType": "string",
-              "pattern": "^HD-[2-9A-HJKMNP-Z]{6}$"
+              "anyOf": [
+                {
+                  "bsonType": "string",
+                  "pattern": "^HD-[2-9A-HJKMNP-Z]{6}$"
+                },
+                {
+                  "bsonType": "null"
+                }
+              ]
             },
             "propertyTitle": {
-              "bsonType": "string",
-              "maxLength": 100
+              "anyOf": [
+                {
+                  "bsonType": "string",
+                  "maxLength": 100
+                },
+                {
+                  "bsonType": "null"
+                }
+              ]
             },
             "agentId": {
               "anyOf": [

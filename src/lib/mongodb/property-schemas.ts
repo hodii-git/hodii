@@ -425,9 +425,9 @@ export const agencyMemberSchema = z.object({
 /* ─────────────────────────── Leads, reports and developments ─────────────────────────── */
 
 export const enquirySchema = z.object({
-  ...document, propertyId: id, agencyId: id,
-  /** Snapshot so the lead stays readable if the listing is later removed. */
-  propertyRef: z.string().regex(REFERENCE_CODE), propertyTitle: z.string().max(LISTING_LIMITS.titleMax),
+  ...document, propertyId: id.nullable(), agencyId: id,
+  /** Snapshot so the lead stays readable if the listing is later removed. All three are empty for an enquiry sent to the agency itself. */
+  propertyRef: z.string().regex(REFERENCE_CODE).nullable(), propertyTitle: z.string().max(LISTING_LIMITS.titleMax).nullable(),
   agentId: id.nullable(), userId: id.nullable(),
   name: z.string().min(ENQUIRY_LIMITS.nameMin).max(ENQUIRY_LIMITS.nameMax),
   emailEnc: z.string().min(1), phoneEnc: z.string().nullable(),

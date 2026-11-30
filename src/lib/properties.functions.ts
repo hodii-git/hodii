@@ -139,7 +139,7 @@ export const trackListingEvent = createServerFn({ method: "POST" })
 
 /** Phone numbers stay out of the page until someone asks for them. */
 export const revealListingContact = createServerFn({ method: "POST" })
-  .inputValidator((d) => z.object({ propertyId: idSchema, via: z.enum(["phone", "whatsapp"]), visitorId: visitor }).parse(d))
+  .inputValidator((d) => z.object({ propertyId: idSchema, via: z.enum(["phone", "whatsapp", "email"]), visitorId: visitor }).parse(d))
   .handler(async ({ data }) => {
     const { withDb } = await db();
     const { currentUser } = await auth();
@@ -201,6 +201,41 @@ export const sendEnquiry = createServerFn({ method: "POST" })
       if (!phone) return { ok: false as const, error: "Enter a Kenyan phone number, like 0712 345 678." };
     }
     return authDb((d) => createEnquiry(d, { propertyId: data.propertyId, name: data.name, email: data.email, phone, message: data.message, preferredViewingAt: data.preferredViewingAt ? new Date(data.preferredViewingAt) : null }, me, data.visitorId));
+  });
+
+/** An enquiry to an agency itself, from its profile page rather than from one listing. */
+export const agencyEnquiryInput = z.object({
+  slug: z.string().trim().min(1).max(80),
+  name: z.string().trim().min(ENQUIRY_LIMITS.nameMin).max(ENQUIRY_LIMITS.nameMax),
+  email: z.string().trim().email().max(254),
+  phone: z.string().trim().max(20).nullable(),
+  message: z.string().trim().min(ENQUIRY_LIMITS.messageMin).max(ENQUIRY_LIMITS.messageMax),
+  consent: z.literal(true, { errorMap: () => ({ message: "Please agree to share your details with the agency" }) }),
+  /** Honeypot: real people leave this empty. */
+  website: z.string().max(0).optional(),
+});
+export const sendAgencyEnquiry = createServerFn({ method: "POST" })
+  .inputValidator((d) => agencyEnquiryInput.parse(d))
+  .handler(async ({ data }) => {
+    const { authDb, currentUser } = await auth();
+    const { normalizeKenyaPhone } = await import("./mongodb/kenya");
+    const { createAgencyEnquiry } = await server();
+    const me = await currentUser().catch(() => null);
+    let phone: string | null = null;
+    if (data.phone) {
+      phone = normalizeKenyaPhone(data.phone);
+      if (!phone) return { ok: false as const, error: "Enter a Kenyan phone number, like 0712 345 678." };
+    }
+    return authDb((d) => createAgencyEnquiry(d, { slug: data.slug, name: data.name, email: data.email, phone, message: data.message }, me));
+  });
+
+/** The agency's phone, WhatsApp and email stay out of the page until someone asks for them. */
+export const getAgencyContact = createServerFn({ method: "POST" })
+  .inputValidator((d) => z.object({ slug: z.string().trim().min(1).max(80) }).parse(d))
+  .handler(async ({ data }) => {
+    const { withDb } = await db();
+    const { revealAgencyContact } = await server();
+    return withDb((d) => revealAgencyContact(d, data.slug));
   });
 
 export const reportListing = createServerFn({ method: "POST" })

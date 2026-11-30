@@ -46,7 +46,7 @@ function Enquiries() {
             {data.items.map((e) => (
               <li key={e.id} className="border border-border bg-card shadow-sm rounded-2xl p-4">
                 <div className="flex flex-wrap items-start justify-between gap-2">
-                  <div><p className="font-bold">{e.name}</p><p className="text-xs text-muted-foreground">About {e.propertyTitle} (ref {e.propertyRef}) · {timeAgo(e.createdAt)}</p></div>
+                  <div><p className="font-bold">{e.name}</p><p className="text-xs text-muted-foreground">{e.propertyTitle ? `About ${e.propertyTitle} (ref ${e.propertyRef})` : "Sent to your agency profile"} · {timeAgo(e.createdAt)}</p></div>
                   <Badge value={e.status} />
                 </div>
                 <p className="mt-3 whitespace-pre-line text-sm">{e.message}</p>

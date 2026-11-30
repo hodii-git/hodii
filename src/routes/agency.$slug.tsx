@@ -1,4 +1,5 @@
 import { AgencyStatsSection } from "@/components/agency/stats";
+import { AgencyContactPanel } from "@/components/agency/contact-panel";
 import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-router";
 import { Pick } from "@/components/ui/pick";
 import { BadgeCheck, Calendar, Clock, Facebook, Globe, Instagram, Linkedin, MapPin, Users, Youtube } from "lucide-react";
@@ -16,7 +17,7 @@ import { InfiniteResults } from "@/components/property/infinite-results";
 import { agencyPageQuery, getAgencyPage } from "@/lib/properties.functions";
 import { absUrl } from "@/lib/site";
 
-const TABS = ["listings", "about", "team", "reviews"] as const;
+const TABS = ["listings", "about", "team", "reviews", "contact"] as const;
 type Tab = (typeof TABS)[number];
 const KEYS = ["tab", "q", "for", "cat", "type", "county", "area", "min", "max", "beds", "baths", "sqmMin", "sqmMax", "features", "furnishing", "cond", "verified", "sort", "page"] as const;
 const SORTS = [["relevance", "Best match"], ["newest", "Newest"], ["price_asc", "Price: low to high"], ["price_desc", "Price: high to low"], ["size_desc", "Largest"]] as const;
@@ -60,7 +61,7 @@ function AgencyPage() {
   const counties = a.serviceAreas.map((c) => COUNTY_LIST.find((x) => x.code === c)?.name).filter(Boolean) as string[];
   const kind = AGENCY_KINDS.find((k) => k.key === a.kind)?.label;
   const filtered = Object.keys(search).some((k) => k !== "page" && k !== "sort");
-  const nav: [Tab, string][] = [["listings", `Listings (${a.liveTotal})`], ["about", "About"], ...(team.length ? [["team", "Team"] as [Tab, string]] : []), ["reviews", "Reviews"]];
+  const nav: [Tab, string][] = [["listings", `Listings (${a.liveTotal})`], ["about", "About"], ...(team.length ? [["team", "Team"] as [Tab, string]] : []), ["reviews", "Reviews"], ["contact", "Contact"]];
 
   return (
     <main className="mx-auto max-w-[82rem] px-4 pt-36 pb-24">
@@ -73,7 +74,7 @@ function AgencyPage() {
           <div className="min-w-0 flex-1">
             <h1 className="flex flex-wrap items-center gap-2 text-2xl font-extrabold md:text-3xl">{a.name}{a.verified && <span className="inline-flex items-center gap-1 rounded-full bg-foreground/10 px-3 py-1 text-sm font-bold text-primary"><BadgeCheck className="h-4 w-4" aria-hidden />Verified</span>}</h1>
             {a.tagline && <p className="mt-1 text-muted-foreground">{a.tagline}</p>}
-            <div className="mt-3"><ShareButton title={a.name} /></div>
+            <div className="mt-3 flex flex-wrap items-center gap-2"><ShareButton title={a.name} /><button type="button" onClick={() => goTab("contact")} className="inline-flex h-10 items-center justify-center gap-2 rounded-full bg-primary px-5 text-sm font-bold text-primary-foreground">Contact agency</button></div>
             <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-muted-foreground">
               <button type="button" onClick={() => goTab("reviews")} className="inline-flex items-center gap-2 hover:underline">{a.rating ? <><Stars value={a.rating.avg} /><span className="font-bold text-foreground">{a.rating.avg.toFixed(1)}</span><span>({a.rating.count})</span></> : <span>{trustLabel(0, 0)}</span>}</button>
               {kind && <span>{kind}</span>}
@@ -116,7 +117,7 @@ function AgencyPage() {
           {a.hours && <p className="flex gap-2"><Clock className="mt-0.5 h-4 w-4 shrink-0" aria-hidden /><span>{a.hours}</span></p>}
           {a.website && <p><a href={a.website} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex items-center gap-2 font-bold hover:underline"><Globe className="h-4 w-4" aria-hidden />Website</a></p>}
           {Object.entries(a.socials).length > 0 && <ul className="flex flex-wrap gap-2">{Object.entries(a.socials).map(([k, v]) => { const Icon = SOCIAL_ICON[k as keyof typeof SOCIAL_ICON] ?? Globe; return <li key={k}><a href={v} target="_blank" rel="noopener noreferrer nofollow" aria-label={k} className="inline-flex h-10 items-center gap-2 rounded-full border border-input px-3 font-semibold capitalize"><Icon className="h-4 w-4" aria-hidden />{k}</a></li>; })}</ul>}
-          <p className="text-xs text-muted-foreground">On Hodii since {new Date(a.memberSince ?? Date.now()).toLocaleDateString("en-KE", { month: "long", year: "numeric" })}. Phone numbers are on each listing.</p>
+          <p className="text-xs text-muted-foreground">On Hodii since {new Date(a.memberSince ?? Date.now()).toLocaleDateString("en-KE", { month: "long", year: "numeric" })}. Call, WhatsApp and email are on the Contact tab; each listing also has its own contact box.</p>
         </aside>
       <div className="lg:col-span-2"><AgencyStatsSection stats={a.stats} name={a.name} /></div>
       </section>}
@@ -136,6 +137,8 @@ function AgencyPage() {
       )}
 
       {tabNow === "reviews" && <AgencyReviews slug={slug} agencyName={a.name} />}
+
+      {tabNow === "contact" && <div className="mt-8 max-w-3xl"><AgencyContactPanel slug={slug} name={a.name} /></div>}
     </main>
   );
 }

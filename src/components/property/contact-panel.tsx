@@ -1,5 +1,5 @@
 import { Loader } from "@/components/loader";
-import { BadgeCheck, Flag } from "lucide-react";
+import { BadgeCheck, Flag, Mail } from "lucide-react";
 import { BLUE_GRADIENT_H, PhoneGlyph, SendMark, WhatsAppGlyph } from "@/components/property/dock-icons";
 import { Sel } from "@/components/ui/sel";
 import { Link } from "@tanstack/react-router";
@@ -20,6 +20,8 @@ export function ContactPanel({ p, shown: extShown, busy: extBusy, onReveal }: { 
   const { user } = useAuth();
   const [localShown, setLocalShown] = useState<{ phone: string; whatsapp: string } | null>(null);
   const [localBusy, setLocalBusy] = useState<"phone" | "whatsapp" | null>(null);
+  const [email, setEmail] = useState<string | null>(null);
+  const [emailBusy, setEmailBusy] = useState(false);
   const shown = extShown !== undefined ? extShown : localShown;
   const busy = extBusy !== undefined ? extBusy : localBusy;
 
@@ -32,6 +34,16 @@ export function ContactPanel({ p, shown: extShown, busy: extBusy, onReveal }: { 
       if (via === "whatsapp") window.open(waLink(r.whatsapp, p.referenceCode, p.title), "_blank", "noopener,noreferrer");
     } catch (e) { toast.error(e instanceof Error ? e.message : "Could not load the contact details"); }
     finally { setLocalBusy(null); }
+  };
+
+  // The listing's own email, otherwise the agency's. Fetched on click like the phone numbers.
+  const revealEmail = async () => {
+    setEmailBusy(true);
+    try {
+      const r = await revealListingContact({ data: { propertyId: p.id, via: "email", visitorId: visitorId() } });
+      setEmail(r.email || "");
+    } catch (e) { toast.error(e instanceof Error ? e.message : "Could not load the email"); }
+    finally { setEmailBusy(false); }
   };
 
   return (
@@ -52,6 +64,9 @@ export function ContactPanel({ p, shown: extShown, busy: extBusy, onReveal }: { 
           <button type="button" onClick={() => reveal("phone")} disabled={busy !== null} className="flex h-11 items-center justify-center gap-2 rounded-xl bg-primary text-sm font-bold text-primary-foreground disabled:opacity-60"><PhoneGlyph className="size-6 shrink-0" />{busy === "phone" ? <Loader size="xs" /> : "Show phone number"}</button>
         )}
         <button type="button" onClick={() => reveal("whatsapp")} disabled={busy !== null} className="flex h-11 items-center justify-center gap-2 rounded-xl border border-input bg-background text-sm font-bold disabled:opacity-60"><WhatsAppGlyph className="size-6 shrink-0" />Contact on WhatsApp</button>
+        {email === null
+          ? <button type="button" onClick={revealEmail} disabled={emailBusy} className="flex h-11 items-center justify-center gap-2 rounded-xl border border-input bg-background text-sm font-bold disabled:opacity-60">{emailBusy ? <Loader size="xs" label="Loading" /> : <><Mail className="size-5 shrink-0" aria-hidden />Email</>}</button>
+          : email ? <a href={`mailto:${email}?subject=${encodeURIComponent(`${p.title} (ref ${p.referenceCode})`)}`} className="flex h-11 items-center justify-center gap-2 rounded-xl border border-input bg-background px-3 text-sm font-bold"><Mail className="size-5 shrink-0" aria-hidden /><span className="truncate">{email}</span></a> : <p className="flex h-11 items-center justify-center rounded-xl border border-dashed border-input text-sm text-muted-foreground">No email listed</p>}
       </div>
       <p className="text-xs text-muted-foreground">Mention reference <strong className="font-bold">{p.referenceCode}</strong> when you call. Never pay a deposit before you have viewed the property.</p>
       <EnquiryForm p={p} defaultName={user?.username ?? ""} defaultEmail={user?.email ?? ""} />

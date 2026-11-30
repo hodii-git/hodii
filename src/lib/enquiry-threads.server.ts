@@ -59,7 +59,7 @@ export async function agencyReply(db: Db, m: Member, input: z.infer<typeof reply
   if (!e["firstResponseAt"]) set["firstResponseAt"] = now;
   if (e["status"] === "new") set["status"] = "contacted";
   await db.collection("enquiries").updateOne({ _id: input.enquiryId as never }, { $set: set });
-  await notify(db, [to], { kind: "enquiry", title: `${m.agency.name} replied about ${String(e["propertyTitle"])}`.slice(0, 120), body: input.body.slice(0, 200), link: "/dashboard#enq", dedupeKey: null });
+  await notify(db, [to], { kind: "enquiry", title: `${m.agency.name} replied about ${typeof e["propertyTitle"] === "string" ? e["propertyTitle"] : "your enquiry"}`.slice(0, 120), body: input.body.slice(0, 200), link: "/dashboard#enq", dedupeKey: null });
   return { ok: true as const };
 }
 
@@ -88,7 +88,7 @@ export async function myReply(db: Db, userId: string, input: z.infer<typeof repl
   await messages(db).insertOne({ _id: crypto.randomUUID() as never, schemaVersion: 1, enquiryId: input.enquiryId, agencyId, senderRole: "enquirer", senderUserId: userId, body: input.body, createdAt: new Date(), readAt: null });
   const people = await agencyPeople(db, agencyId, ["owner", "admin"], [typeof e["agentId"] === "string" ? e["agentId"] : null, typeof e["assignedTo"] === "string" ? e["assignedTo"] : null]);
   const agency = await db.collection("agencies").findOne({ _id: agencyId as never }, { projection: { slug: 1 } });
-  await notify(db, people, { kind: "enquiry", title: `${String(e["name"])} replied about ${String(e["propertyTitle"])}`.slice(0, 120), body: input.body.slice(0, 200), link: agency ? `/dashboard/agency/${String(agency["slug"])}/enquiries` : null });
+  await notify(db, people, { kind: "enquiry", title: `${String(e["name"])} replied about ${typeof e["propertyTitle"] === "string" ? e["propertyTitle"] : "your enquiry"}`.slice(0, 120), body: input.body.slice(0, 200), link: agency ? `/dashboard/agency/${String(agency["slug"])}/enquiries` : null });
   return { ok: true as const };
 }
 

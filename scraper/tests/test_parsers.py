@@ -70,3 +70,24 @@ def test_real_webp_headers():
         b = io.BytesIO()
         Image.new("RGB", (321, 123), "red").save(b, "WEBP", **kw)
         assert dimensions(b.getvalue()[:4096]) == (321, 123)
+
+
+def test_rent_land_office_warehouse_pages():
+    from brk.parse import parse_listing as pl
+    rent, land, office, wh = (pl(load(n)) for n in ("listing-rent", "listing-land", "listing-office", "listing-warehouse"))
+    assert (rent["offerText"], rent["propertyTypeText"], rent["facts"], len(rent["images"])) == ("For Rent", "Townhouse", {"bedrooms": "5", "bathrooms": "6"}, 6)
+    assert rent["analytics"]["offerType"] == "rent" and rent["analytics"]["price"] == 500000 and len(rent["nearby"]) == 20
+    assert (land["propertyTypeText"], land["facts"], len(land["images"])) == ("Land", {"ac": "0.81"}, 3) and land["amenities"] == {} and land["analytics"]["prominence"] == "gold"
+    assert office["factList"] == [{"label": "m²", "value": "6,937"}, {"label": "ac", "value": "~0.25"}] and len(office["surroundingAreas"]) > 10
+    assert wh["facts"] == {"sqft": "9,700"} and wh["offerText"] == "For Rent"
+    for d in (rent, land, office, wh):
+        assert len({i["url"].split("?")[0] for i in d["images"]}) == len(d["images"]) >= 3     # every photo once, none repeated
+
+
+def test_development_page():
+    from brk.parse import parse_development
+    d = parse_development(load("development"), "https://www.buyrentkenya.com/projects/x")
+    assert d["title"] == "Riverside Azure in Riverside, Westlands" and d["fromPriceText"] == "From KSh 7,800,000" and d["totalUnits"] == 476 and d["deliveryText"] == "TBA"
+    assert [u["label"] for u in d["unitTypes"]] == ["1 Bedroom", "2 Bedrooms", "3 Bedrooms"] and d["unitTypes"][1]["sizeText"] == "104.63 m²" and d["unitTypes"][2]["priceText"] == "KSh 19,250,100"
+    assert len(d["images"]) == 6 and "_original" in d["images"][0]["url"] and d["sourceProjectId"] and d["sourceAgencyId"]
+    assert d["description"].startswith("What if the perfect balance") and "\n\n" in d["description"] and abs(d["point"]["lat"] + 1.27) < 0.01

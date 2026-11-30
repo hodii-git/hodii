@@ -202,6 +202,17 @@ def _mix(text: str) -> dict:
     return out
 
 
+def rich_text(el: Tag) -> str:
+    """Text of an HTML block with its line breaks kept (<br> and block ends become newlines), blank runs squeezed to one empty line."""
+    el = BeautifulSoup(str(el), "lxml")
+    for br in el.find_all("br"):
+        br.replace_with("\n")
+    for blk in el.find_all(["p", "div", "li"]):
+        blk.append("\n")
+    lines = [sq(l) for l in el.get_text().replace("\r", "").split("\n")]
+    return re.sub(r"\n{3,}", "\n\n", "\n".join(lines)).strip()
+
+
 def sq_keep_lines(s: str) -> str:
     return "\n".join(sq(l) for l in (s or "").replace("\r", "").split("\n")).strip()
 
@@ -275,11 +286,13 @@ def parse_listing(text: str, url: str | None = None) -> dict:
         facts = info.find_parent("div", class_=re.compile("flex-wrap"))
         loc = facts.find("span", class_="line-clamp-1") if facts else None
         out["locationText"] = sq(loc.get_text()) if loc else None
-        counts = {}
+        counts, fact_list = {}, []
         for d in (facts.find_all("div", class_=re.compile("items-center")) if facts else []):
             n, lab = d.find("span", class_="font-medium"), d.find("span", class_="text-sm")
             if n and lab:
                 counts[sq(lab.get_text()).lower()] = sq(n.get_text())
+                fact_list.append({"label": sq(lab.get_text()), "value": sq(n.get_text())})
+        out["factList"] = fact_list
         out["facts"] = counts                                                   # e.g. {"bedrooms": "3", "bathrooms": "2", "size": ...}
     desc = s.find("div", id="listing-description-panel")
     d = desc.find("div", class_=re.compile("whitespace-pre-line")) if desc else None
@@ -290,6 +303,11 @@ def parse_listing(text: str, url: str | None = None) -> dict:
         for h3 in h2.parent.find_all("h3"):
             am[sq(h3.get_text())] = [sq(x.get_text()) for x in h3.find_next_sibling("div").find_all("span", class_="text-sm")] if h3.find_next_sibling("div") else []
     out["amenities"] = am
+
+    sur = s.find("h2", string=re.compile(r"^\s*Surrounding Areas\s*$"))
+    out["surroundingAreas"] = [{"text": sq(a.get_text()), "href": a.get("href")} for a in (sur.parent.find_all("a") if sur else [])]
+    pr = h1.find_parent("div").find_parent("div") if h1 else None
+    out["priceNote"] = next((sq(x) for x in (pr.find_all(string=re.compile(r"per (month|night|day|week|year|acre|sqm|sq)|/\s*(month|mo|night)", re.I)) if pr else [])), None)
 
     nm = re.search(r"neighborhoodMap\(\s*(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)", raw)
     out["point"] = {"lat": float(nm.group(1)), "lng": float(nm.group(2))} if nm else None
@@ -327,4 +345,52 @@ def parse_listing(text: str, url: str | None = None) -> dict:
         out["agentName"] = sq(h3.get_text()) if h3 else None
         role = h3.find_next("p") if h3 else None
         out["agentRole"] = sq(role.get_text()) if role else None
+    return out
+
+
+# ───────────────────────────── development (project) detail ─────────────────────────────
+
+def parse_development(text: str, url: str | None = None) -> dict:
+    """/projects/<slug>  ->  a new development with its unit types, photos and location."""
+    s = soup(text)
+    raw = _html.unescape(text)
+    out: dict = {"url": url}
+    h1 = s.find("h1")
+    out["title"] = sq(h1.get_text()) if h1 else None
+    loc = h1.find_parent("div").find("span", class_="line-clamp-1") if h1 else None
+    out["locationText"] = sq(loc.get_text()) if loc else None
+    flat = sq(s.get_text(" "))
+    m = re.search(r"From\s+(?:KSh|KES)\s*[\d,]+", flat)
+    out["fromPriceText"] = m.group(0) if m else None
+    m = re.search(r"Delivery\s+(.+?)\s+Units", flat)
+    out["deliveryText"] = m.group(1).strip() if m else None
+    m = re.search(r"Units\s+(\d[\d,]*)\s+units?", flat)
+    out["totalUnits"] = whole(m.group(1)) if m else None
+    about = s.find("h2", string=re.compile("About this development"))
+    d = about.parent.find("div", id="project-description-panel") if about else None
+    out["description"] = rich_text(d) if d else None
+
+    units = []
+    h2 = s.find("h2", string=re.compile(r"^\s*Unit types\s*$"))
+    for card in (h2.parent.select("div.overflow-hidden.rounded-lg") if h2 else []):
+        label = card.find("span", class_=re.compile("font-medium"))
+        dl = {sq(dt.get_text()).lower(): sq(dd.get_text()) for dt, dd in zip(card.find_all("dt"), card.find_all("dd"))}
+        links = [a["href"] for a in card.find_all("a", href=re.compile(r"^/listings/"))]
+        units.append({"label": sq(label.get_text()) if label else None, "available": whole(dl.get("available")), "sizeText": dl.get("size"), "priceText": dl.get("price"), "listingUrls": [absolute(x) for x in dict.fromkeys(links)]})
+    out["unitTypes"] = units
+
+    nm = re.search(r"neighborhoodMap\(\s*(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)", raw)
+    out["point"] = {"lat": float(nm.group(1)), "lng": float(nm.group(2))} if nm else None
+    gal = s.find(attrs={"x-data": re.compile(r"^carousel\(")})
+    blob = _blob(gal["x-data"], "carousel(") if gal else None
+    large = _json_after(blob, "items", "[", "]") if blob else None
+    hi = _json_after(blob, "hiDpi", "[", "]") if blob else None
+    out["images"] = [{"url": (hi[i] if hi and i < len(hi) else u), "largeUrl": u, "position": i} for i, u in enumerate(large or []) if isinstance(u, str)]
+    pl = s.find(attrs={"x-data": re.compile("projectLeadButtons")})
+    if pl:
+        v = _html.unescape(pl["x-data"])
+        ids = re.search(r"projectLeadButtons\('([0-9a-f-]{36})'", v)
+        out["sourceProjectId"] = ids.group(1) if ids else None
+        ag = re.search(r"AGY_([0-9a-f-]{36})", v)
+        out["sourceAgencyId"] = ag.group(1) if ag else None
     return out

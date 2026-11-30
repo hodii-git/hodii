@@ -8,7 +8,7 @@ from pathlib import Path
 
 from .http import Fetcher
 from .images import measure
-from .parse import BASE, absolute, parse_agency, parse_directory, parse_listing, parse_search
+from .parse import BASE, absolute, parse_agency, parse_development, parse_directory, parse_listing, parse_search
 
 now = lambda: datetime.now(timezone.utc).isoformat()
 
@@ -104,3 +104,18 @@ def crawl_listings(f: Fetcher, out: Path, agency: dict, limit: int | None = None
     report = {"agency": agency["card"]["slug"], "name": name, "siteTotal": total, "profileTotal": expected, "cards": len(cards), "saved": saved, "alreadyHad": skipped, "failed": failed, "complete": failed == 0 and (total is None or len(cards) >= total), "at": now()}
     write_json(out / "reports" / f"{agency['card']['slug']}.json", report)
     return report
+
+
+def crawl_development(f: Fetcher, out: Path, url: str, refresh: bool = False, photos: bool = True, log=print) -> dict:
+    """One /projects/<slug> page -> out/developments/<slug>.json, with every photo measured. Its unit pages are ordinary listings."""
+    d = parse_development(f.html(url, refresh), url)
+    imgs = []
+    for im in d["images"]:
+        m = measure(f, im["url"]) if photos else None
+        if m or not photos:
+            imgs.append({**im, **(m or {})})
+    slug = url.rstrip("/").rsplit("/", 1)[-1]
+    rec = {"source": {"kind": "scraper", "site": "buyrentkenya.com", "externalId": d.get("sourceProjectId") or slug, "url": url, "scrapedAt": now()}, "development": {**d, "images": imgs}}
+    write_json(out / "developments" / f"{slug}.json", rec)
+    log(f"{d['title']}: {len(d['unitTypes'])} unit types, {len(imgs)}/{len(d['images'])} photos")
+    return rec

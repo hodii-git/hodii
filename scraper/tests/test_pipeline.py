@@ -39,3 +39,10 @@ def test_agencies_then_listings(tmp_path):
     assert rep["siteTotal"] == 121 and rep["saved"] == 3 and rep["failed"] == 0
     again = pipeline.crawl_listings(f, tmp_path, ags[0], limit=3, photos=False, log=lambda *_: None)
     assert again["saved"] == 0 and again["alreadyHad"] == 3                                      # resumes, never repeats
+
+
+def test_development(tmp_path):
+    f = Fake()
+    f.html = lambda url, refresh=False: load("development")
+    rec = pipeline.crawl_development(f, tmp_path, f"{BASE}/projects/riverside-azure", photos=False, log=lambda *_: None)
+    assert rec["development"]["totalUnits"] == 476 and (tmp_path / "developments" / "riverside-azure.json").exists()

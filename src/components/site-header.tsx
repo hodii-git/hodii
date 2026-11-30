@@ -254,10 +254,13 @@ export function SiteHeader() {
         </header>
         {solid && <ExtraRows search={showHeaderSearch} phoneRow={phoneRow} />}
         <div className="menu-scrim pointer-events-auto" data-open={open} onClick={close} aria-hidden="true" />
-        <div id="site-menu" data-open={open} className="menu-panel site-menu-panel glass-menu pointer-events-auto mt-3 rounded-[1.75rem] lg:ml-auto lg:w-[34rem]"><div className="menu-scroll">
+        <div id="site-menu" data-open={open} className="menu-panel site-menu-panel glass-menu pointer-events-auto mt-3 rounded-[1.75rem] lg:ml-auto lg:w-[34rem]">
+          {/* One close button on every screen size, pinned above the scrolling list. */}
+          <div className="menu-title menu-title-row"><span>Menu</span><button type="button" onClick={close} aria-label="Close menu" className="menu-close"><X className="size-5" aria-hidden /></button></div>
+          <div className="menu-scroll">
           {(isPropertyPage || explore) && (
             <div className={isPropertyPage ? "" : "md:hidden"}>
-              <div className="menu-title menu-title-row"><span>Account</span><button type="button" onClick={close} aria-label="Close menu" className="menu-close"><X className="size-5" aria-hidden /></button></div>
+              <p className="menu-title">Account</p>
               <Link to={signedIn ? "/profile" : "/auth"} className={row} onClick={close}>{Tile(UserRound)}<span className="mr-auto">{signedIn ? "Your profile" : "Sign in or register"}</span>{Chev}</Link>
               {signedIn && <Link to="/notifications" className={row} onClick={close}>{Tile(Bell)}<span className="mr-auto">Notifications</span>{Chev}</Link>}
             </div>
@@ -265,7 +268,7 @@ export function SiteHeader() {
           {(pwa.standalone || pwa.canInstall) && <button type="button" className={`${row} w-full text-left`} onClick={() => { close(); void (pwa.standalone ? updateApp() : installApp()); }}>{Tile(pwa.standalone ? RefreshCw : Download)}<span className="mr-auto">{pwa.standalone ? "Update app" : "Install app"}</span>{Chev}</button>}
           {ctxFor && !isPropertyPage && !explore && (
             <div>
-              <div className="menu-title menu-title-row"><span>{ctxFor.title}</span><button type="button" onClick={close} aria-label="Close menu" className="menu-close"><X className="size-5" aria-hidden /></button></div>
+              <p className="menu-title">{ctxFor.title}</p>
               {ctxFor.links.map((l) => ctxLink(l, row, close))}
             </div>
           )}

@@ -36,10 +36,12 @@ export function AccountButton({ compact = false, onNavigate }: { compact?: boole
         <UserAvatar name={name} size="sm" src={user.avatarUrl} />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="glass-menu account-menu w-[min(30rem,calc(100vw-1.5rem))] max-h-[min(85dvh,44rem)] pad-fixed overflow-y-auto overscroll-contain rounded-3xl px-4 sm:px-5">
-        <div className="popup-note mb-4 flex items-center gap-3">
-          <span className="hdr-circle overflow-hidden rounded-full [&>*]:!size-full"><UserAvatar name={name} size="sm" src={user.avatarUrl} /></span>
-          <span className="min-w-0"><span className="block truncate font-bold">{name}</span><span className="block truncate text-xs text-muted-foreground">{user.email}</span></span>
-        </div>
+        <DropdownMenuItem asChild className="popup-note mb-4 mt-4 flex cursor-pointer items-center gap-3">
+          <Link to="/profile" aria-label="Open your profile" onClick={onNavigate}>
+            <span className="hdr-circle overflow-hidden rounded-full [&>*]:!size-full"><UserAvatar name={name} size="sm" src={user.avatarUrl} /></span>
+            <span className="min-w-0"><span className="block truncate font-bold">{name}</span><span className="block truncate text-xs text-muted-foreground">{user.email}</span></span>
+          </Link>
+        </DropdownMenuItem>
         <p className="mb-2 text-sm font-bold">Your account</p>
         <div className="grid gap-2 sm:grid-cols-2">
           <DropdownMenuItem asChild className="menu-card"><Link to="/dashboard" onClick={onNavigate}><span className={`menu-tile ${toneAt(0)}`}><LayoutDashboard aria-hidden /></span><MenuText label="Enquiries" hint="Messages you sent" /></Link></DropdownMenuItem>

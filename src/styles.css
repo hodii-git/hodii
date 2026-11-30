@@ -1933,9 +1933,9 @@ html:root [data-floating-panel] :is([aria-selected="true"], [data-state="checked
 .ai-chat .ai-log svg { color: #ff5a6e; }
 .ai-chat .ai-log { padding-inline: .125rem; }
 /* Send and mic: colour, plus real hover and press effects, with a clear gap between the two circles. */
-html:root[data-listing-dark="1"] :is(.m-sheet, .popup-frame, .ls-card, .home-search, form) .send-icon.send-icon, html:root .send-icon.send-icon { background: var(--brand-gradient) !important; color: #fff !important; box-shadow: 0 6px 16px -6px rgb(253 38 122 / .75) !important; transition: transform .12s, filter .15s, box-shadow .15s; }
-html:root .send-icon.send-icon:hover { filter: brightness(1.1); transform: translateY(-50%) scale(1.07) !important; box-shadow: 0 8px 20px -6px rgb(253 38 122 / .9) !important; }
-html:root .send-icon.send-icon:active { transform: translateY(-50%) scale(.9) !important; }
+html:root[data-listing-dark="1"] :is(.m-sheet, .popup-frame, .ls-card, .home-search, form) .send-icon.send-icon, html:root .send-icon.send-icon { background: var(--brand-gradient) !important; color: #fff !important; box-shadow: 0 6px 16px -6px rgb(253 38 122 / .75) !important; transition: transform .12s, scale .12s, filter .15s, box-shadow .15s; }
+html:root .send-icon.send-icon:hover { filter: brightness(1.1); scale: 1.07; box-shadow: 0 8px 20px -6px rgb(253 38 122 / .9) !important; }
+html:root .send-icon.send-icon:active { scale: .9; }
 html:root .send-icon.send-icon:disabled { filter: grayscale(.4); }
 html:root .ai-mic .voice-btn { right: 3.35rem !important; }
 html:root :is(.voice-btn, .voice-btn-inline) { background: rgb(255 255 255 / .08); color: var(--foreground) !important; transition: transform .12s, background .15s, box-shadow .15s; }
@@ -2202,3 +2202,7 @@ html:root .card-grid > article, html:root .card-grid > article .card-ph { border
 /* Agency page search card: no outlines on the card, the type tabs or the field; the field is a lighter filled pill. */
 html:root:root main .agency-search.home-search, html:root:root main .agency-search [role="tablist"] { border-width: 0 !important; box-shadow: none !important; }
 html:root:root main .agency-search.home-search .input-glass.search-pill:has(input[type="text"]) { background: #26262a !important; border-width: 0 !important; box-shadow: none !important; }
+html:root:root main .agency-search.home-search .input-glass.search-pill:has(input[type="text"]):focus-within { background: #2c2c31 !important; box-shadow: 0 0 0 1.5px rgb(255 255 255 / .38) !important; }
+
+/* Header menus read in regular weight at every screen size: the site menu on every header, and the account dropdown. */
+html:root .wb.wb-site .menu-panel, html:root .wb.wb-site .menu-panel *, html:root .account-menu, html:root .account-menu * { font-weight: 400 !important; }

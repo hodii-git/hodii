@@ -35,7 +35,7 @@ export function AccountButton({ compact = false, onNavigate }: { compact?: boole
       <DropdownMenuTrigger aria-label="Your account" className="hdr-circle header-circle grid shrink-0 place-items-center overflow-hidden rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring [&>*]:!size-full">
         <UserAvatar name={name} size="sm" src={user.avatarUrl} />
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="glass-menu w-[min(30rem,calc(100vw-1.5rem))] max-h-[min(85dvh,44rem)] pad-fixed overflow-y-auto overscroll-contain rounded-3xl px-4 sm:px-5">
+      <DropdownMenuContent align="end" className="glass-menu account-menu w-[min(30rem,calc(100vw-1.5rem))] max-h-[min(85dvh,44rem)] pad-fixed overflow-y-auto overscroll-contain rounded-3xl px-4 sm:px-5">
         <div className="popup-note mb-4 flex items-center gap-3">
           <span className="hdr-circle overflow-hidden rounded-full [&>*]:!size-full"><UserAvatar name={name} size="sm" src={user.avatarUrl} /></span>
           <span className="min-w-0"><span className="block truncate font-bold">{name}</span><span className="block truncate text-xs text-muted-foreground">{user.email}</span></span>

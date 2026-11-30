@@ -11,7 +11,7 @@ import { buildAgency, type ScrapedAgency } from "../src/lib/import/agency-map";
  *
  * Needs (not for --dry-run): MONGODB_URI, MONGODB_DB (default hodii), HODII_IMPORT_USER_ID (an existing user who owns the imports),
  * HODII_IMPORT_PHONE (a Hodii-controlled Kenyan number, +2547…), HODII_IMPORT_EMAIL (default info@hodii.co.ke).
- * Imported agencies show that phone and email until the real agency claims the profile. Re-running updates in place.
+ * They only make the record valid: imported agencies are flagged `placeholder`, so the site never shows or uses that phone and email until the real agency saves its own. Re-running updates in place.
  */
 const [cmd, ...rest] = process.argv.slice(2);
 const flag = (n: string) => rest.includes(n);

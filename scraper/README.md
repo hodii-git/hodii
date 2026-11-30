@@ -28,7 +28,7 @@ Runs resume where they stopped (pages are cached under `out/cache`; saved record
 
 ## Rules built in
 - Identifies itself (`HodiiImporter/1.0`), obeys robots.txt, waits 1.5s+ between requests, backs off on 429/5xx.
-- Never touches the site's click-to-reveal phone numbers or enquiry forms. Imported agencies carry Hodii's own contact (`HODII_IMPORT_PHONE`, `HODII_IMPORT_EMAIL`) until the real agency claims them.
+- Never touches the site's click-to-reveal phone, WhatsApp or email buttons (they sit behind a visitor-verification step and each click registers a lead with the agency), so an agency's real contact is not collected. The WhatsApp and mail links that are in the page HTML are only share links and the site's own footer contact, with no agency number or address in them. Imported agencies keep a placeholder phone and email (`HODII_IMPORT_PHONE`, `HODII_IMPORT_EMAIL`) only so the record is valid; they are flagged `placeholder` and Hodii never shows or uses them. A profile shows "No phone listed" until the real agency adds its own details.
 - Photos are linked, not copied. Width, height and bytes are read from the first bytes of each photo.
 - Imported agencies and listings keep their origin (`importSources` collection, `source.externalId`), so re-runs update in place and never duplicate.
 

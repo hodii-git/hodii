@@ -2192,3 +2192,9 @@ html:root .card-grid > article, html:root .card-grid > article .card-ph { border
 
 /* The header menu drops down from the header on tablets and laptops. It had no height limit, so a long menu ran off the bottom of the screen and could not be scrolled (the page behind is locked while it is open). Limit it to the space below the header; the list inside it scrolls. */
 .wb.wb-site .site-menu-panel { max-height: calc(100dvh - 7rem); }
+
+/* The header menu drops down from the bar on tablets and laptops. Without a height limit it grew past the screen and could not scroll, because the page behind it is locked while it is open. The list inside (.menu-scroll) scrolls once the panel is capped. */
+@media (min-width: 768px) {
+  /* webbora-extra.css sets the panel to display:block from 1024px, which stops the list inside from shrinking and scrolling; keep it a flex column. */
+  html .wb.wb-site .site-menu-panel { display: flex; max-height: calc(100dvh - 6.5rem); }
+}

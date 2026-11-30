@@ -1,4 +1,5 @@
 import { buildAgencyStats } from "./agency-stats";
+import { AGENCY_DEFAULT_PAGE_SIZE, AGENCY_MAX_PAGE_SIZE } from "./agency-grid";
 import { DEFAULT_AGENCY_COVER } from "./agency-defaults";
 import { revealLimits } from "./reveal-cap";
 import { rank, rankDocOf } from "./rank";
@@ -540,8 +541,7 @@ export async function readEnquiry(d: Document) {
 export const ENQUIRY_INPUT_LIMITS = ENQUIRY_LIMITS;
 export { searchProperties as _search };
 
-export type AgencyDirectoryParams = { q?: string | undefined; countyCode?: number | undefined; kind?: string | undefined; verifiedOnly?: boolean | undefined; sort: "rating" | "listings" | "newest" | "name"; page: number };
-export const DIRECTORY_PAGE_SIZE = 18;
+export type AgencyDirectoryParams = { q?: string | undefined; countyCode?: number | undefined; kind?: string | undefined; verifiedOnly?: boolean | undefined; sort: "rating" | "listings" | "newest" | "name"; page: number; /** Whole rows for the grid the visitor sees (lib/agency-grid.ts). */ pageSize?: number | undefined };
 
 /** The agencies directory. Counts live listings only for the page being shown, so it stays cheap. */
 export async function loadAgencyDirectory(db: Db, p: AgencyDirectoryParams) {
@@ -551,15 +551,16 @@ export async function loadAgencyDirectory(db: Db, p: AgencyDirectoryParams) {
   if (p.verifiedOnly) filter["verification.status"] = "verified";
   if (p.countyCode) filter["$or"] = [{ "address.countyCode": p.countyCode }, { serviceAreas: p.countyCode }];
   const col = db.collection("agencies");
+  const size = Math.min(AGENCY_MAX_PAGE_SIZE, Math.max(1, Math.floor(p.pageSize ?? AGENCY_DEFAULT_PAGE_SIZE)));
   const sort: Document = p.sort === "rating" ? { "rating.avg": -1, "rating.count": -1, name: 1 } : p.sort === "newest" ? { createdAt: -1 } : { name: 1 };
   // "Most listings" needs the counts first, so it ranks a wider set and then pages it.
   const wide = p.sort === "listings";
   const [rows, total] = await Promise.all([
-    col.find(filter).sort(wide ? { name: 1 } : sort).skip(wide ? 0 : (p.page - 1) * DIRECTORY_PAGE_SIZE).limit(wide ? 300 : DIRECTORY_PAGE_SIZE).toArray(),
+    col.find(filter).sort(wide ? { name: 1 } : sort).skip(wide ? 0 : (p.page - 1) * size).limit(wide ? 300 : size).toArray(),
     col.countDocuments(filter),
   ]);
   const counts = new Map((await propertiesCol(db).aggregate([{ $match: { ...liveFilter(new Date()), agencyId: { $in: rows.map((r) => String(r["_id"])) } } }, { $group: { _id: "$agencyId", n: { $sum: 1 } } }]).toArray()).map((r) => [String(r["_id"]), Number(r["n"])]));
   let list = rows.map((a) => ({ ...(agencyBadge(a) as AgencyBadge), tagline: str(a["tagline"]), area: typeof (a["address"] as Document)?.["area"] === "string" ? (a["address"] as Document)["area"] as string : null, countyCode: numOrNull((a["address"] as Document)?.["countyCode"]), listings: counts.get(String(a["_id"])) ?? 0 }));
-  if (wide) list = list.sort((x, y) => y.listings - x.listings).slice((p.page - 1) * DIRECTORY_PAGE_SIZE, p.page * DIRECTORY_PAGE_SIZE);
-  return { items: list, total, page: p.page, pageSize: DIRECTORY_PAGE_SIZE };
+  if (wide) list = list.sort((x, y) => y.listings - x.listings).slice((p.page - 1) * size, p.page * size);
+  return { items: list, total, page: p.page, pageSize: size };
 }

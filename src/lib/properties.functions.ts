@@ -5,6 +5,7 @@ import { searchParamsSchema } from "./mongodb/property-schemas";
 import { ENQUIRY_LIMITS } from "./mongodb/limits";
 import { REPORT_REASON_KEYS } from "./mongodb/taxonomy";
 import type { SearchParams } from "./listing-search";
+import { AGENCY_DEFAULT_PAGE_SIZE, AGENCY_MAX_PAGE_SIZE } from "./agency-grid";
 
 const server = () => import("./properties.server");
 const db = () => import("./community.server");
@@ -248,14 +249,14 @@ export const reportListing = createServerFn({ method: "POST" })
   });
 
 export const getAgencyDirectory = createServerFn({ method: "GET" })
-  .inputValidator((d) => z.object({ q: z.string().trim().max(80).optional(), countyCode: z.number().int().min(1).max(47).optional(), kind: z.string().max(30).optional(), verifiedOnly: z.boolean().optional(), sort: z.enum(["rating", "listings", "newest", "name"]).default("rating"), page: z.number().int().min(1).max(200).default(1) }).parse(d))
+  .inputValidator((d) => z.object({ q: z.string().trim().max(80).optional(), countyCode: z.number().int().min(1).max(47).optional(), kind: z.string().max(30).optional(), verifiedOnly: z.boolean().optional(), sort: z.enum(["rating", "listings", "newest", "name"]).default("rating"), page: z.number().int().min(1).max(200).default(1), pageSize: z.number().int().min(1).max(AGENCY_MAX_PAGE_SIZE).optional() }).parse(d))
   .handler(async ({ data }) => {
     await cdn(60, 600);
     try {
       const { withDb } = await db();
       const { loadAgencyDirectory } = await server();
       return await withDb((d) => loadAgencyDirectory(d, data));
-    } catch (e) { console.error("agency directory", e); return { items: [], total: 0, page: 1, pageSize: 18 }; }
+    } catch (e) { console.error("agency directory", e); return { items: [], total: 0, page: 1, pageSize: data.pageSize ?? AGENCY_DEFAULT_PAGE_SIZE }; }
   });
 export const agencyDirectoryQuery = (p: z.input<typeof directoryShape>) => queryOptions({ queryKey: ["agency-directory", p], queryFn: () => getAgencyDirectory({ data: p as never }), staleTime: 60_000 });
-const directoryShape = z.object({ q: z.string().optional(), countyCode: z.number().optional(), kind: z.string().optional(), verifiedOnly: z.boolean().optional(), sort: z.string().optional(), page: z.number().optional() });
+const directoryShape = z.object({ q: z.string().optional(), countyCode: z.number().optional(), kind: z.string().optional(), verifiedOnly: z.boolean().optional(), sort: z.string().optional(), page: z.number().optional(), pageSize: z.number().optional() });

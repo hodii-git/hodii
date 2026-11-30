@@ -2,7 +2,9 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { COUNTY_OPTIONS, toOptions } from "@/lib/pick-options";
 import { Pick } from "@/components/ui/pick";
 import { createPortal } from "react-dom";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { AGENCY_DEFAULT_PAGE_SIZE, AGENCY_GRID_GAP_REM, agencyColumns, agencyGridColumns, agencyPageSize } from "@/lib/agency-grid";
 import { FiltersIcon } from "@/components/ui/filters-icon";
 import { BadgeCheck, MapPin, Search, Send, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -31,7 +33,8 @@ export const Route = createFileRoute("/agencies")({
   // Changing a filter or the search only swaps the results: the page stays put (no skeleton, no jump) until the new ones arrive.
   pendingMs: 600_000,
   loaderDeps: ({ search }) => ({ search }),
-  loader: ({ deps, context }) => context.queryClient.ensureQueryData(agencyDirectoryQuery(toParams(deps.search))),
+  // The server cannot know the screen, so it renders for a wide one; the page then measures its grid and asks again only if the page size differs.
+  loader: ({ deps, context }) => context.queryClient.ensureQueryData(agencyDirectoryQuery({ ...toParams(deps.search), pageSize: AGENCY_DEFAULT_PAGE_SIZE })),
   head: () => ({ meta: [{ title: "Estate agents and property developers in Kenya — Hodii" }, { name: "description", content: "Find verified estate agencies, developers and property managers in Kenya. Read reviews and browse their listings." }], links: [{ rel: "canonical", href: absUrl("/agencies") }] }),
   component: Directory,
 });
@@ -76,10 +79,31 @@ function AgencySearch({ q, onQ, children, more, onClear, active }: { q: string; 
   );
 }
 
+/** How many columns the grid has right now, measured from its own width so the page size can fill whole rows. null until measured. */
+function useGridColumns(ref: RefObject<HTMLElement | null>) {
+  const [cols, setCols] = useState<number | null>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const measure = () => setCols(agencyColumns(el.clientWidth, parseFloat(getComputedStyle(document.documentElement).fontSize) || 16));
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [ref]);
+  return cols;
+}
+
 function Directory() {
-  const data = Route.useLoaderData();
+  const loaded = Route.useLoaderData();
   const search = Route.useSearch();
   const navigate = useNavigate({ from: "/agencies" });
+  const gridRef = useRef<HTMLDivElement>(null);
+  const cols = useGridColumns(gridRef);
+  const pageSize = cols ? agencyPageSize(cols) : AGENCY_DEFAULT_PAGE_SIZE;
+  // Same key as the loader's while the size is the default, so nothing is fetched twice; a different size swaps in once it arrives.
+  const { data: fetched } = useQuery({ ...agencyDirectoryQuery({ ...toParams(search), pageSize }), placeholderData: keepPreviousData });
+  const data = fetched ?? loaded;
   const set = (next: Partial<Search>) => navigate({ search: { ...search, ...next, page: next.page } as Search, resetScroll: false, replace: true });
   return (
     <main className="mx-auto max-w-[112rem] px-4 pt-36 pb-24">
@@ -93,8 +117,9 @@ function Directory() {
         <div className="w-44 shrink-0 sm:w-52"><Pick label="Type" clearLabel="All types" value={search.kind ?? ""} onChange={(v) => set({ kind: v || undefined })} options={toOptions(AGENCY_KINDS)} /></div>
       </AgencySearch>
       <p className="mt-6 text-sm font-semibold text-muted-foreground" aria-live="polite">{data.total.toLocaleString("en-KE")} {data.total === 1 ? "agency" : "agencies"}</p>
+      <div ref={gridRef}>
       {data.items.length === 0 ? <p className="mt-6 rounded-2xl bg-[var(--surface)] p-10 text-center text-muted-foreground">No agencies match. Try a different county or clear the filters.</p> : (
-        <ul className="mt-4 grid gap-4 [grid-template-columns:repeat(auto-fill,minmax(min(100%,18rem),1fr))]">
+        <ul className="mt-4 grid" style={{ gridTemplateColumns: agencyGridColumns, gap: `${AGENCY_GRID_GAP_REM}rem` }}>
           {data.items.map((a) => (
             <li key={a.slug} className="min-w-0">
               <Link to="/agency/$slug" params={{ slug: a.slug }} className="agent-card flex h-full gap-4 rounded-2xl bg-card p-4">
@@ -110,6 +135,7 @@ function Directory() {
           ))}
         </ul>
       )}
+      </div>
       <Pager page={data.page} pageSize={data.pageSize} total={data.total} onPage={(page) => { set({ page: page > 1 ? page : undefined }); window.scrollTo({ top: 0 }); }} />
     </main>
   );

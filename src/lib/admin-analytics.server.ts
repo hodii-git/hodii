@@ -91,7 +91,7 @@ export async function adminListings(db: Db, f: z.infer<typeof listingsInput>) {
   if (f.status !== "all") filter["status"] = f.status;
   if (f.q) { const rx = new RegExp(f.q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i"); filter["$or"] = [{ title: rx }, { referenceCode: rx }, { "location.areaName": rx }]; }
   const [docs, total] = await Promise.all([
-    db.collection("properties").find(filter, { projection: { title: 1, slug: 1, referenceCode: 1, status: 1, agencyId: 1, listingType: 1, price: 1, promotion: 1, expiresAt: 1, stats: 1, "location.county": 1, publishedAt: 1 } }).sort({ updatedAt: -1 }).skip(f.offset).limit(f.limit).toArray(),
+    db.collection("properties").find(filter, { projection: { title: 1, slug: 1, referenceCode: 1, status: 1, agencyId: 1, listingType: 1, price: 1, promotion: 1, expiresAt: 1, stats: 1, "location.county": 1, publishedAt: 1, images: { $slice: 1 } } }).sort({ updatedAt: -1 }).skip(f.offset).limit(f.limit).toArray(),
     db.collection("properties").countDocuments(filter),
   ]);
   const agencies = new Map((await db.collection("agencies").find({ _id: { $in: [...new Set(docs.map((d) => d["agencyId"]))] } as never }, { projection: { name: 1 } }).toArray()).map((a) => [str(a["_id"]), str(a["name"])]));
@@ -100,6 +100,7 @@ export async function adminListings(db: Db, f: z.infer<typeof listingsInput>) {
     price: d["price"] ? `${str(d["price"]["currency"])} ${num(d["price"]["amount"]).toLocaleString("en-KE")}` : "—", county: str(d["location"]?.["county"]),
     tier: tierNow({ boostUntil: d["promotion"]?.["boostUntil"], premiumUntil: d["promotion"]?.["premiumUntil"] }),
     views: num(d["stats"]?.["views"]), enquiries: num(d["stats"]?.["enquiries"]), expiresAt: iso(d["expiresAt"]),
+    image: ((): string | null => { const im = Array.isArray(d["images"]) ? (d["images"][0] as Document | undefined) : undefined; const u = im ? (typeof im["thumbUrl"] === "string" && im["thumbUrl"] ? im["thumbUrl"] : im["url"]) : null; return typeof u === "string" && u ? u : null; })(),
   }));
   const next = f.offset + rows.length;
   return { rows, total, nextOffset: next < total ? next : null };
@@ -149,7 +150,7 @@ export async function adminAgencies(db: Db, f: z.infer<typeof agenciesInput>) {
   ]);
   const waitBy = new Map(waiting.map((r) => [str(r["_id"]), num(r["n"])]));
   const liveBy = new Map(live.map((r) => [str(r["_id"]), num(r["n"])])), memBy = new Map(members.map((r) => [str(r["_id"]), num(r["n"])]));
-  const rows = docs.map((a) => ({ id: str(a["_id"]), name: str(a["name"]), slug: str(a["slug"]), kind: str(a["kind"]), verification: str(a["verification"]?.["status"], "unverified"), suspended: a["status"] === "suspended", suspendedReason: typeof a["suspendedReason"] === "string" ? a["suspendedReason"] : null, pendingListings: waitBy.get(str(a["_id"])) ?? 0, liveListings: liveBy.get(str(a["_id"])) ?? 0, team: memBy.get(str(a["_id"])) ?? 0, createdAt: iso(a["createdAt"]) }));
+  const rows = docs.map((a) => ({ id: str(a["_id"]), name: str(a["name"]), slug: str(a["slug"]), kind: str(a["kind"]), verification: str(a["verification"]?.["status"], "unverified"), suspended: a["status"] === "suspended", suspendedReason: typeof a["suspendedReason"] === "string" ? a["suspendedReason"] : null, pendingListings: waitBy.get(str(a["_id"])) ?? 0, liveListings: liveBy.get(str(a["_id"])) ?? 0, team: memBy.get(str(a["_id"])) ?? 0, createdAt: iso(a["createdAt"]), image: ((): string | null => { for (const k of ["logo", "cover"]) { const o = a[k] as Document | null | undefined; if (o && typeof o["url"] === "string" && o["url"]) return o["url"]; } return null; })() }));
   const next = f.offset + rows.length;
   return { rows, total, nextOffset: next < total ? next : null };
 }

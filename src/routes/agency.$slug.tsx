@@ -138,7 +138,7 @@ function AgencyPage() {
 
       {tabNow === "reviews" && <AgencyReviews slug={slug} agencyName={a.name} />}
 
-      {tabNow === "contact" && <div className="mt-8 max-w-3xl"><AgencyContactPanel slug={slug} name={a.name} /></div>}
+      {tabNow === "contact" && <div className="mt-8"><AgencyContactPanel slug={slug} name={a.name} /></div>}
     </main>
   );
 }

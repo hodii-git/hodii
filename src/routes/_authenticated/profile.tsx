@@ -213,7 +213,7 @@ function DeleteAccount({ onDone }: { onDone: () => void }) {
   const del = useMutation({ mutationFn: () => deleteMyAccount({ data: { password: pw, confirm: phrase } }), onSuccess: () => { toast.success("Your account was deleted"); onDone(); }, onError: (e) => toast.error((e as Error).message) });
   return (
     <>
-      <Button variant="ghost" className="mt-4 rounded-full text-destructive" onClick={() => setOpen(true)}><Trash2 className="h-4 w-4" /> Delete account</Button>
+      <Button variant="ghost" className="mt-4 h-11 rounded-full border border-destructive/40 bg-destructive/10 px-5 font-semibold text-destructive hover:bg-destructive/20 hover:text-destructive" onClick={() => setOpen(true)}><Trash2 className="h-4 w-4" /> Delete account</Button>
       <AlertDialog open={open} onOpenChange={(o) => { setOpen(o); if (!o) { setPw(""); setPhrase(""); } }}>
         <AlertDialogContent>
           <AlertDialogHeader>

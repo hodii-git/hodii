@@ -480,6 +480,13 @@ function Analytics() {
 const money = (s: string) => s;
 const LISTING_STATUS = ["all", "published", "pending_review", "paused", "draft", "expired", "rejected", "closed"] as const;
 
+/** The listing's first photo, or the agency's logo or banner, at the left end of an admin card. */
+function Thumb({ src, label }: { src: string | null; label: string }) {
+  return src
+    ? <img src={src} alt="" loading="lazy" width={56} height={56} className="size-14 shrink-0 rounded-xl bg-muted object-cover" />
+    : <span aria-hidden className="grid size-14 shrink-0 place-items-center rounded-xl bg-muted text-lg font-extrabold text-muted-foreground">{label.trim()[0]?.toUpperCase() ?? "?"}</span>;
+}
+
 function Listings() {
   const qc = useQueryClient();
   const confirm = useConfirm();
@@ -519,6 +526,7 @@ function Listings() {
         <div className="space-y-2">
           {rows.map((l) => (
             <div key={l.id} className="admin-card admin-row flex flex-wrap items-center justify-between gap-3">
+              <Thumb src={l.image} label={l.title} />
               <input type="checkbox" aria-label={`Select ${l.title}`} className="size-4 shrink-0" checked={picked.has(l.id)} onChange={() => setPicked((p) => { const n = new Set(p); if (n.has(l.id)) n.delete(l.id); else n.add(l.id); return n; })} />
               <div className="min-w-0 flex-1">
                 <p className="truncate font-semibold">{l.title}</p>
@@ -598,7 +606,8 @@ function Agencies() {
         <div className="space-y-2">
           {rows.map((a) => (
             <div key={a.id} className="admin-card admin-row flex flex-wrap items-center justify-between gap-3">
-              <div className="min-w-0">
+              <Thumb src={a.image} label={a.name} />
+              <div className="min-w-0 flex-1">
                 <p className="truncate font-semibold">{a.name}</p>
                 <p className="text-xs text-muted-foreground">{a.kind.replace("_", " ")} · {a.liveListings} live listings{a.pendingListings > 0 ? ` · ${a.pendingListings} awaiting review` : ""} · {a.team} {a.team === 1 ? "member" : "members"}</p>
                 <p className="mt-1 flex flex-wrap gap-2 text-xs"><span className="admin-badge" data-tone={a.verification === "verified" ? undefined : "warn"}>{a.verification}</span>{a.suspended && <span className="admin-badge" data-tone="danger">Suspended</span>}{a.suspendedReason && <span className="text-muted-foreground">{a.suspendedReason}</span>}</p>

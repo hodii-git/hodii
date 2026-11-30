@@ -14,6 +14,16 @@ python -m brk.cli listings --all           # every agency
 python -m brk.cli status                   # what has been collected
 cd .. && bun scripts/import-scraped.ts agencies --dry-run     # check mapping without a database
 ```
+**When the site answers 401/403 to scripts**, use a real browser instead of plain HTTP:
+```bash
+pip install -r requirements.txt && playwright install chromium
+python -m brk.cli --browser agencies       # opens Chromium with its own saved profile (out/browser-profile)
+# or attach to your own, already-cleared Chrome:
+google-chrome --remote-debugging-port=9222 &      # open the site there once, clear any check, sign in if needed
+python -m brk.cli --cdp http://127.0.0.1:9222 listings --all
+```
+If a "verify you are human" page appears, you clear it in the window and the run continues by itself; the profile keeps that session. The scraper never solves or bypasses a check, and `--headless` stops instead of waiting. Politeness rules, caching and resume are unchanged.
+
 Runs resume where they stopped (pages are cached under `out/cache`; saved records are skipped unless `--refresh`). Each agency writes `out/reports/<slug>.json`, comparing the number of listings found with the number the site announces.
 
 ## Rules built in

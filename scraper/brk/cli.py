@@ -9,6 +9,7 @@ import json
 from pathlib import Path
 
 from .http import AccessDenied, Fetcher
+from .browser import BrowserFetcher
 from .pipeline import crawl_agencies, crawl_development, crawl_listings
 
 
@@ -24,6 +25,10 @@ def _main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="brk")
     p.add_argument("--out", default="out", help="folder for the collected data")
     p.add_argument("--delay", type=float, default=1.5, help="seconds between requests")
+    p.add_argument("--browser", action="store_true", help="use a real Chromium window (Playwright) instead of plain HTTP; clear any human check there yourself")
+    p.add_argument("--cdp", metavar="URL", help="attach to your own Chrome started with --remote-debugging-port (implies --browser)")
+    p.add_argument("--headless", action="store_true", help="browser mode without a window (only works when no human check appears)")
+    p.add_argument("--profile", default=None, help="browser profile folder (default: <out>/browser-profile)")
     p.add_argument("--refresh", action="store_true", help="fetch again even if saved")
     sub = p.add_subparsers(dest="cmd", required=True)
     a = sub.add_parser("agencies"); a.add_argument("--limit", type=int)
@@ -32,7 +37,15 @@ def _main(argv: list[str] | None = None) -> int:
     sub.add_parser("status")
     args = p.parse_args(argv)
     out = Path(args.out)
-    f = Fetcher(out / "cache", delay=args.delay)
+    f = BrowserFetcher(out / "cache", delay=args.delay, profile=args.profile or str(out / "browser-profile"), cdp=args.cdp, headless=args.headless) if (args.browser or args.cdp) else Fetcher(out / "cache", delay=args.delay)
+    try:
+        return _run(args, f, out)
+    finally:
+        if hasattr(f, "close"):
+            f.close()
+
+
+def _run(args, f, out: Path) -> int:
     if args.cmd == "agencies":
         crawl_agencies(f, out, args.limit, args.refresh)
     elif args.cmd == "listings":

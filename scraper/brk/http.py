@@ -80,7 +80,7 @@ class Fetcher:
         if r.status_code == 404:
             raise FileNotFoundError(url)
         if r.status_code in (401, 403):
-            raise AccessDenied(f"{r.status_code} for {url}. The site is refusing automated access from this machine. Ask the site owner to allow the HodiiImporter user-agent or your IP address; this scraper will not try to disguise itself.")
+            raise AccessDenied(f"{r.status_code} for {url}. The site is refusing automated access from this machine. Try the browser mode (python -m brk.cli --browser ...), where a person clears any check in a real window, or ask the site owner to allow the HodiiImporter user-agent or your IP address. This scraper does not disguise itself.")
         r.raise_for_status()
         f.write_text(r.text, encoding="utf-8")
         return r.text

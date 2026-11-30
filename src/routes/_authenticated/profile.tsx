@@ -105,7 +105,7 @@ function MyComments() {
     <section className={CARD} aria-labelledby="my-comments">
       <h2 id="my-comments" className="text-xl font-extrabold">Your comments</h2>
       {list.isPending && <div className="mt-4"><Loader size="sm" label="Loading" /></div>}
-      {list.data && list.data.length === 0 && <div className="empty-card"><p className="text-sm font-semibold text-muted-foreground">You haven't commented on a listing yet. Ask a question on any property page and it will show up here.</p></div>}
+      {list.data && list.data.length === 0 && <div className="empty-card mt-4 !border-0 !shadow-none"><p className="text-sm font-semibold text-muted-foreground">You haven't commented on a listing yet. Ask a question on any property page and it will show up here.</p></div>}
       {list.data && list.data.length > 0 && (
         <ul className="mt-4 grid gap-3">
           {list.data.map((c) => (

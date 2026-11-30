@@ -2206,3 +2206,12 @@ html:root:root main .agency-search.home-search .input-glass.search-pill:has(inpu
 
 /* Header menus read in regular weight at every screen size: the site menu on every header, and the account dropdown. */
 html:root .wb.wb-site .menu-panel, html:root .wb.wb-site .menu-panel *, html:root .account-menu, html:root .account-menu * { font-weight: 400 !important; }
+
+/* ---- Menu close X: smaller, and it visibly reacts on hover, focus and press (also on listing pages, which restyle it). ---- */
+html .wb.wb-site .menu-title-row .menu-close, html[data-listing-dark="1"] .wb.wb-site .menu-title-row .menu-close { width: 1.9rem; height: 1.9rem; border: 0; background: rgb(255 255 255 / .1); color: rgb(255 255 255 / .85); transition: background .15s, color .15s, transform .12s, box-shadow .15s; cursor: pointer; }
+@media (hover: hover) {
+  html .wb.wb-site .menu-title-row .menu-close:hover, html[data-listing-dark="1"] .wb.wb-site .menu-title-row .menu-close:hover { background: var(--brand-gradient); color: #fff; transform: scale(1.1); box-shadow: 0 6px 16px -6px rgb(253 38 122 / .6); }
+}
+html .wb.wb-site .menu-title-row .menu-close:focus-visible { background: var(--brand-gradient); color: #fff; outline: 2px solid rgb(255 255 255 / .6); outline-offset: 2px; }
+html .wb.wb-site .menu-title-row .menu-close:active { background: var(--brand-gradient); color: #fff; transform: scale(.9); }
+

@@ -437,7 +437,7 @@ export async function updateAgencyProfile(db: Db, m: Member, input: z.infer<type
   const whatsapp = input.whatsapp ? normalizeKenyaPhone(input.whatsapp) : null;
   if (input.whatsapp && !whatsapp) return fail("Enter a valid WhatsApp number");
   const set: Document = {
-    name: input.name, description: input.description, "contact.phone": phone, "contact.whatsapp": whatsapp, "contact.email": input.email.toLowerCase(), "contact.website": input.website,
+    name: input.name, description: input.description, "contact.phone": phone, "contact.whatsapp": whatsapp, "contact.email": input.email.toLowerCase(), "contact.website": input.website, "contact.placeholder": false,
     "address.countyCode": input.countyCode, "address.area": input.area || null, serviceAreas: [...new Set(input.serviceAreas)],
     "registration.earbNumber": input.earbNumber || null, "registration.businessRegNumber": input.businessRegNumber || null, updatedAt: new Date(),
   };

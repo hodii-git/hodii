@@ -21,6 +21,15 @@ export function PhoneGlyph({ className = "size-6" }: { className?: string }) {
   return <Glyph className={className} stops={BLUE}>{(f) => <path fill={f} d="M9.6 3.4c.9-.3 1.9.1 2.4.9l2.6 4.3c.5.8.4 1.9-.3 2.6l-2 2c1.4 2.9 3.6 5.1 6.5 6.5l2-2c.7-.7 1.8-.8 2.6-.3l4.3 2.6c.8.5 1.2 1.5.9 2.4l-.8 2.6c-.5 1.6-2 2.7-3.7 2.6C13.6 27 5 18.4 4.4 7.9c-.1-1.7 1-3.2 2.6-3.7Z" />}</Glyph>;
 }
 
+/** The phone handset in one flat colour (currentColor, so white on a coloured button). Use it instead of PhoneGlyph, whose blue gradient clashes on a gradient button. */
+export function PhoneMark({ className = "size-6" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 32 32" className={className} aria-hidden>
+      <path fill="currentColor" d="M9.6 3.4c.9-.3 1.9.1 2.4.9l2.6 4.3c.5.8.4 1.9-.3 2.6l-2 2c1.4 2.9 3.6 5.1 6.5 6.5l2-2c.7-.7 1.8-.8 2.6-.3l4.3 2.6c.8.5 1.2 1.5.9 2.4l-.8 2.6c-.5 1.6-2 2.7-3.7 2.6C13.6 27 5 18.4 4.4 7.9c-.1-1.7 1-3.2 2.6-3.7Z" />
+    </svg>
+  );
+}
+
 export function WhatsAppGlyph({ className = "size-7" }: { className?: string }) {
   return (
     <Glyph className={className} stops={GREEN}>

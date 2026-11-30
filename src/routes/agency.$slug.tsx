@@ -74,7 +74,7 @@ function AgencyPage() {
           <div className="min-w-0 flex-1">
             <h1 className="flex flex-wrap items-center gap-2 text-2xl font-extrabold md:text-3xl">{a.name}{a.verified && <span className="inline-flex items-center gap-1 rounded-full bg-foreground/10 px-3 py-1 text-sm font-bold text-primary"><BadgeCheck className="h-4 w-4" aria-hidden />Verified</span>}</h1>
             {a.tagline && <p className="mt-1 text-muted-foreground">{a.tagline}</p>}
-            <div className="mt-3 flex flex-wrap items-center gap-2"><ShareButton title={a.name} /><button type="button" onClick={() => goTab("contact")} className="inline-flex h-10 items-center justify-center gap-2 rounded-full bg-primary px-5 text-sm font-bold text-primary-foreground">Contact agency</button></div>
+            <div className="mt-3 flex flex-wrap items-center gap-2"><ShareButton title={a.name} /><button type="button" onClick={() => goTab("contact")} className="inline-flex h-10 items-center justify-center gap-2 rounded-full border border-input bg-background px-5 text-sm font-bold">Contact agency</button></div>
             <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-muted-foreground">
               <button type="button" onClick={() => goTab("reviews")} className="inline-flex items-center gap-2 hover:underline">{a.rating ? <><Stars value={a.rating.avg} /><span className="font-bold text-foreground">{a.rating.avg.toFixed(1)}</span><span>({a.rating.count})</span></> : <span>{trustLabel(0, 0)}</span>}</button>
               {kind && <span>{kind}</span>}

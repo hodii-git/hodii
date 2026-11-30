@@ -393,7 +393,7 @@ export async function revealContact(db: Db, propertyId: string, visitorId: strin
   ]);
   const reveal = await checkRevealCap(db, p._id, visitorId, userId);
   if (!reveal.ok) throw new RevealLimitError(reveal.message);
-  const contact = (agency?.["contact"] ?? {}) as Document;
+  const contact = shownContact(agency?.["contact"]);
   const phone = p.contactPhone ?? str(member?.["phone"]) ?? str(contact["phone"]);
   const resolvedPhone = p.contactPhone ?? (str(member?.["phone"]) || str(contact["phone"]));
   const whatsapp = str(member?.["whatsapp"]) || str(contact["whatsapp"]) || resolvedPhone;
@@ -477,12 +477,18 @@ function agencyRevealAllowed(key: string, perHour = 30): boolean {
   return e.n <= perHour;
 }
 
+/** An imported agency's stored phone and email are flagged `placeholder`: they exist only so the record is valid and must never be shown or used. */
+function shownContact(raw: unknown): Document {
+  const c = (raw ?? {}) as Document;
+  return c["placeholder"] === true ? {} : c;
+}
+
 /** Phone, WhatsApp and email of an agency, fetched when someone asks. */
 export async function revealAgencyContact(db: Db, slug: string) {
   if (!agencyRevealAllowed(await hashIp("agency-reveal"))) return { ok: false as const, error: "Too many contact details were opened from this connection. Please try again later, or send the agency an enquiry." };
   const a = await db.collection("agencies").findOne({ slug, status: "active" }, { projection: { contact: 1, name: 1 } });
   if (!a) return { ok: false as const, error: "This agency is not available." };
-  const c = (a["contact"] ?? {}) as Document;
+  const c = shownContact(a["contact"]);
   const phone = str(c["phone"]);
   return { ok: true as const, name: str(a["name"]), phone, whatsapp: str(c["whatsapp"]) || phone, email: str(c["email"]) };
 }

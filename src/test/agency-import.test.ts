@@ -22,7 +22,7 @@ describe("agency import mapping", () => {
   });
   it("never copies the source's own contact details", () => {
     const b = buildAgency(rec, opts);
-    expect(b.doc.contact).toEqual({ phone: "+254712345678", whatsapp: null, email: "info@hodii.co.ke", website: null });
+    expect(b.doc.contact).toEqual({ phone: "+254712345678", whatsapp: null, email: "info@hodii.co.ke", website: null, placeholder: true });
   });
   it("falls back politely when the profile has no about text or logo", () => {
     const b = buildAgency({ ...rec, profile: { ...rec.profile, about: null, logo: null } }, opts);

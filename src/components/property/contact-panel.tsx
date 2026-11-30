@@ -1,6 +1,6 @@
 import { Loader } from "@/components/loader";
 import { BadgeCheck, Flag, Mail } from "lucide-react";
-import { BLUE_GRADIENT_H, PhoneGlyph, SendMark, WhatsAppGlyph } from "@/components/property/dock-icons";
+import { BLUE_GRADIENT_H, PhoneMark, SendMark, WhatsAppGlyph } from "@/components/property/dock-icons";
 import { Sel } from "@/components/ui/sel";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
@@ -30,6 +30,7 @@ export function ContactPanel({ p, shown: extShown, busy: extBusy, onReveal }: { 
     setLocalBusy(via);
     try {
       const r = await revealListingContact({ data: { propertyId: p.id, via, visitorId: visitorId() } });
+      if (!(via === "phone" ? r.phone : r.whatsapp)) { toast.message(`This agent has not listed a ${via === "phone" ? "phone number" : "WhatsApp number"} yet. Send an enquiry below and they will reply.`); return; }
       setLocalShown({ phone: r.phone, whatsapp: r.whatsapp });
       if (via === "whatsapp") window.open(waLink(r.whatsapp, p.referenceCode, p.title), "_blank", "noopener,noreferrer");
     } catch (e) { toast.error(e instanceof Error ? e.message : "Could not load the contact details"); }
@@ -59,9 +60,9 @@ export function ContactPanel({ p, shown: extShown, busy: extBusy, onReveal }: { 
       )}
       <div className="grid gap-2">
         {shown ? (
-          <a href={`tel:${shown.phone}`} className="flex h-11 items-center justify-center gap-2 rounded-xl bg-primary text-sm font-bold text-primary-foreground"><PhoneGlyph className="size-6 shrink-0" />{shown.phone}</a>
+          <a href={`tel:${shown.phone}`} className="flex h-11 items-center justify-center gap-2 rounded-xl bg-primary text-sm font-bold text-primary-foreground"><PhoneMark className="size-5 shrink-0" />{shown.phone}</a>
         ) : (
-          <button type="button" onClick={() => reveal("phone")} disabled={busy !== null} className="flex h-11 items-center justify-center gap-2 rounded-xl bg-primary text-sm font-bold text-primary-foreground disabled:opacity-60"><PhoneGlyph className="size-6 shrink-0" />{busy === "phone" ? <Loader size="xs" /> : "Show phone number"}</button>
+          <button type="button" onClick={() => reveal("phone")} disabled={busy !== null} className="flex h-11 items-center justify-center gap-2 rounded-xl bg-primary text-sm font-bold text-primary-foreground disabled:opacity-60"><PhoneMark className="size-5 shrink-0" />{busy === "phone" ? <Loader size="xs" /> : "Show phone number"}</button>
         )}
         <button type="button" onClick={() => reveal("whatsapp")} disabled={busy !== null} className="flex h-11 items-center justify-center gap-2 rounded-xl border border-input bg-background text-sm font-bold disabled:opacity-60"><WhatsAppGlyph className="size-6 shrink-0" />Contact on WhatsApp</button>
         {email === null

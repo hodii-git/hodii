@@ -2189,3 +2189,6 @@ html:root .wb.wb-site .site-menu-panel * { font-weight: 400 !important; }
 
 /* Listing cards: no border or edge line in any layout. */
 html:root .card-grid > article, html:root .card-grid > article .card-ph { border: 0 !important; box-shadow: none !important; outline: 0 !important; }
+
+/* The header menu drops down from the header on tablets and laptops. It had no height limit, so a long menu ran off the bottom of the screen and could not be scrolled (the page behind is locked while it is open). Limit it to the space below the header; the list inside it scrolls. */
+.wb.wb-site .site-menu-panel { max-height: calc(100dvh - 7rem); }

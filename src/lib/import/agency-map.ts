@@ -19,7 +19,7 @@ export type ScrapedAgency = {
   };
 };
 
-/** What every imported agency shows as its contact until the real agency claims it. The site hides agencies' own numbers, so we never invent or copy one. */
+/** Stored on every imported agency only so the record is valid. It is flagged `placeholder`, so the site never shows or uses it: an imported agency has no phone, WhatsApp or email until the real agency adds its own. */
 export type ImportContact = { phone: string; email: string };
 
 export type AgencyKind = "estate_agency" | "developer" | "property_manager" | "owner";
@@ -96,7 +96,7 @@ export function buildAgency(rec: ScrapedAgency, opts: { createdBy: string; conta
   const doc = {
     _id: opts.id ?? randomUUID(), schemaVersion: 1 as const, slug, name: clip(name, AGENCY_LIMITS.nameMax), kind, legalName: null, description,
     logo: p.logo ? { url: p.logo.url, width: p.logo.width, height: p.logo.height } : null, cover: null,
-    contact: { phone: opts.contact.phone, whatsapp: null, email: opts.contact.email, website: null },
+    contact: { phone: opts.contact.phone, whatsapp: null, email: opts.contact.email, website: null, placeholder: true },
     address: { countyCode: county?.code ?? null, area, street: cleanStreet(p.addressLine) },
     serviceAreas: county ? [county.code] : [],
     ...(p.tagline ? { tagline: clip(p.tagline, AGENCY_LIMITS.taglineMax) } : {}),

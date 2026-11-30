@@ -1,4 +1,5 @@
 import { MapPin as PinIcon, Navigation } from "lucide-react";
+import { scrollToId } from "@/lib/scroll-to";
 import { ShowMore } from "@/components/property/show-more";
 import { ListingMap } from "@/components/property/listing-map";
 import { ListingSearch } from "@/components/property/listing-search";
@@ -102,6 +103,8 @@ function PropertyPage() {
     setBusyContact(via);
     try {
       const r = await revealListingContact({ data: { propertyId: p.id, via, visitorId: visitorId() } });
+      const number = via === "phone" ? r.phone : r.whatsapp;
+      if (!number) { toast.message(`This agent has not listed a ${via === "phone" ? "phone number" : "WhatsApp number"} yet. Send an enquiry below and they will reply.`); scrollToId("enquiry-form", { focusInput: true }); return; }
       setShownContact({ phone: r.phone, whatsapp: r.whatsapp });
       if (via === "whatsapp") window.open(waContactLink(r.whatsapp, p.referenceCode, p.title), "_blank", "noopener,noreferrer");
     } catch (e) { toast.error(e instanceof Error ? e.message : "Could not load the contact details"); }

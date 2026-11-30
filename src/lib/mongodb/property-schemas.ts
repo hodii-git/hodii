@@ -357,7 +357,8 @@ export const agencySchema = z.object({
   description: z.string().max(AGENCY_LIMITS.descriptionMax),
   logo: brandImageSchema.nullable(),
   cover: brandImageSchema.nullable(),
-  contact: z.object({ phone: phone, whatsapp: phone.nullable(), email, website: httpsUrl.nullable() }).strict(),
+  /** `placeholder` is set on imported agencies whose phone and email are only there to satisfy this schema; they are never shown or used until the real agency saves its own details. */
+  contact: z.object({ phone: phone, whatsapp: phone.nullable(), email, website: httpsUrl.nullable(), placeholder: z.boolean().optional() }).strict(),
   address: z.object({ countyCode: z.number().int().min(1).max(47).nullable(), area: z.string().max(LISTING_LIMITS.areaNameMax).nullable(), street: z.string().max(LISTING_LIMITS.addressMax).nullable() }).strict(),
   serviceAreas: z.array(z.number().int().min(1).max(47)).max(AGENCY_LIMITS.serviceAreasMax),
   /** The public profile: a one-line tagline, the agency's own story, what it does, when it is open and where else to find it. */

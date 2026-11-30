@@ -20,13 +20,19 @@ export function AgencyContactPanel({ slug, name }: { slug: string; name: string 
   const [busy, setBusy] = useState<Via | null>(null);
 
   const reveal = async (via: Via) => {
-    if (shown) { if (via === "whatsapp") window.open(waLink(shown.whatsapp, name), "_blank", "noopener,noreferrer"); return; }
+    if (shown) {
+      if (via === "whatsapp") { if (shown.whatsapp) window.open(waLink(shown.whatsapp, name), "_blank", "noopener,noreferrer"); else toast.message(`${name} has not listed a WhatsApp number yet. Send an enquiry below and they will reply.`); }
+      return;
+    }
     setBusy(via);
     try {
       const r = await getAgencyContact({ data: { slug } });
       if (!r.ok) { toast.error(r.error); return; }
       setShown({ phone: r.phone, whatsapp: r.whatsapp, email: r.email });
-      if (via === "whatsapp" && r.whatsapp) window.open(waLink(r.whatsapp, name), "_blank", "noopener,noreferrer");
+      if (via === "whatsapp") {
+        if (r.whatsapp) window.open(waLink(r.whatsapp, name), "_blank", "noopener,noreferrer");
+        else toast.message(`${name} has not listed a WhatsApp number yet. Send an enquiry below and they will reply.`);
+      }
     } catch (e) { toast.error(e instanceof Error ? e.message : "Could not load the contact details"); }
     finally { setBusy(null); }
   };
@@ -36,9 +42,11 @@ export function AgencyContactPanel({ slug, name }: { slug: string; name: string 
     <section id="contact" aria-label={`Contact ${name}`} className="scroll-mt-28 space-y-5 rounded-3xl bg-card p-5 shadow-[var(--lift-shadow)]">
       <h2 className="text-xl font-extrabold">Contact {name}</h2>
       <div className="grid gap-2 sm:grid-cols-3">
-        {shown?.phone
-          ? <a href={`tel:${shown.phone}`} className={`${btn} bg-primary text-primary-foreground`}><PhoneGlyph className="size-6 shrink-0" />{shown.phone}</a>
-          : <button type="button" onClick={() => reveal("phone")} disabled={busy !== null} className={`${btn} bg-primary text-primary-foreground`}>{busy === "phone" ? <Loader size="xs" label="Loading" /> : <><PhoneGlyph className="size-6 shrink-0" />Call</>}</button>}
+        {shown && !shown.phone
+          ? <p className={`${btn} border border-dashed border-input text-muted-foreground`}>No phone listed</p>
+          : shown?.phone
+          ? <a href={`tel:${shown.phone}`} className={`${btn} border border-input bg-background`}><PhoneGlyph className="size-6 shrink-0" />{shown.phone}</a>
+          : <button type="button" onClick={() => reveal("phone")} disabled={busy !== null} className={`${btn} border border-input bg-background`}>{busy === "phone" ? <Loader size="xs" label="Loading" /> : <><PhoneGlyph className="size-6 shrink-0" />Call</>}</button>}
         <button type="button" onClick={() => reveal("whatsapp")} disabled={busy !== null} className={`${btn} border border-input bg-background`}>{busy === "whatsapp" ? <Loader size="xs" label="Loading" /> : <><WhatsAppGlyph className="size-7 shrink-0" />WhatsApp</>}</button>
         {shown
           ? (shown.email ? <a href={`mailto:${shown.email}`} className={`${btn} border border-input bg-background`}><Mail className="size-5 shrink-0" aria-hidden /><span className="truncate">{shown.email}</span></a> : <p className={`${btn} border border-dashed border-input text-muted-foreground`}>No email listed</p>)

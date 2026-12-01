@@ -2245,3 +2245,11 @@ html .wb.wb-site .menu-title-row .menu-close:active { background: var(--brand-gr
 @media (hover: hover) { .wb.wb-site .menu-x:hover { background: var(--brand-gradient); color: #fff; transform: scale(1.1); box-shadow: 0 6px 16px -6px rgb(253 38 122 / .6); } }
 .wb.wb-site .menu-x:focus-visible { background: var(--brand-gradient); color: #fff; outline: 2px solid rgb(255 255 255 / .6); outline-offset: 2px; }
 .wb.wb-site .menu-x:active { background: var(--brand-gradient); color: #fff; transform: scale(.9); }
+
+/* Header nav (For sale ... Neighbourhoods) and List a property: a little smaller text and icons, more space between them. */
+@media (min-width: 1024px) {
+  .solid-head header[data-tour="search"] .hdr-nav { gap: 2.5rem; }
+  .solid-head header[data-tour="search"] .nav-tab { font-size: .75rem; }
+  .solid-head header[data-tour="search"] .nav-tab .nav-tab-ico { width: 1.65rem; height: 1.65rem; }
+  .solid-head header[data-tour="search"] .btn-compact { height: 1.85rem; font-size: .68rem; padding-inline: 1.35rem; }
+}

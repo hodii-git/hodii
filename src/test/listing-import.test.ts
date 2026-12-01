@@ -72,3 +72,19 @@ describe("listing import: pages with nothing for a section", () => {
     expect(() => buildListing(rec as never, opts)).not.toThrow();
   });
 });
+
+describe("listing import: patterns seen in a real agency", () => {
+  it("accepts singular fact labels, studios, and rejects search pages", () => {
+    const a = load("sale") as unknown as { detail: Record<string, unknown> };
+    a.detail["facts"] = { bedroom: "1", bathroom: "1", "m²": "60" }; a.detail["factList"] = [{ label: "Bedroom", value: "1" }, { label: "Bathroom", value: "1" }];
+    const b = buildListing(a as never, opts);
+    expect(b.doc?.details.bedrooms).toBe(1); expect(b.doc?.details.bathrooms).toBe(1);
+    const s = load("sale") as unknown as { detail: Record<string, unknown> };
+    s.detail = { ...s.detail, title: "Furnished Studio Apartments For Rent In Kilimani", facts: { bathroom: "1" }, factList: [{ label: "Bathroom", value: "1" }] };
+    expect(buildListing(s as never, opts).doc?.details.bedrooms).toBe(0);
+    const j = load("sale") as unknown as { detail: Record<string, unknown> };
+    j.detail = { ...j.detail, priceText: null, images: [], facts: {}, factList: [], propertyTypeText: "undefined", title: "Apartments for Rent in Spring Valley, Nairobi" };
+    const r = buildListing(j as never, opts);
+    expect(r.doc).toBeNull(); expect(r.problems[0]).toMatch(/not a listing page/);
+  });
+});

@@ -78,6 +78,8 @@ export function buildListing(rec: ScrapedListing, opts: { agencyId: string; crea
   const d = { ...rec.detail, breadcrumb: rec.detail.breadcrumb ?? [], factList: rec.detail.factList ?? [], facts: rec.detail.facts ?? {}, amenities: rec.detail.amenities ?? {}, nearby: rec.detail.nearby ?? [], images: rec.detail.images ?? [], point: rec.detail.point ?? null, pointIsApproximate: rec.detail.pointIsApproximate ?? false }, now = opts.now ?? new Date(), problems: string[] = [];
   const importKey = `${rec.source.site}:listing:${rec.source.externalId}`;
   const skip = (why: string): ListingBuild => ({ doc: null, importKey, problems: [why], incomplete: [] });
+  // Some saved pages are the site's search-result pages, not a property: no price, no facts, no photos.
+  if (!d.priceText && !d.images.length && !Object.keys(d.facts).length && !d.factList.length) return skip("not a listing page (no price, facts or photos)");
 
   const offer = (d.offerText ?? d.breadcrumb[0] ?? "").toLowerCase();
   const listingType: ListingType | null = /rent|let/.test(offer) ? "rent" : /sale/.test(offer) ? "sale" : null;
@@ -106,8 +108,8 @@ export function buildListing(rec: ScrapedListing, opts: { agencyId: string; crea
   const facts = Object.fromEntries(d.factList.map((f) => [f.label.toLowerCase(), f.value]));
   const rooms = (ROOM_TYPES as readonly string[]).includes(propertyType);
   const inText = (t: string | null | undefined) => { const m = (t ?? "").match(/\b(\d{1,2})\s*bed(?:room)?s?\b/i); return m ? Number(m[1]) : null; };
-  const bedrooms = rooms ? (num(facts["bedrooms"]) ?? inText(d.title) ?? inText(d.breadcrumb[5]) ?? (propertyType === "bedsitter" || propertyType === "studio" ? 0 : null)) : null;
-  const bathrooms = rooms ? num(facts["bathrooms"]) : null;
+  const bedrooms = rooms ? (num(facts["bedrooms"] ?? facts["bedroom"]) ?? inText(d.title) ?? inText(d.breadcrumb[5]) ?? (propertyType === "bedsitter" || propertyType === "studio" || /\b(studio|bedsitter)s?\b/i.test(d.title ?? "") ? 0 : null)) : null;
+  const bathrooms = rooms ? num(facts["bathrooms"] ?? facts["bathroom"]) : null;
   let areaFact: { value: number; unit: AreaUnit } | null = null;
   for (const f of d.factList) {
     const unit = UNITS[f.label.trim().toLowerCase()];

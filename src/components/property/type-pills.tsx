@@ -35,7 +35,7 @@ export function TypePills({ selected, onChange, fade = "card" }: { selected: str
       <div ref={row} onScroll={measure} role="group" aria-label="Property types" className="flex gap-0.5 overflow-x-auto sm:gap-1 scroll-smooth [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         <button type="button" aria-pressed={!selected?.length} onClick={() => onChange(undefined)} className={tab(!selected?.length)}><LayoutGrid className="size-[1.4rem] lg:size-5" aria-hidden /><span>All</span><span className={bar(!selected?.length)} /></button>
         {PROPERTY_TYPES.map((t) => { const Icon = ICONS[t.key] ?? Building2; const a = on(t.key); return (
-          <button key={t.key} type="button" aria-pressed={a} onClick={() => onChange(a ? (selected!.length > 1 ? selected!.filter((x) => x !== t.key) : undefined) : [...(selected ?? []), t.key])} className={tab(a)}>
+          <button key={t.key} type="button" aria-pressed={a} onClick={() => onChange(a ? undefined : [t.key])} className={tab(a)}>
             <Icon className="size-[1.4rem] lg:size-5" strokeWidth={a ? 2.2 : 1.7} aria-hidden /><span className="max-w-full truncate">{t.label.split(" or ")[0]}</span><span className={bar(a)} />
           </button>); })}
       </div>

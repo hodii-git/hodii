@@ -2274,3 +2274,6 @@ html:root .wb.wb-site .solid-head:is([data-collapsed], .is-scrolled)::after { bo
   .map-aside > div:first-child > [role="application"] { height: 100% !important; min-height: 0 !important; }
   .map-aside > div:nth-child(2) { flex: 1 1 0; min-height: 0; }
 }
+
+/* Property pills: the selected one keeps the look a pill has on hover (the lighter border), so it reads as chosen without hovering. Only one is selected at a time. */
+html:root .ld-pill:is(.ld-pill-on, [aria-pressed="true"], [aria-current="page"]) { border-color: rgb(255 255 255 / .28) !important; }

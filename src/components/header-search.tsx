@@ -86,7 +86,7 @@ export function MobileTypePills({ pill }: { pill: string }) {
     <>
       {PROPERTY_TYPES.map((t) => {
         const a = !!sel?.includes(t.key);
-        return <button key={t.key} type="button" aria-pressed={a} onClick={() => set(a ? (sel!.length > 1 ? sel!.filter((x) => x !== t.key) : undefined) : [...(sel ?? []), t.key])} className={`${pill} ${a ? "ld-pill-on" : ""}`}>{t.label.split(" or ")[0]}</button>;
+        return <button key={t.key} type="button" aria-pressed={a} onClick={() => set(a ? undefined : [t.key])} className={`${pill} ${a ? "ld-pill-on" : ""}`}>{t.label.split(" or ")[0]}</button>;
       })}
     </>
   );

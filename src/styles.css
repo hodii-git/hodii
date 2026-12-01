@@ -2197,7 +2197,15 @@ html:root .card-grid > article, html:root .card-grid > article .card-ph { border
 /* Agency page search card: no outlines on the card, the type tabs or the field; the field is a lighter filled pill. */
 html:root:root main .agency-search.home-search, html:root:root main .agency-search [role="tablist"] { border-width: 0 !important; box-shadow: none !important; }
 html:root:root main .agency-search.home-search .input-glass.search-pill:has(input[type="text"]) { background: #26262a !important; border-width: 0 !important; box-shadow: none !important; }
-html:root:root main .agency-search.home-search .input-glass.search-pill:has(input[type="text"]):focus-within { background: #2c2c31 !important; box-shadow: 0 0 0 1.5px rgb(255 255 255 / .38) !important; }
+html:root:root main .agency-search.home-search .input-glass.search-pill:has(input[type="text"]):focus-within { background: #2c2c31 !important; box-shadow: var(--field-calm-focus) !important; }
+/* Calm fields: calculators, the agents directory search and an agency's listing search draw nothing around a field until it is active. */
+html:root:root .calm-fields :is(.input-glass, .calc-field) { border-width: 0 !important; box-shadow: none !important; }
+html:root:root .calm-fields :is(.input-glass, .calc-field):focus-within { box-shadow: var(--field-calm-focus) !important; }
+html:root:root .calm-fields [aria-haspopup="listbox"] { border-color: transparent !important; box-shadow: none !important; }
+html:root:root .calm-fields [aria-haspopup="listbox"]:focus-visible { box-shadow: var(--field-calm-focus) !important; }
+/* The page-level search pill rule further up outlines every pill in <main>; inside a calm card it keeps its fill but loses the outline. (Doubled class: outranks that rule instead of tying with it.) */
+html:root:root main .home-search.calm-fields.calm-fields .input-glass:has(textarea, input[type="text"], input[type="search"]) { border-width: 0 !important; }
+html:root:root main .home-search.calm-fields.calm-fields .input-glass:has(textarea, input[type="text"], input[type="search"]):focus-within { border-width: 0 !important; box-shadow: var(--field-calm-focus) !important; }
 
 /* Header menus read in regular weight at every screen size: the site menu on every header, and the account dropdown. */
 html:root .wb.wb-site .menu-panel, html:root .wb.wb-site .menu-panel *, html:root .account-menu, html:root .account-menu * { font-weight: 400 !important; }

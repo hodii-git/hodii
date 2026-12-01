@@ -53,7 +53,7 @@ export function AgencyListingSearch({ value, onChange }: { value: SearchParams; 
 
   return (
     <>
-    <form role="search" aria-label="Search this agency's listings" onSubmit={(e) => { e.preventDefault(); clearTimeout(timer.current); search(text); }} className="agency-search home-search glass-solid mt-6 flex flex-col gap-3 rounded-[2rem] p-3 sm:p-4">
+    <form role="search" aria-label="Search this agency's listings" onSubmit={(e) => { e.preventDefault(); clearTimeout(timer.current); search(text); }} className="calm-fields agency-search home-search glass-solid mt-6 flex flex-col gap-3 rounded-[2rem] p-3 sm:p-4">
       <div className="edge-fade -mx-3 px-3 sm:-mx-4 sm:px-4">
       <div className="inline-flex w-max rounded-full border border-border bg-muted p-1" role="tablist" aria-label="Listing type">
         {[{ key: undefined as string | undefined, label: "All" }, ...LISTING_TYPES.map((t) => ({ key: t.key as string | undefined, label: t.short }))].map((t) => (

@@ -60,6 +60,8 @@
   --field-border: rgb(255 255 255 / 0.14);
   --field-focus-border: rgb(255 255 255 / 0.35);
   --field-focus-ring: rgb(255 255 255 / 0.1);
+  /* Calm fields (calculators, agents directory, an agency's listing search): nothing drawn around a field at rest, a soft but visible edge while it is active. */
+  --field-calm-focus: 0 0 0 1px rgb(255 255 255 / 0.2);
   --switch-off: #3f3f46;
   --switch-off-border: #52525b;
   --brand-a: #fd267a;

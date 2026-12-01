@@ -142,7 +142,7 @@ function Tools() {
   const ym = (months: number) => { const y = Math.floor(months / 12), mo = months % 12; return [y ? `${y} year${y === 1 ? "" : "s"}` : "", mo ? `${mo} month${mo === 1 ? "" : "s"}` : ""].filter(Boolean).join(" ") || "—"; };
 
   return (
-    <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-32 lg:pt-40 pb-24">
+    <main className="calm-fields mx-auto w-full max-w-6xl flex-1 px-4 pt-32 lg:pt-40 pb-24">
       <h1 className="font-display text-2xl font-extrabold leading-[1.1] sm:text-4xl md:text-5xl">Plan your move, in numbers.</h1>
       <p className="mt-3 max-w-2xl text-base text-muted-foreground md:mt-4 md:text-lg">What renting really costs, what a home loan costs each month and in total, and how much you can borrow. Rates change and lenders decide, so treat these as a guide.</p>
 

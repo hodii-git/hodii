@@ -73,7 +73,7 @@ function useHeaderScroll(el: RefObject<HTMLDivElement | null>, on: boolean) {
     if (!on || !node) return;
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const phone = window.matchMedia("(max-width: 767px)");
-    let target = 0, cur = target, last = window.scrollY, raf = 0;
+    let target = 0, cur = target, last = window.scrollY, raf = 0, settle: ReturnType<typeof setTimeout> | undefined;
     const paint = () => { node.style.setProperty("--sp", cur.toFixed(4)); if (cur > 0.6) node.setAttribute("data-collapsed", ""); else node.removeAttribute("data-collapsed"); };
     const loop = () => {
       cur += (target - cur) * (calm ? 1 : phone.matches ? 0.38 : 0.32);
@@ -86,6 +86,9 @@ function useHeaderScroll(el: RefObject<HTMLDivElement | null>, on: boolean) {
       const y = window.scrollY, dy = y - last; last = y;
       target = y < 24 ? 0 : Math.min(1, Math.max(0, target + dy / (phone.matches ? 100 : 110)));
       kick();
+      // When scrolling stops part-way, the header would stay half collapsed with its menu links half faded. It settles to whichever end is nearer.
+      clearTimeout(settle);
+      settle = setTimeout(() => { if (target > 0 && target < 1) { target = target < 0.5 ? 0 : 1; kick(); } }, 160);
     };
     const size = () => {
       const h = node.getBoundingClientRect().height;
@@ -99,7 +102,7 @@ function useHeaderScroll(el: RefObject<HTMLDivElement | null>, on: boolean) {
     const ro = new ResizeObserver(size); ro.observe(node); size();
     paint();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => { window.removeEventListener("scroll", onScroll); cancelAnimationFrame(raf); ro.disconnect(); document.documentElement.style.removeProperty("--head-h"); document.documentElement.style.removeProperty("--head-full"); };
+    return () => { window.removeEventListener("scroll", onScroll); clearTimeout(settle); cancelAnimationFrame(raf); ro.disconnect(); document.documentElement.style.removeProperty("--head-h"); document.documentElement.style.removeProperty("--head-full"); };
   }, [el, on]);
 }
 

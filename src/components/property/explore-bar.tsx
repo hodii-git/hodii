@@ -24,15 +24,15 @@ export function ExploreBar({ value, onChange, result, deferred = false, pills = 
   }, []);
   return (
     <>
-      <div className="hidden items-center gap-4 lg:flex">
-        {pills ? <div className="min-w-0 flex-1"><HeaderPills fade="page" /></div> : <div className="flex-1" />}
+      {pills && <div className="hidden items-center gap-4 lg:flex">
+        <div className="min-w-0 flex-1"><HeaderPills fade="page" /></div>
         <button type="button" onClick={() => setPopup("filters")} aria-haspopup="dialog" className={btn}>
           <span className="relative grid"><FiltersIcon className="size-[1.15rem]" strokeWidth={2.4} /><FilterBadge n={n} /></span>Filters
         </button>
         <button type="button" data-tour="ask-ai" onClick={() => setPopup("ai")} aria-haspopup="dialog" className={btn}>
           <Sparkles className="size-4" style={{ stroke: "url(#hodii-grad)" }} aria-hidden />Ask AI
         </button>
-      </div>
+      </div>}
       <HomeSearch popup={popup} onPopupClose={() => setPopup(null)} value={value} onChange={onChange} deferred={deferred} {...(result ? { result } : {})} />
     </>
   );

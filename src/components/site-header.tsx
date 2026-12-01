@@ -134,7 +134,7 @@ export function SiteHeader() {
   /** Phone layout on explore pages: logo and menu sit outside, the bar in the middle is the search. */
   const solid = path === "/"; // the explore page and the homepage: header and type pills form one solid, edge-to-edge block
   const mapView = solid && /[?&]view=map/.test(searchStr);
-  const showHeaderSearch = solid && !mapView; // map view carries its own search below the map
+  const showHeaderSearch = solid; // the map view keeps the home search in the header too, at its collapsed size
   const explore = isSearchPage(path) || path === "/developments" || path === "/neighbourhoods" || path === "/agencies";
   const isPropertyPage = path.startsWith("/property/");
   const openSearch = () => { setOpen(false); if (path === "/") toggleSheet(); else { void navigate({ to: "/" }); setSheet(true); } };

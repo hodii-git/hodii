@@ -11,6 +11,8 @@ export const LISTING_LIMITS = {
   imageBytesMax: 10 * 1024 * 1024,
   imageMinWidth: 640,
   imageMinHeight: 480,
+  /** Photos copied in from another site (flagged `imported`) are often small or portrait; they may be this small, but never the ones people upload here. */
+  importedImageMin: 320,
   imageAltMax: 150,
   imageCaptionMax: 150,
   floorPlansMax: 5,

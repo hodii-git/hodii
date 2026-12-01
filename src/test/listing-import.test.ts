@@ -88,3 +88,14 @@ describe("listing import: patterns seen in a real agency", () => {
     expect(r.doc).toBeNull(); expect(r.problems[0]).toMatch(/not a listing page/);
   });
 });
+
+describe("listing import: small photos", () => {
+  it("keeps 450x600 photos on imported listings and flags them as imported", () => {
+    const rec = load("sale") as unknown as { detail: { images: { url: string; width: number; height: number; bytes: number }[] } };
+    rec.detail.images = [{ url: "https://images.example.test/a.webp", width: 450, height: 600, bytes: 40000 }, { url: "https://images.example.test/b.webp", width: 300, height: 200, bytes: 9000 }];
+    const b = buildListing(rec as never, opts);
+    expect(b.doc?.images.length).toBe(1);
+    expect(b.doc?.images[0]?.imported).toBe(true);
+    expect(b.incomplete.join()).not.toMatch(/photo/);
+  });
+});

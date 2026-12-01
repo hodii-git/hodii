@@ -41,7 +41,9 @@ export const imageSchema = z.object({
   alt: z.string().max(LISTING_LIMITS.imageAltMax), caption: z.string().max(LISTING_LIMITS.imageCaptionMax).nullable(),
   /** Position in the gallery; the photo at index 0 is the cover photo. */
   order: z.number().int().min(0),
-}).strict().refine((i) => i.width >= LISTING_LIMITS.imageMinWidth && i.height >= LISTING_LIMITS.imageMinHeight,
+  /** Set only on photos brought in by the importer, which may be smaller than the size we ask of uploads. */
+  imported: z.boolean().optional(),
+}).strict().refine((i) => i.imported ? i.width >= LISTING_LIMITS.importedImageMin && i.height >= LISTING_LIMITS.importedImageMin : i.width >= LISTING_LIMITS.imageMinWidth && i.height >= LISTING_LIMITS.imageMinHeight,
   `Photos must be at least ${LISTING_LIMITS.imageMinWidth}×${LISTING_LIMITS.imageMinHeight} pixels`);
 
 export const brandImageSchema = z.object({ url: httpsUrl, width: z.number().int().min(1), height: z.number().int().min(1) }).strict();

@@ -144,8 +144,8 @@ export function buildListing(rec: ScrapedListing, opts: { agencyId: string; crea
   }).slice(0, LISTING_LIMITS.nearbyMax);
 
   // Photos: only ones whose size was measured, since the schema needs width, height and bytes
-  const images = d.images.filter((i) => i.url.startsWith("https://") && i.width && i.height && i.bytes && i.width >= LISTING_LIMITS.imageMinWidth && i.height >= LISTING_LIMITS.imageMinHeight).slice(0, LISTING_LIMITS.imagesMax).map((i, order) => ({
-    id: randomUUID(), url: i.url, thumbUrl: null, width: i.width!, height: i.height!, bytes: Math.min(i.bytes!, LISTING_LIMITS.imageBytesMax), alt: clip((d.title ?? "Property photo"), LISTING_LIMITS.imageAltMax), caption: null, order,
+  const images = d.images.filter((i) => i.url.startsWith("https://") && i.width && i.height && i.bytes && i.width >= LISTING_LIMITS.importedImageMin && i.height >= LISTING_LIMITS.importedImageMin).slice(0, LISTING_LIMITS.imagesMax).map((i, order) => ({
+    id: randomUUID(), url: i.url, thumbUrl: null, width: i.width!, height: i.height!, bytes: Math.min(i.bytes!, LISTING_LIMITS.imageBytesMax), alt: clip((d.title ?? "Property photo"), LISTING_LIMITS.imageAltMax), caption: null, order, imported: true as const,
   }));
 
   // Words

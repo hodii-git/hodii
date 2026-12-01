@@ -2254,6 +2254,17 @@ html .wb.wb-site .menu-title-row .menu-close:active { background: var(--brand-gr
   .solid-head header[data-tour="search"] .btn-compact { height: 1.85rem; font-size: .68rem; padding-inline: 1.35rem; }
 }
 
+/* Every other page's floating header: the same right-hand controls as the home header (compact List a property with the hover arrow, 2rem menu circle, 1.75rem profile image). */
+@media (min-width: 768px) {
+  .wb.wb-site header.hk-co[data-tour="search"] .hdr-circle, .wb.wb-site header.hk-co[data-tour="search"] .menu-btn { width: 2rem !important; height: 2rem !important; min-width: 2rem; }
+  .wb.wb-site header.hk-co[data-tour="search"] [data-tour="account"] .hdr-circle { width: 1.75rem !important; height: 1.75rem !important; min-width: 1.75rem; }
+}
+@media (min-width: 1024px) {
+  .wb.wb-site header.hk-co[data-tour="search"] .btn-compact { height: 1.85rem; min-height: 0; padding-inline: 1.35rem; font-size: .68rem; gap: .35rem; justify-content: center; }
+  .wb.wb-site header.hk-co[data-tour="search"] .btn-compact .btn-arrow { width: 0; height: .85rem; margin-left: -.35rem; opacity: 0; transform: translateX(-6px); }
+  .wb.wb-site header.hk-co[data-tour="search"] .btn-compact:hover .btn-arrow, .wb.wb-site header.hk-co[data-tour="search"] .btn-compact:focus-visible .btn-arrow { width: .85rem; margin-left: 0; opacity: 1; transform: none; }
+}
+
 /* List / Map pill: both sides react on hover (the one that is not selected lights up, the selected one dims a touch). */
 .seg-pill .seg { cursor: pointer; transition: background-color .15s, color .15s, transform .12s; }
 .seg-pill .seg:active { transform: scale(.96); }

@@ -2326,3 +2326,8 @@ html:root .tour-prompt[role="dialog"], html:root:has(.view-pill) .tour-prompt[ro
 @layer base { @media (min-width: 768px) {
   html:root .m-sheet[data-pinned] :is(form.home-search > div:last-child > .input-glass, [data-tour="clear-all"], .ai-chat button, .ai-mic button):hover { background-color: color-mix(in oklab, var(--foreground) 16%, transparent) !important; color: var(--foreground); }
 } }
+
+/* Notifications bell in the site header: the same 2rem circle as the menu button, never bigger; the unread badge sits on its edge. */
+.wb.wb-site header[data-tour="search"] [data-tour="bell"] > button { width: 2rem; height: 2rem; min-width: 2rem; padding: 0; }
+.wb.wb-site header[data-tour="search"] [data-tour="bell"] > button > svg { width: 1.05rem; height: 1.05rem; }
+.wb.wb-site header[data-tour="search"] [data-tour="bell"] > button > span { top: -.2rem; right: -.25rem; min-width: .95rem; padding-inline: .2rem; font-size: 9px; line-height: .95rem; }

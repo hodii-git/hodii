@@ -225,6 +225,34 @@ export async function deleteUserData(db: Db, userId: string) {
   return { ok: true as const };
 }
 
+/**
+ * Deletes an agency for good: its profile, listings (and what hangs off them: saves, comments, reports, daily numbers), developments,
+ * reviews, enquiries and their messages. The team is marked removed. Payment records stay, because accounts must be kept.
+ * Anything imported from another site is forgotten too, so a later import can start fresh.
+ */
+export async function deleteAgencyData(db: Db, agencyId: string) {
+  const ids = (await db.collection("properties").find({ agencyId }, { projection: { _id: 1 } }).toArray()).map((d) => String(d["_id"]));
+  const byProperty = { propertyId: { $in: ids } };
+  await Promise.all([
+    ids.length ? db.collection("savedProperties").deleteMany(byProperty) : null,
+    ids.length ? db.collection("propertyComments").updateMany(byProperty, { $set: { textEnc: null, deletedAt: new Date() } }) : null,
+    db.collection("listingReports").deleteMany({ agencyId }),
+    db.collection("propertyDailyStats").deleteMany({ agencyId }),
+    db.collection("propertyEvents").deleteMany({ agencyId }),
+    db.collection("enquiryMessages").deleteMany({ agencyId }),
+  ]);
+  await Promise.all([
+    db.collection("properties").deleteMany({ agencyId }),
+    db.collection("developments").deleteMany({ agencyId }),
+    db.collection("agencyReviews").deleteMany({ agencyId }),
+    db.collection("enquiries").deleteMany({ agencyId }),
+    db.collection("agencyMembers").updateMany({ agencyId }, { $set: { status: "removed" } }),
+    db.collection("importSources").deleteMany({ agencyId }),
+  ]);
+  await db.collection("agencies").deleteOne({ _id: agencyId as never });
+  return { ok: true as const, listings: ids.length };
+}
+
 /* ───────────── Bulk work and exports ───────────── */
 
 export const adminBulkInput = z.object({

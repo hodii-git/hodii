@@ -32,6 +32,7 @@ export const Route = createFileRoute("/_authenticated/profile")({
     ],
     links: [{ rel: "canonical", href: absUrl("/profile") }],
   }),
+  validateSearch: (s: Record<string, unknown>): { tab?: "settings" } => (s["tab"] === "settings" ? { tab: "settings" } : {}),
   component: ProfilePage,
 });
 
@@ -39,6 +40,8 @@ const fmtDate = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day
 
 function ProfilePage() {
   const { signOut } = useAuth();
+  const tab = Route.useSearch().tab === "settings" ? "settings" : "overview";
+  const navigate = Route.useNavigate();
   const account = useQuery(accountQuery);
   if (account.isError) return <main className="mx-auto max-w-3xl flex-1 px-4 pt-32 pb-24 text-center"><h1 className="text-4xl">We couldn't load your account</h1><p className="mt-3 text-muted-foreground">Please try again in a moment.</p><Button className="mt-6 rounded-full" onClick={() => account.refetch()}>Try again</Button></main>;
   if (!account.data) return <main className="grid flex-1 place-items-center pt-28 pb-24"><Loader size="lg" label="Loading" /></main>;
@@ -72,8 +75,14 @@ function ProfilePage() {
         })}
       </dl>
 
-      <div className="mt-4 grid items-start gap-4">
-        <div className="columns-1 gap-4 lg:columns-2 [&>*]:mb-4 [&>*]:break-inside-avoid [&>.contents>*]:mb-4 [&>.contents>*]:break-inside-avoid">
+      <div className="mt-6 inline-flex rounded-full bg-muted p-1" role="tablist" aria-label="Profile sections">
+        {([["overview", "Overview"], ["settings", "Settings"]] as const).map(([k, l]) => (
+          <button key={k} role="tab" id={`pf-tab-${k}`} aria-selected={tab === k} aria-controls={`pf-panel-${k}`} onClick={() => void navigate({ search: k === "settings" ? { tab: "settings" } : {}, replace: true, resetScroll: false })} className={`inline-flex items-center gap-2 rounded-full px-5 py-2 text-sm font-bold ${tab === k ? "bg-background shadow-sm" : "text-muted-foreground"}`}>{l}</button>
+        ))}
+      </div>
+
+      {tab === "overview" ? (
+        <div id="pf-panel-overview" role="tabpanel" aria-labelledby="pf-tab-overview" className="mt-4 columns-1 gap-4 lg:columns-2 [&>*]:mb-4 [&>*]:break-inside-avoid">
           <AiAllowanceCard />
           {a.agencies.length > 0 && (
             <section className={CARD}>
@@ -87,8 +96,11 @@ function ProfilePage() {
           )}
           <MyComments />
         </div>
-        <Settings username={a.username} email={a.email} onSignOut={signOut} />
-      </div>
+      ) : (
+        <div id="pf-panel-settings" role="tabpanel" aria-labelledby="pf-tab-settings" className="mt-4">
+          <Settings username={a.username} email={a.email} onSignOut={signOut} />
+        </div>
+      )}
     </UserShell>
   );
 }

@@ -426,7 +426,7 @@ export async function loadAgencyProfile(db: Db, m: Member) {
     countyCode: a.address.countyCode, area: a.address.area, serviceAreas: a.serviceAreas, earbNumber: a.registration.earbNumber, businessRegNumber: a.registration.businessRegNumber,
     logoUrl: a.logo?.url ?? null, coverUrl: a.cover?.url ?? null, tagline: a.tagline ?? "", story: a.story ?? "", services: a.services ?? [], hours: a.hours ?? "", foundedYear: a.foundedYear ?? null, socials: a.socials ?? {},
     verification: { status: a.verification.status, rejectionReason: a.verification.rejectionReason, submittedAt: iso(a.verification.submittedAt) },
-    canEdit: can(m, "agency.edit"), canSubmitVerification: can(m, "agency.submit_verification"),
+    canEdit: can(m, "agency.edit"), canDelete: can(m, "agency.delete"), canSubmitVerification: can(m, "agency.submit_verification"),
   };
 }
 

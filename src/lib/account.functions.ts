@@ -77,7 +77,7 @@ export const deleteMyAccount = createServerFn({ method: "POST" })
       try {
         return await deleteUserData(db, me.id);
       } catch (e) {
-        throw new Error(e instanceof Error ? e.message.replace("This person is", "You are").replace("Suspend the agency or add another owner first.", "Make someone else an owner first, or delete the agency from its settings.") : "Could not delete the account");
+        throw new Error(e instanceof Error ? e.message.replace("This person is", "You are").replace("Suspend the agency or add another owner first.", "Make someone else an owner first, or delete the agency from its Settings page.") : "Could not delete the account");
       }
     });
   });

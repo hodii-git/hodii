@@ -92,6 +92,32 @@ export const saveAgencyProfile = createServerFn({ method: "POST" })
 export const requestVerification = createServerFn({ method: "POST" }).inputValidator((d) => z.object({ slug: slugIn }).parse(d))
   .handler(async ({ data }) => asMember(data.slug, "agency.submit_verification", async (db, m) => (await dash()).submitVerification(db, m)));
 
+/** A few wrong passwords lock deletion for a while, so a borrowed session cannot be used to guess. */
+const deleteTries = new Map<string, { n: number; until: number }>();
+
+/** The owner deletes the agency for good. They type the agency's name and their password; everything the agency owns goes with it. */
+export const deleteMyAgency = createServerFn({ method: "POST" })
+  .inputValidator((d) => z.object({ slug: slugIn, confirm: z.string().max(200), password: z.string().min(1).max(200) }).parse(d))
+  .handler(async ({ data }) => {
+    const { requireUser, authDb, users, verifyPassword } = await auth();
+    const { requireMember } = await dash();
+    const me = await requireUser();
+    return authDb(async (db) => {
+      const m = await requireMember(db, me, data.slug, "agency.delete");
+      if (data.confirm.trim().toLowerCase() !== m.agency.name.trim().toLowerCase()) throw new Error(`Type the agency name (${m.agency.name}) to confirm`);
+      const t = deleteTries.get(me.id);
+      if (t && t.n >= 5 && t.until > Date.now()) throw new Error("Too many wrong passwords. Try again in a few minutes.");
+      const u = await users(db).findOne({ _id: me.id });
+      if (!u || !(await verifyPassword(data.password, u.passwordHash))) {
+        deleteTries.set(me.id, { n: (t && t.until > Date.now() ? t.n : 0) + 1, until: Date.now() + 15 * 60_000 });
+        throw new Error("That password is not right");
+      }
+      deleteTries.delete(me.id);
+      const { deleteAgencyData } = await import("./admin-analytics.server");
+      return deleteAgencyData(db, m.agencyId);
+    });
+  });
+
 /** Signed parameters for a direct photo upload. */
 export const getUploadSignature = createServerFn({ method: "POST" }).inputValidator((d) => z.object({ slug: slugIn, kind: z.enum(["listing", "logo", "cover"]) }).parse(d))
   .handler(async ({ data }) => asMember(data.slug, data.kind !== "listing" ? "agency.edit" : "listing.create", async (_db, m) => (await import("./images.server")).signUpload(m.agencyId, data.kind)));

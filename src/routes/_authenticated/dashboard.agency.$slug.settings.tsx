@@ -1,14 +1,16 @@
 import { Loader } from "@/components/loader";
 import { UploadingOverlay } from "@/components/dashboard/upload-ui";
 import { LoaderBlock } from "@/components/loader";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { Trash2 } from "lucide-react";
+import { AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Sel } from "@/components/ui/sel";
 import { queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
 import { uploadPhoto } from "@/components/dashboard/upload";
 import { Badge, Field, areaCls, btnGhost, btnPrimary, errorText, inputCls, PageHeader } from "@/components/dashboard/ui";
-import { getAgencyProfile, requestVerification, saveAgencyProfile } from "@/lib/dashboard.functions";
+import { deleteMyAgency, getAgencyProfile, requestVerification, saveAgencyProfile } from "@/lib/dashboard.functions";
 import { COUNTY_LIST , COUNTY_LIST_NAIROBI_FIRST } from "@/lib/mongodb/kenya";
 import { AGENCY_LIMITS } from "@/lib/mongodb/limits";
 
@@ -118,6 +120,47 @@ function ProfileForm({ slug, p }: { slug: string; p: Profile }) {
         </>}
       </aside>
     </div>
+    {p.canDelete && <DeleteAgency slug={slug} name={p.name} />}
     </div>
+  );
+}
+
+/** Owners only. Deleting removes the agency and everything it owns, so the owner types the agency name and their password. */
+function DeleteAgency({ slug, name }: { slug: string; name: string }) {
+  const qc = useQueryClient();
+  const navigate = useNavigate();
+  const [open, setOpen] = useState(false);
+  const [pw, setPw] = useState("");
+  const [phrase, setPhrase] = useState("");
+  const ok = phrase.trim().toLowerCase() === name.trim().toLowerCase() && !!pw;
+  const del = useMutation({
+    mutationFn: () => deleteMyAgency({ data: { slug, confirm: phrase, password: pw } }),
+    onSuccess: async () => { toast.success("Agency deleted"); qc.removeQueries({ queryKey: ["agency", slug] }); await qc.invalidateQueries(); await navigate({ to: "/dashboard" }); },
+    onError: (e) => toast.error(errorText(e, "Could not delete the agency")),
+  });
+  return (
+    <section className="mt-8 rounded-2xl border border-destructive/40 bg-destructive/5 p-5 md:p-6" aria-labelledby="danger">
+      <h2 id="danger" className="text-lg font-extrabold text-destructive">Delete this agency</h2>
+      <p className="mt-1 max-w-2xl text-sm text-muted-foreground">Removes the agency page, all its listings, developments, reviews and enquiries, and takes your team off it. It cannot be undone. Payment records are kept for accounting.</p>
+      <button type="button" onClick={() => setOpen(true)} className="mt-4 inline-flex h-11 items-center gap-2 rounded-xl border border-destructive/40 bg-destructive/10 px-5 text-sm font-bold text-destructive hover:bg-destructive/20"><Trash2 className="h-4 w-4" /> Delete agency</button>
+      <AlertDialog open={open} onOpenChange={(o) => { setOpen(o); if (!o) { setPw(""); setPhrase(""); } }}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete {name}?</AlertDialogTitle>
+            <AlertDialogDescription>Everything this agency owns is deleted for good. Consider pausing your listings instead if you may come back.</AlertDialogDescription>
+          </AlertDialogHeader>
+          <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); if (ok && !del.isPending) del.mutate(); }}>
+            <label className="block text-sm font-semibold" htmlFor="da-pw">Your password</label>
+            <input id="da-pw" type="password" autoComplete="current-password" value={pw} onChange={(e) => setPw(e.target.value)} className="h-11 w-full rounded-xl border border-input bg-background px-3 text-sm" />
+            <label className="block text-sm font-semibold" htmlFor="da-ph">Type the agency name ({name}) to confirm</label>
+            <input id="da-ph" autoComplete="off" value={phrase} onChange={(e) => setPhrase(e.target.value)} className="h-11 w-full rounded-xl border border-input bg-background px-3 text-sm" />
+            <AlertDialogFooter>
+              <AlertDialogCancel type="button">Keep agency</AlertDialogCancel>
+              <button type="submit" data-tone="solid-danger" disabled={del.isPending || !ok} className="inline-flex h-10 items-center justify-center rounded-full bg-destructive px-5 text-sm font-bold text-destructive-foreground disabled:opacity-50">{del.isPending ? "Deleting…" : "Delete forever"}</button>
+            </AlertDialogFooter>
+          </form>
+        </AlertDialogContent>
+      </AlertDialog>
+    </section>
   );
 }

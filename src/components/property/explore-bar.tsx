@@ -13,7 +13,7 @@ const btn = "xbtn relative inline-flex h-12 shrink-0 items-center gap-2.5 rounde
  * Both buttons open a full overlay popup; Ask AI shows the same card as the phone's search sheet.
  * Below large screens the chips stay under the header and the phone search sheet is used instead, so this renders nothing there.
  */
-export function ExploreBar({ value, onChange, result, deferred = false, pills = true }: { value: SearchParams; onChange: (next: Partial<SearchParams>) => void; result?: AiResult; deferred?: boolean; /** The map view has no property type pills. */ pills?: boolean }) {
+export function ExploreBar({ value, onChange, result, deferred = false }: { value: SearchParams; onChange: (next: Partial<SearchParams>) => void; result?: AiResult; deferred?: boolean }) {
   const [popup, setPopup] = useState<"ai" | "filters" | null>(null);
   const n = countFilters(value);
   // The phone header's filters icon and round AI button open the same popups.
@@ -24,7 +24,7 @@ export function ExploreBar({ value, onChange, result, deferred = false, pills = 
   }, []);
   return (
     <>
-      {pills && <div className="hidden items-center gap-4 lg:flex">
+      <div className="hidden items-center gap-4 lg:flex">
         <div className="min-w-0 flex-1"><HeaderPills fade="page" /></div>
         <button type="button" onClick={() => setPopup("filters")} aria-haspopup="dialog" className={btn}>
           <span className="relative grid"><FiltersIcon className="size-[1.15rem]" strokeWidth={2.4} /><FilterBadge n={n} /></span>Filters
@@ -32,7 +32,7 @@ export function ExploreBar({ value, onChange, result, deferred = false, pills = 
         <button type="button" data-tour="ask-ai" onClick={() => setPopup("ai")} aria-haspopup="dialog" className={btn}>
           <Sparkles className="size-4" style={{ stroke: "url(#hodii-grad)" }} aria-hidden />Ask AI
         </button>
-      </div>}
+      </div>
       <HomeSearch popup={popup} onPopupClose={() => setPopup(null)} value={value} onChange={onChange} deferred={deferred} {...(result ? { result } : {})} />
     </>
   );

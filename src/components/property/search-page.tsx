@@ -42,8 +42,27 @@ export function SearchPage({ search, go }: { search: SearchUrl; go: (s: SearchUr
   const aiResult = result && !result.unavailable ? { total: result.nearest ? 0 : result.total, ...(result.nearest ? { nearest: result.nearest } : {}), loading: updating } : undefined;
   const map = search.view === "map";
   const [wide, setWide] = useState(false);
-  useEffect(() => { const r = document.documentElement; if (map && wide) r.setAttribute("data-mapside", ""); else r.removeAttribute("data-mapside"); return () => r.removeAttribute("data-mapside"); }, [map, wide]);
   useEffect(() => { const mq = window.matchMedia("(min-width: 1024px)"); const f = () => setWide(mq.matches); f(); mq.addEventListener("change", f); return () => mq.removeEventListener("change", f); }, []);
+  // On large screens the map is fixed to the right, from just below the property types to the bottom of the screen. It starts level with the bottom of that row
+  // and rides up with it as the page scrolls, until it meets the (collapsing) header.
+  const bar = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!map || !wide) return;
+    const root = document.documentElement; const head = document.querySelector(".solid-head"); let raf = 0;
+    const place = () => {
+      raf = 0; const b = bar.current; if (!b) return;
+      const hh = parseFloat(root.style.getPropertyValue("--head-h")) || 0;
+      const v = `${Math.round(Math.max(b.getBoundingClientRect().bottom + 12, hh + 12))}px`;
+      if (root.style.getPropertyValue("--map-top") !== v) root.style.setProperty("--map-top", v);
+    };
+    const ask = () => { if (!raf) raf = requestAnimationFrame(place); };
+    place(); window.addEventListener("scroll", ask, { passive: true }); window.addEventListener("resize", ask); window.addEventListener("load", ask);
+    // The header's size and the page's top padding are published on <html> as it settles and collapses; follow them.
+    const ro = new ResizeObserver(ask); if (head) ro.observe(head); ro.observe(document.body);
+    const mo = new MutationObserver(ask); mo.observe(root, { attributes: true, attributeFilter: ["style"] });
+    const t = [150, 500, 1200].map((ms) => window.setTimeout(ask, ms));
+    return () => { cancelAnimationFrame(raf); t.forEach(clearTimeout); window.removeEventListener("scroll", ask); window.removeEventListener("resize", ask); window.removeEventListener("load", ask); ro.disconnect(); mo.disconnect(); root.style.removeProperty("--map-top"); };
+  }, [map, wide]);
   const change = (next: Partial<SearchParams>) => go({ ...urlFromParams({ ...params, ...next }), ...(map ? { view: "map" } : {}) }, { resetScroll: next.page === undefined });
   const setView = (v: "list" | "map") => go({ ...urlFromParams(params), ...(v === "map" ? { view: "map" } : {}) });
   // Drawing a new area replaces the old one; an empty object clears it.
@@ -75,19 +94,18 @@ export function SearchPage({ search, go }: { search: SearchUrl; go: (s: SearchUr
   }, [iconOnly, placeLabel]);
 
   return (
-    <main className={`props-page pt-[calc(var(--head-full,var(--head-h,9.75rem))+1rem)] pb-24 max-sm:px-4 ${map ? "lg:pt-[calc(var(--head-h,6rem)+2rem)]" : "lg:pt-[calc(var(--head-full,var(--head-h,11rem))+1.5rem)]"}`}>
+    <main className={`props-page pt-[calc(var(--head-full,var(--head-h,9.75rem))+1rem)] pb-24 max-sm:px-4 lg:pt-[calc(var(--head-full,var(--head-h,11rem))+1.5rem)]`}>
       {/* A filtered or paged search is not indexed; the plain homepage is. */}
       <meta name="robots" content="noindex, follow" />
-      {!(map && wide) && <div className="mx-auto max-w-[112rem]">
+      <div className="mx-auto max-w-[112rem]">
         <div className="mx-auto mt-4 max-w-4xl lg:hidden"><HomeSearch value={params} onChange={change} result={aiResult} /></div>
-      </div>}
-      <div className={`mx-auto mt-6 max-w-[112rem] md:mt-8 ${map ? "lg:mt-0 lg:pr-[35.5rem]" : ""}`}>
-      {map && <aside className="map-aside max-lg:mb-6 lg:fixed lg:bottom-4 lg:right-4 lg:top-[calc(var(--head-h,6rem)+2rem)] lg:z-30 lg:flex lg:w-[34rem] lg:flex-col lg:gap-3 xl:right-[max(1rem,calc((100vw-112rem)/2+1rem))]">
+      </div>
+      <div className={`mx-auto mt-6 max-w-[112rem] md:mt-8 ${map ? "lg:pr-[35.5rem]" : ""}`}>
+      {map && <aside className="map-aside max-lg:mb-6 lg:fixed lg:bottom-4 lg:right-4 lg:top-[var(--map-top,calc(var(--head-full,11rem)+5.5rem))] lg:z-30 lg:flex lg:w-[34rem] lg:flex-col xl:right-[max(1rem,calc((100vw-112rem)/2+1rem))]">
         <Suspense fallback={<LoaderBlock className="py-10" />}><SearchMap params={params} onGeo={setGeo} /></Suspense>
-        {wide && <div className="flex min-h-0 flex-1 flex-col"><HomeSearch pinned value={params} onChange={change} result={aiResult} /></div>}
       </aside>}
       <div className="min-w-0">
-      <div className={map ? "mb-4 lg:mb-0" : "mb-4 lg:mb-5"}><ExploreBar value={params} onChange={change} result={aiResult} pills={!map} /></div>
+      <div ref={bar} className="mb-4 lg:mb-5"><ExploreBar value={params} onChange={change} result={aiResult} /></div>
       <div className="-mt-1 mb-3 md:flex md:items-end md:justify-between md:gap-4">
         <div className="min-w-0">
           <h1 title={`${countBadge ? countBadge + " " : ""}${countTitle}`} className="flex items-center gap-2.5 font-display text-xl font-extrabold leading-tight">{countBadge && <span className="count-chip" aria-label={`${countBadge} results`}>{countBadge}</span>}<span className="line-clamp-1 min-w-0">{countBadge ? countTitle : heading.title}</span></h1>

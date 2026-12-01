@@ -8,7 +8,7 @@ import { setSheet, useSheetOpen } from "@/lib/search-sheet";
  * On a phone it is hidden until the search bar (or the bottom bar's Search icon) opens it, then it slides up from the bottom and rests on the bottom bar.
  * The card stays mounted, so what was typed, picked or chatted is never lost by closing it.
  */
-export function SearchSheet({ children, ai = false, pinned = false, keepHeight = false }: { children: ReactNode; ai?: boolean; pinned?: boolean; /** There is an active chat or filters that have not been reset: the sheet then reopens at the height the person left it. */ keepHeight?: boolean }) {
+export function SearchSheet({ children, ai = false, keepHeight = false }: { children: ReactNode; ai?: boolean; /** There is an active chat or filters that have not been reset: the sheet then reopens at the height the person left it. */ keepHeight?: boolean }) {
   const open = useSheetOpen();
   const box = useRef<HTMLDivElement>(null);
   const anchor = useRef<HTMLDivElement>(null);
@@ -29,8 +29,8 @@ export function SearchSheet({ children, ai = false, pinned = false, keepHeight =
     return () => window.removeEventListener("keydown", key);
   }, [open]);
   return (
-    <div ref={anchor} className="m-anchor" data-pinned={pinned ? "true" : undefined}>
-    <div ref={box} className="m-sheet" data-pinned={pinned ? "true" : undefined} style={h && open ? { height: h, maxHeight: "none" } : undefined} data-open={open ? "true" : undefined} data-ai={ai ? "true" : undefined} role={open ? "dialog" : undefined} aria-label={open ? "Search" : undefined}>
+    <div ref={anchor} className="m-anchor">
+    <div ref={box} className="m-sheet" style={h && open ? { height: h, maxHeight: "none" } : undefined} data-open={open ? "true" : undefined} data-ai={ai ? "true" : undefined} role={open ? "dialog" : undefined} aria-label={open ? "Search" : undefined}>
       <div className="m-grab" aria-hidden
         onPointerDown={(e) => { drag.current = { y: e.clientY, h: box.current?.offsetHeight ?? 300 }; (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); }}
         onPointerMove={(e) => { const d = drag.current; if (!d) return; const [lo, hi] = limits(); setH(Math.min(hi, Math.max(lo, d.h + (d.y - e.clientY)))); }}
@@ -40,7 +40,7 @@ export function SearchSheet({ children, ai = false, pinned = false, keepHeight =
         <button type="button" onClick={() => setSheet(false)} aria-label="Close search" className="close-circle"><X className="h-4 w-4" aria-hidden /></button>
       </div>
       {children}
-      {open && !pinned && typeof document !== "undefined" && createPortal(<div aria-hidden className="m-sheet-scrim" onClick={() => setSheet(false)} />, document.body)}
+      {open && typeof document !== "undefined" && createPortal(<div aria-hidden className="m-sheet-scrim" onClick={() => setSheet(false)} />, document.body)}
     </div>
     </div>
   );

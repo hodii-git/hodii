@@ -42,7 +42,7 @@ let phoneHosts = 0;
 const OPEN_AI_SHEET = "hodii:open-ai-sheet";
 
 /** The homepage search bar: location, price, a "More filters" panel and an AI button. Filters apply on the page, without leaving it. */
-export function HomeSearch({ value, onChange, result, deferred = false, pinned = false, popup, onPopupClose }: { /** Large screens: when set (even to null) this renders only popups, opened from the Filters and Ask AI buttons beside the type chips. */ popup?: "ai" | "filters" | null; onPopupClose?: () => void; pinned?: boolean; value: SearchParams; onChange: (next: Partial<SearchParams>) => void; result?: AiResult; /** Homepage: nothing searches while typing; Enter, a filter or Ask AI sends the person to the search page. */ deferred?: boolean }) {
+export function HomeSearch({ value, onChange, result, deferred = false, popup, onPopupClose }: { /** Large screens: when set (even to null) this renders only popups, opened from the Filters and Ask AI buttons beside the type chips. */ popup?: "ai" | "filters" | null; onPopupClose?: () => void; value: SearchParams; onChange: (next: Partial<SearchParams>) => void; result?: AiResult; /** Homepage: nothing searches while typing; Enter, a filter or Ask AI sends the person to the search page. */ deferred?: boolean }) {
   const set = (p: Partial<SearchParams>) => onChange({ ...p, page: 1 });
   const [moreOpen, setMoreOpen] = useState(false);
   const [phone, setPhone] = useState(false);
@@ -83,9 +83,8 @@ export function HomeSearch({ value, onChange, result, deferred = false, pinned =
   /** Everything back to nothing: the words, the filters, the map area and any chat. */
   chatOpen.current = ai.open;
   // Ask AI is always the bottom sheet, whatever the screen size.
-  useEffect(() => { if (!phone && !pinned && !isPopup) setSheet(ai.open); }, [ai.open, phone, pinned, isPopup]);
+  useEffect(() => { if (!phone && !isPopup) setSheet(ai.open); }, [ai.open, phone, isPopup]);
   // Pinned (map page on wide screens): the chat is open from the start.
-  useEffect(() => { if (pinned && !phone) ai.show(); }, [pinned, phone]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (popup === "ai") ai.show(); }, [popup]); // eslint-disable-line react-hooks/exhaustive-deps
   // Small screens never get the Ask AI popup. The request opens the slide-up chat sheet instead: the page's own phone sheet when it has one, otherwise this card's own.
   const [ownSheet, setOwnSheet] = useState(false);
@@ -240,7 +239,7 @@ export function HomeSearch({ value, onChange, result, deferred = false, pinned =
     );
   }
   return (
-    <SearchSheet ai={ai.open} pinned={pinned && !phone} keepHeight={keepSheet}>
+    <SearchSheet ai={ai.open} keepHeight={keepSheet}>
       {sheetBody}
     </SearchSheet>
   );

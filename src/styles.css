@@ -1084,11 +1084,6 @@ html[data-sheet] .wb.wb-site .nav-blur-zone { backdrop-filter: none !important; 
   .m-sheet[data-open] ~ .m-sheet-scrim, .m-sheet-scrim { display: block; position: fixed; inset: 0; z-index: 43; background: rgb(24 24 27 / .35); animation: sheet-fade .25s ease; }
 }
 @media (min-width: 768px) {
-  .m-anchor[data-pinned] { height: 100%; min-height: 0; display: flex; flex-direction: column; }
-  .m-sheet[data-pinned] { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; justify-content: flex-end; }
-  .m-sheet[data-pinned] .m-grab, .m-sheet[data-pinned] .m-sheet-bar { display: none !important; }
-  .m-sheet[data-pinned][data-ai] .ai-chat { flex: 1 1 auto; min-height: 0; }
-  .m-sheet[data-pinned] > p { display: none; }
 }
 @keyframes sheet-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 
@@ -1144,11 +1139,11 @@ html[data-hide~="fb"] .fb-fab, html[data-hide~="view"] .view-pill, html[data-hid
 .wb.wb-site .menu-panel .menu-link { gap: .75rem; padding: .5rem .6rem; border-radius: .85rem; font-size: .95rem; font-weight: 600; }
 .wb.wb-site .menu-panel .menu-link:hover { background: var(--menu-item-hover, #1c1c1f); }
 .wb.wb-site .menu-panel .menu-tile { background: var(--surface); color: var(--foreground); }
-/* Map view on large screens: map and search stay fixed on the right; the footer sits under the listings only. */
-@media (min-width: 1024px) { html[data-mapside] .wb-footer { padding-right: 36rem; } .map-aside { scrollbar-width: none; } .map-aside::-webkit-scrollbar { display: none; } }
+/* Map view on large screens: the map stays fixed on the right; the footer sits under the listings only. */
+@media (min-width: 1024px) { html:has(.map-aside) .wb-footer { padding-right: 36rem; } .map-aside { scrollbar-width: none; } .map-aside::-webkit-scrollbar { display: none; } }
 .premium-hero { position: relative; overflow: hidden; background: radial-gradient(120% 140% at 100% 0%, rgb(253 38 122 / .22) 0%, rgb(255 96 54 / .08) 40%, transparent 70%), var(--card); box-shadow: 0 0 0 1px var(--border), 0 24px 56px -30px rgb(0 0 0 / .8); }
 .premium-hero .ph-tile { background: var(--brand-gradient); color: #fff; }
-@media (min-width: 1024px) { html[data-mapside] .fb-fab { right: 36rem !important; } }
+@media (min-width: 1024px) { html:has(.map-aside) .fb-fab { right: 36rem !important; } }
 input.bg-transparent, textarea.bg-transparent, input[class*="!bg-transparent"] { background: transparent !important; box-shadow: none !important; }
 input.bg-transparent:focus, textarea.bg-transparent:focus { box-shadow: none !important; }
 @media (max-width: 639px) {
@@ -2286,11 +2281,10 @@ html:root .wb.wb-site .solid-head:is([data-collapsed], .is-scrolled)::after { bo
 /* Listing cards: the For sale / To rent pill is centred on the same line as the compare and save buttons on its right, instead of sitting higher than them. */
 .card-grid:not([data-layout=row]) .ph-tags { min-height: var(--b, auto); align-items: center; align-content: center; }
 
-/* Map search page (laptop and up): the map and the AI chat / search section each take half of the height the right-hand column has. */
+/* Map view (laptop and up): the map fills the fixed column on the right, from just under the property types to the bottom of the screen. */
 @media (min-width: 1024px) {
   .map-aside > div:first-child { flex: 1 1 0; min-height: 0; }
   .map-aside > div:first-child > [role="application"] { height: 100% !important; min-height: 0 !important; }
-  .map-aside > div:nth-child(2) { flex: 1 1 0; min-height: 0; }
 }
 
 /* Property pills: the selected one keeps the look a pill has on hover (the lighter border), so it reads as chosen without hovering. Only one is selected at a time. */
@@ -2302,47 +2296,12 @@ html:root .tour-prompt[role="dialog"], html:root:has(.view-pill) .tour-prompt[ro
   html:root .tour-prompt[role="dialog"], html:root:has(.view-pill) .tour-prompt[role="dialog"] { bottom: calc(var(--tab-h, 0px) + 1.5rem) !important; }
 }
 
-/* Map search page (tablet and up): the AI chat / search section is its own card, laid out like the phone search sheet (dark surface, rounded corners) but always open, with no title row and no close button. */
-@media (min-width: 768px) {
-  .m-sheet[data-pinned] { justify-content: flex-start; max-height: none; background: #141416; border-radius: 1.5rem; box-shadow: 0 0 0 1px rgb(255 255 255 / .1), 0 -18px 50px -20px rgb(0 0 0 / .6); padding: .75rem .75rem 1rem; overflow: hidden; }
-  .m-sheet[data-pinned] .home-search { margin-top: 0 !important; }
-  /* The chat fills the card, and the composer sits at the very bottom: the typing box spans the card's full width with the buttons in one row under it. */
-  .m-sheet[data-pinned] > .ai-layout { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
-  .m-sheet[data-pinned] .ai-layout > .ai-chat { flex: 1 1 auto; min-height: 0; margin: 0; }
-  .m-sheet[data-pinned] .ai-layout > form.home-search { flex-shrink: 0; margin-top: auto !important; padding: .75rem 0 0 !important; gap: .625rem; background: transparent !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important; }
-  .m-sheet[data-pinned] .ai-layout > form.home-search > .input-glass { width: 100%; }
-  /* Buttons: More filters and Clear all are compact (2rem tall, smaller text); every button reacts to hover and press. */
-  .m-sheet[data-pinned] form.home-search > div:last-child > .input-glass { padding: 0 .8rem; border-radius: 9999px; }
-  .m-sheet[data-pinned] form.home-search > div:last-child > .input-glass > button { height: 2rem; gap: .4rem; font-size: .8125rem; }
-  .m-sheet[data-pinned] form.home-search > div:last-child > .input-glass > button svg { width: .95rem !important; height: .95rem !important; }
-  .m-sheet[data-pinned] [data-tour="clear-all"] { height: 2rem; padding: 0 .8rem; font-size: .8125rem; }
-  .m-sheet[data-pinned] [data-tour="clear-all"] svg { width: .8rem; height: .8rem; }
-  .m-sheet[data-pinned] :is(form.home-search > div:last-child > .input-glass, [data-tour="clear-all"], .ai-chat button, .ai-mic button, .send-icon) { cursor: pointer; transition: background-color .2s ease, color .2s ease, filter .2s ease, transform .15s ease, box-shadow .2s ease; }
-  .m-sheet[data-pinned] .send-icon:hover:not(:disabled) { filter: brightness(1.12); box-shadow: 0 6px 18px -8px var(--primary); }
-  .m-sheet[data-pinned] :is(form.home-search > div:last-child > .input-glass:active, [data-tour="clear-all"]:active, .ai-chat button:active, .ai-mic button:active, .send-icon:active:not(:disabled)) { transform: scale(.94); }
-  .m-sheet[data-pinned] :is([data-tour="clear-all"], .ai-chat button, .ai-mic button, .send-icon):focus-visible { outline: 2px solid var(--foreground); outline-offset: 2px; }
-}
-/* Hover inside the base layer: the dark listing theme sets these backgrounds with !important in @layer base, which beats any unlayered rule. */
-@layer base { @media (min-width: 768px) {
-  html:root .m-sheet[data-pinned] :is(form.home-search > div:last-child > .input-glass, [data-tour="clear-all"], .ai-chat button, .ai-mic button):hover { background-color: color-mix(in oklab, var(--foreground) 16%, transparent) !important; color: var(--foreground); }
-} }
-
 /* Notifications bell in the site header: the same 2rem circle as the menu button, never bigger; the unread badge sits on its edge. */
 .wb.wb-site header[data-tour="search"] [data-tour="bell"] > button { width: 2rem; height: 2rem; min-width: 2rem; padding: 0; }
 .wb.wb-site header[data-tour="search"] [data-tour="bell"] > button > svg { width: 1.05rem; height: 1.05rem; }
 .wb.wb-site header[data-tour="search"] [data-tour="bell"] > button > span { top: -.2rem; right: -.25rem; min-width: .95rem; padding-inline: .2rem; font-size: 9px; line-height: .95rem; }
 
-/* Map page AI card, every screen size: the typing box is always on top, full width, and the two buttons always sit in their own row below it
-   (the form switches to a row at 2xl, which put the buttons beside the box). More filters and Clear all are exactly the same button. */
-@layer base {
-html:root:root .m-sheet[data-pinned] .ai-layout > form.home-search { flex-direction: column !important; align-items: stretch !important; }
-html:root:root .m-sheet[data-pinned] .ai-layout > form.home-search > .input-glass { width: 100% !important; }
-html:root:root .m-sheet[data-pinned] form.home-search > div:last-child > .input-glass,
-html:root:root .m-sheet[data-pinned] [data-tour="clear-all"] {
-  box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: .4rem;
-  height: 2rem !important; min-height: 0 !important; padding: 0 .8rem !important; margin: 0;
-  border: 0 !important; border-radius: 9999px !important; box-shadow: none !important;
-  font-size: .8125rem !important; font-weight: 600; line-height: 1; white-space: nowrap;
-}
-html:root:root .m-sheet[data-pinned] :is(form.home-search > div:last-child > .input-glass, [data-tour="clear-all"]):not(:hover) { background-color: #1c1c1f !important; }
-}
+/* Homepage header logo: smaller by default (32px mark, 1.05rem name), and it keeps shrinking with the header as it collapses (--sp goes 0 to 1): 24px mark, .9rem name when fully collapsed. */
+.solid-head .logo { gap: calc(.55rem - .15rem * var(--sp, 0)); }
+.solid-head .logo .logo-mark { width: calc(2rem - .5rem * var(--sp, 0)); height: calc(2rem - .5rem * var(--sp, 0)); }
+.solid-head .logo .brand-word { font-size: calc(1.05rem - .15rem * var(--sp, 0)); }

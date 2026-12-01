@@ -2331,3 +2331,18 @@ html:root .tour-prompt[role="dialog"], html:root:has(.view-pill) .tour-prompt[ro
 .wb.wb-site header[data-tour="search"] [data-tour="bell"] > button { width: 2rem; height: 2rem; min-width: 2rem; padding: 0; }
 .wb.wb-site header[data-tour="search"] [data-tour="bell"] > button > svg { width: 1.05rem; height: 1.05rem; }
 .wb.wb-site header[data-tour="search"] [data-tour="bell"] > button > span { top: -.2rem; right: -.25rem; min-width: .95rem; padding-inline: .2rem; font-size: 9px; line-height: .95rem; }
+
+/* Map page AI card, every screen size: the typing box is always on top, full width, and the two buttons always sit in their own row below it
+   (the form switches to a row at 2xl, which put the buttons beside the box). More filters and Clear all are exactly the same button. */
+@layer base {
+html:root:root .m-sheet[data-pinned] .ai-layout > form.home-search { flex-direction: column !important; align-items: stretch !important; }
+html:root:root .m-sheet[data-pinned] .ai-layout > form.home-search > .input-glass { width: 100% !important; }
+html:root:root .m-sheet[data-pinned] form.home-search > div:last-child > .input-glass,
+html:root:root .m-sheet[data-pinned] [data-tour="clear-all"] {
+  box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: .4rem;
+  height: 2rem !important; min-height: 0 !important; padding: 0 .8rem !important; margin: 0;
+  border: 0 !important; border-radius: 9999px !important; box-shadow: none !important;
+  font-size: .8125rem !important; font-weight: 600; line-height: 1; white-space: nowrap;
+}
+html:root:root .m-sheet[data-pinned] :is(form.home-search > div:last-child > .input-glass, [data-tour="clear-all"]):not(:hover) { background-color: #1c1c1f !important; }
+}

@@ -11,7 +11,7 @@ export type Understood = { criteria: Criteria; /** Short plain phrases for what 
 
 const WORD_NUMBERS: Record<string, number> = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 };
 const NUM = "(\\d{1,3}(?:[, ]\\d{3})+|\\d+(?:\\.\\d+)?)\\s*(k|m|mil|million|thousand)?";
-const STOP = new Set(["said","told","meant","mean","wanted","searching","search","bed","beds","bedroom","bedrooms","bath","baths","bathroom","bathrooms","br","bd","bdrm","am","im","would","like","could","should","will","get","give","where","what","which","there","their","its","not","no","yes","ok","okay","hi","hello","hey","um","uh","also","too","one","a", "an", "the", "in", "at", "for", "to", "with", "near", "around", "and", "of", "me", "i", "want", "looking", "find", "show", "need", "please", "some", "any", "kes", "ksh", "kshs", "on", "my", "is", "are", "that", "has", "have", "under", "over", "make", "it", "change", "set", "add", "now", "instead", "also", "lets", "let", "us", "just", "only", "but", "then", "so", "go", "do", "can", "you", "try", "again", "car", "cars", "full", "fully", "very", "big", "nice", "good", "great", "beautiful", "spacious", "cheap", "affordable", "place", "places", "property", "properties", "home", "homes", "listing", "listings", "something", "somewhere", "located", "preferably", "ideally", "about", "approximately", "roughly", "per", "month", "monthly", "ten", "two", "three", "four", "five", "six", "seven", "eight", "nine", "area", "side", "estate"]);
+const STOP = new Set(["fucking","fuck","fuckin","damn","shit","stupid","just","please","pls","remove","delete","clear","this","that","these","those","said","told","meant","mean","wanted","searching","search","bed","beds","bedroom","bedrooms","bath","baths","bathroom","bathrooms","br","bd","bdrm","am","im","would","like","could","should","will","get","give","where","what","which","there","their","its","not","no","yes","ok","okay","hi","hello","hey","um","uh","also","too","one","a", "an", "the", "in", "at", "for", "to", "with", "near", "around", "and", "of", "me", "i", "want", "looking", "find", "show", "need", "please", "some", "any", "kes", "ksh", "kshs", "on", "my", "is", "are", "that", "has", "have", "under", "over", "make", "it", "change", "set", "add", "now", "instead", "also", "lets", "let", "us", "just", "only", "but", "then", "so", "go", "do", "can", "you", "try", "again", "car", "cars", "full", "fully", "very", "big", "nice", "good", "great", "beautiful", "spacious", "cheap", "affordable", "place", "places", "property", "properties", "home", "homes", "listing", "listings", "something", "somewhere", "located", "preferably", "ideally", "about", "approximately", "roughly", "per", "month", "monthly", "ten", "two", "three", "four", "five", "six", "seven", "eight", "nine", "area", "side", "estate"]);
 
 export const parseMoney = (num: string, unit?: string): number => {
   const n = Number(num.replace(/[, ]/g, ""));
@@ -59,6 +59,14 @@ export function understand(text: string): { understood: Understood; leftover: st
   if (c.priceMin === undefined) {
     take(new RegExp(`\\b(?:over|above|more than|from|at least|min(?:imum)?|starting at)\\s*(?:kes\\s*|ksh\\s*|kshs\\s*)?${NUM}(?!\\s*(?:bed|br|bath))`), (m) => {
       const v = parseMoney(m[1]!, m[2]); if (v >= 1000) { c.priceMin = v; notes.push(`From ${money(v)}`); }
+    });
+  }
+
+  // An amount with a unit and no other price wording ("make it 250k", "kes 80,000") is the most they will pay.
+  if (c.priceMax === undefined && c.priceMin === undefined) {
+    take(new RegExp(`\\b(?:kes\\s*|ksh\\s*|kshs\\s*)${NUM}|\\b(\\d{1,3}(?:[, ]\\d{3})*|\\d+(?:\\.\\d+)?)\\s*(k|m|mil|million|thousand)\\b(?!\\s*(?:bed|br|bath|sq|m2|acre))`), (m) => {
+      const v = m[1] ? parseMoney(m[1], m[2]) : parseMoney(m[3]!, m[4]);
+      if (v >= 1000) { c.priceMax = v; notes.push(`Up to ${money(v)}`); }
     });
   }
 
@@ -125,7 +133,7 @@ export function understand(text: string): { understood: Understood; leftover: st
     else if (c.priceMax >= 1_500_000) { c.listingType = "sale"; notes.push("For sale (that price reads as a purchase)"); }
   }
 
-  const tokens = (x: string) => x.split(/[\s,.;:!?()]+/).map((q) => q.trim()).filter((q) => q.length > 2 && !STOP.has(q) && !/^\d+$/.test(q));
+  const tokens = (x: string) => x.split(/[\s,.;:!?()]+/).map((q) => q.trim()).filter((q) => q.length > 2 && !STOP.has(q) && !/^\d[\d.,]*(?:k|m|mil)?$/.test(q));
   const rest = tokens(s);
   // The place is what follows "in", "at", "near"... so "kilimanjaro, the balcony and parking for four cars" keeps only "kilimanjaro".
   const after = ` ${text.toLowerCase().replace(/[“”"']/g, " ")} `.match(/\b(?:in|at|near|around|off|along|within|kwa)\s+([a-z][a-z -]{2,40}?)(?=\s+(?:with|and|under|below|over|above|for|that|which|having|has|the|a|an|to|rent|sale|furnished|fully|full)\b|[,.;:!?]|\s*$)/);

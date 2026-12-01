@@ -50,8 +50,11 @@ Request: "3 bedroom house Ruiru under 4k with full ensuite"
 async function refinePlace(db: Db | null, c: Criteria): Promise<{ criteria: Criteria; notes: string[] }> {
   const q = c.q?.trim();
   if (!q || q.split(/\s+/).length > 8) return { criteria: c, notes: [] };
+  // Money or a bare number is never a place.
+  if (/^[\d\s.,]+(?:k|m|mil|million|thousand)?$/i.test(q)) { const { q: _gone, ...rest } = c; return { criteria: rest, notes: [] }; }
   const hit = await resolvePlace(db, q).catch(() => null);
-  if (!hit) return { criteria: c, notes: [`I could not match “${q}” to a known place, so I searched for those words`] };
+  // Something that is not a known place is not a filter, so it is left out of the search instead of being searched as plain words.
+  if (!hit) { const { q: _gone, ...rest } = c; return { criteria: rest, notes: [`I could not find a place called “${q}”, so I left it out`] }; }
   const out: Criteria = { ...c };
   if (hit.countyCodes) out.countyCodes = hit.countyCodes.slice(0, 10);
   if (hit.q) out.q = hit.q; else delete out.q;
@@ -145,7 +148,13 @@ export async function basicSearch(db: Db | null, input: { text: string; current:
       if (/\bbath/i.test(cancel[1] ?? "")) delete base.bathroomsMin;
       if (/\bbed/i.test(cancel[1] ?? "")) delete base.bedroomsMin;
       if (gone.furnishing) delete base.furnishing;
+      if (gone.priceMax !== undefined || gone.priceMin !== undefined) { delete base.priceMax; delete base.priceMin; }
+      if (gone.propertyTypes?.length) base = { ...base, propertyTypes: (base.propertyTypes ?? []).filter((t) => !gone.propertyTypes!.includes(t)) };
+      if (gone.listingType) delete base.listingType;
+      if (base.q && (cancel[1] ?? "").toLowerCase().replace(/[“”"']/g, " ").includes(base.q.toLowerCase())) delete base.q;
     }
+    // Words before a remove/drop request are not a new place; only a fresh sentence can name one.
+    if (cancel && !again) delete u.criteria.q;
     const merged = { ...base, ...u.criteria };
     const r = await refinePlace(db, merged);
     const notes = r.notes;

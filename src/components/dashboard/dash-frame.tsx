@@ -27,7 +27,8 @@ const MOBILE = "(max-width: 1023px)";
  * button at the bottom), and on the right a header, the page and the footer. On phones the menu stays on the side
  * as a narrow icon strip and opens over the page when you tap the arrow.
  */
-export function DashFrame({ brand, groups, bar, children, footer = "site", extra, label, logo = true, homeTo }: {
+export function DashFrame({ brand, groups, bar, children, footer = "site", extra, label, logo = true, homeTo, onHome }: {
+  /** For areas whose pages are tabs rather than addresses (the admin): what the logo and profile card do, instead of following a link. */ onHome?: () => void;
   /** Where the logo at the top of the collapsed menu goes: the dashboard home, never the public site. */ homeTo?: { to: string; params?: Record<string, string> };
   /** Show the logo at the top of the collapsed menu. The admin has none. */ logo?: boolean;
   brand: ReactNode; groups: SideGroup[]; bar: ReactNode; children: ReactNode; footer?: "site" | "slim"; extra?: ReactNode; label: string;
@@ -58,7 +59,11 @@ export function DashFrame({ brand, groups, bar, children, footer = "site", extra
   const homePath = homeTo ? homeTo.to.replace(/\$(\w+)/g, (_m, k: string) => homeTo.params?.[k] ?? "") : null;
   const atHome = !!homePath && path.replace(/\/$/, "") === homePath.replace(/\/$/, "");
   const onHomeTap = (e: { preventDefault: () => void }) => {
-    if (atHome) {
+    if (onHome) {
+      e.preventDefault();
+      onHome();
+      if (mobile) setOpen(false);
+    } else if (atHome) {
       e.preventDefault();
       if (mobile) setOpen((o) => !o);
       else if (!open) { setOpen(true); try { localStorage.setItem("hodii.side", "0"); } catch { /* private mode */ } }

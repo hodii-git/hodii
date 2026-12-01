@@ -2253,3 +2253,11 @@ html .wb.wb-site .menu-title-row .menu-close:active { background: var(--brand-gr
   .solid-head header[data-tour="search"] .nav-tab .nav-tab-ico { width: 1.65rem; height: 1.65rem; }
   .solid-head header[data-tour="search"] .btn-compact { height: 1.85rem; font-size: .68rem; padding-inline: 1.35rem; }
 }
+
+/* List / Map pill: both sides react on hover (the one that is not selected lights up, the selected one dims a touch). */
+.seg-pill .seg { cursor: pointer; transition: background-color .15s, color .15s, transform .12s; }
+.seg-pill .seg:active { transform: scale(.96); }
+@media (hover: hover) {
+  html:root .seg-pill .seg:not([aria-pressed="true"]):not([aria-current="page"]):not(.is-on):hover { background: rgb(255 255 255 / .12) !important; }
+  html:root .seg-pill .seg:is([aria-pressed="true"], [aria-current="page"], .is-on):hover { background: #e4e4e7 !important; }
+}

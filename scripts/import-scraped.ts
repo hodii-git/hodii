@@ -99,7 +99,8 @@ async function importListings() {
       const key = `${rec.source.site}:listing:${rec.source.externalId}`;
       const pid = known.get(key);
       const old = pid && db ? await db.collection("properties").findOne({ _id: pid as never }, { projection: { referenceCode: 1, slug: 1, publishedAt: 1 } }) : null;
-      const b = buildListing(rec, { agencyId, createdBy, ...(old ? { existing: { id: pid!, referenceCode: String(old["referenceCode"]), slug: String(old["slug"]), publishedAt: (old["publishedAt"] as Date | null) ?? null } } : {}) });
+      let b: ReturnType<typeof buildListing>;
+      try { b = buildListing(rec, { agencyId, createdBy, ...(old ? { existing: { id: pid!, referenceCode: String(old["referenceCode"]), slug: String(old["slug"]), publishedAt: (old["publishedAt"] as Date | null) ?? null } } : {}) }); } catch (e) { bad++; console.log(`SKIP ${folder}/${f}: ${(e as Error).message}`); continue; }
       if (!b.doc) { bad++; console.log(`SKIP ${folder}/${f}: ${b.problems.join("; ")}`); continue; }
       if (b.incomplete.length) { drafts++; for (const r of b.incomplete) reasons.set(r, (reasons.get(r) ?? 0) + 1); }
       old ? updated++ : created++;

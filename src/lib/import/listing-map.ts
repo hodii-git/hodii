@@ -74,7 +74,8 @@ const UNITS: Record<string, AreaUnit> = { "m²": "sqm", "m2": "sqm", sqm: "sqm",
 export type ListingBuild = { doc: z.infer<typeof propertySchema> | null; importKey: string; problems: string[]; incomplete: string[] };
 
 export function buildListing(rec: ScrapedListing, opts: { agencyId: string; createdBy: string; now?: Date; existing?: { id: string; referenceCode: string; slug: string; publishedAt: Date | null }; usdToKes?: number }): ListingBuild {
-  const d = rec.detail, now = opts.now ?? new Date(), problems: string[] = [];
+  // The scraper leaves a key out when a page has nothing for it, so every list gets a safe default here.
+  const d = { ...rec.detail, breadcrumb: rec.detail.breadcrumb ?? [], factList: rec.detail.factList ?? [], facts: rec.detail.facts ?? {}, amenities: rec.detail.amenities ?? {}, nearby: rec.detail.nearby ?? [], images: rec.detail.images ?? [], point: rec.detail.point ?? null, pointIsApproximate: rec.detail.pointIsApproximate ?? false }, now = opts.now ?? new Date(), problems: string[] = [];
   const importKey = `${rec.source.site}:listing:${rec.source.externalId}`;
   const skip = (why: string): ListingBuild => ({ doc: null, importKey, problems: [why], incomplete: [] });
 

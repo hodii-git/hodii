@@ -64,3 +64,11 @@ describe("listing import: messy real-world data", () => {
     expect(propertyTypeIn("3-bedroom-house-for-sale-karen-123")).toBe("house");
   });
 });
+
+describe("listing import: pages with nothing for a section", () => {
+  it("does not crash when lists are missing", () => {
+    const rec = load("sale") as unknown as { detail: Record<string, unknown> };
+    for (const k of ["factList", "facts", "amenities", "nearby", "images", "breadcrumb", "point"]) delete rec.detail[k];
+    expect(() => buildListing(rec as never, opts)).not.toThrow();
+  });
+});

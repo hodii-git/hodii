@@ -2288,4 +2288,9 @@ html:root .tour-prompt[role="dialog"], html:root:has(.view-pill) .tour-prompt[ro
 @media (min-width: 768px) {
   .m-sheet[data-pinned] { justify-content: flex-start; max-height: none; background: #141416; border-radius: 1.5rem; box-shadow: 0 0 0 1px rgb(255 255 255 / .1), 0 -18px 50px -20px rgb(0 0 0 / .6); padding: .75rem .75rem 1rem; overflow: hidden; }
   .m-sheet[data-pinned] .home-search { margin-top: 0 !important; }
+  /* The chat fills the card, and the composer sits at the very bottom: the typing box spans the card's full width with the buttons in one row under it. */
+  .m-sheet[data-pinned] > .ai-layout { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+  .m-sheet[data-pinned] .ai-layout > .ai-chat { flex: 1 1 auto; min-height: 0; margin: 0; }
+  .m-sheet[data-pinned] .ai-layout > form.home-search { flex-shrink: 0; margin-top: auto !important; padding: .75rem 0 0 !important; gap: .625rem; background: transparent !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important; }
+  .m-sheet[data-pinned] .ai-layout > form.home-search > .input-glass { width: 100%; }
 }

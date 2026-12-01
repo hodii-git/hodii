@@ -2267,3 +2267,10 @@ html:root .wb.wb-site .solid-head:is([data-collapsed], .is-scrolled)::after { bo
 
 /* Listing cards: the For sale / To rent pill is centred on the same line as the compare and save buttons on its right, instead of sitting higher than them. */
 .card-grid:not([data-layout=row]) .ph-tags { min-height: var(--b, auto); align-items: center; align-content: center; }
+
+/* Map search page (laptop and up): the map and the AI chat / search section each take half of the height the right-hand column has. */
+@media (min-width: 1024px) {
+  .map-aside > div:first-child { flex: 1 1 0; min-height: 0; }
+  .map-aside > div:first-child > [role="application"] { height: 100% !important; min-height: 0 !important; }
+  .map-aside > div:nth-child(2) { flex: 1 1 0; min-height: 0; }
+}

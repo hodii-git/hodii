@@ -75,14 +75,14 @@ export function SearchPage({ search, go }: { search: SearchUrl; go: (s: SearchUr
   }, [iconOnly, placeLabel]);
 
   return (
-    <main className={`props-page pt-[calc(var(--head-full,var(--head-h,9.75rem))+1rem)] pb-24 max-sm:px-4 ${map ? "lg:pt-[calc(var(--head-h,6rem)+0.75rem)]" : "lg:pt-[calc(var(--head-full,var(--head-h,11rem))+1.5rem)]"}`}>
+    <main className={`props-page pt-[calc(var(--head-full,var(--head-h,9.75rem))+1rem)] pb-24 max-sm:px-4 ${map ? "lg:pt-[calc(var(--head-h,6rem)+2rem)]" : "lg:pt-[calc(var(--head-full,var(--head-h,11rem))+1.5rem)]"}`}>
       {/* A filtered or paged search is not indexed; the plain homepage is. */}
       <meta name="robots" content="noindex, follow" />
       {!(map && wide) && <div className="mx-auto max-w-[112rem]">
         <div className="mx-auto mt-4 max-w-4xl lg:hidden"><HomeSearch value={params} onChange={change} result={aiResult} /></div>
       </div>}
       <div className={`mx-auto mt-6 max-w-[112rem] md:mt-8 ${map ? "lg:mt-0 lg:pr-[35.5rem]" : ""}`}>
-      {map && <aside className="map-aside max-lg:mb-6 lg:fixed lg:bottom-4 lg:right-4 lg:top-[calc(var(--head-h,6rem)+0.75rem)] lg:z-30 lg:flex lg:w-[34rem] lg:flex-col lg:gap-3 xl:right-[max(1rem,calc((100vw-112rem)/2+1rem))]">
+      {map && <aside className="map-aside max-lg:mb-6 lg:fixed lg:bottom-4 lg:right-4 lg:top-[calc(var(--head-h,6rem)+2rem)] lg:z-30 lg:flex lg:w-[34rem] lg:flex-col lg:gap-3 xl:right-[max(1rem,calc((100vw-112rem)/2+1rem))]">
         <Suspense fallback={<LoaderBlock className="py-10" />}><SearchMap params={params} onGeo={setGeo} /></Suspense>
         {wide && <div className="flex min-h-0 flex-1 flex-col"><HomeSearch pinned value={params} onChange={change} result={aiResult} /></div>}
       </aside>}

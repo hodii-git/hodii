@@ -98,7 +98,7 @@ export function SearchPage({ search, go }: { search: SearchUrl; go: (s: SearchUr
           <span data-tour="layout" className="inline-flex"><LayoutPill /></span>
           <span className="inline-flex"><SaveSearchButton params={params} /></span>
           <span className="inline-flex"><ShareButton title={heading.title} /></span>
-          <div className="w-[4.9rem] shrink-0 max-sm:min-w-[4.9rem] max-sm:flex-1 max-sm:basis-[4.9rem] sm:w-36"><Pick label="Sort by" pillText="Sort" value={params.sort} onChange={(v) => change({ sort: v as SearchParams["sort"], page: 1 })} options={SORTS.map(([k, l]) => ({ value: k, label: l }))} className="glass-menu pill-lift !h-10 !rounded-full !text-sm !pl-3.5 !pr-3" /></div>
+          <div className="w-[4.9rem] shrink-0 max-sm:min-w-[4.9rem] max-sm:flex-1 max-sm:basis-[4.9rem] sm:w-auto"><Pick label="Sort by" pillText="Sort" value={params.sort} onChange={(v) => change({ sort: v as SearchParams["sort"], page: 1 })} options={SORTS.map(([k, l]) => ({ value: k, label: l }))} className="glass-menu pill-lift !h-10 !rounded-full !text-sm !pl-3.5 !pr-3" /></div>
         </div>
       </div>
       {!map && (params.circle || params.polygon) && (

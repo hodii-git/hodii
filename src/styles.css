@@ -2283,3 +2283,11 @@ html:root .tour-prompt[role="dialog"], html:root:has(.view-pill) .tour-prompt[ro
 @media (min-width: 640px) {
   html:root .tour-prompt[role="dialog"], html:root:has(.view-pill) .tour-prompt[role="dialog"] { bottom: calc(var(--tab-h, 0px) + 1.5rem) !important; }
 }
+
+/* Map search page (laptop and up): the AI chat / search section is its own card, laid out like the phone search sheet (dark surface, rounded corners, a "Search" title row) but always open, with no close button. */
+@media (min-width: 768px) {
+  .m-sheet[data-pinned] { justify-content: flex-start; max-height: none; background: #141416; border-radius: 1.5rem; box-shadow: 0 0 0 1px rgb(255 255 255 / .1), 0 -18px 50px -20px rgb(0 0 0 / .6); padding: 0 .75rem 1rem; overflow: hidden; }
+  .m-sheet[data-pinned] .m-sheet-bar { display: flex !important; flex-shrink: 0; align-items: center; justify-content: space-between; background: #141416; padding: .9rem .25rem .6rem; }
+  .m-sheet[data-pinned] .m-sheet-bar .close-circle { display: none; }
+  .m-sheet[data-pinned] .home-search { margin-top: 0 !important; }
+}

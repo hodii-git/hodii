@@ -50,11 +50,11 @@ const slugPath = (slug: string) => `/info/${slug}`;
  * on smaller screens it is the type chips. Both follow the scroll smoothly (see useHeaderScroll): the chips fold away, and the
  * search bar gets lower and slightly narrower while it travels up into the header row, then grows back when you scroll up.
  */
-function ExtraRows({ search, phoneRow }: { search: boolean; phoneRow: ReactNode }) {
+function ExtraRows({ search, phoneRow, pills = true }: { search: boolean; phoneRow: ReactNode; pills?: boolean }) {
   return (
     <>
       <div className="md:hidden"><div className="pills-row"><div className="pills-in">{phoneRow}</div></div></div>
-      <div className="max-md:hidden lg:hidden"><div className="pills-row"><div className="pills-in"><HeaderPills /></div></div></div>
+      {pills && <div className="max-md:hidden lg:hidden"><div className="pills-row"><div className="pills-in"><HeaderPills /></div></div></div>}
       {search && <div className="search-dock max-lg:hidden"><div className="search-dock-in"><HeaderSearch /></div></div>}
     </>
   );
@@ -67,13 +67,15 @@ function ExtraRows({ search, phoneRow }: { search: boolean; phoneRow: ReactNode 
 /** Where the remembered header height lives. The same expression runs in the boot script in the document head. */
 const HEAD_KEY = () => `hodii.hh:${location.pathname}:${innerWidth < 768 ? "p" : innerWidth < 1024 ? "m" : "l"}`;
 
-function useHeaderScroll(el: RefObject<HTMLDivElement | null>, on: boolean) {
+function useHeaderScroll(el: RefObject<HTMLDivElement | null>, on: boolean, pinCollapsed = false) {
   useEffect(() => {
     const node = el.current;
     if (!on || !node) return;
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const phone = window.matchMedia("(max-width: 767px)");
-    let target = 0, cur = 0, last = window.scrollY, raf = 0;
+    // On the map view the header starts collapsed on tablets and small laptops and stays that way.
+    const pinned = () => pinCollapsed && !phone.matches;
+    let target = pinned() ? 1 : 0, cur = target, last = window.scrollY, raf = 0;
     const paint = () => { node.style.setProperty("--sp", cur.toFixed(4)); if (cur > 0.6) node.setAttribute("data-collapsed", ""); else node.removeAttribute("data-collapsed"); };
     const loop = () => {
       cur += (target - cur) * (calm ? 1 : phone.matches ? 0.38 : 0.32);
@@ -84,7 +86,7 @@ function useHeaderScroll(el: RefObject<HTMLDivElement | null>, on: boolean) {
     const kick = () => { if (!raf) raf = requestAnimationFrame(loop); };
     const onScroll = () => {
       const y = window.scrollY, dy = y - last; last = y;
-      target = y < 24 ? 0 : Math.min(1, Math.max(0, target + dy / (phone.matches ? 100 : 110)));
+      target = pinned() ? 1 : y < 24 ? 0 : Math.min(1, Math.max(0, target + dy / (phone.matches ? 100 : 110)));
       kick();
     };
     const size = () => {
@@ -92,15 +94,15 @@ function useHeaderScroll(el: RefObject<HTMLDivElement | null>, on: boolean) {
       document.documentElement.style.setProperty("--head-h", `${h}px`);
       // The page below is pushed down by the EXPANDED height only. If it followed the live height, every scroll step would move the content,
       // the browser would correct the scroll position, and the header would shiver between its two sizes.
-      if (cur === 0 && target === 0 && h > 0) document.documentElement.style.setProperty("--head-full", `${h}px`);
+      if (((cur === 0 && target === 0) || (pinned() && cur === 1)) && h > 0) document.documentElement.style.setProperty("--head-full", `${h}px`);
       // The expanded height is remembered per page and screen size, so the next load puts the content exactly where it will end up (no jump).
-      try { if (window.scrollY < 24 && h > 0) localStorage.setItem(HEAD_KEY(), String(Math.round(h))); } catch { /* ignore */ }
+      try { if (window.scrollY < 24 && h > 0 && !pinned()) localStorage.setItem(HEAD_KEY(), String(Math.round(h))); } catch { /* ignore */ }
     };
     const ro = new ResizeObserver(size); ro.observe(node); size();
     paint();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => { window.removeEventListener("scroll", onScroll); cancelAnimationFrame(raf); ro.disconnect(); document.documentElement.style.removeProperty("--head-h"); document.documentElement.style.removeProperty("--head-full"); };
-  }, [el, on]);
+  }, [el, on, pinCollapsed]);
 }
 
 export function SiteHeader() {
@@ -131,7 +133,8 @@ export function SiteHeader() {
   const sheet = useSheetOpen();
   /** Phone layout on explore pages: logo and menu sit outside, the bar in the middle is the search. */
   const solid = path === "/"; // the explore page and the homepage: header and type pills form one solid, edge-to-edge block
-  const showHeaderSearch = solid && !/[?&]view=map/.test(searchStr); // map view carries its own search below the map
+  const mapView = solid && /[?&]view=map/.test(searchStr);
+  const showHeaderSearch = solid && !mapView; // map view carries its own search below the map
   const explore = isSearchPage(path) || path === "/developments" || path === "/neighbourhoods" || path === "/agencies";
   const isPropertyPage = path.startsWith("/property/");
   const openSearch = () => { setOpen(false); if (path === "/") toggleSheet(); else { void navigate({ to: "/" }); setSheet(true); } };
@@ -153,7 +156,7 @@ export function SiteHeader() {
     </div>
   );
   const ref = useRef<HTMLDivElement>(null);
-  useHeaderScroll(ref, solid);
+  useHeaderScroll(ref, solid, mapView);
   useEffect(() => {
     const on = () => setScrolled(window.scrollY > 24);
     on();
@@ -255,7 +258,7 @@ export function SiteHeader() {
             </button>
           </div>
         </header>
-        {solid && <ExtraRows search={showHeaderSearch} phoneRow={phoneRow} />}
+        {solid && <ExtraRows search={showHeaderSearch} phoneRow={phoneRow} pills={!mapView} />}
         <div className="menu-scrim pointer-events-auto" data-open={open} onClick={close} aria-hidden="true" />
         <div id="site-menu" data-open={open} className="menu-panel site-menu-panel glass-menu pointer-events-auto mt-3 rounded-[1.75rem] lg:ml-auto lg:w-[34rem]">
           {/* One close button on every screen size, pinned above the scrolling list. */}

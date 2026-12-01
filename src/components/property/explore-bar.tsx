@@ -13,7 +13,7 @@ const btn = "xbtn relative inline-flex h-12 shrink-0 items-center gap-2.5 rounde
  * Both buttons open a full overlay popup; Ask AI shows the same card as the phone's search sheet.
  * Below large screens the chips stay under the header and the phone search sheet is used instead, so this renders nothing there.
  */
-export function ExploreBar({ value, onChange, result, deferred = false }: { value: SearchParams; onChange: (next: Partial<SearchParams>) => void; result?: AiResult; deferred?: boolean }) {
+export function ExploreBar({ value, onChange, result, deferred = false, pills = true }: { value: SearchParams; onChange: (next: Partial<SearchParams>) => void; result?: AiResult; deferred?: boolean; /** The map view has no property type pills. */ pills?: boolean }) {
   const [popup, setPopup] = useState<"ai" | "filters" | null>(null);
   const n = countFilters(value);
   // The phone header's filters icon and round AI button open the same popups.
@@ -25,7 +25,7 @@ export function ExploreBar({ value, onChange, result, deferred = false }: { valu
   return (
     <>
       <div className="hidden items-center gap-4 lg:flex">
-        <div className="min-w-0 flex-1"><HeaderPills fade="page" /></div>
+        {pills ? <div className="min-w-0 flex-1"><HeaderPills fade="page" /></div> : <div className="flex-1" />}
         <button type="button" onClick={() => setPopup("filters")} aria-haspopup="dialog" className={btn}>
           <span className="relative grid"><FiltersIcon className="size-[1.15rem]" strokeWidth={2.4} /><FilterBadge n={n} /></span>Filters
         </button>

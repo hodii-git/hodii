@@ -86,7 +86,7 @@ export function SearchPage({ search, go }: { search: SearchUrl; go: (s: SearchUr
         {wide && <div className="flex min-h-0 flex-1 flex-col"><HomeSearch pinned value={params} onChange={change} result={aiResult} /></div>}
       </aside>}
       <div className="min-w-0">
-      <div className="mb-4 lg:mb-5"><ExploreBar value={params} onChange={change} result={aiResult} /></div>
+      <div className="mb-4 lg:mb-5"><ExploreBar value={params} onChange={change} result={aiResult} pills={!map} /></div>
       <div className="-mt-1 mb-3 md:flex md:items-end md:justify-between md:gap-4">
         <div className="min-w-0">
           <h1 title={`${countBadge ? countBadge + " " : ""}${countTitle}`} className="flex items-center gap-2.5 font-display text-xl font-extrabold leading-tight">{countBadge && <span className="count-chip" aria-label={`${countBadge} results`}>{countBadge}</span>}<span className="line-clamp-1 min-w-0">{countBadge ? countTitle : heading.title}</span></h1>
@@ -105,7 +105,7 @@ export function SearchPage({ search, go }: { search: SearchUrl; go: (s: SearchUr
           <span className="text-sm font-bold">{params.circle ? "Within" : "Inside the area you drew"}</span>
           {params.circle && <RadiusEditor radiusM={params.circle.radiusM} onChange={(m) => change({ circle: { ...params.circle!, radiusM: m }, page: 1 })} compact />}
           {params.circle && <span className="text-sm text-muted-foreground">of your pin</span>}
-          <button type="button" onClick={() => setView("map")} className="ml-auto text-sm font-bold text-primary underline">Edit on map</button>
+          <button type="button" onClick={() => setView("map")} className="ml-auto text-sm font-bold text-primary">Edit on map</button>
           <button type="button" onClick={() => setGeo({})} aria-label="Remove area" className="close-circle"><X className="size-4" aria-hidden /></button>
         </div>
       )}

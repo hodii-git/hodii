@@ -2224,3 +2224,17 @@ html .wb.wb-site .menu-title-row .menu-close:active { background: var(--brand-gr
   .solid-head header[data-tour="search"] .btn-compact .btn-arrow { width: .85rem; height: .85rem; }
 }
 .solid-head header[data-tour="search"] .hdr-circle, .solid-head header[data-tour="search"] .menu-btn { width: 2rem !important; height: 2rem !important; min-width: 2rem; }
+
+/* Tablets and small laptops (md, lg): the big home header gets more room at the top and above the search bar, and a smaller profile icon. */
+@media (min-width: 768px) and (max-width: 1279px) {
+  .solid-head { --dock-pt: .85rem; padding-top: calc(.9rem * (1 - var(--sp, 0))); }
+  .solid-head header[data-tour="search"] [data-tour="account"] .hdr-circle { width: 1.75rem !important; height: 1.75rem !important; min-width: 1.75rem; }
+}
+/* List a property: smaller text in the same size button. The arrow takes no room until it appears on hover, so nothing is left blank on the right. */
+.wb .btn-dark .btn-arrow, .wb .btn-light .btn-arrow { margin-left: -0.625rem; transition: width .4s cubic-bezier(.2,.8,.2,1), margin .4s cubic-bezier(.2,.8,.2,1), opacity .3s, transform .4s; }
+.wb .btn-dark:hover .btn-arrow, .wb .btn-light:hover .btn-arrow, .wb .btn-dark:focus-visible .btn-arrow, .wb .btn-light:focus-visible .btn-arrow { margin-left: 0; }
+@media (min-width: 1024px) {
+  .solid-head header[data-tour="search"] .btn-compact { height: 2rem; min-height: 0; padding-inline: 1.5rem; font-size: .72rem; gap: .35rem; justify-content: center; }
+  .solid-head header[data-tour="search"] .btn-compact .btn-arrow { width: 0; height: .85rem; margin-left: -.35rem; opacity: 0; transform: translateX(-6px); }
+  .solid-head header[data-tour="search"] .btn-compact:hover .btn-arrow, .solid-head header[data-tour="search"] .btn-compact:focus-visible .btn-arrow { width: .85rem; margin-left: 0; opacity: 1; transform: none; }
+}

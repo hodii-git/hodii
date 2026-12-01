@@ -2265,6 +2265,13 @@ html .wb.wb-site .menu-title-row .menu-close:active { background: var(--brand-gr
   .wb.wb-site header.hk-co[data-tour="search"] .btn-compact:hover .btn-arrow, .wb.wb-site header.hk-co[data-tour="search"] .btn-compact:focus-visible .btn-arrow { width: .85rem; margin-left: 0; opacity: 1; transform: none; }
 }
 
+/* Every other page's floating header: a slightly smaller logo, close to the home header's but not as small. */
+@media (min-width: 768px) {
+  .wb.wb-site header.hk-co[data-tour="search"] .logo { gap: .5rem; }
+  .wb.wb-site header.hk-co[data-tour="search"] .logo .logo-mark { width: 2.4rem; height: 2.4rem; }
+  .wb.wb-site header.hk-co[data-tour="search"] .logo .brand-word { font-size: 1.13rem; }
+}
+
 /* List / Map pill: both sides react on hover (the one that is not selected lights up, the selected one dims a touch). */
 .seg-pill .seg { cursor: pointer; transition: background-color .15s, color .15s, transform .12s; }
 .seg-pill .seg:active { transform: scale(.96); }

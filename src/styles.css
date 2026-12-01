@@ -663,7 +663,7 @@ textarea.admin-input { line-height: 1.6; resize: vertical; }
 .hodii-pop-cta { margin-top: 4px; font-size: 12px; font-weight: 700; color: #ff6036; }
 
 /* Very large screens and TVs: everything is sized in rem, so raising the root size scales the whole site. */
-html { font-size: 93.75%; }
+html { font-size: 93.75%; overflow-anchor: none; }
 @media (min-width: 1920px) { html { font-size: 112.5%; } }
 @media (min-width: 2560px) { html { font-size: 137.5%; } }
 @media (min-width: 3200px) { html { font-size: 175%; } }

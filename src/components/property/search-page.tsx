@@ -74,7 +74,7 @@ export function SearchPage({ search, go }: { search: SearchUrl; go: (s: SearchUr
   }, [iconOnly, placeLabel]);
 
   return (
-    <main className="props-page pt-[calc(var(--head-h,9.75rem)+1rem)] pb-24 max-sm:px-4 lg:pt-[calc(var(--head-h,11rem)+1.5rem)]">
+    <main className="props-page pt-[calc(var(--head-full,var(--head-h,9.75rem))+1rem)] pb-24 max-sm:px-4 lg:pt-[calc(var(--head-full,var(--head-h,11rem))+1.5rem)]">
       {/* A filtered or paged search is not indexed; the plain homepage is. */}
       <meta name="robots" content="noindex, follow" />
       {!(map && wide) && <div className="mx-auto max-w-[112rem]">

@@ -90,13 +90,16 @@ function useHeaderScroll(el: RefObject<HTMLDivElement | null>, on: boolean) {
     const size = () => {
       const h = node.getBoundingClientRect().height;
       document.documentElement.style.setProperty("--head-h", `${h}px`);
+      // The page below is pushed down by the EXPANDED height only. If it followed the live height, every scroll step would move the content,
+      // the browser would correct the scroll position, and the header would shiver between its two sizes.
+      if (cur === 0 && target === 0 && h > 0) document.documentElement.style.setProperty("--head-full", `${h}px`);
       // The expanded height is remembered per page and screen size, so the next load puts the content exactly where it will end up (no jump).
       try { if (window.scrollY < 24 && h > 0) localStorage.setItem(HEAD_KEY(), String(Math.round(h))); } catch { /* ignore */ }
     };
     const ro = new ResizeObserver(size); ro.observe(node); size();
     paint();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => { window.removeEventListener("scroll", onScroll); cancelAnimationFrame(raf); ro.disconnect(); document.documentElement.style.removeProperty("--head-h"); };
+    return () => { window.removeEventListener("scroll", onScroll); cancelAnimationFrame(raf); ro.disconnect(); document.documentElement.style.removeProperty("--head-h"); document.documentElement.style.removeProperty("--head-full"); };
   }, [el, on]);
 }
 

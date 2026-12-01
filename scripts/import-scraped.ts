@@ -25,10 +25,11 @@ const arg = (n: string, d: string) => { const i = rest.indexOf(n); return i >= 0
 const dryRun = flag("--dry-run");
 const dir = arg("--dir", "scraper/out");
 const onlyAgency = arg("--agency", "");
+const explain = flag("--explain");
 const contact = { phone: process.env["HODII_IMPORT_PHONE"] ?? "+254700000000", email: process.env["HODII_IMPORT_EMAIL"] ?? "info@hodii.co.ke" };
 const createdBy = process.env["HODII_IMPORT_USER_ID"] ?? "00000000-0000-4000-8000-000000000000";
 
-const USAGE = "Usage: bun scripts/import-scraped.ts agencies|listings|developments [--dir scraper/out] [--dry-run] [--agency <slug>]";
+const USAGE = "Usage: bun scripts/import-scraped.ts agencies|listings|developments [--dir scraper/out] [--dry-run] [--agency <slug>] [--explain]";
 if (!["agencies", "listings", "developments"].includes(cmd ?? "")) { console.log(USAGE); process.exit(cmd ? 1 : 0); }
 if (!dryRun && !process.env["MONGODB_URI"]) throw new Error("Set MONGODB_URI (it is in your .env; run from the project folder so bun loads it)");
 
@@ -102,6 +103,7 @@ async function importListings() {
       let b: ReturnType<typeof buildListing>;
       try { b = buildListing(rec, { agencyId, createdBy, ...(old ? { existing: { id: pid!, referenceCode: String(old["referenceCode"]), slug: String(old["slug"]), publishedAt: (old["publishedAt"] as Date | null) ?? null } } : {}) }); } catch (e) { bad++; console.log(`SKIP ${folder}/${f}: ${(e as Error).message}`); continue; }
       if (!b.doc) { bad++; console.log(`SKIP ${folder}/${f}: ${b.problems.join("; ")}`); continue; }
+      if (b.incomplete.length && explain) console.log(`DRAFT ${folder}/${f}: ${b.incomplete.join("; ")} | type=${rec.detail.propertyTypeText} | facts=${JSON.stringify(rec.detail.facts ?? {})} | photos=${(rec.detail.images ?? []).length} (sizes ${[...new Set((rec.detail.images ?? []).map((i) => `${i.width}x${i.height}`))].join(",")}) | price=${rec.detail.priceText} | title=${rec.detail.title}`);
       if (b.incomplete.length) { drafts++; for (const r of b.incomplete) reasons.set(r, (reasons.get(r) ?? 0) + 1); }
       old ? updated++ : created++;
       const { _id, createdAt, ...body } = b.doc as Record<string, unknown> & { _id: string; createdAt: Date };

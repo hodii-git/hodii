@@ -105,7 +105,8 @@ export function buildListing(rec: ScrapedListing, opts: { agencyId: string; crea
   // Details
   const facts = Object.fromEntries(d.factList.map((f) => [f.label.toLowerCase(), f.value]));
   const rooms = (ROOM_TYPES as readonly string[]).includes(propertyType);
-  const bedrooms = rooms ? (num(facts["bedrooms"]) ?? (propertyType === "bedsitter" || propertyType === "studio" ? 0 : null)) : null;
+  const inText = (t: string | null | undefined) => { const m = (t ?? "").match(/\b(\d{1,2})\s*bed(?:room)?s?\b/i); return m ? Number(m[1]) : null; };
+  const bedrooms = rooms ? (num(facts["bedrooms"]) ?? inText(d.title) ?? inText(d.breadcrumb[5]) ?? (propertyType === "bedsitter" || propertyType === "studio" ? 0 : null)) : null;
   const bathrooms = rooms ? num(facts["bathrooms"]) : null;
   let areaFact: { value: number; unit: AreaUnit } | null = null;
   for (const f of d.factList) {

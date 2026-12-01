@@ -2227,7 +2227,7 @@ html .wb.wb-site .menu-title-row .menu-close:active { background: var(--brand-gr
 
 /* Tablet, laptop and desktop: more room above the header row and above the search bar, and a smaller profile image (the avatar only). */
 @media (min-width: 768px) {
-  .solid-head { --dock-pt: 1.35rem; padding-top: calc(1.25rem * (1 - var(--sp, 0))); }
+  .solid-head { --dock-pt: 1.65rem; --dock-pb: .7rem; padding-top: calc(1.25rem * (1 - var(--sp, 0))); }
   .solid-head header[data-tour="search"] [data-tour="account"] .hdr-circle { width: 1.5rem !important; height: 1.5rem !important; min-width: 1.5rem; }
 }
 /* List a property: smaller text in the same size button. The arrow takes no room until it appears on hover, so nothing is left blank on the right. */

@@ -43,16 +43,25 @@ const TYPE_WORDS: Record<string, PropertyType> = {
   penthouse: "penthouse", cottage: "cottage", bedsitter: "bedsitter", studio: "studio", "serviced apartment": "serviced_apartment", "student hostel": "student_hostel",
   "apartment block": "apartment_block", office: "office", shop: "shop", "shop or retail space": "shop", retail: "shop", warehouse: "warehouse", godown: "warehouse",
   "commercial building": "commercial_building", "commercial property": "commercial_building", industrial: "industrial", "hotel": "hotel_lodge", "guest house": "hotel_lodge", lodge: "hotel_lodge",
-  "residential plot": "residential_plot", "commercial plot": "commercial_plot", "agricultural land": "agricultural_land", farm: "farm_ranch", ranch: "farm_ranch", "industrial land": "industrial_land",
+  "residential land": "residential_plot", "commercial land": "commercial_plot", "residential plot": "residential_plot", "commercial plot": "commercial_plot", "agricultural land": "agricultural_land", farm: "farm_ranch", ranch: "farm_ranch", "industrial land": "industrial_land",
 };
 export function propertyTypeOf(text: string | null, description: string | null): PropertyType | null {
   const t = (text ?? "").trim().toLowerCase();
+  if (!t || t === "undefined" || t === "null") return null;
   if (TYPE_WORDS[t]) return TYPE_WORDS[t]!;
   if (/^(land|plot|plots)$/.test(t)) {
     const d = (description ?? "").toLowerCase();
     return /agricultur|farm|shamba/.test(d) ? "agricultural_land" : /commercial/.test(d) ? "commercial_plot" : "residential_plot";
   }
   return null;
+}
+
+/** The type named anywhere in some text ("4 bedroom house for sale in Karen" → house). Longest wording wins, so "serviced apartment" is not "apartment". */
+const WORDS_LONGEST_FIRST = Object.keys(TYPE_WORDS).sort((a, b) => b.length - a.length);
+export function propertyTypeIn(text: string | null | undefined): PropertyType | null {
+  const t = ` ${(text ?? "").toLowerCase().replace(/[-_]+/g, " ")} `;
+  const w = WORDS_LONGEST_FIRST.find((k) => t.includes(` ${k} `) || t.includes(` ${k}s `));
+  return w ? TYPE_WORDS[w]! : null;
 }
 
 const num = (s: string | null | undefined): number | null => {
@@ -72,7 +81,8 @@ export function buildListing(rec: ScrapedListing, opts: { agencyId: string; crea
   const offer = (d.offerText ?? d.breadcrumb[0] ?? "").toLowerCase();
   const listingType: ListingType | null = /rent|let/.test(offer) ? "rent" : /sale/.test(offer) ? "sale" : null;
   if (!listingType) return skip(`unknown offer "${d.offerText}"`);
-  const propertyType = propertyTypeOf(d.propertyTypeText ?? d.breadcrumb[1] ?? null, d.description);
+  const propertyType = propertyTypeOf(d.propertyTypeText, d.description) ?? propertyTypeOf(d.breadcrumb[1] ?? null, d.description)
+    ?? propertyTypeIn(d.title) ?? propertyTypeIn(rec.source.url.split("/listings/")[1]);
   if (!propertyType) return skip(`unknown property type "${d.propertyTypeText}"`);
   const category = propertyTypeInfo(propertyType)!.category;
 
@@ -130,7 +140,7 @@ export function buildListing(rec: ScrapedListing, opts: { agencyId: string; crea
   }).slice(0, LISTING_LIMITS.nearbyMax);
 
   // Photos: only ones whose size was measured, since the schema needs width, height and bytes
-  const images = d.images.filter((i) => i.url.startsWith("https://") && i.width && i.height && i.bytes).slice(0, LISTING_LIMITS.imagesMax).map((i, order) => ({
+  const images = d.images.filter((i) => i.url.startsWith("https://") && i.width && i.height && i.bytes && i.width >= LISTING_LIMITS.imageMinWidth && i.height >= LISTING_LIMITS.imageMinHeight).slice(0, LISTING_LIMITS.imagesMax).map((i, order) => ({
     id: randomUUID(), url: i.url, thumbUrl: null, width: i.width!, height: i.height!, bytes: Math.min(i.bytes!, LISTING_LIMITS.imageBytesMax), alt: clip((d.title ?? "Property photo"), LISTING_LIMITS.imageAltMax), caption: null, order,
   }));
 

@@ -85,7 +85,7 @@ export function buildDevelopment(rec: ScrapedDevelopment, opts: { agencyId: stri
   const text = (d.description ?? "").toLowerCase();
   const features = FEATURES.filter((f) => text.includes(f.label.toLowerCase())).map((f) => f.key).slice(0, LISTING_LIMITS.featuresMax);
 
-  const images = d.images.filter((i) => i.url.startsWith("https://") && i.width && i.height && i.bytes).slice(0, DEVELOPMENT_LIMITS.imagesMax).map((i, order) => ({
+  const images = d.images.filter((i) => i.url.startsWith("https://") && i.width && i.height && i.bytes && i.width >= LISTING_LIMITS.imageMinWidth && i.height >= LISTING_LIMITS.imageMinHeight).slice(0, DEVELOPMENT_LIMITS.imagesMax).map((i, order) => ({
     id: randomUUID(), url: i.url, thumbUrl: null, width: i.width!, height: i.height!, bytes: Math.min(i.bytes!, LISTING_LIMITS.imageBytesMax), alt: clip(name, LISTING_LIMITS.imageAltMax), caption: null, order,
   }));
   if (!images.length) incomplete.push("No photo with a measured size");

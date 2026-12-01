@@ -48,9 +48,19 @@ describe("scraped listings -> Hodii listings", () => {
   });
 
   it("skips what it cannot place, with a reason", () => {
-    const rec = load("sale"); rec.detail.propertyTypeText = "Spaceship"; rec.detail.breadcrumb[1] = "Spaceship";
+    const rec = load("sale"); rec.detail.propertyTypeText = "Spaceship"; rec.detail.breadcrumb[1] = "Spaceship"; rec.detail.title = "Odd place"; rec.source.url = "https://x.test/listings/odd-1";
     const b = buildListing(rec, opts);
     expect(b.doc).toBeNull(); expect(b.problems[0]).toMatch(/unknown property type/);
     expect(propertyTypeOf("Land", "great agricultural plot")).toBe("agricultural_land");
+  });
+});
+
+describe("listing import: messy real-world data", () => {
+  it("reads the type from the title when the type field says 'undefined'", async () => {
+    const { propertyTypeOf, propertyTypeIn } = await import("@/lib/import/listing-map");
+    expect(propertyTypeOf("undefined", null)).toBeNull();
+    expect(propertyTypeOf("Residential Land", null)).toBe("residential_plot");
+    expect(propertyTypeIn("4 Bedroom Serviced Apartment for sale in Kilimani")).toBe("serviced_apartment");
+    expect(propertyTypeIn("3-bedroom-house-for-sale-karen-123")).toBe("house");
   });
 });

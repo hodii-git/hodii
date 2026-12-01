@@ -2293,4 +2293,18 @@ html:root .tour-prompt[role="dialog"], html:root:has(.view-pill) .tour-prompt[ro
   .m-sheet[data-pinned] .ai-layout > .ai-chat { flex: 1 1 auto; min-height: 0; margin: 0; }
   .m-sheet[data-pinned] .ai-layout > form.home-search { flex-shrink: 0; margin-top: auto !important; padding: .75rem 0 0 !important; gap: .625rem; background: transparent !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important; }
   .m-sheet[data-pinned] .ai-layout > form.home-search > .input-glass { width: 100%; }
+  /* Buttons: More filters and Clear all are compact (2rem tall, smaller text); every button reacts to hover and press. */
+  .m-sheet[data-pinned] form.home-search > div:last-child > .input-glass { padding: 0 .8rem; border-radius: 9999px; }
+  .m-sheet[data-pinned] form.home-search > div:last-child > .input-glass > button { height: 2rem; gap: .4rem; font-size: .8125rem; }
+  .m-sheet[data-pinned] form.home-search > div:last-child > .input-glass > button svg { width: .95rem !important; height: .95rem !important; }
+  .m-sheet[data-pinned] [data-tour="clear-all"] { height: 2rem; padding: 0 .8rem; font-size: .8125rem; }
+  .m-sheet[data-pinned] [data-tour="clear-all"] svg { width: .8rem; height: .8rem; }
+  .m-sheet[data-pinned] :is(form.home-search > div:last-child > .input-glass, [data-tour="clear-all"], .ai-chat button, .ai-mic button, .send-icon) { cursor: pointer; transition: background-color .2s ease, color .2s ease, filter .2s ease, transform .15s ease, box-shadow .2s ease; }
+  .m-sheet[data-pinned] .send-icon:hover:not(:disabled) { filter: brightness(1.12); box-shadow: 0 6px 18px -8px var(--primary); }
+  .m-sheet[data-pinned] :is(form.home-search > div:last-child > .input-glass:active, [data-tour="clear-all"]:active, .ai-chat button:active, .ai-mic button:active, .send-icon:active:not(:disabled)) { transform: scale(.94); }
+  .m-sheet[data-pinned] :is([data-tour="clear-all"], .ai-chat button, .ai-mic button, .send-icon):focus-visible { outline: 2px solid var(--foreground); outline-offset: 2px; }
 }
+/* Hover inside the base layer: the dark listing theme sets these backgrounds with !important in @layer base, which beats any unlayered rule. */
+@layer base { @media (min-width: 768px) {
+  html:root .m-sheet[data-pinned] :is(form.home-search > div:last-child > .input-glass, [data-tour="clear-all"], .ai-chat button, .ai-mic button):hover { background-color: color-mix(in oklab, var(--foreground) 16%, transparent) !important; color: var(--foreground); }
+} }

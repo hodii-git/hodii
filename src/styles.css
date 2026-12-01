@@ -1785,7 +1785,7 @@ html:root .popup-scrim { z-index: 80; }
 @media (max-width: 767px) { html:root .m-sheet[data-open][data-ai] { height: auto; max-height: min(650px, 72dvh, calc(100dvh - var(--kb, 0px) - 6rem)); } }
 
 /* ---- Header: roomier on every screen; the search bar and the chips follow the scroll ---- */
-.solid-head { --bar0: 3.5rem; --bar1: 2.75rem; --dock-pt: .25rem; --dock-pb: 1.25rem; --hdr-row: 4.25rem; --chips-h: 5.5rem; }
+.solid-head { --bar0: 3.5rem; --bar1: 2.75rem; --dock-pt: .25rem; --dock-pb: 1.25rem; --hdr-row: 3.75rem; --chips-h: 5.5rem; }
 .hdr-nav { opacity: calc(1 - var(--sp, 0) * 2); }
 .solid-head[data-collapsed] .hdr-nav { pointer-events: none; }
 /* Phones and tablets: the chips fold away as you scroll down and unfold as you scroll up. */
@@ -1794,7 +1794,7 @@ html:root .popup-scrim { z-index: 80; }
 /* Large screens: the search row gets shorter while the bar rides up into the header row (where the menu links sit, which fade out), keeping most of its width. */
 .search-dock { position: relative; z-index: 2; height: calc((var(--bar0) + var(--dock-pt) + var(--dock-pb)) * (1 - var(--sp, 0))); pointer-events: none; }
 .search-dock-in { pointer-events: auto; padding: var(--dock-pt) 1.5rem 0; transform: translateY(calc(var(--sp, 0) * -1 * (var(--hdr-row) / 2 + var(--dock-pt) + var(--bar1) / 2))); }
-.hdr-search { --bar-h: calc(var(--bar0) - var(--sp, 0) * (var(--bar0) - var(--bar1))); height: var(--bar-h); max-width: calc(58rem - var(--sp, 0) * (58rem - min(38rem, 100vw - 34rem))); }
+.hdr-search { --bar-h: calc(var(--bar0) - var(--sp, 0) * (var(--bar0) - var(--bar1))); height: var(--bar-h); max-width: calc(58rem - var(--sp, 0) * (58rem - min(28rem, 100vw - 40rem))); }
 .hdr-search-go { width: calc(var(--bar-h) - .75rem); height: calc(var(--bar-h) - .75rem); }
 .hdr-search-go svg { width: 1.25rem; height: 1.25rem; }
 @media (max-width: 1023px) { .wb.wb-site .solid-head .menu-btn-lg, .wb.wb-site .menu-btn.menu-btn-lg { width: 3rem; height: 3rem; } }
@@ -2215,3 +2215,12 @@ html .wb.wb-site .menu-title-row .menu-close, html[data-listing-dark="1"] .wb.wb
 html .wb.wb-site .menu-title-row .menu-close:focus-visible { background: var(--brand-gradient); color: #fff; outline: 2px solid rgb(255 255 255 / .6); outline-offset: 2px; }
 html .wb.wb-site .menu-title-row .menu-close:active { background: var(--brand-gradient); color: #fff; transform: scale(.9); }
 
+
+/* Header row: one fixed height so the search bar can ride up to its exact middle, and smaller controls. */
+@media (min-width: 1024px) {
+  .solid-head header[data-tour="search"] { height: var(--hdr-row); min-height: 0 !important; padding-block: 0 !important; box-sizing: border-box; grid-template-rows: var(--hdr-row); }
+  .solid-head header[data-tour="search"] .hdr-nav { align-self: center; }
+  .solid-head header[data-tour="search"] .btn-compact { height: 2rem; min-height: 0; padding-inline: .9rem; font-size: .78rem; gap: .35rem; }
+  .solid-head header[data-tour="search"] .btn-compact .btn-arrow { width: .85rem; height: .85rem; }
+}
+.solid-head header[data-tour="search"] .hdr-circle, .solid-head header[data-tour="search"] .menu-btn { width: 2rem !important; height: 2rem !important; min-width: 2rem; }

@@ -12,7 +12,7 @@ import { BRAND } from "@/lib/brand";
 const L = Link as unknown as ComponentType<Record<string, unknown>>;
 
 /** True for every page that gets the dashboard header instead of the public one. */
-export const isDashboardPath = (p: string) => /^\/(dashboard|saved|notifications|profile)(\/|$)/.test(p);
+export const isDashboardPath = (p: string) => /^\/(dashboard|saved|notifications|profile|settings)(\/|$)/.test(p);
 /** Pages that sit inside the dashboard frame (menu on the left, header and footer on the content side). */
 export const isFramedPath = (p: string) => isDashboardPath(p) && p !== "/dashboard/agency/new";
 

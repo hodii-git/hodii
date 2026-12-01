@@ -1,3 +1,4 @@
+import { compactCount } from "@/lib/format-count";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { COUNTY_OPTIONS, toOptions } from "@/lib/pick-options";
 import { Pick } from "@/components/ui/pick";
@@ -116,7 +117,7 @@ function Directory() {
         <div className="w-44 shrink-0 sm:w-52"><Pick label="County" clearLabel="All counties" value={search.county ? String(search.county) : ""} onChange={(v) => set({ county: v ? Number(v) : undefined })} options={COUNTY_OPTIONS} searchable /></div>
         <div className="w-44 shrink-0 sm:w-52"><Pick label="Type" clearLabel="All types" value={search.kind ?? ""} onChange={(v) => set({ kind: v || undefined })} options={toOptions(AGENCY_KINDS)} /></div>
       </AgencySearch>
-      <p className="mt-6 text-sm font-semibold text-muted-foreground" aria-live="polite">{data.total.toLocaleString("en-KE")} {data.total === 1 ? "agency" : "agencies"}</p>
+      <p className="mt-6 text-sm font-semibold text-muted-foreground" aria-live="polite">{compactCount(data.total)} {data.total === 1 ? "agency" : "agencies"}</p>
       <div ref={gridRef}>
       {data.items.length === 0 ? <p className="mt-6 rounded-2xl bg-[var(--surface)] p-10 text-center text-muted-foreground">No agencies match. Try a different county or clear the filters.</p> : (
         <ul className="mt-4 grid" style={{ gridTemplateColumns: agencyGridColumns, gap: `${AGENCY_GRID_GAP_REM}rem` }}>
@@ -128,7 +129,7 @@ function Directory() {
                   <span className="flex items-center gap-1.5 font-extrabold"><span className="truncate">{a.name}</span>{a.verified && <BadgeCheck className="size-4 shrink-0 text-primary" aria-label="Verified" />}</span>
                   {a.tagline && <span className="line-clamp-1 block text-xs text-muted-foreground">{a.tagline}</span>}
                   <span className="mt-1 flex items-center gap-2 text-xs">{a.rating ? <><Stars value={a.rating.avg} size={14} /><span className="font-bold">{a.rating.avg.toFixed(1)}</span><span className="text-muted-foreground">({a.rating.count})</span></> : <span className="text-muted-foreground">No reviews yet</span>}</span>
-                  <span className="mt-1 flex flex-wrap items-center gap-x-3 text-xs text-muted-foreground">{(a.area || a.countyCode) && <span className="inline-flex items-center gap-1"><MapPin className="size-3.5" aria-hidden />{a.area ?? COUNTY_LIST.find((c) => c.code === a.countyCode)?.name}</span>}<span>{a.listings} {a.listings === 1 ? "listing" : "listings"}</span></span>
+                  <span className="mt-1 flex flex-wrap items-center gap-x-3 text-xs text-muted-foreground">{(a.area || a.countyCode) && <span className="inline-flex items-center gap-1"><MapPin className="size-3.5" aria-hidden />{a.area ?? COUNTY_LIST.find((c) => c.code === a.countyCode)?.name}</span>}<span>{compactCount(a.listings)} {a.listings === 1 ? "listing" : "listings"}</span></span>
                 </span>
               </Link>
             </li>

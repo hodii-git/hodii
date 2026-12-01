@@ -1,3 +1,4 @@
+import { compactCount } from "@/lib/format-count";
 import { useAuthReturn } from "@/lib/auth-return";
 import { useEffect, useRef, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -142,7 +143,7 @@ function ResultLine({ r, final }: { r: NonNullable<AiResult> | { total: number; 
     </div>
   );
   if (r.total === 0) return <p className="mt-3 flex items-center gap-2 text-sm font-semibold" role="status"><SearchX className="size-4" aria-hidden />No properties found</p>;
-  return <p className="mt-3 flex items-center gap-2 text-sm font-semibold text-foreground" role="status"><CheckCircle2 className="size-4" aria-hidden />Found {r.total.toLocaleString("en-KE")} {r.total === 1 ? "property" : "properties"} that match</p>;
+  return <p className="mt-3 flex items-center gap-2 text-sm font-semibold text-foreground" role="status"><CheckCircle2 className="size-4" aria-hidden />Found {compactCount(r.total)} {r.total === 1 ? "property" : "properties"} that match</p>;
 }
 
 function ChatPanel({ msgs, pending, result, remaining, onNew, onClose }: { msgs: Msg[]; pending: boolean; result: AiResult; remaining: number | null; onNew: () => void; onClose: () => void }) {

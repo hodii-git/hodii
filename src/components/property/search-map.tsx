@@ -1,3 +1,4 @@
+import { compactCount } from "@/lib/format-count";
 import { hardenMap, loadLeaflet } from "@/lib/map-boot";
 import { Loader } from "@/components/loader";
 import { Link } from "@tanstack/react-router";
@@ -313,7 +314,7 @@ export function SearchMap({ params, onGeo, variant = "default", overlay }: { par
             : <p className="text-xs text-muted-foreground" aria-live="polite">{mode === "pin" ? "Tap the map to place a pin, or press and drag to size a circle." : mode === "shape" ? "Press and draw around the area, then let go."         : "Drop a pin or draw an area, then point at its edge to resize it or inside it to move it."}</p>}
         </div>
         <p className={`rounded-full px-3 py-1.5 text-xs font-bold ${panel}`} aria-live="polite">
-          {data ? `${data.total.toLocaleString("en-KE")} listing${data.total === 1 ? "" : "s"}${data.total > data.pins.length ? ` · ${data.pins.length} on map` : ""}` : <Loader size="xs" />}
+          {data ? `${compactCount(data.total)} listing${data.total === 1 ? "" : "s"}${data.total > data.pins.length ? ` · ${compactCount(data.pins.length)} on map` : ""}` : <Loader size="xs" />}
         </p>
       </div>
       {data && !isFetching && data.pins.length === 0 && ready && <p className="absolute inset-x-0 top-1/2 z-[999] mx-auto w-fit max-w-[80%] -translate-y-1/2 rounded-full border border-border bg-background px-4 py-2 text-center text-sm shadow-lg">{data.total === 0 ? "No listings in this area." : "These listings have no map pin yet."} <Link to="/" search={{ view: "map" }} className="font-bold underline">Clear everything</Link></p>}

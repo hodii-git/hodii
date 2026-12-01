@@ -1,3 +1,4 @@
+import { compactCount } from "@/lib/format-count";
 import { AgencyStatsSection } from "@/components/agency/stats";
 import { AgencyContactPanel } from "@/components/agency/contact-panel";
 import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-router";
@@ -94,7 +95,7 @@ function AgencyPage() {
         <p className="mt-1 text-sm text-muted-foreground">{a.listingCounts["sale"] ? `${a.listingCounts["sale"]} for sale` : ""}{a.listingCounts["sale"] && a.listingCounts["rent"] ? " · " : ""}{a.listingCounts["rent"] ? `${a.listingCounts["rent"]} to rent` : ""}{a.listingCounts["short_stay"] ? ` · ${a.listingCounts["short_stay"]} short stays` : ""}</p>
         <AgencyListingSearch value={params} onChange={change} />
         <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
-          <p className="text-sm font-semibold text-muted-foreground" aria-live="polite">{total.toLocaleString("en-KE")} {total === 1 ? "property" : "properties"}{filtered ? " match" : ""}</p>
+          <p className="text-sm font-semibold text-muted-foreground" aria-live="polite">{compactCount(total)} {total === 1 ? "property" : "properties"}{filtered ? " match" : ""}</p>
           <label className="flex items-center gap-2 text-sm"><span className="text-muted-foreground">Sort by</span>
             <div className="w-48"><Pick label="Sort by" value={params.sort} onChange={(v) => change({ sort: v as SearchParams["sort"], page: 1 })} options={SORTS.map(([k, l]) => ({ value: k, label: l }))} className="h-10" /></div></label>
         </div>

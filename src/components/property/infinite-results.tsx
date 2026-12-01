@@ -1,3 +1,4 @@
+import { compactCount } from "@/lib/format-count";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Loader } from "@/components/loader";
 import { SearchX } from "lucide-react";
@@ -63,7 +64,7 @@ export function InfiniteResults({ first, resetKey, fetchPage, unavailable = fals
           {busy ? <Loader label="Loading more properties" /> : <button type="button" onClick={() => { setFailed(false); void more(); }} className="rounded-full border border-input bg-background px-6 py-2.5 text-sm font-semibold">{failed ? "Could not load more. Try again" : "Show more"}</button>}
         </div>
       )}
-      {items.length > 0 && items.length >= total && total > first.pageSize && <p className="mt-8 text-center text-sm text-muted-foreground">You have seen all {total.toLocaleString("en-KE")} properties.</p>}
+      {items.length > 0 && items.length >= total && total > first.pageSize && <p className="mt-8 text-center text-sm text-muted-foreground">You have seen all {compactCount(total)} properties.</p>}
     </>
   );
 }

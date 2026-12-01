@@ -1,3 +1,4 @@
+import { compactCount } from "@/lib/format-count";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { VoiceButton } from "@/components/property/voice-button";
 import { useQuery, keepPreviousData } from "@tanstack/react-query";
@@ -44,7 +45,7 @@ function Developments() {
       {isPending ? <div className="mt-8 grid gap-4 [grid-template-columns:repeat(auto-fill,minmax(min(100%,18rem),1fr))]">{Array.from({ length: 6 }, (_, i) => <div key={i} className="h-72 skeleton !rounded-2xl" />)}</div>
         : isError || !data ? <p role="alert" className="mt-8 rounded-2xl border border-dashed border-border p-10 text-center text-muted-foreground">Could not load developments. Please try again.</p>
         : <>
-          <p className="mt-6 text-sm font-semibold text-muted-foreground" aria-live="polite">{data.total.toLocaleString("en-KE")} {data.total === 1 ? "development" : "developments"}</p>
+          <p className="mt-6 text-sm font-semibold text-muted-foreground" aria-live="polite">{compactCount(data.total)} {data.total === 1 ? "development" : "developments"}</p>
           {data.items.length === 0 ? <div className="empty-card"><p className="text-sm font-semibold text-muted-foreground">No developments match yet. Try another county or stage.</p></div> : (
             <ul className="mt-4 grid gap-5 [grid-template-columns:repeat(auto-fill,minmax(min(100%,18rem),1fr))]">{data.items.map((d) => <li key={d.id}><DevelopmentCard d={d} /></li>)}</ul>
           )}

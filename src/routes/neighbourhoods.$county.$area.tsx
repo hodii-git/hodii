@@ -1,3 +1,4 @@
+import { compactCount } from "@/lib/format-count";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { MapPin } from "lucide-react";
@@ -40,7 +41,7 @@ function Page() {
       <section aria-label="Summary" className="mt-6 grid gap-6 rounded-3xl border border-border p-5 md:grid-cols-[14rem_1fr]">
         <div>
           {s.overall ? <><p className="text-5xl font-extrabold tabular-nums">{s.overall.toFixed(1)}</p><Stars value={s.overall} size={18} /><p className="mt-1 text-sm text-muted-foreground">{s.count} {s.count === 1 ? "review" : "reviews"}</p></> : <p className="text-muted-foreground">No ratings yet. Be the first.</p>}
-          <dl className="mt-4 space-y-1 text-sm"><div className="flex justify-between gap-2"><dt className="text-muted-foreground">Live listings</dt><dd className="font-bold">{a.listings}</dd></div>
+          <dl className="mt-4 space-y-1 text-sm"><div className="flex justify-between gap-2"><dt className="text-muted-foreground">Live listings</dt><dd className="font-bold">{compactCount(a.listings)}</dd></div>
             {d.averages.rent && <div className="flex justify-between gap-2"><dt className="text-muted-foreground">Average rent</dt><dd className="font-bold">KES {d.averages.rent.toLocaleString("en-KE")}</dd></div>}
             {d.averages.sale && <div className="flex justify-between gap-2"><dt className="text-muted-foreground">Average sale</dt><dd className="font-bold">KES {d.averages.sale.toLocaleString("en-KE")}</dd></div>}</dl>
         </div>

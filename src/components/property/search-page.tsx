@@ -1,3 +1,4 @@
+import { compactCount } from "@/lib/format-count";
 import { PROPERTY_TYPES } from "@/lib/mongodb/taxonomy";
 import { PropertyGridSkeleton } from "@/components/property/property-card";
 import { CLEAR_ALL } from "@/lib/criteria-chips";
@@ -37,7 +38,7 @@ export function SearchPage({ search, go }: { search: SearchUrl; go: (s: SearchUr
     const lead = t.replace(/^(\d+\+ bedroom )?(\S+)/, (_m, b: string | undefined, w: string) => `${b ?? ""}${one ? (PROPERTY_TYPES.find((x) => x.plural === w)?.label ?? (w === "Properties" ? "Property" : w)) : w}`);
     return `${lead.charAt(0).toLowerCase()}${lead.slice(1)}`;
   })();
-  const countBadge = total === null ? null : total.toLocaleString("en-KE");
+  const countBadge = total === null ? null : compactCount(total);
   const aiResult = result && !result.unavailable ? { total: result.nearest ? 0 : result.total, ...(result.nearest ? { nearest: result.nearest } : {}), loading: updating } : undefined;
   const map = search.view === "map";
   const [wide, setWide] = useState(false);
@@ -74,19 +75,19 @@ export function SearchPage({ search, go }: { search: SearchUrl; go: (s: SearchUr
   }, [iconOnly, placeLabel]);
 
   return (
-    <main className="props-page pt-[calc(var(--head-full,var(--head-h,9.75rem))+1rem)] pb-24 max-sm:px-4 lg:pt-[calc(var(--head-full,var(--head-h,11rem))+1.5rem)]">
+    <main className={`props-page pt-[calc(var(--head-full,var(--head-h,9.75rem))+1rem)] pb-24 max-sm:px-4 ${map ? "lg:pt-[calc(var(--head-h,6rem)+0.75rem)]" : "lg:pt-[calc(var(--head-full,var(--head-h,11rem))+1.5rem)]"}`}>
       {/* A filtered or paged search is not indexed; the plain homepage is. */}
       <meta name="robots" content="noindex, follow" />
       {!(map && wide) && <div className="mx-auto max-w-[112rem]">
         <div className="mx-auto mt-4 max-w-4xl lg:hidden"><HomeSearch value={params} onChange={change} result={aiResult} /></div>
       </div>}
-      <div className={`mx-auto mt-6 max-w-[112rem] md:mt-8 ${map ? "lg:pr-[35.5rem]" : ""}`}>
+      <div className={`mx-auto mt-6 max-w-[112rem] md:mt-8 ${map ? "lg:mt-0 lg:pr-[35.5rem]" : ""}`}>
       {map && <aside className="map-aside max-lg:mb-6 lg:fixed lg:bottom-4 lg:right-4 lg:top-[calc(var(--head-h,6rem)+0.75rem)] lg:z-30 lg:flex lg:w-[34rem] lg:flex-col lg:gap-3 xl:right-[max(1rem,calc((100vw-112rem)/2+1rem))]">
         <Suspense fallback={<LoaderBlock className="py-10" />}><SearchMap params={params} onGeo={setGeo} /></Suspense>
         {wide && <div className="flex min-h-0 flex-1 flex-col"><HomeSearch pinned value={params} onChange={change} result={aiResult} /></div>}
       </aside>}
       <div className="min-w-0">
-      <div className="mb-4 lg:mb-5"><ExploreBar value={params} onChange={change} result={aiResult} pills={!map} /></div>
+      <div className={map ? "mb-4 lg:mb-0" : "mb-4 lg:mb-5"}><ExploreBar value={params} onChange={change} result={aiResult} pills={!map} /></div>
       <div className="-mt-1 mb-3 md:flex md:items-end md:justify-between md:gap-4">
         <div className="min-w-0">
           <h1 title={`${countBadge ? countBadge + " " : ""}${countTitle}`} className="flex items-center gap-2.5 font-display text-xl font-extrabold leading-tight">{countBadge && <span className="count-chip" aria-label={`${countBadge} results`}>{countBadge}</span>}<span className="line-clamp-1 min-w-0">{countBadge ? countTitle : heading.title}</span></h1>

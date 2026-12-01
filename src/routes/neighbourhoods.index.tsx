@@ -1,3 +1,4 @@
+import { compactCount } from "@/lib/format-count";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { VoiceButton } from "@/components/property/voice-button";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
@@ -54,7 +55,7 @@ function Page() {
       {isPending ? <div className="mt-8 grid gap-4 [grid-template-columns:repeat(auto-fill,minmax(min(100%,18rem),1fr))]">{Array.from({ length: 6 }, (_, i) => <div key={i} className="h-40 skeleton !rounded-2xl" />)}</div>
         : isError || !data ? <p role="alert" className="mt-8 rounded-2xl border border-dashed border-border p-10 text-center text-muted-foreground">Could not load neighbourhoods. Please try again.</p>
         : <>
-          <p className="mt-6 text-sm font-semibold text-muted-foreground" aria-live="polite">{data.total.toLocaleString("en-KE")} {data.total === 1 ? "neighbourhood" : "neighbourhoods"}. Tick up to 3 to compare.</p>
+          <p className="mt-6 text-sm font-semibold text-muted-foreground" aria-live="polite">{compactCount(data.total)} {data.total === 1 ? "neighbourhood" : "neighbourhoods"}. Tick up to 3 to compare.</p>
           {data.items.length === 0 ? <p className="mt-6 rounded-2xl border border-dashed border-border p-10 text-center text-muted-foreground">Nothing matches. Try a lower rating or clear a filter.</p> : (
             <ul className="mt-4 grid gap-4 [grid-template-columns:repeat(auto-fill,minmax(min(100%,18rem),1fr))]">
               {data.items.map((n) => (
@@ -63,7 +64,7 @@ function Page() {
                     <span className="block truncate text-lg font-extrabold">{n.name}</span>
                     <span className="flex items-center gap-1 text-sm text-muted-foreground"><MapPin className="size-4 shrink-0" aria-hidden /><span className="truncate">{n.county}</span></span>
                     <span className="mt-2 flex items-center gap-2 text-sm">{n.summary.overall ? <><Stars value={n.summary.overall} size={14} /><span className="font-bold">{n.summary.overall.toFixed(1)}</span><span className="text-muted-foreground">({n.summary.count})</span></> : <span className="text-muted-foreground">No reviews yet</span>}</span>
-                    <span className="mt-1 block text-xs text-muted-foreground">{n.listings} {n.listings === 1 ? "listing" : "listings"}{n.summary.aspects.security ? ` · Security ${n.summary.aspects.security.avg.toFixed(1)}` : ""}</span>
+                    <span className="mt-1 block text-xs text-muted-foreground">{compactCount(n.listings)} {n.listings === 1 ? "listing" : "listings"}{n.summary.aspects.security ? ` · Security ${n.summary.aspects.security.avg.toFixed(1)}` : ""}</span>
                   </Link>
                   <label className="mt-3 flex items-center gap-2 text-xs font-bold"><input type="checkbox" className="size-4" checked={picked.includes(n.key)} disabled={!picked.includes(n.key) && picked.length >= 3} onChange={() => toggle(n.key)} />Compare</label>
                 </li>

@@ -2277,3 +2277,9 @@ html:root .wb.wb-site .solid-head:is([data-collapsed], .is-scrolled)::after { bo
 
 /* Property pills: the selected one keeps the look a pill has on hover (the lighter border), so it reads as chosen without hovering. Only one is selected at a time. */
 html:root .ld-pill:is(.ld-pill-on, [aria-pressed="true"], [aria-current="page"]) { border-color: rgb(255 255 255 / .28) !important; }
+
+/* Quick guide card: it sits at the bottom of the screen by default (just above the phone tab bar), not floated up towards the middle. */
+html:root .tour-prompt[role="dialog"], html:root:has(.view-pill) .tour-prompt[role="dialog"] { bottom: calc(var(--tab-h, 0px) + 1rem) !important; }
+@media (min-width: 640px) {
+  html:root .tour-prompt[role="dialog"], html:root:has(.view-pill) .tour-prompt[role="dialog"] { bottom: calc(var(--tab-h, 0px) + 1.5rem) !important; }
+}

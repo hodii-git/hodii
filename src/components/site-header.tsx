@@ -261,9 +261,9 @@ export function SiteHeader() {
         {solid && <ExtraRows search={showHeaderSearch} phoneRow={phoneRow} pills={!mapView} />}
         <div className="menu-scrim pointer-events-auto" data-open={open} onClick={close} aria-hidden="true" />
         <div id="site-menu" data-open={open} className="menu-panel site-menu-panel glass-menu pointer-events-auto mt-3 rounded-[1.75rem] lg:ml-auto lg:w-[34rem]">
-          {/* One close button on every screen size, pinned above the scrolling list. */}
-          <div className="menu-title menu-title-row"><span>Menu</span><button type="button" onClick={close} aria-label="Close menu" className="menu-close"><X className="size-4" aria-hidden /></button></div>
           <div className="menu-scroll">
+          {/* One close X on every screen size. It sits at the right end, level with the first section title, and stays put while the list scrolls. */}
+          <div className="menu-x-wrap"><button type="button" onClick={close} aria-label="Close menu" className="menu-x"><X className="size-4" aria-hidden /></button></div>
           {(isPropertyPage || explore) && (
             <div className={isPropertyPage ? "" : "md:hidden"}>
               <p className="menu-title">Account</p>

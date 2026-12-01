@@ -394,3 +394,13 @@ def parse_development(text: str, url: str | None = None) -> dict:
         ag = re.search(r"AGY_([0-9a-f-]{36})", v)
         out["sourceAgencyId"] = ag.group(1) if ag else None
     return out
+
+
+def parse_project_links(text: str) -> list[str]:
+    """Every /projects/<slug> link on a /projects list page, in page order, without repeats."""
+    seen: dict[str, None] = {}
+    for a in soup(text).find_all("a", href=True):
+        m = re.match(r"^(?:https?://(?:www\.)?buyrentkenya\.com)?/projects/([a-z0-9][a-z0-9-]*)/?(?:[?#].*)?$", a["href"].strip(), re.I)
+        if m:
+            seen.setdefault(f"{BASE}/projects/{m.group(1)}", None)
+    return list(seen)

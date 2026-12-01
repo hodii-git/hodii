@@ -1,0 +1,56 @@
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import { buildListing, propertyTypeOf, type ScrapedListing } from "@/lib/import/listing-map";
+
+const load = (n: string) => JSON.parse(readFileSync(`src/test/fixtures/scraped/listing-${n}.json`, "utf8")) as ScrapedListing;
+const opts = { agencyId: "agency-1", createdBy: "user-1", now: new Date("2026-11-30T09:00:00Z") };
+
+describe("scraped listings -> Hodii listings", () => {
+  it.each(["sale", "rent", "land", "office", "warehouse"])("%s listing passes the site's own schema", (n) => {
+    const b = buildListing(load(n), opts);
+    expect(b.problems).toEqual([]);
+    expect(b.doc).not.toBeNull();
+    expect(b.doc!.source).toMatchObject({ kind: "scraper", externalId: expect.any(String) });
+    expect(b.doc!.images.length).toBeGreaterThan(0);
+    expect(b.doc!.status).toBe(b.incomplete.length ? "draft" : "published");
+    expect(b.doc!.slug).toMatch(/hd-[2-9a-hj-km-np-z]{6}$/);
+  });
+
+  it("maps rent, sale, land and commercial correctly", () => {
+    const rent = buildListing(load("rent"), opts).doc!;
+    expect(rent).toMatchObject({ listingType: "rent", propertyType: "townhouse", price: { amount: 500000, period: "month" }, location: { county: "Nairobi", areaName: "Lavington" } });
+    expect(rent.details.bedrooms).toBe(5);
+    expect(rent.features).toContain("backup_generator");
+    const land = buildListing(load("land"), opts).doc!;
+    expect(land).toMatchObject({ category: "land", details: { bedrooms: null, plotAreaUnit: "acre", plotAreaValue: 0.81 } });
+    expect(land.details.plotAreaSqm).toBeCloseTo(3277.9, 0);
+    const wh = buildListing(load("warehouse"), opts).doc!;
+    expect(wh).toMatchObject({ propertyType: "warehouse", listingType: "rent", location: { county: "Kiambu" } });
+    expect(wh.details.floorAreaSqm).toBeCloseTo(901.2, 0);
+  });
+
+  it("a listing the page left incomplete is saved as a draft with the reason, not guessed", () => {
+    const b = buildListing(load("sale"), opts);
+    expect(b.doc!.status).toBe("draft");
+    expect(b.incomplete.join(" ")).toMatch(/bathrooms/i);
+    expect(b.doc!.publishedAt).toBeNull();
+  });
+
+  it("keeps amenities we have no key for as plain text, and never drops the listing", () => {
+    const o = buildListing(load("office"), opts).doc!;
+    expect(o.customFeatures.length).toBeGreaterThan(0);
+  });
+
+  it("re-importing keeps the same id, reference and link", () => {
+    const first = buildListing(load("sale"), opts).doc!;
+    const again = buildListing(load("sale"), { ...opts, existing: { id: first._id, referenceCode: first.referenceCode, slug: first.slug, publishedAt: first.publishedAt } }).doc!;
+    expect([again._id, again.referenceCode, again.slug]).toEqual([first._id, first.referenceCode, first.slug]);
+  });
+
+  it("skips what it cannot place, with a reason", () => {
+    const rec = load("sale"); rec.detail.propertyTypeText = "Spaceship"; rec.detail.breadcrumb[1] = "Spaceship";
+    const b = buildListing(rec, opts);
+    expect(b.doc).toBeNull(); expect(b.problems[0]).toMatch(/unknown property type/);
+    expect(propertyTypeOf("Land", "great agricultural plot")).toBe("agricultural_land");
+  });
+});

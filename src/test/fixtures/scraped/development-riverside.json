@@ -1,0 +1,103 @@
+{
+ "source": {
+  "kind": "scraper",
+  "site": "buyrentkenya.com",
+  "externalId": "840da733-476f-4325-968a-356027cae0d5",
+  "url": "https://www.buyrentkenya.com/projects/riverside-azure",
+  "scrapedAt": "2026-11-30T10:00:00Z"
+ },
+ "development": {
+  "url": "https://www.buyrentkenya.com/projects/riverside-azure",
+  "title": "Riverside Azure in Riverside, Westlands",
+  "locationText": "Riverside, Westlands",
+  "fromPriceText": "From KSh 7,800,000",
+  "deliveryText": "TBA",
+  "totalUnits": 476,
+  "description": "What if the perfect balance of luxury, comfort and convenience was already home? \u2728\n\nStart your day with a workout at the gym, take a refreshing dip in the pool, unwind in the garden, host friends at the BBQ area, and let the little ones enjoy their own play space. \ud83c\udfca\u200d\u2642\ufe0f\ud83c\udfcb\ufe0f\u200d\u2642\ufe0f\ud83c\udf3f\n\nAt Riverside Azure, we\u2019ve brought together premium residences and exceptional lifestyle amenities in one prestigious address.\n\n\ud83c\udfe1 1 Bedroom | 69.58 SQM | From KES 7.8M\n\ud83c\udfe1 2 Bedroom | 104.63 SQM | From KES 11.5M\n\ud83c\udfe1 3 Bedroom | 141.95 SQM\n\n\ud83c\udfca Swimming Pool. \ud83c\udfcb\ufe0f Gym. \ud83c\udf3f Garden. \ud83e\uddd2 Kids\u2019 Play Area. \ud83d\udd25 BBQ. \ud83d\uded7 Lift. \u26a1 Backup Generator. \ud83d\udcf9 CCTV. \ud83d\ude97 Parking. \ud83d\udca7 Borehole. \ud83d\udcf6 Fibre Internet.\n\n25 Riverside Drive, Westlands. \ud83d\udccd\nAn address that puts you close to everything that matters.\n\nLive elevated. Live Riverside Azure. \ud83d\udd11\nPre-launch prices available. Enquire today.",
+  "unitTypes": [
+   {
+    "label": "1 Bedroom",
+    "available": 1,
+    "sizeText": "69.58 m\u00b2",
+    "priceText": "KSh 7,800,000",
+    "listingUrls": [
+     "https://www.buyrentkenya.com/listings/1-bedroom-apartment-for-sale-riverside-4045129"
+    ]
+   },
+   {
+    "label": "2 Bedrooms",
+    "available": 1,
+    "sizeText": "104.63 m\u00b2",
+    "priceText": "KSh 12,054,000",
+    "listingUrls": [
+     "https://www.buyrentkenya.com/listings/2-bedroom-apartment-for-sale-riverside-4044271"
+    ]
+   },
+   {
+    "label": "3 Bedrooms",
+    "available": 1,
+    "sizeText": "141.95 m\u00b2",
+    "priceText": "KSh 19,250,100",
+    "listingUrls": [
+     "https://www.buyrentkenya.com/listings/3-bedroom-apartment-for-sale-riverside-4044420"
+    ]
+   }
+  ],
+  "point": {
+   "lat": -1.27029075,
+   "lng": 36.80344061
+  },
+  "images": [
+   {
+    "url": "https://images.buyrentkenya.com/11360622/12f05cb8-ca4e-43a7-a9c6-0c428d3f1cdc.jpg_original.webp?sig=zwQieEYw8B4v9a1_ECnN1A",
+    "largeUrl": "https://images.buyrentkenya.com/11360622/12f05cb8-ca4e-43a7-a9c6-0c428d3f1cdc.jpg_large.webp?sig=fAr7m5Li2vfu54Da4abNBg",
+    "position": 0,
+    "width": 1600,
+    "height": 900,
+    "bytes": 200000
+   },
+   {
+    "url": "https://images.buyrentkenya.com/11360623/523e3222-5681-4a65-8d27-1e37a3351ce6.png_original.webp?sig=6J8GY_-L1Wd-YWot7r0FmQ",
+    "largeUrl": "https://images.buyrentkenya.com/11360623/523e3222-5681-4a65-8d27-1e37a3351ce6.png_large.webp?sig=3LMPKt41qjQRvlpzEhPNCw",
+    "position": 1,
+    "width": 1600,
+    "height": 900,
+    "bytes": 200000
+   },
+   {
+    "url": "https://images.buyrentkenya.com/11360624/734fb7e1-407d-474b-bac9-1af28b5b2ca1.png_original.webp?sig=xvdyuAvd06kNxwv_2-EXsg",
+    "largeUrl": "https://images.buyrentkenya.com/11360624/734fb7e1-407d-474b-bac9-1af28b5b2ca1.png_large.webp?sig=5IYKHCai9QTMevnYKyu3ng",
+    "position": 2,
+    "width": 1600,
+    "height": 900,
+    "bytes": 200000
+   },
+   {
+    "url": "https://images.buyrentkenya.com/11360625/ff472e9d-ad11-416e-a28c-8a290f444f7a.png_original.webp?sig=NAREhyW7AqEj4828g43r4Q",
+    "largeUrl": "https://images.buyrentkenya.com/11360625/ff472e9d-ad11-416e-a28c-8a290f444f7a.png_large.webp?sig=oaNqYqABR239T-o51KfxyQ",
+    "position": 3,
+    "width": 1600,
+    "height": 900,
+    "bytes": 200000
+   },
+   {
+    "url": "https://images.buyrentkenya.com/11360627/07c63383-8aae-4852-83f7-46c78e588ae8.png_original.webp?sig=Ys-MJAud89ZlWixj8OQqhA",
+    "largeUrl": "https://images.buyrentkenya.com/11360627/07c63383-8aae-4852-83f7-46c78e588ae8.png_large.webp?sig=iP-3-P1_A6DwDGdbGzXVmA",
+    "position": 4,
+    "width": 1600,
+    "height": 900,
+    "bytes": 200000
+   },
+   {
+    "url": "https://images.buyrentkenya.com/11360628/af0b5f61-1f4c-48bc-99ac-c76ac96dcc4e.png_original.webp?sig=zvw8bPDfnjFj0PjsQJ99OQ",
+    "largeUrl": "https://images.buyrentkenya.com/11360628/af0b5f61-1f4c-48bc-99ac-c76ac96dcc4e.png_large.webp?sig=slHkCp_VFimkZmeGjPjdnA",
+    "position": 5,
+    "width": 1600,
+    "height": 900,
+    "bytes": 200000
+   }
+  ],
+  "sourceProjectId": "840da733-476f-4325-968a-356027cae0d5",
+  "sourceAgencyId": "d6244e75-d72c-4cf5-8f48-55e6ced1dce9"
+ }
+}

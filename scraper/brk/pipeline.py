@@ -8,7 +8,7 @@ from pathlib import Path
 
 from .http import Fetcher
 from .images import measure
-from .parse import BASE, absolute, parse_agency, parse_development, parse_directory, parse_listing, parse_search
+from .parse import BASE, absolute, parse_agency, parse_development, parse_directory, parse_listing, parse_project_links, parse_search
 
 now = lambda: datetime.now(timezone.utc).isoformat()
 
@@ -119,3 +119,31 @@ def crawl_development(f: Fetcher, out: Path, url: str, refresh: bool = False, ph
     write_json(out / "developments" / f"{slug}.json", rec)
     log(f"{d['title']}: {len(d['unitTypes'])} unit types, {len(imgs)}/{len(d['images'])} photos")
     return rec
+
+
+def crawl_developments(f: Fetcher, out: Path, limit: int | None = None, refresh: bool = False, photos: bool = True, max_pages: int = 60, log=print) -> list[dict]:
+    """The /projects list pages (?page=1, 2, ... until one adds nothing new) -> every development page."""
+    urls: list[str] = []
+    for page in range(1, max_pages + 1):
+        try:
+            found = parse_project_links(f.html(f"{BASE}/projects" + (f"?page={page}" if page > 1 else ""), refresh))
+        except FileNotFoundError:
+            break
+        new = [u for u in found if u not in urls]
+        if not new:
+            break
+        urls += new
+    log(f"projects list: {len(urls)} developments found")
+    if not urls:
+        log("None found. If the list is filled in by script, run with --browser so the page is rendered, or pass page addresses to `development` yourself.")
+    done = []
+    for u in urls[:limit]:
+        target = out / "developments" / f"{u.rstrip('/').rsplit('/', 1)[-1]}.json"
+        if target.exists() and not refresh:
+            done.append(json.loads(target.read_text(encoding="utf-8")))
+            continue
+        try:
+            done.append(crawl_development(f, out, u, refresh, photos, log))
+        except FileNotFoundError:
+            log(f"  {u}: page gone, skipped")
+    return done

@@ -91,3 +91,9 @@ def test_development_page():
     assert [u["label"] for u in d["unitTypes"]] == ["1 Bedroom", "2 Bedrooms", "3 Bedrooms"] and d["unitTypes"][1]["sizeText"] == "104.63 m²" and d["unitTypes"][2]["priceText"] == "KSh 19,250,100"
     assert len(d["images"]) == 6 and "_original" in d["images"][0]["url"] and d["sourceProjectId"] and d["sourceAgencyId"]
     assert d["description"].startswith("What if the perfect balance") and "\n\n" in d["description"] and abs(d["point"]["lat"] + 1.27) < 0.01
+
+
+def test_project_links_are_found_once_and_in_order():
+    from brk.parse import parse_project_links
+    html = '<a href="/projects/a-one">A</a><a href="https://www.buyrentkenya.com/projects/b-two/">B</a><a href="/projects/a-one?x=1">A again</a><a href="/projects">all</a><a href="/listings/x">no</a>'
+    assert parse_project_links(html) == ["https://www.buyrentkenya.com/projects/a-one", "https://www.buyrentkenya.com/projects/b-two"]

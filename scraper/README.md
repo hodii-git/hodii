@@ -11,8 +11,14 @@ cd scraper && pip install -r requirements.txt
 python -m brk.cli agencies                 # directory pages, then every agency profile -> out/agencies/
 python -m brk.cli listings <slug>          # one agency: search pages, then every listing page and photo size -> out/listings/<slug>/
 python -m brk.cli listings --all           # every agency
+python -m brk.cli developments             # the /projects list, then every development page -> out/developments/
 python -m brk.cli status                   # what has been collected
-cd .. && bun scripts/import-scraped.ts agencies --dry-run     # check mapping without a database
+```
+Then put it in MongoDB (run from the project root, where `.env` holds `MONGODB_URI`). Order matters, and `--dry-run` checks everything without touching the database:
+```bash
+bun scripts/import-scraped.ts agencies --dry-run     && bun scripts/import-scraped.ts agencies
+bun scripts/import-scraped.ts listings --dry-run     && bun scripts/import-scraped.ts listings
+bun scripts/import-scraped.ts developments --dry-run && bun scripts/import-scraped.ts developments
 ```
 **When the site answers 401/403 to scripts**, use a real browser instead of plain HTTP:
 ```bash

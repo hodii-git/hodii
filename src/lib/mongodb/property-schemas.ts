@@ -494,6 +494,8 @@ export const developmentSchema = z.object({
   features: z.array(z.enum(FEATURE_KEYS)).max(LISTING_LIMITS.featuresMax),
   images: z.array(imageSchema).max(DEVELOPMENT_LIMITS.imagesMax),
   brochureUrl: httpsUrl.nullable(), videoUrl: httpsUrl.nullable(),
+  /** Set only on scraped or imported developments; developments made on the site have none. */
+  source: z.object({ kind: z.enum(["manual", "import", "scraper"]), url: httpsUrl.nullable(), externalId: z.string().max(120).nullable(), importedAt: date.nullable() }).strict().optional(),
   stats: z.object({ views: count, enquiries: count }).strict(),
   ...timestamps, publishedAt: date.nullable(),
 }).strict().superRefine((d, ctx) => {

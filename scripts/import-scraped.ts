@@ -2,14 +2,20 @@ import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { MongoClient } from "mongodb";
 import { buildAgency, type ScrapedAgency } from "../src/lib/import/agency-map";
+import { buildListing, type ScrapedListing } from "../src/lib/import/listing-map";
+import { buildDevelopment, type ScrapedDevelopment } from "../src/lib/import/development-map";
 
 /**
  * Puts what the Python scraper collected (scraper/out) into MongoDB, after checking every document against the same
  * schema the site uses. A document that fails is reported and skipped; nothing invalid is ever written.
  *
- *   bun scripts/import-scraped.ts agencies [--dir scraper/out] [--dry-run]
+ *   bun scripts/import-scraped.ts agencies     [--dir scraper/out] [--dry-run]
+ *   bun scripts/import-scraped.ts listings     [--dir scraper/out] [--dry-run] [--agency <slug>]
+ *   bun scripts/import-scraped.ts developments [--dir scraper/out] [--dry-run]
+ * Run them in that order: listings and developments are attached to the agency imported first.
+ * A listing or development that is missing something a published one needs (a bathroom count, a county, a photo) is saved as a draft and listed in the report; it is never guessed.
  *
- * Needs (not for --dry-run): MONGODB_URI, MONGODB_DB (default hodii), HODII_IMPORT_USER_ID (an existing user who owns the imports),
+ * Needs (not for --dry-run): MONGODB_URI (from .env), MONGODB_DB (default hodii). Optional: HODII_IMPORT_USER_ID (the user who owns the imports),
  * HODII_IMPORT_PHONE (a Hodii-controlled Kenyan number, +2547…), HODII_IMPORT_EMAIL (default info@hodii.co.ke).
  * They only make the record valid: imported agencies are flagged `placeholder`, so the site never shows or uses that phone and email until the real agency saves its own. Re-running updates in place.
  */
@@ -18,20 +24,44 @@ const flag = (n: string) => rest.includes(n);
 const arg = (n: string, d: string) => { const i = rest.indexOf(n); return i >= 0 && rest[i + 1] ? rest[i + 1]! : d; };
 const dryRun = flag("--dry-run");
 const dir = arg("--dir", "scraper/out");
+const onlyAgency = arg("--agency", "");
 const contact = { phone: process.env["HODII_IMPORT_PHONE"] ?? "+254700000000", email: process.env["HODII_IMPORT_EMAIL"] ?? "info@hodii.co.ke" };
 const createdBy = process.env["HODII_IMPORT_USER_ID"] ?? "00000000-0000-4000-8000-000000000000";
 
-if (cmd !== "agencies") { console.log("Usage: bun scripts/import-scraped.ts agencies [--dir scraper/out] [--dry-run]"); process.exit(cmd ? 1 : 0); }
-if (!dryRun) for (const k of ["MONGODB_URI", "HODII_IMPORT_USER_ID", "HODII_IMPORT_PHONE"]) if (!process.env[k]) throw new Error(`Set ${k}`);
+const USAGE = "Usage: bun scripts/import-scraped.ts agencies|listings|developments [--dir scraper/out] [--dry-run] [--agency <slug>]";
+if (!["agencies", "listings", "developments"].includes(cmd ?? "")) { console.log(USAGE); process.exit(cmd ? 1 : 0); }
+if (!dryRun && !process.env["MONGODB_URI"]) throw new Error("Set MONGODB_URI (it is in your .env; run from the project folder so bun loads it)");
 
-const files = (await readdir(join(dir, "agencies")).catch(() => [])).filter((f) => f.endsWith(".json"));
-if (!files.length) throw new Error(`No agencies in ${dir}/agencies. Run the scraper first.`);
-const recs = await Promise.all(files.map(async (f) => JSON.parse(await readFile(join(dir, "agencies", f), "utf8")) as ScrapedAgency));
+const readJson = async <T>(path: string) => JSON.parse(await readFile(path, "utf8")) as T;
+const jsonFiles = async (d: string) => (await readdir(d).catch(() => [])).filter((f) => f.endsWith(".json")).sort();
+const site = "buyrentkenya.com";
 
 const client = dryRun ? null : await new MongoClient(process.env["MONGODB_URI"]!).connect();
 const db = client?.db(process.env["MONGODB_DB"]?.trim() || "hodii");
-let created = 0, updated = 0, bad = 0;
+let code = 0;
 try {
+  if (cmd === "agencies") code = await importAgencies();
+  else if (cmd === "listings") code = await importListings();
+  else code = await importDevelopments();
+} finally { await client?.close(); }
+process.exit(code);
+
+/** Agency ids by scraped slug, from what the agencies import recorded. */
+async function agencyIndex() {
+  const bySlug = new Map<string, string>(), bySourceId = new Map<string, string>();
+  if (!db) return { bySlug, bySourceId };
+  for await (const r of db.collection("importSources").find({ kind: "agency" }, { projection: { _id: 1, agencyId: 1, sourceId: 1 } })) {
+    bySlug.set(String(r._id).split(":agency:")[1] ?? "", String(r["agencyId"]));
+    if (r["sourceId"]) bySourceId.set(String(r["sourceId"]), String(r["agencyId"]));
+  }
+  return { bySlug, bySourceId };
+}
+
+async function importAgencies() {
+  const files = await jsonFiles(join(dir, "agencies"));
+  if (!files.length) throw new Error(`No agencies in ${dir}/agencies. Run the scraper first.`);
+  const recs = await Promise.all(files.map((f) => readJson<ScrapedAgency>(join(dir, "agencies", f))));
+  let created = 0, updated = 0, bad = 0;
   for (const rec of recs) {
     const taken = new Set<string>();
     const key = `${rec.source.site}:agency:${rec.card.slug}`;
@@ -45,6 +75,77 @@ try {
     await db.collection("importSources").updateOne({ _id: key as never }, { $set: { kind: "agency", agencyId: _id, scraped: { listingCount: rec.profile.listingCount ?? rec.card.listingCount, forSaleCount: rec.profile.forSaleCount ?? null, forRentCount: rec.profile.forRentCount ?? null, statisticsText: rec.profile.statisticsText ?? null, listingMix: rec.profile.listingMix ?? null, salePriceRangeKes: rec.profile.salePriceRangeKes ?? null, rentPriceRangeKes: rec.profile.rentPriceRangeKes ?? null, serviceAreasPreview: rec.card.serviceAreasPreview, featured: rec.card.featured, addressLine: rec.profile.addressLine, logoThumbUrl: (rec.card as { logoThumbUrl?: string }).logoThumbUrl ?? null }, sourceUrl: rec.source.url, sourceId: rec.profile.sourceAgencyId, scrapedAt: new Date(rec.source.scrapedAt), importedAt: new Date(), raw: rec } }, { upsert: true });
     r.upsertedCount ? created++ : updated++;
   }
-} finally { await client?.close(); }
-console.log(`${dryRun ? "[dry run] valid: " : ""}${dryRun ? created : `created ${created}, updated ${updated}`}; skipped ${bad}; of ${recs.length}`);
-process.exit(bad ? 2 : 0);
+  console.log(`${dryRun ? "[dry run] valid: " : ""}${dryRun ? created : `created ${created}, updated ${updated}`}; skipped ${bad}; of ${recs.length}`);
+  return bad ? 2 : 0;
+}
+
+async function importListings() {
+  const idx = await agencyIndex();
+  const known = new Map<string, string>(); // importKey -> property id
+  if (db) for await (const r of db.collection("importSources").find({ kind: "listing" }, { projection: { propertyId: 1 } })) known.set(String(r._id), String(r["propertyId"]));
+  const folders = (await readdir(join(dir, "listings")).catch(() => [])).filter((f) => !onlyAgency || f === onlyAgency).sort();
+  if (!folders.length) throw new Error(`No listings in ${dir}/listings. Run:  python -m brk.cli listings --all`);
+  let created = 0, updated = 0, drafts = 0, bad = 0, noAgency = 0, total = 0;
+  const reasons = new Map<string, number>();
+  for (const folder of folders) {
+    const agencyId = idx.bySlug.get(folder) ?? (db ? undefined : "00000000-0000-4000-8000-000000000001");
+    const files = await jsonFiles(join(dir, "listings", folder));
+    total += files.length;
+    if (!agencyId) { noAgency += files.length; console.log(`SKIP agency ${folder}: not imported yet (run the agencies import first), ${files.length} listings`); continue; }
+    const ops: Parameters<ReturnType<NonNullable<typeof db>["collection"]>["bulkWrite"]>[0] = [];
+    const sources: typeof ops = [];
+    for (const f of files) {
+      const rec = await readJson<ScrapedListing>(join(dir, "listings", folder, f));
+      const key = `${rec.source.site}:listing:${rec.source.externalId}`;
+      const pid = known.get(key);
+      const old = pid && db ? await db.collection("properties").findOne({ _id: pid as never }, { projection: { referenceCode: 1, slug: 1, publishedAt: 1 } }) : null;
+      const b = buildListing(rec, { agencyId, createdBy, ...(old ? { existing: { id: pid!, referenceCode: String(old["referenceCode"]), slug: String(old["slug"]), publishedAt: (old["publishedAt"] as Date | null) ?? null } } : {}) });
+      if (!b.doc) { bad++; console.log(`SKIP ${folder}/${f}: ${b.problems.join("; ")}`); continue; }
+      if (b.incomplete.length) { drafts++; for (const r of b.incomplete) reasons.set(r, (reasons.get(r) ?? 0) + 1); }
+      old ? updated++ : created++;
+      const { _id, createdAt, ...body } = b.doc as Record<string, unknown> & { _id: string; createdAt: Date };
+      ops.push({ updateOne: { filter: { _id: _id as never }, update: { $set: { ...body, updatedAt: new Date() }, $setOnInsert: { createdAt } }, upsert: true } });
+      sources.push({ updateOne: { filter: { _id: key as never }, update: { $set: { kind: "listing", propertyId: _id, agencySlug: folder, sourceUrl: rec.source.url, scrapedAt: new Date(rec.source.scrapedAt), importedAt: new Date() } }, upsert: true } });
+    }
+    if (db && ops.length) for (let i = 0; i < ops.length; i += 500) {
+      await db.collection("properties").bulkWrite(ops.slice(i, i + 500) as never, { ordered: false });
+      await db.collection("importSources").bulkWrite(sources.slice(i, i + 500) as never, { ordered: false });
+    }
+    console.log(`${folder}: ${ops.length} of ${files.length}`);
+  }
+  console.log(`${dryRun ? "[dry run] " : ""}listings: ${created} new, ${updated} updated (${drafts} saved as drafts), skipped ${bad}, no agency ${noAgency}; of ${total}`);
+  if (reasons.size) console.log("Drafts because:\n" + [...reasons].sort((a, b) => b[1] - a[1]).map(([r, n]) => `  ${n}  ${r}`).join("\n"));
+  return bad || noAgency ? 2 : 0;
+}
+
+async function importDevelopments() {
+  const idx = await agencyIndex();
+  const files = await jsonFiles(join(dir, "developments"));
+  if (!files.length) throw new Error(`No developments in ${dir}/developments. Run:  python -m brk.cli developments`);
+  // A development page never names its county, but its own unit listings do (the site's breadcrumb), so borrow it from there.
+  const countyOf = new Map<string, string>();
+  for (const folder of await readdir(join(dir, "listings")).catch(() => [])) for (const f of await jsonFiles(join(dir, "listings", folder))) {
+    const l = await readJson<ScrapedListing>(join(dir, "listings", folder, f));
+    if (l.detail.breadcrumb[2]) countyOf.set(l.source.url, l.detail.breadcrumb[2]);
+  }
+  let created = 0, updated = 0, drafts = 0, bad = 0;
+  for (const f of files) {
+    const rec = await readJson<ScrapedDevelopment>(join(dir, "developments", f));
+    const key = `${rec.source.site}:development:${rec.source.externalId}`;
+    const agencyId = (rec.development.sourceAgencyId && idx.bySourceId.get(String(rec.development.sourceAgencyId))) || (db ? undefined : "00000000-0000-4000-8000-000000000001");
+    if (!agencyId) { bad++; console.log(`SKIP ${f}: its agency (site id ${rec.development.sourceAgencyId ?? "unknown"}) is not imported yet`); continue; }
+    const hint = rec.development.unitTypes.flatMap((u) => u.listingUrls).map((u) => countyOf.get(u)).find(Boolean) ?? null;
+    const src = db ? await db.collection("importSources").findOne({ _id: key as never }) : null;
+    const old = src && db ? await db.collection("developments").findOne({ _id: String(src["developmentId"]) as never }, { projection: { slug: 1, publishedAt: 1 } }) : null;
+    const b = buildDevelopment(rec, { agencyId, createdBy, countyHint: hint, ...(old ? { existing: { id: String(src!["developmentId"]), slug: String(old["slug"]), publishedAt: (old["publishedAt"] as Date | null) ?? null } } : {}) });
+    if (!b.doc) { bad++; console.log(`SKIP ${f}: ${b.problems.join("; ")}`); continue; }
+    if (b.incomplete.length) { drafts++; console.log(`DRAFT ${f}: ${b.incomplete.join("; ")}`); }
+    old ? updated++ : created++;
+    if (!db) continue;
+    const { _id, createdAt, ...body } = b.doc as Record<string, unknown> & { _id: string; createdAt: Date };
+    await db.collection("developments").updateOne({ _id: _id as never }, { $set: { ...body, updatedAt: new Date() }, $setOnInsert: { createdAt } }, { upsert: true });
+    await db.collection("importSources").updateOne({ _id: key as never }, { $set: { kind: "development", developmentId: _id, sourceUrl: rec.source.url, scrapedAt: new Date(rec.source.scrapedAt), importedAt: new Date() } }, { upsert: true });
+  }
+  console.log(`${dryRun ? "[dry run] " : ""}developments: ${created} new, ${updated} updated (${drafts} drafts), skipped ${bad}; of ${files.length}`);
+  return bad ? 2 : 0;
+}

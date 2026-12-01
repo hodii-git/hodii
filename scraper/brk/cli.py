@@ -10,7 +10,7 @@ from pathlib import Path
 
 from .http import AccessDenied, Fetcher
 from .browser import BrowserFetcher
-from .pipeline import crawl_agencies, crawl_development, crawl_listings
+from .pipeline import crawl_agencies, crawl_development, crawl_developments, crawl_listings
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -33,6 +33,7 @@ def _main(argv: list[str] | None = None) -> int:
     sub = p.add_subparsers(dest="cmd", required=True)
     a = sub.add_parser("agencies"); a.add_argument("--limit", type=int)
     l = sub.add_parser("listings"); l.add_argument("slug", nargs="?"); l.add_argument("--all", action="store_true"); l.add_argument("--limit", type=int); l.add_argument("--no-photos", action="store_true", help="skip measuring photos")
+    ds = sub.add_parser("developments", help="find every development on /projects and collect each"); ds.add_argument("--limit", type=int); ds.add_argument("--no-photos", action="store_true")
     d = sub.add_parser("development"); d.add_argument("url", nargs="+"); d.add_argument("--no-photos", action="store_true")
     sub.add_parser("status")
     args = p.parse_args(argv)
@@ -56,6 +57,8 @@ def _run(args, f, out: Path) -> int:
             rec = json.loads(fp.read_text(encoding="utf-8"))
             if args.all or rec["card"]["slug"] == args.slug:
                 crawl_listings(f, out, rec, args.limit, args.refresh, not args.no_photos)
+    elif args.cmd == "developments":
+        crawl_developments(f, out, args.limit, args.refresh, not args.no_photos)
     elif args.cmd == "development":
         for u in args.url:
             crawl_development(f, out, u, args.refresh, not args.no_photos)

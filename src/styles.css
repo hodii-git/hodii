@@ -2264,3 +2264,6 @@ html .wb.wb-site .menu-title-row .menu-close:active { background: var(--brand-gr
 
 /* Once the header has scrolled up or is collapsed it keeps a faint line along its bottom edge, so it still reads as a bar over the page (this includes the search and map pages, whose header line is otherwise hidden). */
 html:root .wb.wb-site .solid-head:is([data-collapsed], .is-scrolled)::after { box-shadow: inset 0 -1px 0 rgb(255 255 255 / .09), 0 0 0 1px rgb(255 255 255 / .04) !important; }
+
+/* Listing cards: the For sale / To rent pill is centred on the same line as the compare and save buttons on its right, instead of sitting higher than them. */
+.card-grid:not([data-layout=row]) .ph-tags { min-height: var(--b, auto); align-items: center; align-content: center; }

@@ -102,7 +102,7 @@ function AgencyPage() {
         <div className="mt-4"><InfiniteResults first={{ items, total, page, pageSize }} resetKey={JSON.stringify(urlFromParams({ ...params, page: 1 }))} fetchPage={(p) => getAgencyPage({ data: { ...params, page: p, slug } }) as never} emptyText={filtered ? "No listings from this agency match your search. Try fewer filters." : "This agency has no live listings right now."} /></div>
       </section>}
 
-      {tabNow === "about" && <section id="about" className="mt-14 scroll-mt-28 grid gap-8 lg:grid-cols-[1fr_20rem]" aria-labelledby="a-h">
+      {tabNow === "about" && <section id="about" className="mt-14 scroll-mt-28 grid items-start gap-8 lg:grid-cols-[1fr_20rem]" aria-labelledby="a-h">
         <div>
           <h2 id="a-h" className="text-2xl font-extrabold">About {a.name}</h2>
           {story ? <>

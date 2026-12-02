@@ -172,7 +172,7 @@ export function DashFrame({ brand, groups, bar, children, footer = "site", extra
       </div>
       <div className="flex min-w-0 flex-1 flex-col" style={{ ["--site-w" as string]: "100%", ...(mobile ? { paddingBottom: "var(--tab-h, 0px)" } : {}) }}>
         {bar}
-        <main id="main" className="mx-auto w-full max-w-[96rem] flex-1 px-4 pb-6 pt-6 max-lg:pb-8 md:px-8">
+        <main id="main" className="dash-main mx-auto w-full max-w-[96rem] flex-1 px-4 pb-6 pt-6 max-lg:pb-8 md:px-8">
           {children}
         </main>
         {footer === "site"

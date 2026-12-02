@@ -40,12 +40,12 @@ export function AgencyStatsSection({ stats, name }: { stats: AgencyStats; name: 
       ) : (
         <>
           <p className="mt-2 max-w-3xl text-sm text-muted-foreground">{stats.summary}</p>
-          <div className="mt-4 grid gap-3 sm:grid-cols-3">
+          <div className="mt-4 grid items-start gap-3 sm:grid-cols-3">
             <Card icon={<ListChecks className="size-4" aria-hidden />} title="Active listings" big={String(stats.total)} small={[stats.sale.count ? `${stats.sale.count} for sale` : "", stats.rent.count ? `${stats.rent.count} to rent` : ""].filter(Boolean).join(" · ")} />
             <Card icon={<Home className="size-4" aria-hidden />} title="Sale prices" big={stats.sale.count && stats.sale.min != null ? kes(stats.sale.min) : "None"} small={stats.sale.count && stats.sale.max != null ? `up to ${kes(stats.sale.max)}` : "No homes for sale"} />
             <Card icon={<KeyRound className="size-4" aria-hidden />} title="Rental prices" big={stats.rent.count && stats.rent.min != null ? kes(stats.rent.min) : "None"} small={stats.rent.count && stats.rent.max != null ? `up to ${kes(stats.rent.max)}` : "Nothing to rent"} />
           </div>
-          <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+          <ul className="mt-4 grid items-start gap-3 sm:grid-cols-2">
             {stats.groups.map((g) => (
               <li key={g.group} className="flex items-center gap-4 rounded-2xl border border-border bg-card p-4">
                 <div className="relative">

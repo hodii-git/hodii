@@ -43,7 +43,7 @@ export function AgencyReviews({ slug, agencyName }: { slug: string; agencyName: 
   return (
     <section id="reviews" className="mt-12" aria-labelledby="reviews-h">
       <h2 id="reviews-h" className="text-2xl font-extrabold">Reviews</h2>
-      <div className="mt-4 grid gap-6 rounded-3xl border border-border p-5 sm:grid-cols-[12rem_1fr]">
+      <div className="mt-4 grid items-start gap-6 rounded-3xl border border-border p-5 sm:grid-cols-[12rem_1fr]">
         <div>
           <p className="text-5xl font-extrabold">{s.count ? s.avg.toFixed(1) : "–"}</p>
           <Stars value={s.avg} size={20} />

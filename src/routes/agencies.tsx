@@ -51,7 +51,7 @@ function AgencySearch({ q, onQ, children, more, onClear, active }: { q: string; 
   const run = (v: string, wait = 800) => { setText(v); clearTimeout(timer.current); const t = v.trim(); const go = () => { if (t !== applied.current) { applied.current = t; onQ(t); } }; if (t === "") go(); else timer.current = setTimeout(go, wait); };
   const clearAll = () => { clearTimeout(timer.current); setText(""); applied.current = ""; onClear(); };
   return (
-    <form role="search" aria-label="Search agencies" onSubmit={(e) => { e.preventDefault(); run(text, 0); }} className="calm-fields home-search glass-solid mt-6 flex flex-col gap-3 rounded-[2rem] p-3 sm:p-4">
+    <form role="search" aria-label="Search agencies" onSubmit={(e) => { e.preventDefault(); run(text, 0); }} className="calm-fields agency-search home-search glass-solid mt-6 flex flex-col gap-3 rounded-[2rem] p-3 sm:p-4">
       <div className="input-glass relative flex min-w-0 items-center gap-3 rounded-[1.5rem] px-5 py-3">
         <Search className="size-5 shrink-0" strokeWidth={1.7} aria-hidden />
         <label htmlFor="agency-q" className="sr-only">Search agents and developers</label>

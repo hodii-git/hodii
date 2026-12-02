@@ -173,11 +173,29 @@ export const adminSecurity = createServerFn({ method: "GET" }).handler(async () 
   };
 });
 
+/* ---------- Imported agencies: the admin owns them until the real agency claims them ---------- */
+
+export const adminImportedOwners = createServerFn({ method: "GET" }).handler(async () => {
+  const { requireAdmin, adminDb } = await srv();
+  await requireAdmin("admin");
+  const { importedOwnerStatus } = await import("./agency-owner.server");
+  return adminDb((db) => importedOwnerStatus(db));
+});
+
+export const adminAssignImportedOwners = createServerFn({ method: "POST" }).handler(async () => {
+  const { requireAdmin, adminDb, audit } = await srv();
+  const me = await requireAdmin("admin");
+  const { assignAdminOwner } = await import("./agency-owner.server");
+  const r = await adminDb((db) => assignAdminOwner(db));
+  await audit(me, "imports_owned", { assigned: r.assigned });
+  return r;
+});
+
 /* ---------- Activity: what the team did ---------- */
 
 export const ADMIN_ACTIONS = [
   "login", "login_failed", "logout", "listing_approve", "listing_reject", "listing_pause", "listing_resume", "listing_feature", "listing_unfeature",
-  "agency_verify", "agency_reject", "agency_suspend", "agency_reinstate", "report_dismiss", "report_pause_listing", "report_remove_listing",
+  "agency_verify", "agency_reject", "agency_suspend", "agency_reinstate", "imports_owned", "report_dismiss", "report_pause_listing", "report_remove_listing",
   "user_blocked", "user_unblocked", "user_deleted", "settings_changed", "session_revoked", "all_sessions_revoked",
   "comment_removed", "editor_added", "editor_updated", "editor_removed", "account_updated",
 ] as const;

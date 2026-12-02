@@ -16,7 +16,10 @@ export const Route = createFileRoute("/api/cron/promotions")({
         const { withDb } = await import("@/lib/community.server");
         const { sweepPromotions } = await import("@/lib/packages.server");
         const r = await withDb((db) => sweepPromotions(db));
-        return Response.json(r);
+        // Agencies the scraper just imported get the admin as owner until the real agency claims them. A failure here must not hide the promotions result.
+        const { assignAdminOwner } = await import("@/lib/agency-owner.server");
+        const owners = await withDb((db) => assignAdminOwner(db)).then((o) => ({ assigned: o.assigned }), (e: unknown) => ({ error: e instanceof Error ? e.message : "failed" }));
+        return Response.json({ ...r, importOwners: owners });
       },
     },
   },

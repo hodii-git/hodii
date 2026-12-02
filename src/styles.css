@@ -2197,7 +2197,8 @@ html:root .card-grid > article, html:root .card-grid > article .card-ph { border
 /* Agency page search card: no outlines on the card, the type tabs or the field; the field is a lighter filled pill. */
 html:root:root main .agency-search.home-search, html:root:root main .agency-search [role="tablist"] { border-width: 0 !important; box-shadow: none !important; }
 /* The two search cards (agents directory and an agency's listings) have no outline at all: no border, no 1px ring from the dark glass rules, no outline. */
-html:root:root form.agency-search.home-search.glass-solid { border: 0 !important; outline: 0 !important; box-shadow: none !important; }
+/* These two cards must not use the glass-solid utility: it sits in a Tailwind layer, and layered !important beats every unlayered override, so its 1px border and ring could never be removed from here. */
+html:root:root form.agency-search.home-search { background-color: #141416 !important; border: 0 !important; outline: 0 !important; box-shadow: none !important; }
 html:root:root main .agency-search.home-search .input-glass.search-pill:has(input[type="text"]) { background: #26262a !important; border-width: 0 !important; box-shadow: none !important; }
 html:root:root main .agency-search.home-search .input-glass.search-pill:has(input[type="text"]):focus-within { background: #2c2c31 !important; box-shadow: var(--field-calm-focus) !important; }
 /* Calm fields: calculators, the agents directory search and an agency's listing search draw nothing around a field until it is active. */

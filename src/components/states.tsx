@@ -31,9 +31,9 @@ export function NotFoundPage() {
 }
 
 /** One designed empty state: centred icon, short title, one line of help, optional action. */
-export function EmptyState({ icon, title, children, action }: { icon?: React.ReactNode; title: string; children?: React.ReactNode; action?: React.ReactNode }) {
+export function EmptyState({ icon, title, children, action, wide = false }: { icon?: React.ReactNode; title: string; children?: React.ReactNode; action?: React.ReactNode; /** Fill the width of its section instead of sitting in a narrow centred card. */ wide?: boolean }) {
   return (
-    <div className="empty-card mx-auto w-full max-w-md px-6 py-12">
+    <div className={`empty-card mx-auto w-full px-6 py-12 ${wide ? "" : "max-w-md"}`}>
       {icon && <span className="mb-1 grid h-12 w-12 place-items-center rounded-full bg-foreground/10 text-primary [&>svg]:h-6 [&>svg]:w-6" aria-hidden>{icon}</span>}
       <p className="text-base font-extrabold">{title}</p>
       {children && <p className="text-sm text-muted-foreground">{children}</p>}

@@ -24,25 +24,26 @@ function PersonalDashboard() {
   const [chat, setChat] = useState<string | null>(null);
   return (
     <UserShell title={`Hello, ${user?.username ?? ""}`} sub="Your enquiries, your agencies and your saved properties.">
-      <div className="grid items-start gap-4 xl:grid-cols-2">
-      <section aria-labelledby="mine" className={`flex flex-col gap-4 rounded-2xl border border-border bg-card p-5 shadow-sm ${user?.agencies.length ? "xl:col-span-2" : ""}`}>
-        <div className="flex min-w-0 items-start gap-3"><Building2 className="mt-1 h-6 w-6 shrink-0 text-primary" aria-hidden /><div><h2 id="mine" className="text-lg font-extrabold">{user?.agencies.length ? "Your agencies" : "Want to list property?"}</h2><p className="text-sm text-muted-foreground">{user?.agencies.length ? "Manage listings, enquiries and your team." : "Create an agency in a minute. You can add listings and team members straight away."}</p></div></div>
-        <div className="flex flex-wrap gap-2">
-          {user?.agencies.map((a) => <Link key={a.id} to="/dashboard/agency/$slug" params={{ slug: a.slug }} className={btnGhost}>{a.name}</Link>)}
-          <Link to="/dashboard/agency/new" className={btnPrimary}><Plus className="h-4 w-4" aria-hidden />New agency</Link>
-        </div>
-      </section>
+      {/* Two cards side by side from 900px, each as tall as its own content (items-start): neither is stretched to match the other. Inside a card the text sits above its buttons, so nothing is squeezed at any width. */}
+      <div className="grid items-start gap-4 lg:grid-cols-2">
+        <section aria-labelledby="mine" className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+          <div className="flex items-start gap-3"><Building2 className="mt-1 h-6 w-6 shrink-0 text-primary" aria-hidden /><div className="min-w-0 flex-1"><h2 id="mine" className="text-lg font-extrabold">{user?.agencies.length ? "Your agencies" : "Want to list property?"}</h2><p className="text-sm text-muted-foreground">{user?.agencies.length ? "Manage listings, enquiries and your team." : "Create an agency in a minute. You can add listings and team members straight away."}</p></div></div>
+          <div className="mt-4 flex flex-wrap gap-2">
+            {user?.agencies.map((a) => <Link key={a.id} to="/dashboard/agency/$slug" params={{ slug: a.slug }} className={btnGhost}>{a.name}</Link>)}
+            <Link to="/dashboard/agency/new" className={btnPrimary}><Plus className="h-4 w-4" aria-hidden />New agency</Link>
+          </div>
+        </section>
 
-      <section aria-labelledby="saved" className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card p-5 shadow-sm">
-        <div className="flex items-start gap-3"><Heart className="mt-1 h-6 w-6 shrink-0 text-primary" aria-hidden /><div><h2 id="saved" className="text-lg font-extrabold">Saved properties and searches</h2><p className="text-sm text-muted-foreground">Keep an eye on the listings you like and get told about new matches.</p></div></div>
-        <Link to="/saved" className={btnGhost}>Open saved</Link>
-      </section>
+        <section aria-labelledby="saved" className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+          <div className="flex items-start gap-3"><Heart className="mt-1 h-6 w-6 shrink-0 text-primary" aria-hidden /><div className="min-w-0 flex-1"><h2 id="saved" className="text-lg font-extrabold">Saved properties and searches</h2><p className="text-sm text-muted-foreground">Keep an eye on the listings you like and get told about new matches.</p></div></div>
+          <div className="mt-4 flex flex-wrap gap-2"><Link to="/saved" className={btnGhost}>Open saved</Link></div>
+        </section>
       </div>
 
       <section aria-labelledby="enq" className="mt-8">
         <h2 id="enq" className="mb-4 text-xl font-extrabold">Your enquiries</h2>
-        {enquiries.isPending ? <LoaderBlock className="py-10" /> : !enquiries.data?.length ? <EmptyState icon={<Inbox />} title="No enquiries yet">Enquiries you send while signed in will show here.</EmptyState> : (
-          <ul className="grid gap-3 xl:grid-cols-2">
+        {enquiries.isPending ? <LoaderBlock className="py-10" /> : !enquiries.data?.length ? <EmptyState wide icon={<Inbox />} title="No enquiries yet">Enquiries you send while signed in will show here.</EmptyState> : (
+          <ul className="grid items-start gap-3 lg:grid-cols-2">
             {enquiries.data.map((e) => (
               <li key={e.id} className="rounded-2xl border border-border bg-card p-4 shadow-sm">
                 <div className="flex flex-wrap items-center justify-between gap-2"><p className="font-bold">{e.propertyTitle ?? "Your enquiry to an agency"}</p><Badge value={e.status} /></div>

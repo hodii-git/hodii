@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { MongoClient } from "mongodb";
 import { buildAgency, type ScrapedAgency } from "../src/lib/import/agency-map";
 import { buildListing, type ScrapedListing } from "../src/lib/import/listing-map";
+import { claimListing } from "../src/lib/import/dedupe";
 import { buildDevelopment, type ScrapedDevelopment } from "../src/lib/import/development-map";
 
 /**
@@ -84,6 +85,13 @@ async function importListings() {
   const idx = await agencyIndex();
   const known = new Map<string, string>(); // importKey -> property id
   if (db) for await (const r of db.collection("importSources").find({ kind: "listing" }, { projection: { propertyId: 1 } })) known.set(String(r._id), String(r["propertyId"]));
+  // Every scraper property already saved, by its source listing id, so a re-run (or a run after a crash) finds and updates them instead of inserting copies.
+  const byExt = new Map<string, { id: string; referenceCode: string; slug: string; publishedAt: Date | null }>();
+  if (db) for await (const r of db.collection("properties").find({ "source.kind": "scraper" }, { projection: { referenceCode: 1, slug: 1, publishedAt: 1, "source.externalId": 1 } })) {
+    const ext = (r as { source?: { externalId?: unknown } }).source?.externalId;
+    if (ext !== undefined && ext !== null) byExt.set(String(ext), { id: String(r._id), referenceCode: String(r["referenceCode"]), slug: String(r["slug"]), publishedAt: (r["publishedAt"] as Date | null) ?? null });
+  }
+  const seen = new Map<string, string>(); let dupes = 0; // source listing id -> the agency folder that has it in this run
   const folders = (await readdir(join(dir, "listings")).catch(() => [])).filter((f) => !onlyAgency || f === onlyAgency).sort();
   if (!folders.length) throw new Error(`No listings in ${dir}/listings. Run:  python -m brk.cli listings --all`);
   let created = 0, updated = 0, drafts = 0, bad = 0, noAgency = 0, total = 0;
@@ -98,8 +106,12 @@ async function importListings() {
     for (const f of files) {
       const rec = await readJson<ScrapedListing>(join(dir, "listings", folder, f));
       const key = `${rec.source.site}:listing:${rec.source.externalId}`;
-      const pid = known.get(key);
-      const old = pid && db ? await db.collection("properties").findOne({ _id: pid as never }, { projection: { referenceCode: 1, slug: 1, publishedAt: 1 } }) : null;
+      const ext = String(rec.source.externalId);
+      const claimedBy = claimListing(seen, ext, folder);
+      if (claimedBy) { dupes++; console.log(`SKIP ${folder}/${f}: listing ${ext} is already imported under ${claimedBy}`); continue; }
+      const prev = byExt.get(ext);
+      const pid = prev?.id ?? known.get(key);
+      const old = prev ?? (pid && db ? await db.collection("properties").findOne({ _id: pid as never }, { projection: { referenceCode: 1, slug: 1, publishedAt: 1 } }) : null);
       let b: ReturnType<typeof buildListing>;
       try { b = buildListing(rec, { agencyId, createdBy, ...(old ? { existing: { id: pid!, referenceCode: String(old["referenceCode"]), slug: String(old["slug"]), publishedAt: (old["publishedAt"] as Date | null) ?? null } } : {}) }); } catch (e) { bad++; console.log(`SKIP ${folder}/${f}: ${(e as Error).message}`); continue; }
       if (!b.doc) { bad++; console.log(`SKIP ${folder}/${f}: ${b.problems.join("; ")}`); continue; }
@@ -111,14 +123,23 @@ async function importListings() {
       sources.push({ updateOne: { filter: { _id: key as never }, update: { $set: { kind: "listing", propertyId: _id, agencySlug: folder, sourceUrl: rec.source.url, scrapedAt: new Date(rec.source.scrapedAt), importedAt: new Date() } }, upsert: true } });
     }
     if (db && ops.length) for (let i = 0; i < ops.length; i += 500) {
-      await db.collection("properties").bulkWrite(ops.slice(i, i + 500) as never, { ordered: false });
+      try { await db.collection("properties").bulkWrite(ops.slice(i, i + 500) as never, { ordered: false }); } catch (e) { throw bulkProblem(e, folder); }
       await db.collection("importSources").bulkWrite(sources.slice(i, i + 500) as never, { ordered: false });
     }
     console.log(`${folder}: ${ops.length} of ${files.length}`);
   }
-  console.log(`${dryRun ? "[dry run] " : ""}listings: ${created} new, ${updated} updated (${drafts} saved as drafts), skipped ${bad}, no agency ${noAgency}; of ${total}`);
+  console.log(`${dryRun ? "[dry run] " : ""}listings: ${created} new, ${updated} updated (${drafts} saved as drafts), skipped ${bad}, duplicates ${dupes}, no agency ${noAgency}; of ${total}`);
   if (reasons.size) console.log("Drafts because:\n" + [...reasons].sort((a, b) => b[1] - a[1]).map(([r, n]) => `  ${n}  ${r}`).join("\n"));
   return bad || noAgency ? 2 : 0;
+}
+
+/** A bulk write that fails reports hundreds of errors; say what went wrong in a few lines instead. */
+function bulkProblem(e: unknown, folder: string): Error {
+  const we = (e as { writeErrors?: unknown }).writeErrors;
+  const list = (Array.isArray(we) ? we : we ? [we] : []) as { errmsg?: string }[];
+  if (!list.length) return e as Error;
+  const kinds = [...new Set(list.map((w) => String(w.errmsg ?? "").replace(/\s+/g, " ")))].slice(0, 3);
+  return new Error(`${folder}: ${list.length} listings could not be saved. ${kinds.join(" | ")}`);
 }
 
 async function importDevelopments() {

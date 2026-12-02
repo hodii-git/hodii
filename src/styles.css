@@ -2316,3 +2316,6 @@ html:root .tour-prompt[role="dialog"], html:root:has(.view-pill) .tour-prompt[ro
 .solid-head .logo { gap: calc(.55rem - .15rem * var(--sp, 0)); }
 .solid-head .logo .logo-mark { width: calc(2rem - .5rem * var(--sp, 0)); height: calc(2rem - .5rem * var(--sp, 0)); }
 .solid-head .logo .brand-word { font-size: calc(1.05rem - .15rem * var(--sp, 0)); }
+
+/* Tablets: the type chips row is only as tall as its chips, so there is no empty band between it and the search bar. */
+@media (min-width: 768px) and (max-width: 1023px) { .solid-head { --chips-h: 4.75rem; } }

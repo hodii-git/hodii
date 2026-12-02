@@ -22,7 +22,7 @@ export function ListingSearch() {
     void navigate({ to: "/", search: urlFromParams({ ...paramsFromUrl({}), ...next, page: 1 }) });
   };
   useEffect(() => {
-    const open = () => { if (window.matchMedia("(max-width: 767px)").matches) setSheet(true); else setDeskOpen(true); };
+    const open = () => { if (window.matchMedia("(max-width: 899px)").matches) setSheet(true); else setDeskOpen(true); };
     window.addEventListener(OPEN_LISTING_SEARCH, open);
     return () => window.removeEventListener(OPEN_LISTING_SEARCH, open);
   }, []);

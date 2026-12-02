@@ -19,6 +19,7 @@
  * 2. Register it in @theme inline as --color-<name>: var(--<name>)
  */
 
+@theme { --breakpoint-md: 56.25rem; --breakpoint-lg: 56.25rem; }
 @theme inline {
   --color-like: var(--like);
   --radius-sm: calc(var(--radius) - 4px);
@@ -459,14 +460,14 @@ header:hover .animate-nav-strip { animation-play-state: paused; }
 .admin-main { position: relative; z-index: 10; min-width: 0; padding: 8rem 1rem 3rem; }
 .admin-sidebar { display: none; overflow: hidden; min-height: 0; }
 .admin-topbar { position: fixed; z-index: 40; inset: 4.5rem 0.75rem auto; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0.75rem; border-radius: 999px; padding: 0.45rem 0.45rem 0.45rem 0.6rem; }
-@media (min-width: 768px) {
+@media (min-width: 900px) {
   .admin-topbar { display: none; }
   .admin-sidebar { display: flex; flex-direction: column; position: fixed; z-index: 30; top: 4.75rem; bottom: 0.75rem; left: 0.75rem; width: 4.75rem; padding: 1rem 0.6rem; border-radius: 1.75rem; transition: width 300ms cubic-bezier(.22,1,.36,1), padding 300ms; }
   .admin-main { padding: 2rem 1.5rem 3rem calc(4.75rem + 2rem); transition: padding 300ms cubic-bezier(.22,1,.36,1); }
   .admin-sidebar .admin-label { display: none; }
   .admin-sidebar .admin-tab { justify-content: center; padding: 0.7rem; }
 }
-@media (min-width: 1024px) {
+@media (min-width: 900px) {
   .admin-sidebar[data-collapsed="false"] { width: 16rem; padding: 1.25rem 1rem; }
   .admin-sidebar[data-collapsed="false"] .admin-label { display: inline; }
   .admin-sidebar[data-collapsed="false"] .admin-tab { justify-content: flex-start; padding: 0.65rem 0.9rem; }
@@ -637,7 +638,7 @@ textarea.admin-input { line-height: 1.6; resize: vertical; }
 /* Menu theme switch */
 
 /* Dark mode, small screens: quieter gradient rings on both header search bars and the story jump arrow. */
-@media (max-width: 767px) {
+@media (max-width: 899px) {
 }
 
 /* Home live strip: the headline window's left edge curves like ")" (mirroring the Live badge's edge). */
@@ -675,7 +676,7 @@ html { font-size: 93.75%; overflow-anchor: none; }
 .hodii-handle.centre { background: #ff6036; border-color: #fff; }
 
 /* One side gutter for header, pages and footer at every width: 16px, 24px from tablet, 32px on large screens. */
-@media (min-width: 768px) { .app-shell > main { padding-inline: 1.5rem; } }
+@media (min-width: 900px) { .app-shell > main { padding-inline: 1.5rem; } }
 @media (min-width: 1280px) { .app-shell > main { padding-inline: 2rem; } }
 
 /* Every blue button is the brand gradient, never a flat fill. */
@@ -890,7 +891,7 @@ body:has([role="menu"][data-state="open"], [role="listbox"][data-state="open"], 
 .popup-note { border-radius: 0.8rem; }
 .dash-top { background: linear-gradient(180deg, #1c1c1f 60%, transparent); }
 /* Phones: no visible scrollbars on horizontal strips, tabs or menus */
-@media (max-width: 1023px), (hover: none) {
+@media (max-width: 899px), (hover: none) {
   * { scrollbar-width: none; }
   *::-webkit-scrollbar { display: none; width: 0; height: 0; }
 }
@@ -923,7 +924,7 @@ body:has([role="menu"][data-state="open"], [role="listbox"][data-state="open"], 
 
 /* Floating stack, bottom to top: tab bar -> compare strip -> pill / feedback / guide. Heights come from variables so nothing overlaps. */
 html[data-compare] { --cmp-h: 3.6rem; }
-@media (max-width: 767px) {
+@media (max-width: 899px) {
   html[data-tabbar] body { padding-bottom: var(--tab-h, 3.9rem); }
   html[data-tabbar="shown"] { --tab-h: calc(3.9rem + env(safe-area-inset-bottom)); }
   html[data-tabbar="hidden"] { --tab-h: 0px; }
@@ -960,7 +961,7 @@ html[data-sheet] .fb-fab, html[data-sheet] .view-pill, html[data-sheet] .tour-pr
 
 /* Phone search sheet: slides up from the bottom, rests on the bottom bar, square bottom corners */
 .m-sheet-bar, .m-sheet-scrim { display: none; }
-@media (max-width: 767px) {
+@media (max-width: 899px) {
   .m-sheet:not([data-open]) { display: none; }
   .m-sheet[data-open] { position: fixed; left: 0; right: 0; bottom: max(calc(var(--tab-h) - 1px), var(--kb, 0px)); z-index: 44; max-height: 58dvh; overflow-y: auto; overscroll-behavior: contain; background: #141416; border-radius: 1.5rem 1.5rem 0 0; box-shadow: 0 -18px 50px -20px rgb(24 24 27 / .45); padding: 0 .75rem 1rem; animation: sheet-up .3s cubic-bezier(.2,.8,.2,1); transition: bottom .3s; }
   .m-sheet[data-open] .m-sheet-bar { display: flex; position: sticky; top: 0; z-index: 2; align-items: center; justify-content: space-between; background: #141416; padding: .9rem .25rem .6rem; }
@@ -971,7 +972,7 @@ html[data-sheet] .fb-fab, html[data-sheet] .view-pill, html[data-sheet] .tour-pr
 @keyframes sheet-fade { from { opacity: 0; } to { opacity: 1; } }
 
 /* Phone: the guide card sits above the List/Map pill when there is one; the search card fits the sheet */
-@media (max-width: 767px) {
+@media (max-width: 899px) {
   html:has(.view-pill) .tour-prompt[role="dialog"] { bottom: calc(var(--tab-h) + var(--cmp-h) + 4.6rem) !important; }
   .m-sheet [role="search"], .m-sheet [role="search"] * { min-width: 0; }
   .m-sheet [role="search"] { max-width: 100%; }
@@ -980,7 +981,7 @@ html[data-sheet] .fb-fab, html[data-sheet] .view-pill, html[data-sheet] .tour-pr
 /* Guide card keeps its colours: amber note, coloured icon */
 .tour-prompt .popup-note { background: var(--note-bg) !important; border: 1px solid var(--note-border) !important; }
 /* Compact floating controls on phones */
-@media (max-width: 767px) {
+@media (max-width: 899px) {
   :root { --cmp-h: 0px; }
   html[data-compare] { --cmp-h: 3rem; }
   .compare-tray { padding-block: 0.25rem !important; }
@@ -988,12 +989,12 @@ html[data-sheet] .fb-fab, html[data-sheet] .view-pill, html[data-sheet] .tour-pr
 }
 /* Search sheet: no line between it and the bottom bar; drag handle */
 html[data-sheet] .mobile-tabbar { border-top-color: transparent; }
-@media (max-width: 767px) { .m-sheet[data-open] { box-shadow: 0 -14px 40px -22px rgb(24 24 27 / .35); } }
+@media (max-width: 899px) { .m-sheet[data-open] { box-shadow: 0 -14px 40px -22px rgb(24 24 27 / .35); } }
 .m-grab { display: none; }
-@media (max-width: 767px) { .m-sheet[data-open] .m-grab { display: block; position: sticky; top: 0; z-index: 3; margin: 0 auto; width: 100%; height: 1.25rem; background: #141416; cursor: ns-resize; touch-action: none; } .m-grab::after { content: ""; position: absolute; left: 50%; top: .5rem; width: 2.5rem; height: .25rem; border-radius: 9999px; background: rgb(24 24 27 / .2); transform: translateX(-50%); } .m-sheet[data-open] .m-sheet-bar { top: 1.25rem; } }
+@media (max-width: 899px) { .m-sheet[data-open] .m-grab { display: block; position: sticky; top: 0; z-index: 3; margin: 0 auto; width: 100%; height: 1.25rem; background: #141416; cursor: ns-resize; touch-action: none; } .m-grab::after { content: ""; position: absolute; left: 50%; top: .5rem; width: 2.5rem; height: .25rem; border-radius: 9999px; background: rgb(24 24 27 / .2); transform: translateX(-50%); } .m-sheet[data-open] .m-sheet-bar { top: 1.25rem; } }
 
 /* Phone: one bottom row above the tab bar: guide button | compare strip | feedback button. Pill and guide card sit above the row, with a gap. */
-@media (max-width: 767px) {
+@media (max-width: 899px) {
   .compare-tray { left: 3.5rem !important; right: 3.5rem !important; width: auto !important; max-width: none !important; margin: 0 !important; bottom: calc(var(--tab-h) + 0.6rem) !important; }
   .fb-fab { bottom: calc(var(--tab-h) + 0.6rem) !important; right: 0.75rem !important; }
   button.tour-prompt { bottom: calc(var(--tab-h) + 0.6rem) !important; left: 0.75rem !important; }
@@ -1007,7 +1008,7 @@ html[data-sheet] .mobile-tabbar { border-top-color: transparent; }
 /* Inline filters stay plain, as in the pop-up */
 .filters-plain .tone-icon { background: color-mix(in oklab, var(--foreground) 6%, transparent) !important; color: var(--foreground) !important; box-shadow: none !important; }
 /* Paused-tour card: compact, never wider than the screen, above the bottom row */
-@media (max-width: 767px) {
+@media (max-width: 899px) {
   .tour-paused { flex-wrap: nowrap !important; gap: .25rem !important; font-size: .75rem !important; padding: .35rem .5rem !important; max-width: calc(100vw - 1.5rem) !important; width: auto !important; bottom: calc(var(--tab-h) + 4.1rem) !important; }
   html:has(.view-pill) .tour-paused { bottom: calc(var(--tab-h) + 7.9rem) !important; }
   .tour-paused button { height: 2rem !important; padding-inline: .6rem !important; font-size: .75rem !important; white-space: nowrap; }
@@ -1041,7 +1042,7 @@ html[data-sheet] .mobile-tabbar { border-top-color: transparent; }
 
 /* Chat mode on a phone: the chat fills the sheet and scrolls by touch; the input (with mic and send arrow) stays fixed at the bottom, on top of the bottom bar */
 .ai-mic .voice-btn { right: 3rem !important; }
-@media (max-width: 767px) {
+@media (max-width: 899px) {
   .m-sheet[data-open][data-ai] { display: flex; flex-direction: column; height: auto; max-height: min(650px, 72dvh, calc(100dvh - var(--kb) - 5rem)); overflow: hidden; }
   .m-sheet[data-ai] > .m-grab, .m-sheet[data-ai] > .m-sheet-bar { flex-shrink: 0; }
   .m-sheet[data-ai] > p { display: none; }
@@ -1059,7 +1060,7 @@ html[data-sheet] .mobile-tabbar { border-top-color: transparent; }
 .tour-prompt button.border { border: 1.5px solid #8793a8 !important; background: #141416 !important; }
 .m-filters-title { font-weight: 800; }
 .card-grid:not([data-layout=row]) .ph-pill { white-space: nowrap; }
-@media (max-width: 767px) {
+@media (max-width: 899px) {
   .m-sheet[data-open] { max-height: min(650px, 58dvh, calc(100dvh - var(--kb) - 5rem)); }
   .m-sheet[data-open][data-ai] { height: auto; max-height: min(650px, 72dvh, calc(100dvh - var(--kb) - 5rem)); }
 }
@@ -1071,7 +1072,7 @@ html[data-sheet] .wb.wb-site [data-floating] { z-index: 40; }
 html[data-sheet] .wb.wb-site .nav-blur-zone { backdrop-filter: none !important; opacity: 0; }
 
 /* Ask AI is the same bottom sheet on every screen size: a centred sheet on wide screens, never a popup. */
-@media (min-width: 768px) {
+@media (min-width: 900px) {
   .m-sheet[data-open][data-ai]:not([data-pinned]) { position: fixed; left: 50%; width: min(44rem, 100%); bottom: var(--kb, 0px); z-index: 44; display: flex; flex-direction: column; height: auto; max-height: min(72dvh, calc(100dvh - var(--kb) - 3rem)); overflow: hidden; background: #141416; border-radius: 1.5rem 1.5rem 0 0; box-shadow: 0 -18px 50px -20px rgb(24 24 27 / .45); padding: 0 .75rem 1rem; animation: sheet-rise .3s cubic-bezier(.2,.8,.2,1); }
   .m-sheet[data-open][data-ai] .m-grab { display: block; position: relative; flex-shrink: 0; width: 100%; height: 1.25rem; background: #141416; cursor: ns-resize; touch-action: none; }
   .m-sheet[data-open][data-ai] .m-grab::after { content: ""; position: absolute; left: 50%; top: .5rem; width: 2.5rem; height: .25rem; border-radius: 9999px; background: rgb(24 24 27 / .2); transform: translateX(-50%); }
@@ -1083,12 +1084,12 @@ html[data-sheet] .wb.wb-site .nav-blur-zone { backdrop-filter: none !important; 
   .m-sheet[data-open][data-ai] .home-search { margin-top: 0 !important; }
   .m-sheet[data-open] ~ .m-sheet-scrim, .m-sheet-scrim { display: block; position: fixed; inset: 0; z-index: 43; background: rgb(24 24 27 / .35); animation: sheet-fade .25s ease; }
 }
-@media (min-width: 768px) {
+@media (min-width: 900px) {
 }
 @keyframes sheet-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 
 /* Phones: a plain background, no gradient wash. */
-@media (max-width: 767px) { :root { --page-wash: none !important; } .app-shell, .aurora { background-image: none !important; background-color: #000000 !important; } .wb, body { background-color: #000000 !important; } }
+@media (max-width: 899px) { :root { --page-wash: none !important; } .app-shell, .aurora { background-image: none !important; background-color: #000000 !important; } .wb, body { background-color: #000000 !important; } }
 
 /* Tighter side padding on the For sale / To rent pill, on every card and screen size. */
 .card-grid .ph-pill, .card-grid[data-layout=single] .ph-pill { padding: 0.3em 0.9em !important; height: auto !important; }
@@ -1140,10 +1141,10 @@ html[data-hide~="fb"] .fb-fab, html[data-hide~="view"] .view-pill, html[data-hid
 .wb.wb-site .menu-panel .menu-link:hover { background: var(--menu-item-hover, #1c1c1f); }
 .wb.wb-site .menu-panel .menu-tile { background: var(--surface); color: var(--foreground); }
 /* Map view on large screens: the map stays fixed on the right; the footer sits under the listings only. */
-@media (min-width: 1024px) { html:has(.map-aside) .wb-footer { padding-right: 36rem; } .map-aside { scrollbar-width: none; } .map-aside::-webkit-scrollbar { display: none; } }
+@media (min-width: 900px) { html:has(.map-aside) .wb-footer { padding-right: 36rem; } .map-aside { scrollbar-width: none; } .map-aside::-webkit-scrollbar { display: none; } }
 .premium-hero { position: relative; overflow: hidden; background: radial-gradient(120% 140% at 100% 0%, rgb(253 38 122 / .22) 0%, rgb(255 96 54 / .08) 40%, transparent 70%), var(--card); box-shadow: 0 0 0 1px var(--border), 0 24px 56px -30px rgb(0 0 0 / .8); }
 .premium-hero .ph-tile { background: var(--brand-gradient); color: #fff; }
-@media (min-width: 1024px) { html:has(.map-aside) .fb-fab { right: 36rem !important; } }
+@media (min-width: 900px) { html:has(.map-aside) .fb-fab { right: 36rem !important; } }
 input.bg-transparent, textarea.bg-transparent, input[class*="!bg-transparent"] { background: transparent !important; box-shadow: none !important; }
 input.bg-transparent:focus, textarea.bg-transparent:focus { box-shadow: none !important; }
 @media (max-width: 639px) {
@@ -1376,7 +1377,7 @@ input.bg-transparent:focus, textarea.bg-transparent:focus { box-shadow: none !im
 }
 
 /* Wider screens: the sidebar menu is a little wider, the hero photo taller, and the action dock sits in the page instead of floating. */
-@media (min-width: 768px) {
+@media (min-width: 900px) {
   html[data-listing-dark="1"] .wb.wb-site .site-menu-panel { width: min(24rem, 90vw); }
   .listing-page .hero-strip img { height: min(66svh, 640px); max-height: none; min-height: 420px; }
 }
@@ -1391,7 +1392,7 @@ html[data-sheet] .listing-dock { display: none; }
 /* Search opened from the Filters button on a listing: the explore page's search bar, dressed in the dark listing look. */
 .ls-wrap { display: contents; }
 .ls-head { display: none; }
-@media (min-width: 768px) {
+@media (min-width: 900px) {
   .ls-wrap { display: none; }
   .ls-wrap[data-open="true"] { display: flex; position: fixed; inset: 0; z-index: 95; align-items: flex-start; justify-content: center; padding: 6rem 1rem 1rem; background: rgb(0 0 0 / .72); overflow-y: auto; }
   .ls-card { position: relative; width: min(46rem, 100%); border-radius: 1.6rem; border: 1px solid rgb(255 255 255 / .12); background: #141416; color: #f4f4f5; padding: 1rem 1.1rem 1.2rem; box-shadow: 0 30px 80px -20px rgb(0 0 0 / .9); }
@@ -1439,7 +1440,7 @@ html[data-sheet] .listing-dock { display: none; }
   html[data-listing-dark="1"] .compare-tray .close-circle { background: #26262a !important; color: #fff !important; border: 1px solid rgb(255 255 255 / .12) !important; }
 }
 /* Only while a listing page's action dock is showing does the strip ride above it; everywhere else it stays on the bottom row. */
-@media (max-width: 767px) {
+@media (max-width: 899px) {
   html[data-listing-dark="1"][data-dock="shown"] .compare-tray { bottom: calc(var(--tab-h, 0px) + 6.6rem) !important; }
 }
 
@@ -1481,7 +1482,7 @@ html[data-listing-dark="1"] .footer-group { background: rgb(255 255 255 / .04); 
 .ld-heart svg { filter: none; }
 
 /* ---- Compare strip follows the action dock: when the dock slides away, it drops down next to the feedback / guide row. ---- */
-@media (max-width: 767px) {
+@media (max-width: 899px) {
   html[data-listing-dark="1"][data-dock="hidden"] .compare-tray { bottom: calc(var(--tab-h) + 0.6rem) !important; }
 }
 
@@ -1691,12 +1692,12 @@ html:root:has(.view-pill) .tour-prompt[role="dialog"], html:root:has(.view-pill)
 .tour-prompt .tone-icon.tone-idea, html:root[data-listing-dark="1"] .tour-prompt .tone-icon.tone-idea { background: #fff !important; background-image: none !important; color: #000 !important; box-shadow: none !important; }
 html:root .tour-paused { padding-block: .85rem !important; min-height: 3.9rem; align-items: center; }
 /* On phones the strip sits above the bottom row exactly like the guide card does, clear of the compare strip and the List / Map pill. */
-@media (max-width: 767px) {
+@media (max-width: 899px) {
   html:root .tour-paused { bottom: calc(var(--tab-h, 0px) + var(--cmp-h, 0px) + 4.4rem) !important; }
   html:root:has(.view-pill) .tour-paused { bottom: calc(var(--tab-h, 0px) + var(--cmp-h, 0px) + 8rem) !important; }
 }
 /* Dashboards on desktop: the guide button, card and strip sit beside the side menu, not on top of it. */
-@media (min-width: 1024px) {
+@media (min-width: 900px) {
   html[data-dash] .tour-prompt { left: calc(var(--dash-side-w, 0px) + 1.25rem) !important; }
 }
 
@@ -1718,9 +1719,9 @@ html:root .tour-paused .resume-btn { display: inline-flex; align-items: center; 
 html:root .tour-paused .resume-btn:hover { background: rgb(255 255 255 / .08); }
 html:root .tour-paused .resume-x { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 9999px; color: var(--muted-foreground); }
 html:root .tour-paused .resume-x:hover { background: rgb(255 255 255 / .08); color: var(--foreground); }
-@media (max-width: 767px) { html:root .tour-paused, html:root:has(.view-pill) .tour-paused { bottom: calc(var(--tab-h, 0px) + .6rem) !important; } }
-@media (min-width: 768px) { html:root .tour-paused, html:root:has(.view-pill) .tour-paused { bottom: 1.5rem !important; left: 1.5rem !important; } }
-@media (min-width: 1024px) { html[data-dash] .tour-paused { left: calc(var(--dash-side-w, 0px) + 1.25rem) !important; } }
+@media (max-width: 899px) { html:root .tour-paused, html:root:has(.view-pill) .tour-paused { bottom: calc(var(--tab-h, 0px) + .6rem) !important; } }
+@media (min-width: 900px) { html:root .tour-paused, html:root:has(.view-pill) .tour-paused { bottom: 1.5rem !important; left: 1.5rem !important; } }
+@media (min-width: 900px) { html[data-dash] .tour-paused { left: calc(var(--dash-side-w, 0px) + 1.25rem) !important; } }
 
 /* Guide card note: the old soft amber tint (12% fill, 45% edge), now in the brand pink-to-orange, subtle and glassy. */
 html:root .tour-prompt .popup-note, html:root[data-listing-dark="1"] .tour-prompt .popup-note, html:root .popup-note.tour-note {
@@ -1764,7 +1765,7 @@ html:root .popup-scrim { z-index: 80; }
 .popup-frame .popup-head { margin-bottom: 0; }
 
 /* ---- Ask AI on tablets and desktops: a centred popup sized like the filters popup, never a strip glued to the bottom ---- */
-@media (min-width: 768px) {
+@media (min-width: 900px) {
   html:root .m-sheet[data-open][data-ai]:not([data-pinned]) {
     top: 50%; left: 50%; right: auto; bottom: auto; transform: translate(-50%, -50%);
     width: min(42rem, calc(100vw - 2rem)); height: min(46rem, 88dvh); max-height: 88dvh;
@@ -1777,7 +1778,7 @@ html:root .popup-scrim { z-index: 80; }
 }
 @keyframes sheet-pop { from { opacity: 0; transform: translate(-50%, -48%) scale(.97); } to { opacity: 1; transform: translate(-50%, -50%); } }
 /* Phones: the Ask AI sheet leaves room under the header so it never reaches it. */
-@media (max-width: 767px) { html:root .m-sheet[data-open][data-ai] { height: auto; max-height: min(650px, 72dvh, calc(100dvh - var(--kb, 0px) - 6rem)); } }
+@media (max-width: 899px) { html:root .m-sheet[data-open][data-ai] { height: auto; max-height: min(650px, 72dvh, calc(100dvh - var(--kb, 0px) - 6rem)); } }
 
 /* ---- Header: roomier on every screen; the search bar and the chips follow the scroll ---- */
 .solid-head { --bar0: 3.5rem; --bar1: 2.75rem; --dock-pt: .25rem; --dock-pb: 1.25rem; --hdr-row: 3.75rem; --chips-h: 5.5rem; }
@@ -1792,7 +1793,7 @@ html:root .popup-scrim { z-index: 80; }
 .hdr-search { --bar-h: calc(var(--bar0) - var(--sp, 0) * (var(--bar0) - var(--bar1))); height: var(--bar-h); max-width: calc(58rem - var(--sp, 0) * (58rem - min(28rem, 100vw - 40rem))); }
 .hdr-search-go { width: calc(var(--bar-h) - .75rem); height: calc(var(--bar-h) - .75rem); }
 .hdr-search-go svg { width: 1.25rem; height: 1.25rem; }
-@media (max-width: 1023px) { .wb.wb-site .solid-head .menu-btn-lg, .wb.wb-site .menu-btn.menu-btn-lg { width: 3rem; height: 3rem; } }
+@media (max-width: 899px) { .wb.wb-site .solid-head .menu-btn-lg, .wb.wb-site .menu-btn.menu-btn-lg { width: 3rem; height: 3rem; } }
 
 /* ---- Type chips: the sides melt into the surface (dark, blurred fade) instead of ending in a hard line ---- */
 .pill-edge { position: absolute; top: 0; bottom: 0; z-index: 10; display: flex; align-items: center; width: 3.75rem; pointer-events: none; opacity: 0; transition: opacity .25s ease; }
@@ -1824,7 +1825,7 @@ html:root :is(.home-search .input-glass):focus-within { box-shadow: none !import
 }
 
 /* Phone header, second row (filters icon, search, AI button): fixed height, stays put while scrolling. */
-@media (max-width: 767px) {
+@media (max-width: 899px) {
   .solid-head { --chips-h: 4.75rem; }
   .pills-row { height: var(--chips-h); opacity: 1; }
   .pills-in { padding: .5rem .875rem .75rem .5rem; }
@@ -1874,7 +1875,7 @@ html:has(.site-menu-panel[data-open="true"]) body, html:has([role="dialog"][data
 
 /* ===== Phone header: row 1 (logo, pills) folds away on scroll; filters + search rise beside the menu, the AI button fades out ===== */
 .solid-head { --r1: 4.25rem; }
-@media (max-width: 767px) {
+@media (max-width: 899px) {
   .pills-row { height: auto !important; opacity: 1 !important; overflow: visible; }
   .pills-in { height: auto; padding: .125rem .875rem .75rem .5rem; padding-right: calc(.875rem + var(--sp, 0) * 3.4rem); padding-top: calc(.125rem + var(--sp, 0) * .66rem); }
   .ph-r1 { height: calc(var(--r1) * (1 - var(--sp, 0))); overflow: hidden; opacity: calc(1 - var(--sp, 0) * 1.7); }
@@ -1961,7 +1962,7 @@ html:root .popup-frame.glass-menu { background-image: radial-gradient(120% 55% a
 .wb-footer .footer-panel { align-self: start; }
 .wb-footer .footer-word { pointer-events: none; background: linear-gradient(135deg, rgb(253 38 122 / .34), rgb(255 96 54 / .14) 70%) !important; -webkit-background-clip: text !important; background-clip: text !important; -webkit-text-fill-color: transparent !important; color: transparent !important; }
 .wb-footer .footer-card > div:not(.footer-ribs) { position: relative; z-index: 1; }
-@media (max-width: 767px) { .wb-footer footer { padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px)); } }
+@media (max-width: 899px) { .wb-footer footer { padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px)); } }
 /* Dashboard "Add listing": black. */
 html:root [data-tour="add-listing"] { background: #000 !important; color: #fff !important; border: 1px solid rgb(255 255 255 / .15) !important; background-image: none !important; box-shadow: none !important; }
 
@@ -2112,7 +2113,7 @@ html:root .field-outlined { background-color: #1c1c1f !important; border: 1px so
 html:root .field-outlined:focus, html:root .field-outlined:focus-visible { border-color: rgb(255 255 255 / .55) !important; }
 
 /* Tablet and small laptop (md, lg): no grey backing behind any header; the blur and the soft fade at the bottom stay exactly as they were. */
-@media (min-width: 768px) and (max-width: 1279px) {
+@media (min-width: 900px) and (max-width: 1279px) {
   .header-veil::before { background: transparent !important; }
   .dash-top { background: transparent; isolation: isolate; }
   .dash-top::before { content: ""; position: absolute; inset: 0 0 -2.5rem 0; z-index: -1; pointer-events: none; backdrop-filter: blur(14px) saturate(160%); -webkit-mask-image: linear-gradient(to bottom, black 0%, black 55%, transparent 100%); mask-image: linear-gradient(to bottom, black 0%, black 55%, transparent 100%); }
@@ -2150,7 +2151,7 @@ html[data-kb] .m-sheet[data-open] { scroll-padding-bottom: 6rem; }
 
 /* Popups (filters, Ask AI, feedback, ...) are centred on the screen, so the keyboard used to cover their lower half and the text box with it.
    While the keyboard is open they sit in the space above it instead: pinned near the top of the visible area, only as tall as that space, and their content scrolls inside. */
-@media (max-width: 767px) {
+@media (max-width: 899px) {
   html[data-kb] .popup-frame[role="dialog"] {
     top: calc(var(--vv-top, 0px) + 0.75rem) !important;
     --tw-translate-y: 0px !important;
@@ -2189,7 +2190,7 @@ html:root .card-grid > article, html:root .card-grid > article .card-ph { border
 .wb.wb-site .site-menu-panel { max-height: calc(100dvh - 7rem); }
 
 /* The header menu drops down from the bar on tablets and laptops. Without a height limit it grew past the screen and could not scroll, because the page behind it is locked while it is open. The list inside (.menu-scroll) scrolls once the panel is capped. */
-@media (min-width: 768px) {
+@media (min-width: 900px) {
   /* webbora-extra.css sets the panel to display:block from 1024px, which stops the list inside from shrinking and scrolling; keep it a flex column. */
   html .wb.wb-site .site-menu-panel { display: flex; max-height: calc(100dvh - 6.5rem); }
 }
@@ -2223,7 +2224,7 @@ html .wb.wb-site .menu-title-row .menu-close:active { background: var(--brand-gr
 
 
 /* Header row: one fixed height so the search bar can ride up to its exact middle, and smaller controls. */
-@media (min-width: 1024px) {
+@media (min-width: 900px) {
   .solid-head header[data-tour="search"] { height: var(--hdr-row); min-height: 0 !important; padding-block: 0 !important; box-sizing: border-box; grid-template-rows: var(--hdr-row); }
   .solid-head header[data-tour="search"] .hdr-nav { align-self: center; }
   .solid-head header[data-tour="search"] .btn-compact { height: 2rem; min-height: 0; padding-inline: .9rem; font-size: .78rem; gap: .35rem; }
@@ -2232,14 +2233,14 @@ html .wb.wb-site .menu-title-row .menu-close:active { background: var(--brand-gr
 .solid-head header[data-tour="search"] .hdr-circle, .solid-head header[data-tour="search"] .menu-btn { width: 2rem !important; height: 2rem !important; min-width: 2rem; }
 
 /* Tablet, laptop and desktop: more room above the header row and above the search bar, and a smaller profile image (the avatar only). */
-@media (min-width: 768px) {
+@media (min-width: 900px) {
   .solid-head { --dock-pt: 1.65rem; --dock-pb: .3rem; padding-top: calc(1.25rem * (1 - var(--sp, 0))); }
   .solid-head header[data-tour="search"] [data-tour="account"] .hdr-circle { width: 1.75rem !important; height: 1.75rem !important; min-width: 1.75rem; }
 }
 /* List a property: smaller text in the same size button. The arrow takes no room until it appears on hover, so nothing is left blank on the right. */
 .wb .btn-dark .btn-arrow, .wb .btn-light .btn-arrow { margin-left: -0.625rem; transition: width .4s cubic-bezier(.2,.8,.2,1), margin .4s cubic-bezier(.2,.8,.2,1), opacity .3s, transform .4s; }
 .wb .btn-dark:hover .btn-arrow, .wb .btn-light:hover .btn-arrow, .wb .btn-dark:focus-visible .btn-arrow, .wb .btn-light:focus-visible .btn-arrow { margin-left: 0; }
-@media (min-width: 1024px) {
+@media (min-width: 900px) {
   .solid-head header[data-tour="search"] .btn-compact { height: 2rem; min-height: 0; padding-inline: 1.5rem; font-size: .72rem; gap: .35rem; justify-content: center; }
   .solid-head header[data-tour="search"] .btn-compact .btn-arrow { width: 0; height: .85rem; margin-left: -.35rem; opacity: 0; transform: translateX(-6px); }
   .solid-head header[data-tour="search"] .btn-compact:hover .btn-arrow, .solid-head header[data-tour="search"] .btn-compact:focus-visible .btn-arrow { width: .85rem; margin-left: 0; opacity: 1; transform: none; }
@@ -2253,7 +2254,7 @@ html .wb.wb-site .menu-title-row .menu-close:active { background: var(--brand-gr
 .wb.wb-site .menu-x:active { background: var(--brand-gradient); color: #fff; transform: scale(.9); }
 
 /* Header nav (For sale ... Neighbourhoods) and List a property: a little smaller text and icons, more space between them. */
-@media (min-width: 1024px) {
+@media (min-width: 900px) {
   .solid-head header[data-tour="search"] .hdr-nav { gap: 2.5rem; }
   .solid-head header[data-tour="search"] .nav-tab { font-size: .75rem; }
   .solid-head header[data-tour="search"] .nav-tab .nav-tab-ico { width: 1.65rem; height: 1.65rem; }
@@ -2261,18 +2262,18 @@ html .wb.wb-site .menu-title-row .menu-close:active { background: var(--brand-gr
 }
 
 /* Every other page's floating header: the same right-hand controls as the home header (compact List a property with the hover arrow, 2rem menu circle, 1.75rem profile image). */
-@media (min-width: 768px) {
+@media (min-width: 900px) {
   .wb.wb-site header.hk-co[data-tour="search"] .hdr-circle, .wb.wb-site header.hk-co[data-tour="search"] .menu-btn { width: 2rem !important; height: 2rem !important; min-width: 2rem; }
   .wb.wb-site header.hk-co[data-tour="search"] [data-tour="account"] .hdr-circle { width: 1.75rem !important; height: 1.75rem !important; min-width: 1.75rem; }
 }
-@media (min-width: 1024px) {
+@media (min-width: 900px) {
   .wb.wb-site header.hk-co[data-tour="search"] .btn-compact { height: 1.85rem; min-height: 0; padding-inline: 1.35rem; font-size: .68rem; gap: .35rem; justify-content: center; }
   .wb.wb-site header.hk-co[data-tour="search"] .btn-compact .btn-arrow { width: 0; height: .85rem; margin-left: -.35rem; opacity: 0; transform: translateX(-6px); }
   .wb.wb-site header.hk-co[data-tour="search"] .btn-compact:hover .btn-arrow, .wb.wb-site header.hk-co[data-tour="search"] .btn-compact:focus-visible .btn-arrow { width: .85rem; margin-left: 0; opacity: 1; transform: none; }
 }
 
 /* Every other page's floating header: a slightly smaller logo, close to the home header's but not as small. */
-@media (min-width: 768px) {
+@media (min-width: 900px) {
   .wb.wb-site header.hk-co[data-tour="search"] .logo { gap: .5rem; }
   .wb.wb-site header.hk-co[data-tour="search"] .logo .logo-mark { width: 2.4rem; height: 2.4rem; }
   .wb.wb-site header.hk-co[data-tour="search"] .logo .brand-word { font-size: 1.13rem; }
@@ -2287,13 +2288,13 @@ html .wb.wb-site .menu-title-row .menu-close:active { background: var(--brand-gr
 }
 
 /* Once the header has scrolled up or is collapsed it keeps a faint line along its bottom edge, so it still reads as a bar over the page (this includes the search and map pages, whose header line is otherwise hidden). */
-html:root .wb.wb-site .solid-head:is([data-collapsed], .is-scrolled)::after { box-shadow: inset 0 -1px 0 rgb(255 255 255 / .16), 0 0 0 1px rgb(255 255 255 / .06) !important; }
+html:root .wb.wb-site .solid-head:is([data-collapsed], .is-scrolled)::after { box-shadow: inset 0 -1px 0 rgb(255 255 255 / .09), 0 0 0 1px rgb(255 255 255 / .04) !important; }
 
 /* Listing cards: the For sale / To rent pill is centred on the same line as the compare and save buttons on its right, instead of sitting higher than them. */
 .card-grid:not([data-layout=row]) .ph-tags { min-height: var(--b, auto); align-items: center; align-content: center; }
 
 /* Map view (laptop and up): the map fills the fixed column on the right, from just under the property types to the bottom of the screen. */
-@media (min-width: 1024px) {
+@media (min-width: 900px) {
   .map-aside > div:first-child { flex: 1 1 0; min-height: 0; }
   .map-aside > div:first-child > [role="application"] { height: 100% !important; min-height: 0 !important; }
 }
@@ -2317,5 +2318,6 @@ html:root .tour-prompt[role="dialog"], html:root:has(.view-pill) .tour-prompt[ro
 .solid-head .logo .logo-mark { width: calc(2rem - .5rem * var(--sp, 0)); height: calc(2rem - .5rem * var(--sp, 0)); }
 .solid-head .logo .brand-word { font-size: calc(1.05rem - .15rem * var(--sp, 0)); }
 
-/* Tablets: the type chips row is only as tall as its chips, so there is no empty band between it and the search bar. */
-@media (min-width: 768px) and (max-width: 1023px) { .solid-head { --chips-h: 4.75rem; } }
+
+/* Before the header collapses it has a very faint line along its bottom edge: even across the middle half, fading out toward both sides, and gone as the header collapses (the brighter collapsed line takes over). */
+.head-rule { position: absolute; z-index: 3; left: 0; right: 0; bottom: 0; height: 1px; pointer-events: none; opacity: calc(1 - var(--sp, 0) * 1.6); background: linear-gradient(to right, transparent 10%, rgb(255 255 255 / .06) 25%, rgb(255 255 255 / .06) 75%, transparent 90%); }

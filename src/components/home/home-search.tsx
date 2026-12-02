@@ -53,7 +53,7 @@ export function HomeSearch({ value, onChange, result, deferred = false, popup, o
   useEffect(() => { if (isPopup && popup === null) setMoreOpen(false); }, [isPopup, popup]);
   /** The phone layout: the bottom sheet on a phone, and the Ask AI popup on large screens (same card, same buttons, filters open inside it). */
   const sheetLike = phone || popup === "ai";
-  useEffect(() => { const m = window.matchMedia("(max-width: 767px)"); const f = () => setPhone(m.matches); f(); m.addEventListener("change", f); return () => m.removeEventListener("change", f); }, []);
+  useEffect(() => { const m = window.matchMedia("(max-width: 899px)"); const f = () => setPhone(m.matches); f(); m.addEventListener("change", f); return () => m.removeEventListener("change", f); }, []);
   const [text, setText] = useState(value.q ?? "");
   const [notes, setNotes] = useState<string[]>([]);
   const moreRef = useRef<HTMLDivElement>(null);
@@ -93,7 +93,7 @@ export function HomeSearch({ value, onChange, result, deferred = false, popup, o
   useEffect(() => {
     if (isPopup) return;
     phoneHosts++;
-    const on = () => { if (!window.matchMedia("(max-width: 767px)").matches) return; aiRef.current.show(); setSheet(true); };
+    const on = () => { if (!window.matchMedia("(max-width: 899px)").matches) return; aiRef.current.show(); setSheet(true); };
     window.addEventListener(OPEN_AI_SHEET, on);
     return () => { phoneHosts--; window.removeEventListener(OPEN_AI_SHEET, on); };
   }, [isPopup]);

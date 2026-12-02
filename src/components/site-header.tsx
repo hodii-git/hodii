@@ -65,14 +65,14 @@ function ExtraRows({ search, phoneRow, pills = true }: { search: boolean; phoneR
  * eased so it never jumps. --head-h is the real height of the header, so the page below always starts exactly under it.
  */
 /** Where the remembered header height lives. The same expression runs in the boot script in the document head. */
-const HEAD_KEY = () => `hodii.hh:${location.pathname}:${innerWidth < 768 ? "p" : innerWidth < 1024 ? "m" : "l"}`;
+const HEAD_KEY = () => `hodii.hh:${location.pathname}:${innerWidth < 900 ? "p" : "l"}`;
 
 function useHeaderScroll(el: RefObject<HTMLDivElement | null>, on: boolean) {
   useEffect(() => {
     const node = el.current;
     if (!on || !node) return;
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const phone = window.matchMedia("(max-width: 767px)");
+    const phone = window.matchMedia("(max-width: 899px)");
     let target = 0, cur = target, last = window.scrollY, raf = 0, settle: ReturnType<typeof setTimeout> | undefined;
     const paint = () => { node.style.setProperty("--sp", cur.toFixed(4)); if (cur > 0.6) node.setAttribute("data-collapsed", ""); else node.removeAttribute("data-collapsed"); };
     const loop = () => {
@@ -259,6 +259,7 @@ export function SiteHeader() {
           </div>
         </header>
         {solid && <ExtraRows search={showHeaderSearch} phoneRow={phoneRow} />}
+        {solid && <div className="head-rule max-lg:hidden" aria-hidden="true" />}
         <div className="menu-scrim pointer-events-auto" data-open={open} onClick={close} aria-hidden="true" />
         <div id="site-menu" data-open={open} className="menu-panel site-menu-panel glass-menu pointer-events-auto mt-3 rounded-[1.75rem] lg:ml-auto lg:w-[34rem]">
           <div className="menu-scroll">

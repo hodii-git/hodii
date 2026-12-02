@@ -75,7 +75,7 @@ function PropertyPage() {
   const [isSaved, setIsSaved] = useState(saved.has(p.id));
   const [photoIdx, setPhotoIdx] = useState(0);
   const [isLg, setIsLg] = useState(false);
-  useEffect(() => { const m = window.matchMedia("(min-width: 1024px)"); const f = () => setIsLg(m.matches); f(); m.addEventListener("change", f); return () => m.removeEventListener("change", f); }, []);
+  useEffect(() => { const m = window.matchMedia("(min-width: 900px)"); const f = () => setIsLg(m.matches); f(); m.addEventListener("change", f); return () => m.removeEventListener("change", f); }, []);
   const [shownContact, setShownContact] = useState<{ phone: string; whatsapp: string } | null>(null);
   const [busyContact, setBusyContact] = useState<"phone" | "whatsapp" | null>(null);
   useEffect(() => setIsSaved(saved.has(p.id)), [saved, p.id]);

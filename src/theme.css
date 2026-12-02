@@ -188,7 +188,7 @@
 
 /* Main header tabs on large screens: an illustrated icon above the label, like the Homes / Experiences tabs on Airbnb. The current tab keeps the header's own underline. */
 .nav-tab-ico { display: none; }
-@media (min-width: 1024px) {
+@media (min-width: 900px) {
   .nav-tab { display: inline-flex; flex-direction: column; align-items: center; gap: 0.1rem; font-size: 0.8125rem; }
   .nav-tab-ico { display: block; width: 1.9rem; height: 1.9rem; flex: none; filter: saturate(.85); opacity: .85; transition: transform .18s, opacity .18s, filter .18s; }
   .nav-tab:hover .nav-tab-ico, .nav-tab.is-current .nav-tab-ico { opacity: 1; filter: none; transform: translateY(-1px) scale(1.06); }

@@ -10,7 +10,7 @@ export function useSidebarScroll(ref: RefObject<HTMLElement | null>) {
     const el = ref.current;
     if (!el) return;
     const onWheel = (e: WheelEvent) => {
-      if (!window.matchMedia("(min-width: 1024px)").matches) return;
+      if (!window.matchMedia("(min-width: 900px)").matches) return;
       const canScroll = el.scrollHeight > el.clientHeight + 1;
       if (!canScroll) return;
       const doc = document.documentElement;

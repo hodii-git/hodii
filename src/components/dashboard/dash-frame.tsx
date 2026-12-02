@@ -20,7 +20,7 @@ export type SideItem = {
 };
 export type SideGroup = { title?: string; items: SideItem[] };
 
-const MOBILE = "(max-width: 1023px)";
+const MOBILE = "(max-width: 899px)";
 
 /**
  * The frame every management area uses: a full-height menu on the left (it never scrolls and always has a collapse

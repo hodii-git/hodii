@@ -30,6 +30,7 @@ import { Button } from "@/components/ui/button";
 import { Loader, LoaderBlock } from "@/components/loader";
 import { ConfirmProvider, useConfirm } from "@/components/admin/confirm";
 import { DaysPicker, SelectMenu, type Option } from "@/components/admin/select-menu";
+import { AgencyFilter, agencyParam, type AgencyPick } from "@/components/admin/agency-filter";
 import {
   adminMe, adminPendingCounts, adminLogin, adminLogout, adminStats, adminOverview, adminMarketAnalytics, adminListListings, adminListingAction,
   adminListAgencies, adminAgencyAction, adminAssignImportedOwners, adminImportedOwners, adminListUsers, adminListComments, adminRemoveComment, adminSetUserBlocked, adminDeleteUser, adminResetUserPassword, adminBulkListingAction, adminExportCsv, adminSearchReport, adminSecurity, adminUpdateSettings, adminRevokeSession,
@@ -492,8 +493,9 @@ function Listings() {
   const confirm = useConfirm();
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState<(typeof LISTING_STATUS)[number]>("published");
+  const [agency, setAgency] = useState<AgencyPick>(null);
   const dq = useDebounced(query);
-  const f = { q: dq, status };
+  const f = { q: dq, status, ...agencyParam(agency) };
   const { q, first, rows, total } = usePaged(["admin", "listings", f], (offset) => adminListListings({ data: { ...f, offset } }));
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const [deleting, setDeleting] = useState(false);
@@ -521,6 +523,7 @@ function Listings() {
       <div className="admin-filters">
         <SearchBox value={query} onChange={setQuery} placeholder="Search title, reference or area" />
         <SelectMenu prefix="Status" value={status} onChange={setStatus} options={LISTING_STATUS.map((s) => ({ value: s, label: s === "all" ? "All" : s === "pending_review" ? "In review" : s[0]!.toUpperCase() + s.slice(1) }))} />
+        <AgencyFilter value={agency} onChange={(a) => { setAgency(a); setPicked(new Set()); }} />
       </div>
       <State q={q} empty={first && rows.length === 0 ? "No listings match." : false}>
         <div className="space-y-2">
@@ -555,8 +558,9 @@ function Comments() {
   const confirm = useConfirm();
   const [query, setQuery] = useState("");
   const [kind, setKind] = useState<(typeof COMMENT_KINDS)[number]>("all");
+  const [agency, setAgency] = useState<AgencyPick>(null);
   const dq = useDebounced(query);
-  const f = { q: dq, kind };
+  const f = { q: dq, kind, ...agencyParam(agency) };
   const { q, first, rows, total } = usePaged(["admin", "comments", f], (offset) => adminListComments({ data: { ...f, offset } }));
   const del = useMutation({ mutationFn: (id: string) => adminRemoveComment({ data: { id } }), onSuccess: () => { toast.success("Comment removed"); qc.invalidateQueries({ queryKey: ["admin", "comments"] }); }, onError: err });
   return (
@@ -565,6 +569,7 @@ function Comments() {
       <div className="admin-filters">
         <SearchBox value={query} onChange={setQuery} placeholder="Search by person or listing title" />
         <SelectMenu prefix="Show" value={kind} onChange={setKind} options={COMMENT_KINDS.map((s) => ({ value: s, label: s === "all" ? "Comments and replies" : s === "comment" ? "Comments" : "Replies" }))} />
+        <AgencyFilter value={agency} onChange={setAgency} />
       </div>
       <State q={q} empty={first && rows.length === 0 ? "No comments yet." : false}>
         <div className="space-y-2">

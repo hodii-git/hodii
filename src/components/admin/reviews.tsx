@@ -1,5 +1,7 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
 import { toast } from "sonner";
+import { AgencyFilter, agencyParam, type AgencyPick } from "@/components/admin/agency-filter";
 import { adminListFlaggedReviews, adminListNeighbourhoodFlags, adminModerateNeighbourhoodItem, adminModerateReview } from "@/lib/admin.functions";
 import { useConfirm } from "@/components/admin/confirm";
 import { LoaderBlock } from "@/components/loader";
@@ -39,7 +41,8 @@ function NeighbourhoodFlags() {
 export function Reviews() {
   const qc = useQueryClient();
   const confirm = useConfirm();
-  const { data, isPending, isError } = useQuery({ queryKey: ["admin", "reviews"], queryFn: () => adminListFlaggedReviews() });
+  const [agency, setAgency] = useState<AgencyPick>(null);
+  const { data, isPending, isError } = useQuery({ queryKey: ["admin", "reviews", agency?.id ?? "all"], queryFn: () => adminListFlaggedReviews({ data: agencyParam(agency) }), placeholderData: keepPreviousData });
   const act = useMutation({
     mutationFn: (v: { id: string; action: "restore" | "remove" }) => adminModerateReview({ data: v }),
     onSuccess: () => { toast.success("Done"); qc.invalidateQueries({ queryKey: ["admin"] }); },
@@ -47,9 +50,11 @@ export function Reviews() {
   });
   if (isPending) return <LoaderBlock />;
   if (isError) return <p role="alert" className="text-sm text-destructive">Could not load reviews.</p>;
-  if (!data.length) return <><p className="text-sm text-muted-foreground">No reported agency reviews.</p><NeighbourhoodFlags /></>;
+  const filter = <div className="admin-filters mb-3"><AgencyFilter value={agency} onChange={setAgency} /></div>;
+  if (!data.length) return <>{filter}<p className="text-sm text-muted-foreground">{agency ? `No reported reviews for ${agency.name}.` : "No reported agency reviews."}</p><NeighbourhoodFlags /></>;
   return (
     <>
+    {filter}
     <ul className="space-y-3">
       {data.map((r) => (
         <li key={r.id} className="rounded-2xl border border-border p-4">

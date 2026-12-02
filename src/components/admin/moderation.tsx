@@ -1,7 +1,8 @@
 import { LoaderBlock } from "@/components/loader";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
+import { AgencyFilter, agencyParam, type AgencyPick } from "@/components/admin/agency-filter";
 import { adminDecideAgency, adminDecideListing, adminDecideReport, adminModerationOverview } from "@/lib/admin.functions";
 import { REPORT_REASONS } from "@/lib/mongodb/taxonomy";
 
@@ -26,7 +27,8 @@ function ReasonButton({ label, onSend, busy }: { label: string; onSend: (reason:
 
 export function Moderation({ isAdmin }: { isAdmin: boolean }) {
   const qc = useQueryClient();
-  const { data, isPending, isError } = useQuery({ queryKey: ["admin", "moderation"], queryFn: () => adminModerationOverview(), refetchInterval: 60_000 });
+  const [picked, setPicked] = useState<AgencyPick>(null);
+  const { data, isPending, isError } = useQuery({ queryKey: ["admin", "moderation", picked?.id ?? "all"], queryFn: () => adminModerationOverview({ data: agencyParam(picked) }), refetchInterval: 60_000, placeholderData: keepPreviousData });
   const done = (msg: string) => () => { toast.success(msg); qc.invalidateQueries({ queryKey: ["admin", "moderation"] }); };
   const listing = useMutation({ mutationFn: (v: { id: string; decision: "approve" | "reject"; reason?: string }) => adminDecideListing({ data: v }), onSuccess: done("Done"), onError: fail });
   const agency = useMutation({ mutationFn: (v: { id: string; decision: "verify" | "reject"; reason?: string }) => adminDecideAgency({ data: v }), onSuccess: done("Done"), onError: fail });
@@ -39,6 +41,7 @@ export function Moderation({ isAdmin }: { isAdmin: boolean }) {
   return (
     <div className="space-y-10">
       <div><h1 className="admin-title">Moderation</h1><p className="mt-1 text-sm text-muted-foreground">{data.counts.listings} listings, {data.counts.agencies} agencies and {data.counts.reports} reports waiting.</p></div>
+      <div className="admin-filters"><AgencyFilter value={picked} onChange={setPicked} /></div>
 
       <section aria-labelledby="mod-listings" className="space-y-3">
         <h2 id="mod-listings" className="text-lg font-bold">Listings to review</h2>

@@ -156,7 +156,9 @@ export async function basicSearch(db: Db | null, input: { text: string; current:
     // Words before a remove/drop request are not a new place; only a fresh sentence can name one.
     if (cancel && !again) delete u.criteria.q;
     const merged = { ...base, ...u.criteria };
-    const r = await refinePlace(db, merged);
+    let r = await refinePlace(db, merged);
+    // Stray words in a follow-up ("actually", "instead") are not a new place: when they do not name one, the place already chosen stays.
+    if (u.criteria.q && base.q && r.criteria.q === undefined) r = await refinePlace(db, { ...merged, q: base.q });
     const notes = r.notes;
     return { ok: true, criteria: r.criteria, reply: u.notes.length ? `I read this as: ${u.notes.join(", ")}.` : "I searched for those words.", notes, source: "basic", status };
 }

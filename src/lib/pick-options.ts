@@ -15,3 +15,14 @@ export const CATEGORY_TYPE_OPTIONS: PickOption[] = PROPERTY_CATEGORIES.map((c) =
 }));
 
 export const toOptions = <T extends { key: string; label: string }>(xs: readonly T[]): PickOption[] => xs.map((x) => ({ value: x.key, label: x.label }));
+
+/**
+ * An area the search understood (a place name together with its county) shows in the location list under its own name, "Kilimani, Nairobi",
+ * so the dropdown says exactly where the search is, not only the county around it.
+ */
+export function areaChoice(v: { q?: string | undefined; countyCodes?: number[] | undefined }): PickOption | null {
+  const code = v.countyCodes?.[0];
+  const county = code ? COUNTY_LIST.find((c) => c.code === code) : undefined;
+  const q = v.q?.trim();
+  return q && county ? { value: "geo:area", label: `${q.replace(/\b\w/g, (m) => m.toUpperCase())}, ${county.name}` } : null;
+}

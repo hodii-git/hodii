@@ -11,7 +11,7 @@ export type Understood = { criteria: Criteria; /** Short plain phrases for what 
 
 const WORD_NUMBERS: Record<string, number> = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 };
 const NUM = "(\\d{1,3}(?:[, ]\\d{3})+|\\d+(?:\\.\\d+)?)\\s*(k|m|mil|million|thousand)?";
-const STOP = new Set(["fucking","fuck","fuckin","damn","shit","stupid","just","please","pls","remove","delete","clear","this","that","these","those","said","told","meant","mean","wanted","searching","search","bed","beds","bedroom","bedrooms","bath","baths","bathroom","bathrooms","br","bd","bdrm","am","im","would","like","could","should","will","get","give","where","what","which","there","their","its","not","no","yes","ok","okay","hi","hello","hey","um","uh","also","too","one","a", "an", "the", "in", "at", "for", "to", "with", "near", "around", "and", "of", "me", "i", "want", "looking", "find", "show", "need", "please", "some", "any", "kes", "ksh", "kshs", "on", "my", "is", "are", "that", "has", "have", "under", "over", "make", "it", "change", "set", "add", "now", "instead", "also", "lets", "let", "us", "just", "only", "but", "then", "so", "go", "do", "can", "you", "try", "again", "car", "cars", "full", "fully", "very", "big", "nice", "good", "great", "beautiful", "spacious", "cheap", "affordable", "place", "places", "property", "properties", "home", "homes", "listing", "listings", "something", "somewhere", "located", "preferably", "ideally", "about", "approximately", "roughly", "per", "month", "monthly", "ten", "two", "three", "four", "five", "six", "seven", "eight", "nine", "area", "side", "estate"]);
+const STOP = new Set(["actually","instead","also","now","too","still","but","then","price","prices","max","maximum","min","minimum","budget","amount","kes","ksh","kshs","shillings","fucking","fuck","fuckin","damn","shit","stupid","just","please","pls","remove","delete","clear","this","that","these","those","said","told","meant","mean","wanted","searching","search","bed","beds","bedroom","bedrooms","bath","baths","bathroom","bathrooms","br","bd","bdrm","am","im","would","like","could","should","will","get","give","where","what","which","there","their","its","not","no","yes","ok","okay","hi","hello","hey","um","uh","also","too","one","a", "an", "the", "in", "at", "for", "to", "with", "near", "around", "and", "of", "me", "i", "want", "looking", "find", "show", "need", "please", "some", "any", "kes", "ksh", "kshs", "on", "my", "is", "are", "that", "has", "have", "under", "over", "make", "it", "change", "set", "add", "now", "instead", "also", "lets", "let", "us", "just", "only", "but", "then", "so", "go", "do", "can", "you", "try", "again", "car", "cars", "full", "fully", "very", "big", "nice", "good", "great", "beautiful", "spacious", "cheap", "affordable", "place", "places", "property", "properties", "home", "homes", "listing", "listings", "something", "somewhere", "located", "preferably", "ideally", "about", "approximately", "roughly", "per", "month", "monthly", "ten", "two", "three", "four", "five", "six", "seven", "eight", "nine", "area", "side", "estate"]);
 
 export const parseMoney = (num: string, unit?: string): number => {
   const n = Number(num.replace(/[, ]/g, ""));
@@ -25,7 +25,7 @@ const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 /** Longest phrase first, so "semi furnished" is not read as "furnished". */
 const byLength = <T extends { words: string[] }>(xs: T[]) => [...xs].sort((a, b) => Math.max(...b.words.map((w) => w.length)) - Math.max(...a.words.map((w) => w.length)));
 
-export function understand(text: string): { understood: Understood; leftover: string } {
+export function understand(text: string): { understood: Understood; leftover: string; unparsed: string[]; needsAi: boolean } {
   let s = ` ${text.toLowerCase().replace(/[“”"']/g, " ").replace(/\s+/g, " ")} `;
   const c: Criteria = {};
   const notes: string[] = [];
@@ -52,12 +52,17 @@ export function understand(text: string): { understood: Understood; leftover: st
     range(new RegExp(`\\b(?:kes\\s*|ksh\\s*)?${NUM}\\s*(?:-|to)\\s*(?:kes\\s*|ksh\\s*)?${NUM}(?!\\s*(?:bed|br|bath))`));
   }
   if (c.priceMax === undefined) {
-    take(new RegExp(`\\b(?:under|below|less than|up to|upto|max(?:imum)?|not more than|within|budget(?: of)?|cheaper than)\\s*(?:kes\\s*|ksh\\s*|kshs\\s*)?${NUM}`), (m) => {
+    take(new RegExp(`\\b(?:under|below|less than|up to|upto|max(?:imum)?(?:\\s+(?:price|rent|budget|amount))?|not more than|within|budget(?: of)?|cheaper than)\\s*(?:is\\s*|of\\s*|at\\s*)?(?:kes\\s*|ksh\\s*|kshs\\s*)?${NUM}`), (m) => {
+      const v = parseMoney(m[1]!, m[2]); if (v >= 1000) { c.priceMax = v; notes.push(`Up to ${money(v)}`); }
+    });
+  }
+  if (c.priceMax === undefined) {
+    take(new RegExp(`\\b(?:kes\\s*|ksh\\s*|kshs\\s*)?${NUM}\\s*(?:max|maximum|and below|or less|or below|and under|at most|tops)\\b`), (m) => {
       const v = parseMoney(m[1]!, m[2]); if (v >= 1000) { c.priceMax = v; notes.push(`Up to ${money(v)}`); }
     });
   }
   if (c.priceMin === undefined) {
-    take(new RegExp(`\\b(?:over|above|more than|from|at least|min(?:imum)?|starting at)\\s*(?:kes\\s*|ksh\\s*|kshs\\s*)?${NUM}(?!\\s*(?:bed|br|bath))`), (m) => {
+    take(new RegExp(`\\b(?:over|above|more than|from|at least|min(?:imum)?(?:\\s+(?:price|rent|budget))?|starting at)\\s*(?:kes\\s*|ksh\\s*|kshs\\s*)?${NUM}(?!\\s*(?:bed|br|bath))`), (m) => {
       const v = parseMoney(m[1]!, m[2]); if (v >= 1000) { c.priceMin = v; notes.push(`From ${money(v)}`); }
     });
   }
@@ -105,6 +110,12 @@ export function understand(text: string): { understood: Understood; leftover: st
       if (rx.test(s)) { if (!typeKeys.includes(t.key)) typeKeys.push(t.key); s = s.replace(new RegExp(`\\b${escape(w)}\\b`, "g"), " "); }
     }
   }
+  // "land", "plot" and "shamba" name the whole land category rather than one type.
+  if (!typeKeys.length && /\b(land|plots?|shamba|acres?)\b/.test(s)) {
+    typeKeys.push(...PROPERTY_TYPES.filter((t) => t.category === "land").map((t) => t.key));
+    s = s.replace(/\b(land|plots?|shamba)\b/g, " ");
+    c.propertyTypes = typeKeys.slice(0, 10) as NonNullable<Criteria["propertyTypes"]>; notes.push("Land");
+  } else
   if (typeKeys.length) { c.propertyTypes = typeKeys.slice(0, 10) as NonNullable<Criteria["propertyTypes"]>; notes.push(typeKeys.map((k) => PROPERTY_TYPES.find((t) => t.key === k)!.label).join(" or ")); }
 
   // Counties by name. Longest names first ("Trans Nzoia", "Taita Taveta").
@@ -140,8 +151,14 @@ export function understand(text: string): { understood: Understood; leftover: st
   const near = after ? tokens(after[1]!).filter((w) => rest.includes(w)) : [];
   const leftover = (near.length ? near : rest).join(" ");
   if (leftover) c.q = leftover.slice(0, 100);
-  return { understood: { criteria: c, notes }, leftover };
+  // What the text said that no filter or place took: the sign that a person is describing more than this reader can follow.
+  const unparsed = [...(near.length ? rest.filter((w) => !near.includes(w)) : rest.length > 3 ? rest : []), ...(s.match(/\d[\d.,]*\s*(?:k|m|mil|million)?\b/g) ?? []).map((x) => x.trim()).filter((x) => /\d{2,}|[km]/i.test(x))];
+  return { understood: { criteria: c, notes }, leftover, unparsed, needsAi: unparsed.length > 0 };
 }
 
 /** Does the text look like a sentence worth interpreting, rather than a single place name? */
 export const looksLikeRequest = (text: string) => text.trim().split(/\s+/).length >= 2;
+
+/** True when someone typed a description this reader cannot fully follow, so the AI should read it instead of the person having to press Ask AI. */
+export const shouldAskAi = (text: string) => text.trim().split(/\s+/).length >= 3 && understand(text).needsAi;
+export const ASK_AI_EVENT = "hodii:ask-ai";

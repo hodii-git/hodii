@@ -7,6 +7,7 @@ import { Link } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { POPUP_CARD, Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { aiSearch } from "@/lib/ai-search.functions";
+import { ASK_AI_EVENT } from "@/lib/query-intent";
 import { useAuth } from "@/hooks/use-auth";
 import type { SearchParams } from "@/lib/listing-search";
 import type { Turn } from "@/lib/ai-criteria";
@@ -106,6 +107,13 @@ export function useAiSearch({ value, onApply, result }: Props) {
     setMsgs((m) => [...m, { id: ++id.current, role: "user", text }]);
     run.mutate(text);
   };
+  // The header search box hands a description it could not follow to whichever chat is on the page (the first one to see it takes it).
+  const sendRef = useRef(send); sendRef.current = send;
+  useEffect(() => {
+    const on = (e: Event) => { const d = (e as CustomEvent<{ text: string; handled: boolean }>).detail; if (!d || d.handled) return; d.handled = true; sendRef.current(d.text); };
+    window.addEventListener(ASK_AI_EVENT, on);
+    return () => window.removeEventListener(ASK_AI_EVENT, on);
+  }, []);
   /** A new chat: forgets the conversation. The caller decides what happens to the filters. */
   const reset = () => { try { localStorage.removeItem(CHAT_KEY); } catch { /* ignore */ } setMsgs([]); history.current = []; mine.current = {}; fresh.current = true; setRemaining(null); };
   /** Closing the popup hides the chat; the conversation itself stays (it is only forgotten by New search or clearing the filters). */

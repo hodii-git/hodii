@@ -7,7 +7,7 @@ import { Pick, type PickOption } from "@/components/ui/pick";
 import { MultiPick } from "@/components/ui/multi-pick";
 import { FilterBadge, FiltersIcon } from "@/components/ui/filters-icon";
 import { POPUP_CARD, Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { CATEGORY_TYPE_OPTIONS, COUNTY_OPTIONS, toOptions } from "@/lib/pick-options";
+import { areaChoice, CATEGORY_TYPE_OPTIONS, COUNTY_OPTIONS, toOptions } from "@/lib/pick-options";
 import { CONDITIONS, FEATURES, FURNISHINGS, LISTING_TYPES, PROPERTY_CATEGORIES, PROPERTY_TYPES, featuresFor } from "@/lib/mongodb/taxonomy";
 import type { SearchParams } from "@/lib/listing-search";
 import { pickCriteria, replaceCriteria, useAiSearch, type AiResult } from "@/components/property/ai-search-panel";
@@ -15,7 +15,7 @@ import { PlaceSuggest, placeWords } from "@/components/property/place-suggest";
 import { CLEAR_ALL, hasFilters } from "@/lib/criteria-chips";
 import { VoiceButton } from "@/components/property/voice-button";
 import { locateMe } from "@/components/property/use-my-location";
-import { understand } from "@/lib/query-intent";
+import { shouldAskAi, understand } from "@/lib/query-intent";
 import { Button } from "@/components/ui/button";
 import { Loader } from "@/components/loader";
 import { filterSelection } from "@/lib/filter-selection";
@@ -111,7 +111,7 @@ export function HomeSearch({ value, onChange, result, deferred = false, popup, o
   /** The X: closes the chat and clears the box. Words typed without chat only lose what they set. */
   const clearBox = () => { clearTimeout(timer.current); if (ai.open) { clearAll(); return; } setText(""); search(""); };
   const submitAi = () => { clearTimeout(timer.current); const t = text; setText(""); ai.send(t); };
-  const submit = () => { clearTimeout(timer.current); if (ai.open) { const t = text; setText(""); ai.send(t); } else { search(text); setSheet(false); if (isPopup) onPopupClose?.(); } };
+  const submit = () => { clearTimeout(timer.current); if (ai.open) { const t = text; setText(""); ai.send(t); } else if (shouldAskAi(text)) { const t = text; setText(""); ai.send(t); } else { search(text); setSheet(false); if (isPopup) onPopupClose?.(); } };
   const pickPlace = (h: import("@/lib/places.server").PlaceHit) => {
     const base = Object.fromEntries(Object.entries(pickCriteria(latest.current)).filter(([k]) => k !== "q" && k !== "countyCodes"));
     const rest = understand(text.trim()).understood.criteria;
@@ -136,13 +136,14 @@ export function HomeSearch({ value, onChange, result, deferred = false, popup, o
   const types = useMemo(() => PROPERTY_TYPES.filter((t) => !value.category || t.category === value.category).map((t) => ({ value: t.key, label: t.label, group: PROPERTY_CATEGORIES.find((c) => c.key === t.category)?.label ?? "" })), [value.category]);
   const feats = useMemo(() => (value.category ? featuresFor(value.category) : FEATURES.filter((f) => f.for.includes("residential"))).map((f) => ({ value: f.key, label: f.label })), [value.category]);
   const county = value.countyCodes?.[0];
-  const locOptions = useMemo<PickOption[]>(() => [...(value.circle ? [{ value: "geo:circle", label: `Within ${value.circle.radiusM >= 1000 ? `${Math.round(value.circle.radiusM / 100) / 10} km` : `${value.circle.radiusM} m`} of the map pin` }] : []), ...(value.polygon ? [{ value: "geo:poly", label: "Area drawn on the map" }] : []), ...COUNTY_OPTIONS], [value.circle, value.polygon]);
+  const area = useMemo(() => areaChoice(value), [value.q, value.countyCodes]); // eslint-disable-line react-hooks/exhaustive-deps
+  const locOptions = useMemo<PickOption[]>(() => [...(value.circle ? [{ value: "geo:circle", label: `Within ${value.circle.radiusM >= 1000 ? `${Math.round(value.circle.radiusM / 100) / 10} km` : `${value.circle.radiusM} m`} of the map pin` }] : []), ...(value.polygon ? [{ value: "geo:poly", label: "Area drawn on the map" }] : []), ...(area ? [area] : []), ...COUNTY_OPTIONS], [value.circle, value.polygon, area]);
   const active = [value.listingType, value.countyCodes?.length || value.circle || value.polygon, value.priceMax, value.category, value.propertyTypes?.length, value.priceMin, value.bedroomsMin, value.bathroomsMin, value.areaSqmMin, value.areaSqmMax, value.features?.length, value.furnishing, value.conditions?.length, value.verifiedOnly].filter(Boolean).length;
 
   const filtersBody = (
             <div>
               <div className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <div className={`${fcard} ${!!(value.circle || value.polygon || county) ? "fcard-on" : ""}`}><L icon={MapPin} tone="other">Location</L><Pick label="Location" clearLabel="Anywhere in Kenya" leading={{ label: "Use my location", icon: <LocateFixed className="h-4 w-4" aria-hidden />, onClick: () => locateMe(5000, (circle) => set({ circle, polygon: undefined, countyCodes: undefined })) }} panelClassName="glass-menu" className={field} value={value.circle ? "geo:circle" : value.polygon ? "geo:poly" : county ? String(county) : ""} onChange={(v) => { if (v.startsWith("geo:")) return; set({ countyCodes: v ? [Number(v)] : undefined, circle: undefined, polygon: undefined }); }} options={locOptions} searchable /></div>
+                <div className={`${fcard} ${!!(value.circle || value.polygon || county || area) ? "fcard-on" : ""}`}><L icon={MapPin} tone="other">Location</L><Pick label="Location" clearLabel="Anywhere in Kenya" leading={{ label: "Use my location", icon: <LocateFixed className="h-4 w-4" aria-hidden />, onClick: () => locateMe(5000, (circle) => set({ circle, polygon: undefined, countyCodes: undefined })) }} panelClassName="glass-menu" className={field} value={value.circle ? "geo:circle" : value.polygon ? "geo:poly" : area ? "geo:area" : county ? String(county) : ""} onChange={(v) => { if (v.startsWith("geo:")) return; set({ countyCodes: v ? [Number(v)] : undefined, circle: undefined, polygon: undefined, ...(area ? { q: undefined } : {}) }); }} options={locOptions} searchable /></div>
                 <div className={`${fcard} ${!!value.priceMax ? "fcard-on" : ""}`}><L icon={Wallet} tone="idea">Max price</L><Pick label="Max price" clearLabel="Any price" panelClassName="glass-menu" className={field} value={value.priceMax ? String(value.priceMax) : ""} onChange={(v) => set({ priceMax: v ? Number(v) : undefined })} options={priceOptions} custom={{ placeholder: "Type a max price (KES)", label: (v) => `Up to ${kes(Number(v))}` }} /></div>
               </div>
               <p className="mb-2 mt-5 text-sm font-bold">Buy, rent or stay</p><div className="mb-5 inline-flex max-w-full overflow-x-auto rounded-full border border-border bg-muted p-1 [scrollbar-width:none]" role="tablist" aria-label="Listing type">

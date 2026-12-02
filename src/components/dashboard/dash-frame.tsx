@@ -15,6 +15,8 @@ export type SideItem = {
   avoid?: string;
   /** A filled button-style row, for the main action such as Add listing. */
   cta?: boolean;
+  /** A pill-shaped row in the same muted greys, for a standalone action such as New agency. */
+  pill?: boolean;
   /** Rows that open underneath this one when it is clicked. */
   sub?: { key: string; label: string; to: string; params?: Record<string, string> }[];
 };
@@ -117,7 +119,8 @@ export function DashFrame({ brand, groups, bar, children, footer = "site", extra
       return <L key={it.key} to={it.to} {...(it.params ? { params: it.params } : {})} title={it.label} data-tour={it.tour} onClick={() => mobile && setOpen(false)}
         className={`flex h-11 items-center gap-3 rounded-xl border border-white/15 !bg-black px-3 text-sm font-bold !text-white transition hover:border-white/40 active:scale-[.98] ${wide ? "" : "justify-center px-0"}`}><it.icon className="size-[19px] shrink-0" aria-hidden />{wide && <span className="truncate">{it.label}</span>}{!wide && <span className="sr-only">{it.label}</span>}</L>;
     }
-    const base = `relative flex h-11 items-center gap-3 rounded-xl px-3 text-sm font-semibold transition ${wide ? "" : "justify-center px-0"} ${it.danger ? "text-red-600 hover:bg-red-50" : "text-muted-foreground hover:bg-foreground/5 hover:text-foreground"}`;
+    const shape = it.pill ? "rounded-full bg-foreground/[0.06] active:scale-[.98]" : "rounded-xl";
+    const base = `relative flex h-11 items-center gap-3 ${shape} px-3 text-sm font-semibold transition ${wide ? "" : "justify-center px-0"} ${it.danger ? "text-red-600 hover:bg-red-50" : it.pill ? "text-muted-foreground hover:bg-foreground/10 hover:text-foreground" : "text-muted-foreground hover:bg-foreground/5 hover:text-foreground"}`;
     const on = "bg-foreground/10 !text-primary";
     const inner = (
       <>

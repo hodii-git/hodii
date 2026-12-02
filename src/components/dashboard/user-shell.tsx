@@ -34,7 +34,7 @@ export function UserShell({ title, sub, children, aside, attention = [] }: { tit
         { key: "settings", to: "/settings", label: "Settings", icon: SettingsIcon },
         ...(user && user.agencies.length > 0 ? [{ key: "agencies", label: "Agencies", icon: Building2, sub: user.agencies.map((g) => ({ key: g.id, label: g.name, to: "/dashboard/agency/$slug", params: { slug: g.slug } })) }] : []),
         // A button of its own right under the Agencies list, not one of the agencies inside it.
-        { key: "new-agency", to: "/dashboard/agency/new", label: "New agency", icon: Plus },
+        { key: "new-agency", to: "/dashboard/agency/new", label: "New agency", icon: Plus, pill: true },
       ] }]}
       extra={aside}
     >

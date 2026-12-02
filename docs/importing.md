@@ -6,6 +6,15 @@ An importer writes to the `properties` collection directly. The site needs no ot
 - Create an agency per source (for example "Hodii Imports – Source A") through the app, or insert it into `agencies`. Keep its `_id`, `slug` and the id of one `users` owner.
 - Every document must follow `properties` in `mongodb/schema.json` (generated from `src/lib/mongodb/property-schemas.ts`). Apply the validators with `scripts/apply-mongodb-schema.ts` so MongoDB rejects bad documents instead of the site showing them.
 
+## Who owns imported agencies
+Agencies the scraper imports have no owner. The site gives them one by itself: the admin owns every imported agency until the real agency claims it.
+- The owner is a normal site account made from the first admin's email, username and password hash (the same sign-in as the admin console). It is created the first time it is needed.
+- **Automatic:** the hourly `/api/cron/promotions` run gives the admin ownership of any imported agency that has no active owner. It never touches an agency that already has one.
+- **By hand:** Admin, Agencies tab, "Make admin the owner". Use it right after an import if you don't want to wait for the hour.
+- **Handing over:** sign in on the main site as the admin, open the agency's Team page and invite the real owner by email as an owner. When they sign up or sign in, the invitation attaches. Then the admin can leave the team.
+- An agency counts as imported when `importSources` has a record for it, or its contact is still flagged `placeholder`.
+- The importer script needs no change: it writes agencies directly and the sweep does the rest. (Code: `src/lib/agency-owner.server.ts`, `src/lib/import/owner.ts`.)
+
 ## What a listing needs
 - `_id`: a UUID string. `schemaVersion: 1`. `slug` (unique, lowercase, ends with a short id) and `referenceCode` (unique).
 - `agencyId`, `agentId` (a member user id or null), `listingType`, `category`, `propertyType`, `title`, `description`, `price: { amount, currency, period }` and `price.amountKes` (the KES value used for sorting and filtering).

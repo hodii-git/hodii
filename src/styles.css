@@ -2236,7 +2236,8 @@ html .wb.wb-site .menu-title-row .menu-close:active { background: var(--brand-gr
 
 /* Tablet, laptop and desktop: more room above the header row and above the search bar, and a smaller profile image (the avatar only). */
 @media (min-width: 900px) {
-  .solid-head { --dock-pt: 1.65rem; --dock-pb: .3rem; padding-top: calc(1.25rem * (1 - var(--sp, 0))); }
+  /* --dock-pb is the space under the search bar. It is 1.25rem more than it was: that much was taken out of the gap between the header and the type pills (see the page top padding in search-page.tsx), so the pills stay where they were and the header just ends lower. */
+  .solid-head { --dock-pt: 1.65rem; --dock-pb: 1.55rem; padding-top: calc(1.25rem * (1 - var(--sp, 0))); }
   .solid-head header[data-tour="search"] [data-tour="account"] .hdr-circle { width: 1.75rem !important; height: 1.75rem !important; min-width: 1.75rem; }
 }
 /* List a property: smaller text in the same size button. The arrow takes no room until it appears on hover, so nothing is left blank on the right. */
@@ -2322,4 +2323,4 @@ html:root .tour-prompt[role="dialog"], html:root:has(.view-pill) .tour-prompt[ro
 
 
 /* Before the header collapses it has a very faint line along its bottom edge: even across the middle half, fading out toward both sides, and gone as the header collapses (the brighter collapsed line takes over). */
-.head-rule { position: absolute; z-index: 3; left: 0; right: 0; bottom: 0; height: 1px; pointer-events: none; opacity: calc(1 - var(--sp, 0) * 1.6); background: linear-gradient(to right, transparent 10%, rgb(255 255 255 / .06) 25%, rgb(255 255 255 / .06) 75%, transparent 90%); }
+.head-rule { position: absolute; z-index: 3; left: 0; right: 0; bottom: 0; height: 1px; pointer-events: none; opacity: calc(1 - var(--sp, 0) * 1.6); background: linear-gradient(to right, transparent 6%, rgb(255 255 255 / .24) 26%, rgb(255 255 255 / .24) 74%, transparent 94%); }

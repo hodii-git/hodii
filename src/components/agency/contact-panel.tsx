@@ -39,21 +39,25 @@ export function AgencyContactPanel({ slug, name }: { slug: string; name: string 
 
   const btn = "flex h-11 items-center justify-center gap-2 rounded-xl text-sm font-bold disabled:opacity-60";
   return (
-    <section id="contact" aria-label={`Contact ${name}`} className="scroll-mt-28 space-y-5 rounded-3xl bg-card p-5 shadow-[var(--lift-shadow)]">
-      <h2 className="text-xl font-extrabold">Contact {name}</h2>
-      <div className="grid gap-2 sm:grid-cols-3">
-        {shown && !shown.phone
-          ? <p className={`${btn} border border-dashed border-input text-muted-foreground`}>No phone listed</p>
-          : shown?.phone
-          ? <a href={`tel:${shown.phone}`} className={`${btn} border border-input bg-background`}><PhoneGlyph className="size-6 shrink-0" />{shown.phone}</a>
-          : <button type="button" onClick={() => reveal("phone")} disabled={busy !== null} className={`${btn} border border-input bg-background`}>{busy === "phone" ? <Loader size="xs" label="Loading" /> : <><PhoneGlyph className="size-6 shrink-0" />Call</>}</button>}
-        <button type="button" onClick={() => reveal("whatsapp")} disabled={busy !== null} className={`${btn} border border-input bg-background`}>{busy === "whatsapp" ? <Loader size="xs" label="Loading" /> : <><WhatsAppGlyph className="size-7 shrink-0" />WhatsApp</>}</button>
-        {shown
-          ? (shown.email ? <a href={`mailto:${shown.email}`} className={`${btn} border border-input bg-background`}><Mail className="size-5 shrink-0" aria-hidden /><span className="truncate">{shown.email}</span></a> : <p className={`${btn} border border-dashed border-input text-muted-foreground`}>No email listed</p>)
-          : <button type="button" onClick={() => reveal("email")} disabled={busy !== null} className={`${btn} border border-input bg-background`}>{busy === "email" ? <Loader size="xs" label="Loading" /> : <><Mail className="size-5 shrink-0" aria-hidden />Email</>}</button>}
+    <section id="contact" aria-label={`Contact ${name}`} className="grid scroll-mt-28 items-start gap-4 md:grid-cols-2">
+      <div className="rounded-3xl bg-card p-5 shadow-[var(--lift-shadow)] md:order-1 order-2">
+        <EnquiryForm slug={slug} name={name} defaultName={user?.username ?? ""} defaultEmail={user?.email ?? ""} />
       </div>
-      <p className="text-xs text-muted-foreground">Looking for one property? Open it and use its own contact box, so the agent knows which one you mean.</p>
-      <EnquiryForm slug={slug} name={name} defaultName={user?.username ?? ""} defaultEmail={user?.email ?? ""} />
+      <div className="space-y-4 rounded-3xl bg-card p-5 shadow-[var(--lift-shadow)] md:order-2 order-1">
+        <h2 className="text-xl font-extrabold">Contact {name}</h2>
+        <div className="grid gap-2">
+          {shown && !shown.phone
+            ? <p className={`${btn} border border-dashed border-input text-muted-foreground`}>No phone listed</p>
+            : shown?.phone
+            ? <a href={`tel:${shown.phone}`} className={`${btn} border border-input bg-background`}><PhoneGlyph className="size-6 shrink-0" />{shown.phone}</a>
+            : <button type="button" onClick={() => reveal("phone")} disabled={busy !== null} className={`${btn} border border-input bg-background`}>{busy === "phone" ? <Loader size="xs" label="Loading" /> : <><PhoneGlyph className="size-6 shrink-0" />Call</>}</button>}
+          <button type="button" onClick={() => reveal("whatsapp")} disabled={busy !== null} className={`${btn} border border-input bg-background`}>{busy === "whatsapp" ? <Loader size="xs" label="Loading" /> : <><WhatsAppGlyph className="size-7 shrink-0" />WhatsApp</>}</button>
+          {shown
+            ? (shown.email ? <a href={`mailto:${shown.email}`} className={`${btn} border border-input bg-background`}><Mail className="size-5 shrink-0" aria-hidden /><span className="truncate">{shown.email}</span></a> : <p className={`${btn} border border-dashed border-input text-muted-foreground`}>No email listed</p>)
+            : <button type="button" onClick={() => reveal("email")} disabled={busy !== null} className={`${btn} border border-input bg-background`}>{busy === "email" ? <Loader size="xs" label="Loading" /> : <><Mail className="size-5 shrink-0" aria-hidden />Email</>}</button>}
+        </div>
+        <p className="text-xs text-muted-foreground">Looking for one property? Open it and use its own contact box, so the agent knows which one you mean.</p>
+      </div>
     </section>
   );
 }
@@ -78,7 +82,7 @@ function EnquiryForm({ slug, name, defaultName, defaultEmail }: { slug: string; 
   };
 
   return (
-    <form id="agency-enquiry-form" onSubmit={submit} className="space-y-3 border-t border-border pt-5" aria-label={`Send ${name} an enquiry`}>
+    <form id="agency-enquiry-form" onSubmit={submit} className="space-y-3" aria-label={`Send ${name} an enquiry`}>
       <h3 className="text-base font-extrabold">Send an enquiry</h3>
       <div className="grid gap-3 sm:grid-cols-2">
         <div><label htmlFor="aq-name" className="sr-only">Your name</label><input id="aq-name" name="name" required minLength={ENQUIRY_LIMITS.nameMin} maxLength={ENQUIRY_LIMITS.nameMax} defaultValue={defaultName} placeholder="Your name" autoComplete="name" className={field} /></div>

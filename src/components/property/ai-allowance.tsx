@@ -8,14 +8,16 @@ export const aiStatusQuery = queryOptions({ queryKey: ["ai", "status"], queryFn:
 
 /** Re-renders every second while a target time is in the future. */
 export function useCountdown(iso: string | null | undefined) {
-  const [now, setNow] = useState(() => Date.now());
+  // The clock starts empty and is read only in the browser: the server and the browser's first render must draw the same thing, and a ticking time never matches.
+  const [now, setNow] = useState<number | null>(null);
   const target = iso ? new Date(iso).getTime() : null;
   useEffect(() => {
+    setNow(Date.now());
     if (!target || target <= Date.now()) return;
     const t = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(t);
   }, [target]);
-  if (!target) return { left: null as number | null, text: null as string | null };
+  if (!target || now === null) return { left: null as number | null, text: null as string | null };
   const left = Math.max(0, target - now);
   return { left, text: formatCountdown(left) };
 }

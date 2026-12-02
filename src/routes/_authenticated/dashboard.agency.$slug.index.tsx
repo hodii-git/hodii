@@ -29,7 +29,7 @@ function Trend({ series }: { series: { date: string; views: number; enquiries: n
   const line = series.map((s, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(s.views).toFixed(1)}`).join(" ");
   const area = series.length > 1 ? `${line} L${x(series.length - 1).toFixed(1)},${H - 24} L${x(0).toFixed(1)},${H - 24} Z` : "";
   const total = series.reduce((a, s) => a + s.views, 0), leads = series.reduce((a, s) => a + s.enquiries, 0);
-  const fmt = (d: string) => new Date(d).toLocaleDateString("en-KE", { day: "numeric", month: "short" });
+  const fmt = (d: string) => new Date(d).toLocaleDateString("en-KE", { day: "numeric", month: "short", timeZone: "Africa/Nairobi" });
   return (
     <figure>
       <svg viewBox={`0 0 ${W} ${H}`} className="h-44 w-full" role="img" aria-label={`Views over ${series.length} active days: ${total} views and ${leads} enquiries in total. Busiest day had ${maxV} views.`} preserveAspectRatio="none">
@@ -63,7 +63,7 @@ function Overview() {
     <div className="space-y-6">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-sm text-muted-foreground">{new Date().toLocaleDateString("en-KE", { weekday: "long", day: "numeric", month: "long" })}</p>
+          <p className="text-sm text-muted-foreground">{new Date().toLocaleDateString("en-KE", { weekday: "long", day: "numeric", month: "long", timeZone: "Africa/Nairobi" })}</p>
           <h1 className="text-2xl font-extrabold md:text-3xl">{greeting}, {d.username}</h1>
           <p className="text-sm text-muted-foreground">{d.scope === "agency" ? `Here is how ${d.agency.name} is doing.` : `Here is how your own listings at ${d.agency.name} are doing.`}</p>
         </div>

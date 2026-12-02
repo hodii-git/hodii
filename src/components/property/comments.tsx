@@ -76,7 +76,7 @@ const ago = (iso: string) => {
   if (s < 60) return "just now";
   if (s < 3600) return `${Math.floor(s / 60)}m ago`;
   if (s < 86400) return `${Math.floor(s / 3600)}h ago`;
-  return new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+  return new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "Africa/Nairobi" });
 };
 
 /** Comments on a listing: threaded replies, likes, editing for a short while after posting, and limits on how fast and how much one person can post. */

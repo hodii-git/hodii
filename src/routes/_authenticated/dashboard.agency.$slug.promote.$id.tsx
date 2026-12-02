@@ -69,7 +69,7 @@ function Promote() {
     <section className="mx-auto max-w-xl rounded-3xl border border-border bg-card p-8 text-center">
       <CheckCircle2 className="mx-auto size-12 text-emerald-600" aria-hidden />
       <h2 className="mt-3 text-2xl font-extrabold">Your listing is boosted</h2>
-      <p className="mt-2 text-muted-foreground">{data.title} now gets extra visibility in {data.areaName}.{data.boostUntil && ` It stays boosted until ${new Date(data.boostUntil).toLocaleDateString("en-KE", { dateStyle: "long" })}.`}</p>
+      <p className="mt-2 text-muted-foreground">{data.title} now gets extra visibility in {data.areaName}.{data.boostUntil && ` It stays boosted until ${new Date(data.boostUntil).toLocaleDateString("en-KE", { dateStyle: "long", timeZone: "Africa/Nairobi" })}.`}</p>
       <button type="button" onClick={done} className={`${btnPrimary} mt-6`}>Back to my listings</button>
     </section>
   );
@@ -80,8 +80,8 @@ function Promote() {
         <p className="text-sm font-bold text-primary">{data.status === "published" ? "Your listing is live" : data.status === "pending_review" ? "Your listing is awaiting review" : data.status === "frozen" ? "Your listing is frozen" : data.status === "expired" ? "Your listing has expired" : "Your listing is saved as a draft"}</p>
         <h2 className="mt-1 text-2xl font-extrabold">Want more people to see it?</h2>
         <p className="mt-1 text-muted-foreground">{["draft", "frozen", "expired"].includes(data.status) ? <><strong>{data.title}</strong> is not live yet. <strong>It goes live as soon as your payment is confirmed</strong> and the boost starts then, so pay when you are ready. </> : <><strong>{data.title}</strong> is already published. </>}A boost lifts it in search results, shows it with a Boosted badge and can place it in the boosted strips on the home page. Results still favour what people searched for, so a boost helps a good match, it does not replace one. It is optional.</p>
-        {data.boostUntil && <p className="mt-2 rounded-xl bg-foreground/10 p-3 text-sm">Already boosted until {new Date(data.boostUntil).toLocaleDateString("en-KE", { dateStyle: "long" })}. Buying more time adds to the end.</p>}
-        {data.premiumUntil && <p className="mt-2 inline-flex items-center gap-2 rounded-xl bg-amber-500/15 p-3 text-sm"><Crown className="size-4" aria-hidden />Premium through your package until {new Date(data.premiumUntil).toLocaleDateString("en-KE", { dateStyle: "long" })}. You do not need to boost it as well.</p>}
+        {data.boostUntil && <p className="mt-2 rounded-xl bg-foreground/10 p-3 text-sm">Already boosted until {new Date(data.boostUntil).toLocaleDateString("en-KE", { dateStyle: "long", timeZone: "Africa/Nairobi" })}. Buying more time adds to the end.</p>}
+        {data.premiumUntil && <p className="mt-2 inline-flex items-center gap-2 rounded-xl bg-amber-500/15 p-3 text-sm"><Crown className="size-4" aria-hidden />Premium through your package until {new Date(data.premiumUntil).toLocaleDateString("en-KE", { dateStyle: "long", timeZone: "Africa/Nairobi" })}. You do not need to boost it as well.</p>}
       </header>
 
       {!data.paymentsEnabled ? (
@@ -127,7 +127,7 @@ function Promote() {
           <p className="inline-flex items-center gap-2 font-extrabold"><Crown className="size-4" aria-hidden />Have many listings? Go Premium</p>
           <p className="mt-1 text-sm text-muted-foreground">A Premium package puts a block of your listings in Premium placement for a full term at one price. You can swap listings in and out any time.</p>
           <div className="mt-3 flex flex-wrap gap-2">
-            {data.packagesWithRoom.map((k) => <button key={k.id} type="button" onClick={() => addToPackage(k.id)} className={btnGhost}>Add to my package ({k.free} free, ends {new Date(k.endsAt).toLocaleDateString("en-KE", { dateStyle: "medium" })})</button>)}
+            {data.packagesWithRoom.map((k) => <button key={k.id} type="button" onClick={() => addToPackage(k.id)} className={btnGhost}>Add to my package ({k.free} free, ends {new Date(k.endsAt).toLocaleDateString("en-KE", { dateStyle: "medium", timeZone: "Africa/Nairobi" })})</button>)}
             <Link to="/dashboard/agency/$slug/premium" params={{ slug }} className={btnGhost}>See Premium packages</Link>
           </div>
         </aside>

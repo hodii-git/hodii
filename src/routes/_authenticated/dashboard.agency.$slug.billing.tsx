@@ -32,7 +32,7 @@ function Billing() {
             <tbody className="divide-y divide-border">
               {data.rows.map((r) => (
                 <tr key={r.id}>
-                  <td className="p-3 whitespace-nowrap">{new Date(r.createdAt).toLocaleDateString("en-KE", { dateStyle: "medium" })}</td>
+                  <td className="p-3 whitespace-nowrap">{new Date(r.createdAt).toLocaleDateString("en-KE", { dateStyle: "medium", timeZone: "Africa/Nairobi" })}</td>
                   <td className="p-3">{label(r.kind)}{r.slots ? ` · ${r.slots} listings` : ""}{r.days ? ` · ${r.days} days` : ""}</td>
                   <td className="p-3 font-mono">{r.receipt ?? "—"}</td>
                   <td className="p-3 text-right font-bold">{kes(r.amountKes)}</td>

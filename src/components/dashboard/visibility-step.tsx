@@ -24,7 +24,7 @@ export function VisibilityStep({ slug, listingId, value, onChange, live }: { slu
     <div className="space-y-4">
       {(data.boostUntil || data.premiumUntil) && (
         <p role="note" className="rounded-2xl bg-foreground/10 p-4 text-sm">
-          {data.premiumUntil ? <>This listing is <strong>Premium</strong> until {new Date(data.premiumUntil).toLocaleDateString("en-KE", { dateStyle: "long" })}.</> : <>This listing is <strong>boosted</strong> until {new Date(data.boostUntil!).toLocaleDateString("en-KE", { dateStyle: "long" })}.</>}
+          {data.premiumUntil ? <>This listing is <strong>Premium</strong> until {new Date(data.premiumUntil).toLocaleDateString("en-KE", { dateStyle: "long", timeZone: "Africa/Nairobi" })}.</> : <>This listing is <strong>boosted</strong> until {new Date(data.boostUntil!).toLocaleDateString("en-KE", { dateStyle: "long", timeZone: "Africa/Nairobi" })}.</>}
         </p>
       )}
       <fieldset className="space-y-3">
@@ -61,7 +61,7 @@ export function VisibilityStep({ slug, listingId, value, onChange, live }: { slu
             {value.plan === "premium" && (
               <span className="mt-4 block space-y-2">
                 {data.packagesWithRoom.length ? data.packagesWithRoom.map((k) => (
-                  <span key={k.id} className="flex items-center gap-2 text-sm"><input type="radio" name="pkg" checked={value.packageId === k.id} onChange={() => onChange({ plan: "premium", days: null, packageId: k.id })} /> Package ending {new Date(k.endsAt).toLocaleDateString("en-KE", { dateStyle: "medium" })} · {k.free} slot{k.free === 1 ? "" : "s"} free</span>
+                  <span key={k.id} className="flex items-center gap-2 text-sm"><input type="radio" name="pkg" checked={value.packageId === k.id} onChange={() => onChange({ plan: "premium", days: null, packageId: k.id })} /> Package ending {new Date(k.endsAt).toLocaleDateString("en-KE", { dateStyle: "medium", timeZone: "Africa/Nairobi" })} · {k.free} slot{k.free === 1 ? "" : "s"} free</span>
                 )) : <span className="block text-sm">You have no package with room.</span>}
                 <Link to="/dashboard/agency/$slug/premium" params={{ slug }} target="_blank" className="inline-block text-sm font-bold text-primary underline">Buy or manage packages (opens in a new tab)</Link>
               </span>

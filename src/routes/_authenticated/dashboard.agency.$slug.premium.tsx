@@ -15,7 +15,7 @@ export const Route = createFileRoute("/_authenticated/dashboard/agency/$slug/pre
 });
 
 const kes = (n: number) => `KES ${n.toLocaleString("en-KE")}`;
-const day = (iso: string) => new Date(iso).toLocaleDateString("en-KE", { dateStyle: "medium" });
+const day = (iso: string) => new Date(iso).toLocaleDateString("en-KE", { dateStyle: "medium", timeZone: "Africa/Nairobi" });
 
 function Premium() {
   const { slug } = Route.useParams();

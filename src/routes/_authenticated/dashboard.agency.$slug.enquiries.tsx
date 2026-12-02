@@ -50,7 +50,7 @@ function Enquiries() {
                   <Badge value={e.status} />
                 </div>
                 <p className="mt-3 whitespace-pre-line text-sm">{e.message}</p>
-                {e.preferredViewingAt && <p className="mt-2 text-xs text-muted-foreground">Would like to view: {new Date(e.preferredViewingAt).toLocaleString("en-KE", { dateStyle: "medium", timeStyle: "short" })}</p>}
+                {e.preferredViewingAt && <p className="mt-2 text-xs text-muted-foreground">Would like to view: {new Date(e.preferredViewingAt).toLocaleString("en-KE", { dateStyle: "medium", timeStyle: "short", timeZone: "Africa/Nairobi" })}</p>}
                 <div className="mt-3 flex flex-wrap items-center gap-2">
                   <a href={`mailto:${e.email}`} className={`${btnGhost} h-9 px-3`}><Mail className="h-4 w-4" aria-hidden />{e.email}</a>
                   {e.phone && <a href={`tel:${e.phone}`} className={`${btnGhost} h-9 px-3`}><Phone className="h-4 w-4" aria-hidden />{e.phone}</a>}

@@ -15,7 +15,7 @@ export const Route = createFileRoute("/_authenticated/dashboard/agency/$slug/spa
 });
 
 const kes = (n: number) => `KES ${n.toLocaleString("en-KE")}`;
-const day = (iso: string) => new Date(iso).toLocaleDateString("en-KE", { dateStyle: "medium" });
+const day = (iso: string) => new Date(iso).toLocaleDateString("en-KE", { dateStyle: "medium", timeZone: "Africa/Nairobi" });
 
 function Space() {
   const { slug } = Route.useParams();

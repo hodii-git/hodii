@@ -11,7 +11,7 @@ import { agencyReviewsQuery, deleteMyAgencyReview, replyToAgencyReview, reportAg
 import { AGENCY_LIMITS } from "@/lib/mongodb/limits";
 import { trustLabel } from "@/lib/review-rules";
 
-const when = (iso: string) => new Date(iso).toLocaleDateString("en-KE", { dateStyle: "medium" });
+const when = (iso: string) => new Date(iso).toLocaleDateString("en-KE", { dateStyle: "medium", timeZone: "Africa/Nairobi" });
 
 /** Ratings and written reviews for an agency. Anyone can read; signed-in people who do not work for the agency can write one and change it later. */
 export function AgencyReviews({ slug, agencyName }: { slug: string; agencyName: string }) {

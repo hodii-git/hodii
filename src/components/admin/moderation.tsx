@@ -7,7 +7,7 @@ import { adminDecideAgency, adminDecideListing, adminDecideReport, adminModerati
 import { REPORT_REASONS } from "@/lib/mongodb/taxonomy";
 
 const fail = (e: unknown) => toast.error(e instanceof Error && !/^[[{]/.test(e.message) ? e.message : "Something went wrong");
-const when = (iso: string | null) => (iso ? new Date(iso).toLocaleString("en-KE", { dateStyle: "medium", timeStyle: "short" }) : "");
+const when = (iso: string | null) => (iso ? new Date(iso).toLocaleString("en-KE", { dateStyle: "medium", timeStyle: "short", timeZone: "Africa/Nairobi" }) : "");
 const reasonLabel = (k: string) => REPORT_REASONS.find((r) => r.key === k)?.label ?? k;
 
 /** Asks for a short reason, then runs `onSend`. Used wherever a decision needs explaining to the lister. */

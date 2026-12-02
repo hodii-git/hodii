@@ -64,7 +64,7 @@ export const Route = createFileRoute("/property/$slug")({
 });
 
 const row = (k: string, v: unknown) => (v === null || v === undefined || v === "" ? null : { k, v: String(v) });
-const date = (v: unknown) => (typeof v === "string" ? new Date(v).toLocaleDateString("en-KE", { day: "numeric", month: "short", year: "numeric" }) : null);
+const date = (v: unknown) => (typeof v === "string" ? new Date(v).toLocaleDateString("en-KE", { day: "numeric", month: "short", year: "numeric", timeZone: "Africa/Nairobi" }) : null);
 const title = (s: unknown) => (typeof s === "string" ? s.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase()) : null);
 const waContactLink = (num: string, ref: string, listingTitle: string) =>
   `https://wa.me/${num.replace(/\D/g, "")}?text=${encodeURIComponent(`Hello, I am interested in ${listingTitle} (ref ${ref}) on Hodii.`)}`;

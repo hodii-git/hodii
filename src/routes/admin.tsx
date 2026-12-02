@@ -58,8 +58,8 @@ export const Route = createFileRoute("/admin")({
 
 type Me = NonNullable<Awaited<ReturnType<typeof adminMe>>>;
 const err = (e: unknown) => toast.error(e instanceof Error ? e.message : "Something went wrong");
-const fmt = (d?: string | null) => (d ? new Date(d).toLocaleString() : "—");
-const fmtDay = (d?: string | null) => (d ? new Date(d).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }) : "—");
+const fmt = (d?: string | null) => (d ? new Date(d).toLocaleString("en-KE", { timeZone: "Africa/Nairobi" }) : "—");
+const fmtDay = (d?: string | null) => (d ? new Date(d).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric", timeZone: "Africa/Nairobi" }) : "—");
 
 function Shell({ children, bar = true }: { children: ReactNode; bar?: boolean }) {
   return <div className="admin-shell aurora relative min-h-screen overflow-x-clip"><ColorGlow />{bar && <AdminBar />}{children}</div>;

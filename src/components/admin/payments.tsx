@@ -106,7 +106,7 @@ export function Payments() {
             <li key={r.id} className="flex flex-wrap items-center justify-between gap-2 p-3 text-sm">
               <span className="min-w-0 flex-1 truncate font-bold">{r.listing} <span className="font-normal text-muted-foreground">· {r.agency}</span></span>
               <span>{r.kind === "premium_package" ? `Premium · ${r.slots} slots` : r.kind === "space_pack" ? `Extra space · ${r.slots} listings` : "Boost"} · {r.days} days · {kes(r.amountKes)}</span>
-              <span className="text-xs text-muted-foreground">{r.provider === "manual" ? "Manual" : "M-Pesa"}{r.receipt ? ` · ${r.receipt}` : ""} · {new Date(r.createdAt).toLocaleDateString("en-KE")}</span>
+              <span className="text-xs text-muted-foreground">{r.provider === "manual" ? "Manual" : "M-Pesa"}{r.receipt ? ` · ${r.receipt}` : ""} · {new Date(r.createdAt).toLocaleDateString("en-KE", { timeZone: "Africa/Nairobi" })}</span>
               {r.status === "paid" && <button type="button" className="text-xs underline" disabled={refund.isPending} onClick={() => askRefund(r.id)}>Refund</button>}
               <span className={`rounded-full px-2 py-0.5 text-xs font-bold ${r.status === "paid" ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300" : "bg-muted text-muted-foreground"}`}>{r.status}</span>
             </li>

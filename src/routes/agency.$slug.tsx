@@ -118,7 +118,7 @@ function AgencyPage() {
           {a.hours && <p className="flex gap-2"><Clock className="mt-0.5 h-4 w-4 shrink-0" aria-hidden /><span>{a.hours}</span></p>}
           {a.website && <p><a href={a.website} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex items-center gap-2 font-bold hover:underline"><Globe className="h-4 w-4" aria-hidden />Website</a></p>}
           {Object.entries(a.socials).length > 0 && <ul className="flex flex-wrap gap-2">{Object.entries(a.socials).map(([k, v]) => { const Icon = SOCIAL_ICON[k as keyof typeof SOCIAL_ICON] ?? Globe; return <li key={k}><a href={v} target="_blank" rel="noopener noreferrer nofollow" aria-label={k} className="inline-flex h-10 items-center gap-2 rounded-full border border-input px-3 font-semibold capitalize"><Icon className="h-4 w-4" aria-hidden />{k}</a></li>; })}</ul>}
-          <p className="text-xs text-muted-foreground">On Hodii since {new Date(a.memberSince ?? Date.now()).toLocaleDateString("en-KE", { month: "long", year: "numeric" })}. Call, WhatsApp and email are on the Contact tab; each listing also has its own contact box.</p>
+          <p className="text-xs text-muted-foreground">On Hodii since {new Date(a.memberSince ?? Date.now()).toLocaleDateString("en-KE", { month: "long", year: "numeric", timeZone: "Africa/Nairobi" })}. Call, WhatsApp and email are on the Contact tab; each listing also has its own contact box.</p>
         </aside>
       <div className="lg:col-span-2"><AgencyStatsSection stats={a.stats} name={a.name} /></div>
       </section>}

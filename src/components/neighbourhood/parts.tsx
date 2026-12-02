@@ -12,7 +12,7 @@ import { errorText } from "@/components/dashboard/ui";
 import { ASPECTS, NB_LIMITS, RELATIONS, viewReviews, type ReviewSort, type Ratings, type Summary } from "@/lib/neighbourhood";
 import { deleteNeighbourhoodReview, myStateQuery, neighbourhoodQuery, postToNeighbourhood, postsQuery, removeNeighbourhoodPost, reportNeighbourhoodItem, saveNeighbourhoodReview } from "@/lib/neighbourhoods.functions";
 
-const when = (iso: string) => new Date(iso).toLocaleDateString("en-KE", { day: "numeric", month: "short", year: "numeric" });
+const when = (iso: string) => new Date(iso).toLocaleDateString("en-KE", { day: "numeric", month: "short", year: "numeric", timeZone: "Africa/Nairobi" });
 export const Avatar = ({ name, hue }: { name: string; hue: number }) => <span aria-hidden className="flex size-8 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white" style={{ background: `hsl(${hue} 45% 40%)` }}>{name.slice(0, 1).toUpperCase()}</span>;
 
 /** One bar per aspect with its average, so people can see where an area is strong or weak. */

@@ -2323,4 +2323,4 @@ html:root .tour-prompt[role="dialog"], html:root:has(.view-pill) .tour-prompt[ro
 
 
 /* Before the header collapses it has a very faint line along its bottom edge: even across the middle half, fading out toward both sides, and gone as the header collapses (the brighter collapsed line takes over). */
-.head-rule { position: absolute; z-index: 3; left: 0; right: 0; bottom: 0; height: 1px; pointer-events: none; opacity: calc(1 - var(--sp, 0) * 1.6); background: linear-gradient(to right, transparent 6%, rgb(255 255 255 / .24) 26%, rgb(255 255 255 / .24) 74%, transparent 94%); }
+.head-rule { position: absolute; z-index: 3; left: 0; right: 0; bottom: 0; height: 1px; pointer-events: none; opacity: calc(1 - var(--sp, 0) * 1.6); background: linear-gradient(to right, transparent 0%, rgb(255 255 255 / .13) 18%, rgb(255 255 255 / .13) 82%, transparent 100%); }

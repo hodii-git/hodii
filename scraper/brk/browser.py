@@ -16,7 +16,7 @@ import time
 from types import SimpleNamespace
 from urllib.parse import urlparse
 
-from .http import AccessDenied, Fetcher, Blocked
+from .http import AccessDenied, Fetcher, Blocked, save_page
 
 CHALLENGE_TITLES = ("just a moment", "attention required", "verify you are human", "are you a robot", "access denied", "checking your browser")
 
@@ -91,7 +91,7 @@ class BrowserFetcher(Fetcher):
         content = self._page.content()
         if looks_like_challenge(self._page.title(), content, status):
             content = self._wait_for_person(url)
-        f.write_text(content, encoding="utf-8")
+        save_page(f, content)
         return content
 
     def _wait_for_person(self, url: str) -> str:

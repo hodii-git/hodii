@@ -54,14 +54,33 @@ def crawl_agencies(f: Fetcher, out: Path, limit: int | None = None, refresh: boo
     return done
 
 
+class WrongFilter(Exception):
+    """The search page announced far more listings than the agency's own profile says it has: the agency filter was ignored
+    (the slug is wrong), so the page is listing the whole site. Nothing from it may be saved under this agency."""
+
+
+def expected_count(agency: dict) -> int | None:
+    return agency["profile"].get("listingCount") or agency["card"].get("listingCount")
+
+
+def plausible_total(total: int | None, expected: int | None) -> bool:
+    """The search total and the profile count can differ a little (listings come and go, profile counts lag); not by a multiple."""
+    if total is None or not expected:
+        return True
+    return total <= max(expected * 2, expected + 25)
+
+
 def listing_urls(f: Fetcher, agency: dict, refresh: bool = False, log=print) -> tuple[list[dict], int | None]:
     """Every listing card of one agency, page by page. Returns (cards, total the site announces)."""
     slug = agency["profile"].get("searchSlug") or agency["profile"].get("slug") or agency["card"]["slug"]
+    expected = expected_count(agency)
     cards, total, page = [], None, 1
     while True:
         url = f"{BASE}/search?agencySlug={slug}" + (f"&page={page}" if page > 1 else "")
         res = parse_search(f.html(url, refresh))
         total = res["total"] if total is None else total
+        if page == 1 and not plausible_total(total, expected):
+            raise WrongFilter(f"/search?agencySlug={slug} announces {total} listings but the agency profile says {expected}. The slug is not one the site filters by, so the page lists everything.")
         cards += res["cards"]
         if not res["cards"] or page >= res["max_page"] or (total is not None and len(cards) >= total):
             break
@@ -72,8 +91,14 @@ def listing_urls(f: Fetcher, agency: dict, refresh: bool = False, log=print) -> 
 
 def crawl_listings(f: Fetcher, out: Path, agency: dict, limit: int | None = None, refresh: bool = False, photos: bool = True, log=print) -> dict:
     name = agency["profile"].get("name") or agency["card"]["name"]
-    cards, total = listing_urls(f, agency, refresh, log)
-    expected = agency["profile"].get("listingCount") or agency["card"].get("listingCount")
+    expected = expected_count(agency)
+    try:
+        cards, total = listing_urls(f, agency, refresh, log)
+    except WrongFilter as e:                                                     # saves nothing: better no listings than another agency's
+        log(f"{name}: SKIPPED, {e}")
+        report = {"agency": agency["card"]["slug"], "name": name, "siteTotal": None, "profileTotal": expected, "cards": 0, "saved": 0, "alreadyHad": 0, "failed": 0, "complete": False, "error": str(e), "at": now()}
+        write_json(out / "reports" / f"{agency['card']['slug']}.json", report)
+        return report
     log(f"{name}: {len(cards)} listing cards, site says {total} (profile {expected})")
     saved = skipped = failed = 0
     for i, c in enumerate(cards[:limit], 1):

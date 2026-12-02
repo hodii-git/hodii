@@ -13,6 +13,7 @@ python -m brk.cli listings <slug>          # one agency: search pages, then ever
 python -m brk.cli listings --all           # every agency
 python -m brk.cli developments             # the /projects list, then every development page -> out/developments/
 python -m brk.cli status                   # what has been collected
+python -m brk.cli --cdp http://127.0.0.1:9222 --workers 10 listings --all    # ten agencies at a time
 ```
 Then put it in MongoDB (run from the project root, where `.env` holds `MONGODB_URI`). Order matters, and `--dry-run` checks everything without touching the database:
 ```bash
@@ -31,6 +32,12 @@ python -m brk.cli --cdp http://127.0.0.1:9222 listings --all
 If a "verify you are human" page appears, you clear it in the window and the run continues by itself; the profile keeps that session. The scraper never solves or bypasses a check, and `--headless` stops instead of waiting. Politeness rules, caching and resume are unchanged.
 
 Runs resume where they stopped (pages are cached under `out/cache`; saved records are skipped unless `--refresh`). Each agency writes `out/reports/<slug>.json`, comparing the number of listings found with the number the site announces.
+
+## Workers
+`--workers N` collects N agencies at once, biggest first. Each worker is its own process with its own tab in your Chrome (`--cdp`) or its own plain-HTTP session, and keeps `--delay` between its own requests, so the site sees about `N / delay` requests a second in total (10 workers at 1.5 s is about 6.7 a second). Raise `--delay` if that is too much. A human check cleared in Chrome applies to every tab. Workers share the page cache, so a stopped run resumes as before. A visible Chromium window (`--browser` without `--cdp`) cannot be shared, so use `--cdp` or `--headless` with workers.
+
+## A wrong agency slug is caught
+An agency's listings come from `/search?agencySlug=<slug>`. If the slug is not one the site filters by, the page silently lists the whole site (one agency once showed 14,355 listings against 15 on its profile). The scraper now compares the announced total with the profile's count, and when it is more than double (and 25 more) it saves nothing for that agency and says so. `status` lists these as NOT COLLECTED.
 
 ## Rules built in
 - Identifies itself (`HodiiImporter/1.0`), obeys robots.txt, waits 1.5s+ between requests, backs off on 429/5xx.

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import hashlib
+import os
 import random
 import time
 from pathlib import Path
@@ -11,6 +12,13 @@ from urllib.robotparser import RobotFileParser
 import requests
 
 USER_AGENT = "HodiiImporter/1.0 (+https://hodii.co.ke; info@hodii.co.ke)"
+
+
+def save_page(path: Path, text: str) -> None:
+    """Write a cached page so that workers sharing one cache folder never leave or read half a file."""
+    tmp = path.with_name(f"{path.name}.{os.getpid()}.tmp")
+    tmp.write_text(text, encoding="utf-8")
+    tmp.replace(path)
 
 
 class AccessDenied(Exception):
@@ -82,5 +90,5 @@ class Fetcher:
         if r.status_code in (401, 403):
             raise AccessDenied(f"{r.status_code} for {url}. The site is refusing automated access from this machine. Try the browser mode (python -m brk.cli --browser ...), where a person clears any check in a real window, or ask the site owner to allow the HodiiImporter user-agent or your IP address. This scraper does not disguise itself.")
         r.raise_for_status()
-        f.write_text(r.text, encoding="utf-8")
+        save_page(f, r.text)
         return r.text

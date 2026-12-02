@@ -5,6 +5,8 @@ import { AgencyFilter, agencyParam, type AgencyPick } from "@/components/admin/a
 import { adminListFlaggedReviews, adminListNeighbourhoodFlags, adminModerateNeighbourhoodItem, adminModerateReview } from "@/lib/admin.functions";
 import { useConfirm } from "@/components/admin/confirm";
 import { LoaderBlock } from "@/components/loader";
+import { SelectMenu } from "@/components/admin/select-menu";
+import { REVIEW_SORTS } from "@/lib/admin-sort";
 
 /** Agency reviews that people reported. Three reports hide a review automatically; staff put it back or remove it. */
 /** Neighbourhood reviews and chat messages people reported. Three different reporters hide an item until someone here decides. */
@@ -42,7 +44,8 @@ export function Reviews() {
   const qc = useQueryClient();
   const confirm = useConfirm();
   const [agency, setAgency] = useState<AgencyPick>(null);
-  const { data, isPending, isError } = useQuery({ queryKey: ["admin", "reviews", agency?.id ?? "all"], queryFn: () => adminListFlaggedReviews({ data: agencyParam(agency) }), placeholderData: keepPreviousData });
+  const [sort, setSort] = useState<(typeof REVIEW_SORTS)[number]["value"]>("latest");
+  const { data, isPending, isError } = useQuery({ queryKey: ["admin", "reviews", agency?.id ?? "all", sort], queryFn: () => adminListFlaggedReviews({ data: { ...agencyParam(agency), sort } }), placeholderData: keepPreviousData });
   const act = useMutation({
     mutationFn: (v: { id: string; action: "restore" | "remove" }) => adminModerateReview({ data: v }),
     onSuccess: () => { toast.success("Done"); qc.invalidateQueries({ queryKey: ["admin"] }); },
@@ -50,7 +53,7 @@ export function Reviews() {
   });
   if (isPending) return <LoaderBlock />;
   if (isError) return <p role="alert" className="text-sm text-destructive">Could not load reviews.</p>;
-  const filter = <div className="admin-filters mb-3"><AgencyFilter value={agency} onChange={setAgency} /></div>;
+  const filter = <div className="admin-filters mb-3"><AgencyFilter value={agency} onChange={setAgency} /><SelectMenu prefix="Sort" value={sort} onChange={setSort} options={REVIEW_SORTS.map((o) => ({ value: o.value, label: o.label }))} /></div>;
   if (!data.length) return <>{filter}<p className="text-sm text-muted-foreground">{agency ? `No reported reviews for ${agency.name}.` : "No reported agency reviews."}</p><NeighbourhoodFlags /></>;
   return (
     <>

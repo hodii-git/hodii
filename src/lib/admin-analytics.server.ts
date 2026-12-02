@@ -4,6 +4,8 @@ import type { Db, Document } from "mongodb";
 import { z } from "zod";
 import { COUNTY_LIST } from "./mongodb/kenya";
 import { liveFilter } from "./listing-search";
+import { AGENCY_SORTS, LISTING_SORTS, USER_SORTS, sortValues } from "./admin-sort";
+import { countOf, sortedDocs } from "./admin-sort.server";
 
 // Server-only: the numbers behind the admin Overview, Market analytics, Listings, Agencies and Users tabs.
 const str = (v: unknown, d = "") => (typeof v === "string" ? v : d);
@@ -84,7 +86,7 @@ export async function marketAnalytics(db: Db, days: number) {
 
 /* ───────────── Listings ───────────── */
 
-export const listingsInput = z.object({ q: z.string().trim().max(80).default(""), status: z.enum(["all", "draft", "pending_review", "published", "paused", "expired", "rejected", "closed"]).default("all"), offset: z.number().int().min(0).max(100000).default(0), limit: z.number().int().min(1).max(50).default(20), agencyId: z.string().max(64).optional() });
+export const listingsInput = z.object({ q: z.string().trim().max(80).default(""), status: z.enum(["all", "draft", "pending_review", "published", "paused", "expired", "rejected", "closed"]).default("all"), offset: z.number().int().min(0).max(100000).default(0), limit: z.number().int().min(1).max(50).default(20), agencyId: z.string().max(64).optional(), sort: z.enum(sortValues(LISTING_SORTS)).default("updated") });
 
 /** Agencies whose name or address matches what was typed, for the type-to-search agency filter. With nothing typed: the busiest agencies. */
 export const agencySearchInput = z.object({ q: z.string().trim().max(80).default("") });
@@ -105,7 +107,7 @@ export async function adminListings(db: Db, f: z.infer<typeof listingsInput>) {
   if (f.agencyId) filter["agencyId"] = f.agencyId;
   if (f.q) { const rx = new RegExp(f.q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i"); filter["$or"] = [{ title: rx }, { referenceCode: rx }, { "location.areaName": rx }]; }
   const [docs, total] = await Promise.all([
-    db.collection("properties").find(filter, { projection: { title: 1, slug: 1, referenceCode: 1, status: 1, agencyId: 1, listingType: 1, price: 1, promotion: 1, expiresAt: 1, stats: 1, "location.county": 1, publishedAt: 1, images: { $slice: 1 } } }).sort({ updatedAt: -1 }).skip(f.offset).limit(f.limit).toArray(),
+    sortedDocs(db.collection("properties"), { filter, projection: { title: 1, slug: 1, referenceCode: 1, status: 1, agencyId: 1, listingType: 1, price: 1, promotion: 1, expiresAt: 1, stats: 1, "location.county": 1, publishedAt: 1, images: { $slice: 1 } }, list: LISTING_SORTS, sort: f.sort, fallback: "updated", offset: f.offset, limit: f.limit, lookups: { comments: countOf("propertyComments", "propertyId", { deletedAt: null }) } }),
     db.collection("properties").countDocuments(filter),
   ]);
   const agencies = new Map((await db.collection("agencies").find({ _id: { $in: [...new Set(docs.map((d) => d["agencyId"]))] } as never }, { projection: { name: 1 } }).toArray()).map((a) => [str(a["_id"]), str(a["name"])]));
@@ -147,13 +149,19 @@ export async function actOnListing(db: Db, input: z.infer<typeof listingAction>)
 
 /* ───────────── Agencies ───────────── */
 
-export const agenciesInput = z.object({ q: z.string().trim().max(80).default(""), status: z.enum(["all", "unverified", "pending", "verified", "rejected", "suspended"]).default("all"), offset: z.number().int().min(0).max(100000).default(0), limit: z.number().int().min(1).max(50).default(20) });
+export const agenciesInput = z.object({ q: z.string().trim().max(80).default(""), status: z.enum(["all", "unverified", "pending", "verified", "rejected", "suspended"]).default("all"), offset: z.number().int().min(0).max(100000).default(0), limit: z.number().int().min(1).max(50).default(20), sort: z.enum(sortValues(AGENCY_SORTS)).default("latest") });
 
 export async function adminAgencies(db: Db, f: z.infer<typeof agenciesInput>) {
   const filter: Document = {};
   if (f.status === "suspended") filter["status"] = "suspended"; else if (f.status !== "all") filter["verification.status"] = f.status;
   if (f.q) filter["name"] = new RegExp(f.q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");
-  const [docs, total] = await Promise.all([db.collection("agencies").find(filter).sort({ createdAt: -1 }).skip(f.offset).limit(f.limit).toArray(), db.collection("agencies").countDocuments(filter)]);
+  const [docs, total] = await Promise.all([
+    sortedDocs(db.collection("agencies"), { filter, projection: {}, list: AGENCY_SORTS, sort: f.sort, fallback: "latest", offset: f.offset, limit: f.limit, lookups: {
+      liveListings: countOf("properties", "agencyId", { status: "published" }),
+      enquiries: countOf("enquiries", "agencyId"),
+    } }),
+    db.collection("agencies").countDocuments(filter),
+  ]);
   const ids = docs.map((d) => d["_id"]);
   const now = new Date();
   const [live, members, waiting] = await Promise.all([
@@ -194,13 +202,13 @@ export async function actOnAgency(db: Db, input: z.infer<typeof agencyAction>) {
 
 /* ───────────── Users ───────────── */
 
-export const usersInput = z.object({ q: z.string().trim().max(80).default(""), type: z.enum(["all", "user", "agency", "blocked"]).default("all"), offset: z.number().int().min(0).max(100000).default(0), limit: z.number().int().min(1).max(50).default(20) });
+export const usersInput = z.object({ q: z.string().trim().max(80).default(""), type: z.enum(["all", "user", "agency", "blocked"]).default("all"), offset: z.number().int().min(0).max(100000).default(0), limit: z.number().int().min(1).max(50).default(20), sort: z.enum(sortValues(USER_SORTS)).default("latest") });
 
 export async function adminUsers(db: Db, f: z.infer<typeof usersInput>, decrypt: (v: string) => Promise<string>) {
   const filter: Document = {};
   if (f.type === "blocked") filter["blocked"] = true; else if (f.type === "agency") filter["accountType"] = "agency"; else if (f.type === "user") filter["accountType"] = { $ne: "agency" };
   if (f.q) filter["username"] = new RegExp(f.q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");
-  const [docs, total] = await Promise.all([db.collection("users").find(filter).sort({ createdAt: -1 }).skip(f.offset).limit(f.limit).toArray(), db.collection("users").countDocuments(filter)]);
+  const [docs, total] = await Promise.all([sortedDocs(db.collection("users"), { filter, projection: {}, list: USER_SORTS, sort: f.sort, fallback: "latest", offset: f.offset, limit: f.limit }), db.collection("users").countDocuments(filter)]);
   const ids = docs.map((d) => str(d["_id"]));
   const [members, saved, leads] = await Promise.all([
     db.collection("agencyMembers").aggregate([{ $match: { userId: { $in: ids }, status: "active" } }, { $group: { _id: "$userId", n: { $sum: 1 } } }]).toArray(),

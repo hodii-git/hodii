@@ -1,3 +1,5 @@
+import { SelectMenu } from "@/components/admin/select-menu";
+import { PAYMENT_SORTS } from "@/lib/admin-sort";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Sel } from "@/components/ui/sel";
 import { useState } from "react";
@@ -13,7 +15,8 @@ const cls = "h-10 rounded-xl border border-input bg-background px-3 text-sm";
 export function Payments() {
   const qc = useQueryClient();
   const [agency, setAgency] = useState<AgencyPick>(null);
-  const { data, isPending, isError } = useQuery({ queryKey: ["admin", "payments", agency?.id ?? "all"], queryFn: () => adminListPayments({ data: agencyParam(agency) }), placeholderData: keepPreviousData });
+  const [sort, setSort] = useState<(typeof PAYMENT_SORTS)[number]["value"]>("latest");
+  const { data, isPending, isError } = useQuery({ queryKey: ["admin", "payments", agency?.id ?? "all", sort], queryFn: () => adminListPayments({ data: { ...agencyParam(agency), sort } }), placeholderData: keepPreviousData });
   const [f, setF] = useState({ reference: "", days: "30", amount: "", receipt: "" });
   const record = useMutation({
     mutationFn: () => adminRecordPayment({ data: { reference: f.reference, days: Number(f.days), amountKes: Number(f.amount), receipt: f.receipt.trim() || null } }),
@@ -96,7 +99,7 @@ export function Payments() {
         <div><label className="block text-xs font-bold" htmlFor="sr">Receipt (optional)</label><input id="sr" className={cls} value={sp.receipt} onChange={(e) => setSp({ ...sp, receipt: e.target.value })} /></div>
         <button disabled={recordSp.isPending} className="h-10 rounded-xl bg-primary px-4 text-sm font-bold text-primary-foreground">Record extra space</button>
       </form>
-      <div className="admin-filters"><AgencyFilter value={agency} onChange={setAgency} /></div>
+      <div className="admin-filters"><AgencyFilter value={agency} onChange={setAgency} /><SelectMenu prefix="Sort" value={sort} onChange={setSort} options={PAYMENT_SORTS.map((o) => ({ value: o.value, label: o.label }))} /></div>
       {!data.rows.length ? <div className="empty-card"><p className="text-sm font-semibold text-muted-foreground">{agency ? `No payments from ${agency.name}.` : "No payments yet."}</p></div> : (
         <ul className="divide-y divide-border rounded-2xl border border-border">
           {data.rows.map((r) => (

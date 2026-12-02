@@ -1,3 +1,4 @@
+import { COMMENT_SORTS, PAYMENT_SORTS, REVIEW_SORTS, sortValues, storedSort } from "./admin-sort";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
@@ -409,7 +410,7 @@ export const adminDecideReport = createServerFn({ method: "POST" })
 /* ---------- Comments on listings ---------- */
 
 export const adminListComments = createServerFn({ method: "GET" })
-  .inputValidator((d) => pageInput.extend({ kind: z.enum(["all", "comment", "reply"]).default("all"), agencyId: z.string().max(64).optional() }).parse(d))
+  .inputValidator((d) => pageInput.extend({ kind: z.enum(["all", "comment", "reply"]).default("all"), agencyId: z.string().max(64).optional(), sort: z.enum(sortValues(COMMENT_SORTS)).default("latest") }).parse(d))
   .handler(async ({ data }) => {
     const { requireAdmin, adminDb } = await srv();
     await requireAdmin("editor", { section: "comments" });
@@ -430,7 +431,7 @@ export const adminListComments = createServerFn({ method: "GET" })
         filter["$or"] = [{ userId: { $in: people.map((p) => String(p._id)) } }, { propertyId: { $in: props.map((p) => String(p._id)) } }];
       }
       const col = db.collection("propertyComments");
-      const [raw, total] = await Promise.all([col.find(filter).sort({ createdAt: -1 }).skip(data.offset).limit(data.limit).toArray(), col.countDocuments(filter)]);
+      const [raw, total] = await Promise.all([col.find(filter).sort(storedSort(COMMENT_SORTS, data.sort, "latest") as never).skip(data.offset).limit(data.limit).toArray(), col.countDocuments(filter)]);
       const [people, props] = await Promise.all([
         db.collection("users").find({ _id: { $in: [...new Set(raw.map((c) => String(c["userId"])))] as never } }, { projection: { username: 1 } }).toArray(),
         db.collection("properties").find({ _id: { $in: [...new Set(raw.map((c) => String(c["propertyId"])))] as never } }, { projection: { title: 1, slug: 1 } }).toArray(),
@@ -460,13 +461,13 @@ export const adminRemoveComment = createServerFn({ method: "POST" })
 /* ---------- Payments (boosts and Premium packages) ---------- */
 
 export const adminListPayments = createServerFn({ method: "GET" })
-  .inputValidator((d) => z.object({ agencyId: z.string().max(64).optional() }).optional().parse(d) ?? {})
+  .inputValidator((d) => z.object({ agencyId: z.string().max(64).optional(), sort: z.enum(sortValues(PAYMENT_SORTS)).default("latest") }).optional().parse(d) ?? { sort: "latest" as const })
   .handler(async ({ data }) => {
   const { requireAdmin, adminDb } = await srv();
   await requireAdmin("admin");
   const { listPayments } = await import("./payments.server");
   return adminDb(async (db) => {
-    const rows = await listPayments(db, data.agencyId ? { agencyId: data.agencyId } : {}, 100);
+    const rows = await listPayments(db, data.agencyId ? { agencyId: data.agencyId } : {}, 100, storedSort(PAYMENT_SORTS, data.sort, "latest"));
     const titles = new Map((await db.collection("properties").find({ _id: { $in: rows.flatMap((r) => (r.propertyId ? [r.propertyId] : [])) as never[] } }, { projection: { title: 1, referenceCode: 1 } }).toArray()).map((p) => [String(p["_id"]), `${p["title"]} (${p["referenceCode"]})`]));
     const agencies = new Map((await db.collection("agencies").find({ _id: { $in: [...new Set(rows.map((r) => r.agencyId))] as never[] } }, { projection: { name: 1 } }).toArray()).map((a) => [String(a["_id"]), String(a["name"])]));
     const paid = rows.filter((r) => r.status === "paid");
@@ -560,12 +561,12 @@ export const adminResetUserPassword = createServerFn({ method: "POST" })
 /* ---------- Agency reviews ---------- */
 
 export const adminListFlaggedReviews = createServerFn({ method: "GET" })
-  .inputValidator((d) => z.object({ agencyId: z.string().max(64).optional() }).optional().parse(d) ?? {})
+  .inputValidator((d) => z.object({ agencyId: z.string().max(64).optional(), sort: z.enum(sortValues(REVIEW_SORTS)).default("latest") }).optional().parse(d) ?? { sort: "latest" as const })
   .handler(async ({ data }) => {
   const { requireAdmin, adminDb } = await srv();
   await requireAdmin("editor", { section: "reviews" });
   const { listFlagged } = await import("./agency-reviews.server");
-  return adminDb((db) => listFlagged(db, data.agencyId));
+  return adminDb((db) => listFlagged(db, data.agencyId, data.sort));
 });
 
 export const adminModerateReview = createServerFn({ method: "POST" })

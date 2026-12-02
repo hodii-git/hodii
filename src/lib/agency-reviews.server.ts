@@ -1,3 +1,4 @@
+import { REVIEW_SORTS, computedSort, storedSort } from "./admin-sort";
 import type { Db, Document } from "mongodb";
 import { fail } from "./dashboard.server";
 import { agencyPeople, notify } from "./notifications.server";
@@ -88,8 +89,12 @@ export async function reportReview(db: Db, userId: string, reviewId: string) {
 }
 
 /** Admin: reviews that were reported or hidden, newest first. */
-export async function listFlagged(db: Db, agencyId?: string) {
-  const rows = await col(db).find({ "reportedBy.0": { $exists: true }, ...(agencyId ? { agencyId } : {}) } as never).sort({ updatedAt: -1 }).limit(100).toArray();
+export async function listFlagged(db: Db, agencyId?: string, sort = "latest") {
+  const by = computedSort(REVIEW_SORTS, sort);
+  const spec = by ? ({ updatedAt: -1 } as Record<string, 1 | -1>) : storedSort(REVIEW_SORTS, sort, "latest");
+  const found = await col(db).find({ "reportedBy.0": { $exists: true }, ...(agencyId ? { agencyId } : {}) } as never).sort(spec as never).limit(100).toArray();
+  // Most reports: the report list is an array, so it is ordered by its length here.
+  const rows = by ? [...found].sort((a, b) => ((b["reportedBy"] as unknown[] | undefined)?.length ?? 0) - ((a["reportedBy"] as unknown[] | undefined)?.length ?? 0)) : found;
   const names = new Map((await db.collection("agencies").find({ _id: { $in: rows.map((r) => r["agencyId"]) as never[] } }, { projection: { name: 1 } }).toArray()).map((a) => [String(a["_id"]), String(a["name"])]));
   return rows.map((r) => ({ id: String(r["_id"]), agency: names.get(String(r["agencyId"])) ?? "Unknown", username: String(r["username"]), rating: Number(r["rating"]), body: String(r["body"]), reports: ((r["reportedBy"] as string[]) ?? []).length, status: String(r["status"]), createdAt: (r["createdAt"] as Date).toISOString() }));
 }

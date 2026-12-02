@@ -1,3 +1,5 @@
+import { LISTING_SORTS, computedSort, sortValues, storedSort } from "./admin-sort";
+import { countOf } from "./admin-sort.server";
 import type { Db, Document, Filter } from "mongodb";
 import { z } from "zod";
 import { liveBlock, storedBlock, type LimitInfo } from "./basic-space.server";
@@ -75,7 +77,7 @@ export async function overview(db: Db, m: Member) {
 /* ───────────────────────────────── Listings ───────────────────────────────── */
 
 export type ListingRow = PropertyCard & { status: ListingStatus; frozenReason: "owner" | "over_limit" | null; expiresAt: string | null; rejectionReason: string | null; views: number; enquiries: number; canEdit: boolean; createdByMe: boolean };
-export const listingFilter = z.object({ status: z.enum(["draft", "pending_review", "published", "paused", "frozen", "expired", "rejected", "closed"]).optional(), q: z.string().trim().max(80).optional(), page: z.number().int().min(1).max(200).default(1) });
+export const listingFilter = z.object({ status: z.enum(["draft", "pending_review", "published", "paused", "frozen", "expired", "rejected", "closed"]).optional(), q: z.string().trim().max(80).optional(), page: z.number().int().min(1).max(200).default(1), sort: z.enum(sortValues(LISTING_SORTS)).optional() });
 
 export async function listAgencyListings(db: Db, m: Member, f: z.infer<typeof listingFilter>) {
   const filter: Filter<PropertyDocument> = { ...listingScope(m) };
@@ -85,9 +87,13 @@ export async function listAgencyListings(db: Db, m: Member, f: z.infer<typeof li
     (filter as Document)["$and"] = [{ $or: [{ title: rx }, { referenceCode: rx }, { "location.areaName": rx }] }];
   }
   const pageSize = 20;
+  // Newest edit first unless a sort was picked. Sorts on a count (comments) count first, the rest sort on stored fields.
+  const wanted = f.sort ?? "updated";
+  const comp = computedSort(LISTING_SORTS, wanted);
+  const sortStages: Document[] = comp ? [...countOf("propertyComments", "propertyId", { deletedAt: null }), { $sort: { _c: comp.dir, _id: 1 } }] : [{ $sort: storedSort(LISTING_SORTS, wanted, "updated") }];
   const [docs, total] = await Promise.all([
     propertiesCol(db).aggregate([
-      { $match: filter }, { $sort: { updatedAt: -1, _id: 1 } }, { $skip: (f.page - 1) * pageSize }, { $limit: pageSize },
+      { $match: filter }, ...sortStages, { $skip: (f.page - 1) * pageSize }, { $limit: pageSize },
       { $project: {
         slug: 1, referenceCode: 1, title: 1, listingType: 1, category: 1, propertyType: 1, price: 1, priceHistory: 1, agencyId: 1, agentId: 1, createdBy: 1, publishedAt: 1, status: 1, expiresAt: 1, "moderation.rejectionReason": 1, stats: 1, promotion: 1,
         "verified.isVerified": 1, "location.county": 1, "location.areaName": 1, "details.bedrooms": 1, "details.bathrooms": 1, "details.parkingSpaces": 1, "details.floorAreaSqm": 1, "details.plotAreaSqm": 1,

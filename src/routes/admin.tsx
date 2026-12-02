@@ -30,6 +30,7 @@ import { Button } from "@/components/ui/button";
 import { Loader, LoaderBlock } from "@/components/loader";
 import { ConfirmProvider, useConfirm } from "@/components/admin/confirm";
 import { DaysPicker, SelectMenu, type Option } from "@/components/admin/select-menu";
+import { AGENCY_SORTS, COMMENT_SORTS, LISTING_SORTS, USER_SORTS } from "@/lib/admin-sort";
 import { AgencyFilter, agencyParam, type AgencyPick } from "@/components/admin/agency-filter";
 import {
   adminMe, adminPendingCounts, adminLogin, adminLogout, adminStats, adminOverview, adminMarketAnalytics, adminListListings, adminListingAction,
@@ -494,8 +495,9 @@ function Listings() {
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState<(typeof LISTING_STATUS)[number]>("published");
   const [agency, setAgency] = useState<AgencyPick>(null);
+  const [sort, setSort] = useState<(typeof LISTING_SORTS)[number]["value"]>("updated");
   const dq = useDebounced(query);
-  const f = { q: dq, status, ...agencyParam(agency) };
+  const f = { q: dq, status, sort, ...agencyParam(agency) };
   const { q, first, rows, total } = usePaged(["admin", "listings", f], (offset) => adminListListings({ data: { ...f, offset } }));
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const [deleting, setDeleting] = useState(false);
@@ -524,6 +526,7 @@ function Listings() {
         <SearchBox value={query} onChange={setQuery} placeholder="Search title, reference or area" />
         <SelectMenu prefix="Status" value={status} onChange={setStatus} options={LISTING_STATUS.map((s) => ({ value: s, label: s === "all" ? "All" : s === "pending_review" ? "In review" : s[0]!.toUpperCase() + s.slice(1) }))} />
         <AgencyFilter value={agency} onChange={(a) => { setAgency(a); setPicked(new Set()); }} />
+        <SelectMenu prefix="Sort" value={sort} onChange={setSort} options={LISTING_SORTS.map((o) => ({ value: o.value, label: o.label }))} />
       </div>
       <State q={q} empty={first && rows.length === 0 ? "No listings match." : false}>
         <div className="space-y-2">
@@ -559,8 +562,9 @@ function Comments() {
   const [query, setQuery] = useState("");
   const [kind, setKind] = useState<(typeof COMMENT_KINDS)[number]>("all");
   const [agency, setAgency] = useState<AgencyPick>(null);
+  const [sort, setSort] = useState<(typeof COMMENT_SORTS)[number]["value"]>("latest");
   const dq = useDebounced(query);
-  const f = { q: dq, kind, ...agencyParam(agency) };
+  const f = { q: dq, kind, sort, ...agencyParam(agency) };
   const { q, first, rows, total } = usePaged(["admin", "comments", f], (offset) => adminListComments({ data: { ...f, offset } }));
   const del = useMutation({ mutationFn: (id: string) => adminRemoveComment({ data: { id } }), onSuccess: () => { toast.success("Comment removed"); qc.invalidateQueries({ queryKey: ["admin", "comments"] }); }, onError: err });
   return (
@@ -570,6 +574,7 @@ function Comments() {
         <SearchBox value={query} onChange={setQuery} placeholder="Search by person or listing title" />
         <SelectMenu prefix="Show" value={kind} onChange={setKind} options={COMMENT_KINDS.map((s) => ({ value: s, label: s === "all" ? "Comments and replies" : s === "comment" ? "Comments" : "Replies" }))} />
         <AgencyFilter value={agency} onChange={setAgency} />
+        <SelectMenu prefix="Sort" value={sort} onChange={setSort} options={COMMENT_SORTS.map((o) => ({ value: o.value, label: o.label }))} />
       </div>
       <State q={q} empty={first && rows.length === 0 ? "No comments yet." : false}>
         <div className="space-y-2">
@@ -596,8 +601,9 @@ function Agencies() {
   const confirm = useConfirm();
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState<(typeof AGENCY_STATUS)[number]>("all");
+  const [sort, setSort] = useState<(typeof AGENCY_SORTS)[number]["value"]>("latest");
   const dq = useDebounced(query);
-  const f = { q: dq, status };
+  const f = { q: dq, status, sort };
   const { q, first, rows, total } = usePaged(["admin", "agencies", f], (offset) => adminListAgencies({ data: { ...f, offset } }));
   const act = useMutation({ mutationFn: (v: { id: string; action: "suspend" | "reinstate"; reason?: string }) => adminAgencyAction({ data: v }), onSuccess: () => { toast.success("Done"); qc.invalidateQueries({ queryKey: ["admin", "agencies"] }); }, onError: err });
   return (
@@ -607,6 +613,7 @@ function Agencies() {
       <div className="admin-filters">
         <SearchBox value={query} onChange={setQuery} placeholder="Search agency name" />
         <SelectMenu prefix="Status" value={status} onChange={setStatus} options={AGENCY_STATUS.map((s) => ({ value: s, label: s[0]!.toUpperCase() + s.slice(1) }))} />
+        <SelectMenu prefix="Sort" value={sort} onChange={setSort} options={AGENCY_SORTS.map((o) => ({ value: o.value, label: o.label }))} />
       </div>
       <State q={q} empty={first && rows.length === 0 ? "No agencies match." : false}>
         <div className="space-y-2">
@@ -666,8 +673,9 @@ function Users_() {
   const confirm = useConfirm();
   const [query, setQuery] = useState("");
   const [type, setType] = useState<(typeof USER_TYPES)[number]>("all");
+  const [sort, setSort] = useState<(typeof USER_SORTS)[number]["value"]>("latest");
   const dq = useDebounced(query);
-  const f = { q: dq, type };
+  const f = { q: dq, type, sort };
   const { q, first, rows, total } = usePaged(["admin", "users", f], (offset) => adminListUsers({ data: { ...f, offset } }));
   const refresh = () => qc.invalidateQueries({ queryKey: ["admin", "users"] });
   const block = useMutation({ mutationFn: (v: { id: string; blocked: boolean }) => adminSetUserBlocked({ data: v }), onSuccess: refresh, onError: err });
@@ -679,6 +687,7 @@ function Users_() {
       <div className="admin-filters">
         <SearchBox value={query} onChange={setQuery} placeholder="Search username" />
         <SelectMenu prefix="Type" value={type} onChange={setType} options={USER_TYPES.map((s) => ({ value: s, label: s === "user" ? "Property seekers" : s === "agency" ? "Agency accounts" : s[0]!.toUpperCase() + s.slice(1) }))} />
+        <SelectMenu prefix="Sort" value={sort} onChange={setSort} options={USER_SORTS.map((o) => ({ value: o.value, label: o.label }))} />
       </div>
       <State q={q} empty={first && rows.length === 0 ? "No accounts match." : false}>
         <div className="space-y-2">

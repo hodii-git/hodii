@@ -254,7 +254,7 @@ export async function recordManualSpace(db: Db, input: { agencyId: string; amoun
   return { ok: true as const };
 }
 
-export async function listPayments(db: Db, filter: Document, limit = 100) {
-  const rows = await col(db).find(filter).sort({ createdAt: -1 }).limit(limit).toArray();
+export async function listPayments(db: Db, filter: Document, limit = 100, sort: Record<string, 1 | -1> = { createdAt: -1 }) {
+  const rows = await col(db).find(filter).sort(sort as never).limit(limit).toArray();
   return rows.map((r) => ({ id: String(r["_id"]), kind: (r["kind"] as string | undefined) ?? "boost", propertyId: r["propertyId"] ? String(r["propertyId"]) : null, agencyId: String(r["agencyId"]), days: r["days"] as number, slots: (r["slots"] as number | undefined) ?? null, amountKes: r["amountKes"] as number, status: r["status"] as string, provider: r["provider"] as string, receipt: (r["receipt"] as string | null) ?? null, createdAt: (r["createdAt"] as Date).toISOString() }));
 }

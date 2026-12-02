@@ -1,4 +1,6 @@
 import { LoaderBlock } from "@/components/loader";
+import { LISTING_SORTS } from "@/lib/admin-sort";
+type SortKey = (typeof LISTING_SORTS)[number]["value"];
 import { VoiceButton } from "@/components/property/voice-button";
 import { createFileRoute, getRouteApi, Link, useNavigate } from "@tanstack/react-router";
 import { Sel } from "@/components/ui/sel";
@@ -21,11 +23,12 @@ const STATUSES = ["draft", "pending_review", "published", "paused", "frozen", "e
 type Status = (typeof STATUSES)[number];
 type BulkVars = { ids: string[]; what: string; action: "pause" | "resume" | "renew" | "close" | "price_percent" | "assign_agent" | "delete"; reason?: "sold" | "let" | "withdrawn"; percent?: number; agentId?: string | null; confirmText?: string; password?: string };
 const parent = getRouteApi("/_authenticated/dashboard/agency/$slug");
-const listQuery = (slug: string, status: Status | undefined, q: string | undefined, page: number) =>
-  queryOptions({ queryKey: ["agency", slug, "listings", status ?? null, q ?? null, page], queryFn: () => getAgencyListings({ data: { slug, ...(status ? { status } : {}), ...(q ? { q } : {}), page } }), refetchInterval: 30_000 });
+const listQuery = (slug: string, status: Status | undefined, q: string | undefined, page: number, sort?: SortKey) =>
+  queryOptions({ queryKey: ["agency", slug, "listings", status ?? null, q ?? null, page, sort ?? null], queryFn: () => getAgencyListings({ data: { slug, ...(status ? { status } : {}), ...(q ? { q } : {}), ...(sort ? { sort } : {}), page } }), refetchInterval: 30_000 });
 
 export const Route = createFileRoute("/_authenticated/dashboard/agency/$slug/listings/")({
-  validateSearch: (s): { status?: Status | undefined; q?: string | undefined; page?: number | undefined } => ({
+  validateSearch: (s): { status?: Status | undefined; q?: string | undefined; page?: number | undefined; sort?: SortKey | undefined } => ({
+    ...(LISTING_SORTS.some((o) => o.value === s["sort"]) ? { sort: s["sort"] as SortKey } : {}),
     ...(STATUSES.includes(s["status"] as Status) ? { status: s["status"] as Status } : {}), ...(typeof s["q"] === "string" && s["q"] ? { q: s["q"].slice(0, 80) } : {}),
     ...(Number.isInteger(Number(s["page"])) && Number(s["page"]) > 1 ? { page: Number(s["page"]) } : {}),
   }),
@@ -38,7 +41,7 @@ function Listings() {
   const navigate = useNavigate({ from: Route.fullPath });
   const role = parent.useLoaderData().agency.access;
   const qc = useQueryClient();
-  const { data, isPending, isError } = useQuery(listQuery(slug, search.status, search.q, search.page ?? 1));
+  const { data, isPending, isError } = useQuery(listQuery(slug, search.status, search.q, search.page ?? 1, search.sort));
   const space = useQuery({ queryKey: ["agency", slug, "space"], queryFn: () => getListingSpace({ data: { slug } }) });
   const refresh = () => qc.invalidateQueries({ queryKey: ["agency", slug] }).then(() => qc.invalidateQueries({ queryKey: ["property-home"] }));
   const act = useMutation({
@@ -97,6 +100,7 @@ function Listings() {
         <form className="flex flex-1 gap-2" role="search" onSubmit={(e) => { e.preventDefault(); const q = String(new FormData(e.currentTarget).get("q") ?? "").trim(); navigate({ search: (p) => ({ ...p, q: q || undefined, page: undefined }) }); }}>
           <div className="relative w-full max-w-sm"><input name="q" key={search.q ?? ""} defaultValue={search.q ?? ""} aria-label="Search your listings" placeholder="Search title, reference or area" className={`${inputCls} w-full pr-12`} /><VoiceButton onText={(t) => navigate({ search: (p) => ({ ...p, q: t.trim() || undefined, page: undefined }) })} /></div>
           <div className="w-44"><Pick label="Status" clearLabel="All statuses" value={search.status ?? ""} onChange={(v) => navigate({ search: (p) => ({ ...p, status: (v || undefined) as Status | undefined, page: undefined }) })} options={STATUSES.map((s) => ({ value: s, label: s === "pending_review" ? "In review" : s[0]!.toUpperCase() + s.slice(1) }))} className="h-10" /></div>
+          <div className="w-48"><Pick label="Sort" clearLabel="Recently updated" value={search.sort ?? ""} onChange={(v) => navigate({ search: (p) => ({ ...p, sort: (v || undefined) as SortKey | undefined, page: undefined }) })} options={LISTING_SORTS.filter((o) => o.value !== "updated").map((o) => ({ value: o.value, label: o.label }))} className="h-10" /></div>
         </form>
         <button type="button" onClick={download} className={`${btnGhost} h-10 px-3`}><Download className="h-4 w-4" aria-hidden />Export CSV</button>
         {can(role, "listing.create") && <Link to="/dashboard/agency/$slug/import" params={{ slug }} className={`${btnGhost} h-10 px-3`}><Upload className="h-4 w-4" aria-hidden />Import CSV</Link>}

@@ -32,7 +32,7 @@ import { ConfirmProvider, useConfirm } from "@/components/admin/confirm";
 import { DaysPicker, SelectMenu, type Option } from "@/components/admin/select-menu";
 import {
   adminMe, adminPendingCounts, adminLogin, adminLogout, adminStats, adminOverview, adminMarketAnalytics, adminListListings, adminListingAction,
-  adminListAgencies, adminAgencyAction, adminListUsers, adminListComments, adminRemoveComment, adminSetUserBlocked, adminDeleteUser, adminResetUserPassword, adminBulkListingAction, adminExportCsv, adminSearchReport, adminSecurity, adminUpdateSettings, adminRevokeSession,
+  adminListAgencies, adminAgencyAction, adminAssignImportedOwners, adminImportedOwners, adminListUsers, adminListComments, adminRemoveComment, adminSetUserBlocked, adminDeleteUser, adminResetUserPassword, adminBulkListingAction, adminExportCsv, adminSearchReport, adminSecurity, adminUpdateSettings, adminRevokeSession,
   adminListTeam, adminActivityLog, adminCreateEditor, adminUpdateTeamMember, adminUpdateMyAccount, adminBegin2fa, adminConfirm2fa, adminDisable2fa, adminNewBackupCodes, adminReset2fa,
 } from "@/lib/admin.functions";
 import { gaIdQuery } from "@/lib/analytics.functions";
@@ -598,6 +598,7 @@ function Agencies() {
   return (
     <>
       <H sub={first ? `${rows.length} of ${total} agencies shown` : undefined}right={<ExportButton kind="agencies" />}>Agencies</H>
+      <ImportedOwners />
       <div className="admin-filters">
         <SearchBox value={query} onChange={setQuery} placeholder="Search agency name" />
         <SelectMenu prefix="Status" value={status} onChange={setStatus} options={AGENCY_STATUS.map((s) => ({ value: s, label: s[0]!.toUpperCase() + s.slice(1) }))} />
@@ -624,6 +625,32 @@ function Agencies() {
       </State>
       <span hidden>{String(!!confirm)}</span>
     </>
+  );
+}
+
+/** Agencies the scraper imported have no owner. This makes the admin their owner (same email, username and password as this console) until the real agency is invited. */
+function ImportedOwners() {
+  const qc = useQueryClient();
+  const st = useQuery({ queryKey: ["admin", "imported-owners"], queryFn: () => adminImportedOwners() });
+  const run = useMutation({
+    mutationFn: () => adminAssignImportedOwners(),
+    onSuccess: (r) => {
+      toast.success(r.assigned ? `You now own ${r.assigned} imported ${r.assigned === 1 ? "agency" : "agencies"}${r.owner?.created ? ". Your site account was created" : ""}` : "Every imported agency already has an owner");
+      qc.invalidateQueries({ queryKey: ["admin", "imported-owners"] });
+      qc.invalidateQueries({ queryKey: ["admin", "agencies"] });
+    },
+    onError: err,
+  });
+  if (!st.data || st.data.imported === 0) return null;
+  const n = st.data.withoutOwner;
+  return (
+    <div className="admin-card mb-3 flex flex-wrap items-center justify-between gap-3">
+      <div className="min-w-0 flex-1">
+        <p className="font-semibold">{n > 0 ? `${n} imported ${n === 1 ? "agency has" : "agencies have"} no owner` : `All ${st.data.imported} imported agencies have an owner`}</p>
+        <p className="text-xs text-muted-foreground">{n > 0 ? "Make the admin their owner. Sign in on the main site with your admin email and password to manage them, then invite the real owner from the agency's Team page." : "New imports are picked up automatically every hour, or press the button after an import."}</p>
+      </div>
+      <button className="admin-btn" data-tone="primary" disabled={run.isPending || n === 0} onClick={() => run.mutate()}>{run.isPending ? "Working…" : "Make admin the owner"}</button>
+    </div>
   );
 }
 

@@ -1,7 +1,7 @@
 import { PageTitle } from "@/components/dashboard/ui";
 import type { ComponentType, ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
-import { Bell, Building2, Heart, Inbox, MessageSquareText, Settings as SettingsIcon, UserRound } from "lucide-react";
+import { Bell, Building2, Heart, Inbox, MessageSquareText, Plus, Settings as SettingsIcon, UserRound } from "lucide-react";
 import { UserAvatar } from "@/components/account-button";
 import { useAuth } from "@/hooks/use-auth";
 import { useUnread } from "@/components/notification-bell";
@@ -33,6 +33,8 @@ export function UserShell({ title, sub, children, aside, attention = [] }: { tit
         { key: "feedback", to: "/feedback", label: "Feedback", icon: MessageSquareText },
         { key: "settings", to: "/settings", label: "Settings", icon: SettingsIcon },
         ...(user && user.agencies.length > 0 ? [{ key: "agencies", label: "Agencies", icon: Building2, sub: user.agencies.map((g) => ({ key: g.id, label: g.name, to: "/dashboard/agency/$slug", params: { slug: g.slug } })) }] : []),
+        // A button of its own right under the Agencies list, not one of the agencies inside it.
+        { key: "new-agency", to: "/dashboard/agency/new", label: "New agency", icon: Plus },
       ] }]}
       extra={aside}
     >

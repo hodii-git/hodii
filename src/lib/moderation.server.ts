@@ -29,8 +29,8 @@ export async function moderationCounts(db: Db) {
   return { listings, agencies, reports, overdue: overdueAgencies + overdueReports };
 }
 
-export async function pendingListings(db: Db) {
-  const docs = await propertiesCol(db).find({ status: "pending_review" }).sort({ updatedAt: 1 }).limit(50).toArray();
+export async function pendingListings(db: Db, agencyId?: string) {
+  const docs = await propertiesCol(db).find({ status: "pending_review", ...(agencyId ? { agencyId } : {}) }).sort({ updatedAt: 1 }).limit(50).toArray();
   const agencies = new Map((await agenciesCol(db).find({ _id: { $in: [...new Set(docs.map((d) => d.agencyId))] } }).toArray()).map((a) => [a._id, a]));
   return docs.map((d) => ({
     id: d._id, title: d.title, referenceCode: d.referenceCode, slug: d.slug, listingType: d.listingType, propertyType: d.propertyType,
@@ -71,9 +71,9 @@ export async function decideOnListing(db: Db, admin: { id: string }, input: z.in
   return { ok: true as const };
 }
 
-export async function pendingAgencies(db: Db) {
+export async function pendingAgencies(db: Db, agencyId?: string) {
   const sla = Number((await getSettings())["review.verifySlaHours"]);
-  const rows = await agenciesCol(db).find({ "verification.status": "pending" }).sort({ "verification.submittedAt": 1 }).limit(50).toArray();
+  const rows = await agenciesCol(db).find({ "verification.status": "pending", ...(agencyId ? { _id: agencyId } : {}) }).sort({ "verification.submittedAt": 1 }).limit(50).toArray();
   return rows.map((a) => ({ id: a._id, name: a.name, slug: a.slug, kind: a.kind, phone: a.contact.phone, email: a.contact.email, website: a.contact.website, businessRegNumber: a.registration.businessRegNumber, earbNumber: a.registration.earbNumber, submittedAt: iso(a.verification.submittedAt), wait: waiting(a.verification.submittedAt, sla) }));
 }
 
@@ -95,9 +95,10 @@ export async function decideOnAgency(db: Db, admin: { id: string }, input: z.inf
   return { ok: true as const };
 }
 
-export async function openReports(db: Db) {
+export async function openReports(db: Db, agencyId?: string) {
   const sla = Number((await getSettings())["review.reportSlaHours"]);
-  const rows = await db.collection("listingReports").find({ status: { $in: ["open", "reviewing"] } }).sort({ createdAt: 1 }).limit(50).toArray();
+  const inAgency = agencyId ? { propertyId: { $in: (await propertiesCol(db).find({ agencyId }, { projection: { _id: 1 } }).limit(50_000).toArray()).map((p) => p._id) } } : {};
+  const rows = await db.collection("listingReports").find({ status: { $in: ["open", "reviewing"] }, ...inAgency }).sort({ createdAt: 1 }).limit(50).toArray();
   const props = new Map((await propertiesCol(db).find({ _id: { $in: rows.map((r) => str(r["propertyId"])) } }, { projection: { title: 1, slug: 1, status: 1, referenceCode: 1, agencyId: 1 } }).toArray()).map((p) => [p._id, p]));
   const counts = await db.collection("listingReports").aggregate([{ $match: { propertyId: { $in: [...props.keys()] }, status: { $in: ["open", "reviewing"] } } }, { $group: { _id: "$propertyId", n: { $sum: 1 } } }]).toArray();
   const byProp = new Map(counts.map((c) => [str(c["_id"]), Number(c["n"])]));

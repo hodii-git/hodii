@@ -88,8 +88,8 @@ export async function reportReview(db: Db, userId: string, reviewId: string) {
 }
 
 /** Admin: reviews that were reported or hidden, newest first. */
-export async function listFlagged(db: Db) {
-  const rows = await col(db).find({ "reportedBy.0": { $exists: true } }).sort({ updatedAt: -1 }).limit(100).toArray();
+export async function listFlagged(db: Db, agencyId?: string) {
+  const rows = await col(db).find({ "reportedBy.0": { $exists: true }, ...(agencyId ? { agencyId } : {}) } as never).sort({ updatedAt: -1 }).limit(100).toArray();
   const names = new Map((await db.collection("agencies").find({ _id: { $in: rows.map((r) => r["agencyId"]) as never[] } }, { projection: { name: 1 } }).toArray()).map((a) => [String(a["_id"]), String(a["name"])]));
   return rows.map((r) => ({ id: String(r["_id"]), agency: names.get(String(r["agencyId"])) ?? "Unknown", username: String(r["username"]), rating: Number(r["rating"]), body: String(r["body"]), reports: ((r["reportedBy"] as string[]) ?? []).length, status: String(r["status"]), createdAt: (r["createdAt"] as Date).toISOString() }));
 }

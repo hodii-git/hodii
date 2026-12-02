@@ -84,11 +84,25 @@ export async function marketAnalytics(db: Db, days: number) {
 
 /* ───────────── Listings ───────────── */
 
-export const listingsInput = z.object({ q: z.string().trim().max(80).default(""), status: z.enum(["all", "draft", "pending_review", "published", "paused", "expired", "rejected", "closed"]).default("all"), offset: z.number().int().min(0).max(100000).default(0), limit: z.number().int().min(1).max(50).default(20) });
+export const listingsInput = z.object({ q: z.string().trim().max(80).default(""), status: z.enum(["all", "draft", "pending_review", "published", "paused", "expired", "rejected", "closed"]).default("all"), offset: z.number().int().min(0).max(100000).default(0), limit: z.number().int().min(1).max(50).default(20), agencyId: z.string().max(64).optional() });
+
+/** Agencies whose name or address matches what was typed, for the type-to-search agency filter. With nothing typed: the busiest agencies. */
+export const agencySearchInput = z.object({ q: z.string().trim().max(80).default("") });
+export async function searchAgencies(db: Db, q: string) {
+  const rx = q ? new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i") : null;
+  const docs = await db.collection("agencies").find(rx ? { $or: [{ name: rx }, { slug: rx }] } : {}, { projection: { name: 1, slug: 1, kind: 1, logo: 1, "address.area": 1 } }).sort({ name: 1 }).limit(8).toArray();
+  return docs.map((a) => ({ id: str(a["_id"]), name: str(a["name"]), slug: str(a["slug"]), kind: str(a["kind"]), area: str(a["address"]?.["area"]) || null, logo: typeof a["logo"]?.["url"] === "string" ? (a["logo"]["url"] as string) : null }));
+}
+
+/** Ids of every property an agency has, so lists of things that hang off listings (comments, reports) can be narrowed to one agency. */
+export async function agencyPropertyIds(db: Db, agencyId: string) {
+  return (await db.collection("properties").find({ agencyId }, { projection: { _id: 1 } }).limit(50_000).toArray()).map((p) => str(p["_id"]));
+}
 
 export async function adminListings(db: Db, f: z.infer<typeof listingsInput>) {
   const filter: Document = {};
   if (f.status !== "all") filter["status"] = f.status;
+  if (f.agencyId) filter["agencyId"] = f.agencyId;
   if (f.q) { const rx = new RegExp(f.q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i"); filter["$or"] = [{ title: rx }, { referenceCode: rx }, { "location.areaName": rx }]; }
   const [docs, total] = await Promise.all([
     db.collection("properties").find(filter, { projection: { title: 1, slug: 1, referenceCode: 1, status: 1, agencyId: 1, listingType: 1, price: 1, promotion: 1, expiresAt: 1, stats: 1, "location.county": 1, publishedAt: 1, images: { $slice: 1 } } }).sort({ updatedAt: -1 }).skip(f.offset).limit(f.limit).toArray(),

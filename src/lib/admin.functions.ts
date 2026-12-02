@@ -90,6 +90,11 @@ export const adminListListings = createServerFn({ method: "GET" })
   .inputValidator(async (d) => (await analytics()).listingsInput.parse(d))
   .handler(async ({ data }) => { const { requireAdmin, adminDb } = await srv(); await requireAdmin("editor", { section: "listings" }); const a = await analytics(); return adminDb((db) => a.adminListings(db, data)); });
 
+/** Type-to-search list of agencies for the agency filter on the admin lists. */
+export const adminSearchAgencies = createServerFn({ method: "GET" })
+  .inputValidator(async (d) => (await analytics()).agencySearchInput.parse(d))
+  .handler(async ({ data }) => { const { requireAdmin, adminDb } = await srv(); await requireAdmin("editor"); const a = await analytics(); return adminDb((db) => a.searchAgencies(db, data.q)); });
+
 export const adminListingAction = createServerFn({ method: "POST" })
   .inputValidator(async (d) => (await analytics()).listingAction.parse(d))
   .handler(async ({ data }) => {
@@ -359,11 +364,13 @@ export const adminPendingCounts = createServerFn({ method: "GET" }).handler(asyn
   return adminDb((db) => m.moderationCounts(db));
 });
 
-export const adminModerationOverview = createServerFn({ method: "GET" }).handler(async () => {
+export const adminModerationOverview = createServerFn({ method: "GET" })
+  .inputValidator((d) => z.object({ agencyId: z.string().max(64).optional() }).optional().parse(d) ?? {})
+  .handler(async ({ data }) => {
   const { requireAdmin, adminDb } = await srv();
   await requireAdmin("editor", { section: "moderation" });
   const m = await mod();
-  return adminDb(async (db) => ({ counts: await m.moderationCounts(db), listings: await m.pendingListings(db), agencies: await m.pendingAgencies(db), reports: await m.openReports(db) }));
+  return adminDb(async (db) => ({ counts: await m.moderationCounts(db), listings: await m.pendingListings(db, data.agencyId), agencies: await m.pendingAgencies(db, data.agencyId), reports: await m.openReports(db, data.agencyId) }));
 });
 
 export const adminDecideListing = createServerFn({ method: "POST" })
@@ -402,7 +409,7 @@ export const adminDecideReport = createServerFn({ method: "POST" })
 /* ---------- Comments on listings ---------- */
 
 export const adminListComments = createServerFn({ method: "GET" })
-  .inputValidator((d) => pageInput.extend({ kind: z.enum(["all", "comment", "reply"]).default("all") }).parse(d))
+  .inputValidator((d) => pageInput.extend({ kind: z.enum(["all", "comment", "reply"]).default("all"), agencyId: z.string().max(64).optional() }).parse(d))
   .handler(async ({ data }) => {
     const { requireAdmin, adminDb } = await srv();
     await requireAdmin("editor", { section: "comments" });
@@ -412,6 +419,7 @@ export const adminListComments = createServerFn({ method: "GET" })
       if (data.kind !== "all") filter["parentId"] = data.kind === "reply" ? { $ne: null } : null;
       const since = sinceDate(data.days);
       if (since) filter["createdAt"] = { $gte: since };
+      if (data.agencyId) filter["propertyId"] = { $in: await (await analytics()).agencyPropertyIds(db, data.agencyId) };
       const words = queryWords(data.q);
       if (words.length) {
         const rx = { $regex: escapeRegex(words.join(" ")), $options: "i" };
@@ -451,12 +459,14 @@ export const adminRemoveComment = createServerFn({ method: "POST" })
 
 /* ---------- Payments (boosts and Premium packages) ---------- */
 
-export const adminListPayments = createServerFn({ method: "GET" }).handler(async () => {
+export const adminListPayments = createServerFn({ method: "GET" })
+  .inputValidator((d) => z.object({ agencyId: z.string().max(64).optional() }).optional().parse(d) ?? {})
+  .handler(async ({ data }) => {
   const { requireAdmin, adminDb } = await srv();
   await requireAdmin("admin");
   const { listPayments } = await import("./payments.server");
   return adminDb(async (db) => {
-    const rows = await listPayments(db, {}, 100);
+    const rows = await listPayments(db, data.agencyId ? { agencyId: data.agencyId } : {}, 100);
     const titles = new Map((await db.collection("properties").find({ _id: { $in: rows.flatMap((r) => (r.propertyId ? [r.propertyId] : [])) as never[] } }, { projection: { title: 1, referenceCode: 1 } }).toArray()).map((p) => [String(p["_id"]), `${p["title"]} (${p["referenceCode"]})`]));
     const agencies = new Map((await db.collection("agencies").find({ _id: { $in: [...new Set(rows.map((r) => r.agencyId))] as never[] } }, { projection: { name: 1 } }).toArray()).map((a) => [String(a["_id"]), String(a["name"])]));
     const paid = rows.filter((r) => r.status === "paid");
@@ -549,11 +559,13 @@ export const adminResetUserPassword = createServerFn({ method: "POST" })
 
 /* ---------- Agency reviews ---------- */
 
-export const adminListFlaggedReviews = createServerFn({ method: "GET" }).handler(async () => {
+export const adminListFlaggedReviews = createServerFn({ method: "GET" })
+  .inputValidator((d) => z.object({ agencyId: z.string().max(64).optional() }).optional().parse(d) ?? {})
+  .handler(async ({ data }) => {
   const { requireAdmin, adminDb } = await srv();
   await requireAdmin("editor", { section: "reviews" });
   const { listFlagged } = await import("./agency-reviews.server");
-  return adminDb((db) => listFlagged(db));
+  return adminDb((db) => listFlagged(db, data.agencyId));
 });
 
 export const adminModerateReview = createServerFn({ method: "POST" })

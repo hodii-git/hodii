@@ -100,18 +100,18 @@ export function SearchPage({ search, go }: { search: SearchUrl; go: (s: SearchUr
       <div className="mx-auto max-w-[112rem]">
         <div className="mx-auto mt-4 max-w-4xl lg:hidden"><HomeSearch value={params} onChange={change} result={aiResult} /></div>
       </div>
-      <div className={`mx-auto mt-6 max-w-[112rem] md:mt-8 ${map ? "lg:pr-[35.5rem]" : ""}`}>
-      {map && <aside className="map-aside max-lg:mb-6 lg:fixed lg:bottom-4 lg:right-4 lg:top-[var(--map-top,calc(var(--head-full,11rem)+5.5rem))] lg:z-30 lg:flex lg:w-[34rem] lg:flex-col xl:right-[max(1rem,calc((100vw-112rem)/2+1rem))]">
+      <div className={`mx-auto mt-6 max-w-[112rem] md:mt-8 ${map ? "lg:pr-[calc(min(34rem,40vw)+1.5rem)]" : ""}`}>
+      {map && <aside className="map-aside max-lg:mb-6 lg:fixed lg:bottom-4 lg:right-4 lg:top-[var(--map-top,calc(var(--head-full,11rem)+5.5rem))] lg:z-30 lg:flex lg:w-[min(34rem,40vw)] lg:flex-col xl:right-[max(1rem,calc((100vw-112rem)/2+1rem))]">
         <Suspense fallback={<LoaderBlock className="py-10" />}><SearchMap params={params} onGeo={setGeo} /></Suspense>
       </aside>}
       <div className="min-w-0">
       <div ref={bar} className="mb-4 lg:mb-5"><ExploreBar value={params} onChange={change} result={aiResult} /></div>
-      <div className="-mt-1 mb-3 md:flex md:items-end md:justify-between md:gap-4">
+      <div className={`-mt-1 mb-3 ${map ? "2xl:flex 2xl:items-end 2xl:justify-between 2xl:gap-4" : "md:flex md:items-end md:justify-between md:gap-4"}`}>
         <div className="min-w-0">
           <h1 title={`${countBadge ? countBadge + " " : ""}${countTitle}`} className="flex items-center gap-2.5 font-display text-xl font-extrabold leading-tight">{countBadge && <span className="count-chip" aria-label={`${countBadge} results`}>{countBadge}</span>}<span className="line-clamp-1 min-w-0">{countBadge ? countTitle : heading.title}</span></h1>
           {heading.subtitle && <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{heading.subtitle}</p>}
         </div>
-        <div ref={toolRow} className="flex items-center gap-1.5 pb-1 pt-3 flex-nowrap sm:gap-2 sm:justify-between sm:overflow-x-auto sm:gap-3 md:shrink-0 md:justify-end md:pt-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <div ref={toolRow} className={`flex items-center gap-1.5 pb-1 pt-3 flex-nowrap sm:gap-2 sm:justify-between sm:overflow-x-auto sm:gap-3 ${map ? "2xl:shrink-0 2xl:justify-end 2xl:pt-0" : "md:shrink-0 md:justify-end md:pt-0"} [scrollbar-width:none] [&::-webkit-scrollbar]:hidden`}>
           <LocationBar className="max-sm:min-w-0 max-sm:!flex-[3_1_auto] sm:flex-1 sm:justify-end" withLayout={false} compact={iconOnly} label={placeLabel} onChange={() => undefined} onFilters={(f) => change({ ...f, page: 1 })} />
           <span data-tour="layout" className="inline-flex"><LayoutPill /></span>
           <span className="inline-flex"><SaveSearchButton params={params} /></span>

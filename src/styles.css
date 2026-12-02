@@ -1141,10 +1141,10 @@ html[data-hide~="fb"] .fb-fab, html[data-hide~="view"] .view-pill, html[data-hid
 .wb.wb-site .menu-panel .menu-link:hover { background: var(--menu-item-hover, #1c1c1f); }
 .wb.wb-site .menu-panel .menu-tile { background: var(--surface); color: var(--foreground); }
 /* Map view on large screens: the map stays fixed on the right; the footer sits under the listings only. */
-@media (min-width: 900px) { html:has(.map-aside) .wb-footer { padding-right: 36rem; } .map-aside { scrollbar-width: none; } .map-aside::-webkit-scrollbar { display: none; } }
+@media (min-width: 900px) { html:has(.map-aside) .wb-footer { padding-right: calc(min(34rem, 40vw) + 2rem); } .map-aside { scrollbar-width: none; } .map-aside::-webkit-scrollbar { display: none; } }
 .premium-hero { position: relative; overflow: hidden; background: radial-gradient(120% 140% at 100% 0%, rgb(253 38 122 / .22) 0%, rgb(255 96 54 / .08) 40%, transparent 70%), var(--card); box-shadow: 0 0 0 1px var(--border), 0 24px 56px -30px rgb(0 0 0 / .8); }
 .premium-hero .ph-tile { background: var(--brand-gradient); color: #fff; }
-@media (min-width: 900px) { html:has(.map-aside) .fb-fab { right: 36rem !important; } }
+@media (min-width: 900px) { html:has(.map-aside) .fb-fab { right: calc(min(34rem, 40vw) + 2rem) !important; } }
 input.bg-transparent, textarea.bg-transparent, input[class*="!bg-transparent"] { background: transparent !important; box-shadow: none !important; }
 input.bg-transparent:focus, textarea.bg-transparent:focus { box-shadow: none !important; }
 @media (max-width: 639px) {

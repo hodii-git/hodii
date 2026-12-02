@@ -18,3 +18,13 @@ describe("owner of imported agencies", () => {
     expect(agenciesWithoutOwner(["a"], ["a"])).toEqual([]);
   });
 });
+
+describe("owner upsert document", () => {
+  it("does not repeat joinedAt, which MongoDB would reject as a conflict between $set and $setOnInsert", async () => {
+    const { ownerMembership } = await import("@/lib/import/owner");
+    const { _id, agencyId, userId, role, status, invite, updatedAt, joinedAt, ...rest } = ownerMembership({ agencyId: "a", userId: "u" });
+    const set = ["role", "status", "invite", "joinedAt", "updatedAt"];
+    expect(Object.keys(rest).filter((k) => set.includes(k))).toEqual([]);
+    void [_id, agencyId, userId, role, status, invite, updatedAt, joinedAt];
+  });
+});

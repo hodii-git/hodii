@@ -69,7 +69,7 @@ export async function assignAdminOwner(db: Db) {
   const now = new Date();
   for (let i = 0; i < missing.length; i += 500) {
     const ops = missing.slice(i, i + 500).map((agencyId) => {
-      const { _id, agencyId: _a, userId: _u, role: _r, status: _s, invite: _i, updatedAt: _up, ...rest } = ownerMembership({ agencyId, userId: owner.id, now });
+      const { _id, agencyId: _a, userId: _u, role: _r, status: _s, invite: _i, updatedAt: _up, joinedAt: _j, ...rest } = ownerMembership({ agencyId, userId: owner.id, now });
       return { updateOne: { filter: { agencyId, userId: owner.id }, update: { $set: { role: "owner" as const, status: "active" as const, invite: null, joinedAt: now, updatedAt: now }, $setOnInsert: { _id, ...rest } }, upsert: true } };
     });
     await membersCol(db).bulkWrite(ops as never, { ordered: false });

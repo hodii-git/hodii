@@ -1856,7 +1856,9 @@ html:root .tour-prompt .popup-note::before, html:root .popup-note.tour-note::bef
 html:root[data-listing-dark="1"] .wb.wb-site .solid-head, html:root[data-listing-dark="1"] .wb.wb-site .solid-head.glass-nav, html:root .wb.wb-site .solid-head.glass-nav.is-scrolled { border-bottom-color: rgb(255 255 255 / .045) !important; }
 /* The page behind any open popup or the menu does not scroll. */
 html:has(.site-menu-panel[data-open="true"]), html:has(body > [data-radix-popper-content-wrapper]), html:has([role="dialog"][data-state="open"]), html:has(.m-sheet[data-open="true"]) { overflow: hidden !important; }
-html:has(.site-menu-panel[data-open="true"]) body, html:has([role="dialog"][data-state="open"]) body, html:has(.m-sheet[data-open="true"]) body { overflow: hidden !important; }
+/* The page is locked from <html> only. A body that is overflow:hidden becomes its own scroll box, which makes every sticky header inside it (the dashboards' headers) slide away with the page the moment a menu or popup opens. This also overrides the lock the dropdown library puts on the body. */
+html body[data-scroll-locked], html:has(.site-menu-panel[data-open="true"]) body, html:has([role="dialog"][data-state="open"]) body, html:has(.m-sheet[data-open="true"]) body { overflow: visible !important; }
+html:has(body[data-scroll-locked]) { overflow: hidden !important; }
 /* Menu: tighter top and bottom, the first line sits high. */
 .wb.wb-site .site-menu-panel > .menu-scroll { margin-block: .4rem !important; -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 .35rem, #000 calc(100% - .5rem), transparent 100%) !important; mask-image: linear-gradient(to bottom, transparent 0, #000 .35rem, #000 calc(100% - .5rem), transparent 100%) !important; }
 .wb.wb-site .site-menu-panel > .menu-scroll > :first-child { padding-top: 0 !important; }

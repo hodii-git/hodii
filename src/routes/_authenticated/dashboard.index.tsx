@@ -24,9 +24,9 @@ function PersonalDashboard() {
   const [chat, setChat] = useState<string | null>(null);
   return (
     <UserShell title={`Hello, ${user?.username ?? ""}`} sub="Your enquiries, your agencies and your saved properties.">
-      <div className="grid gap-4 xl:grid-cols-2">
-      <section aria-labelledby="mine" className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-start gap-3"><Building2 className="mt-1 h-6 w-6 shrink-0 text-primary" aria-hidden /><div><h2 id="mine" className="text-lg font-extrabold">{user?.agencies.length ? "Your agencies" : "Want to list property?"}</h2><p className="text-sm text-muted-foreground">{user?.agencies.length ? "Manage listings, enquiries and your team." : "Create an agency in a minute. You can add listings and team members straight away."}</p></div></div>
+      <div className="grid items-start gap-4 xl:grid-cols-2">
+      <section aria-labelledby="mine" className={`flex flex-col gap-4 rounded-2xl border border-border bg-card p-5 shadow-sm ${user?.agencies.length ? "xl:col-span-2" : ""}`}>
+        <div className="flex min-w-0 items-start gap-3"><Building2 className="mt-1 h-6 w-6 shrink-0 text-primary" aria-hidden /><div><h2 id="mine" className="text-lg font-extrabold">{user?.agencies.length ? "Your agencies" : "Want to list property?"}</h2><p className="text-sm text-muted-foreground">{user?.agencies.length ? "Manage listings, enquiries and your team." : "Create an agency in a minute. You can add listings and team members straight away."}</p></div></div>
         <div className="flex flex-wrap gap-2">
           {user?.agencies.map((a) => <Link key={a.id} to="/dashboard/agency/$slug" params={{ slug: a.slug }} className={btnGhost}>{a.name}</Link>)}
           <Link to="/dashboard/agency/new" className={btnPrimary}><Plus className="h-4 w-4" aria-hidden />New agency</Link>

@@ -2327,3 +2327,6 @@ html:root .tour-prompt[role="dialog"], html:root:has(.view-pill) .tour-prompt[ro
 
 /* No stretching: on every dashboard, account and admin page, cards side by side in a grid are only as tall as their own content, so a long card never pulls its neighbour taller. A grid that sets its own alignment (any items-* class) is left alone. Zero specificity, so a page can still override it. */
 :where(.dash-main .grid:not([class*="items-"]):not([class*="place-"])) { align-items: start; }
+
+/* The same rule for every public page's main content (calculators, info pages, the listing page, developments, neighbourhoods). Listing card grids (.card-grid) keep their own sizing. */
+:where(main .grid:not([class*="items-"]):not([class*="place-"]):not(.card-grid)) { align-items: start; }

@@ -67,7 +67,7 @@ function Overview() {
           <h1 className="text-2xl font-extrabold md:text-3xl">{greeting}, {d.username}</h1>
           <p className="text-sm text-muted-foreground">{d.scope === "agency" ? `Here is how ${d.agency.name} is doing.` : `Here is how your own listings at ${d.agency.name} are doing.`}</p>
         </div>
-        {can(d.agency.access, "listing.create") && <Link to="/dashboard/agency/$slug/listings/$id" params={{ slug, id: "new" }} className={btnPrimary}><Plus className="size-4" aria-hidden />Add a listing</Link>}
+        {can(d.agency.access, "listing.create") && <Link to="/dashboard/agency/$slug/listings/$id" params={{ slug, id: "new" }} className={`${btnPrimary} mx-auto w-full max-w-md md:mx-0 md:w-auto md:max-w-none`}><Plus className="size-4" aria-hidden />Add a listing</Link>}
       </header>
       <AttentionSlot overview />
 

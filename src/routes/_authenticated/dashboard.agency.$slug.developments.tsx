@@ -36,7 +36,7 @@ function Developments() {
   return (
     <section>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <PageHeader title="Developments" sub="Projects you are selling in units: off-plan, under construction or finished." right={<button className={btnPrimary} onClick={() => setEditing(blank())}><Plus className="size-4" aria-hidden />Add a development</button>} />
+        <PageHeader title="Developments" sub="Projects you are selling in units: off-plan, under construction or finished." right={<button className={`${btnPrimary} mx-auto w-full max-w-md md:mx-0 md:w-auto md:max-w-none`} onClick={() => setEditing(blank())}><Plus className="size-4" aria-hidden />Add a development</button>} />
       </div>
       {isPending ? <LoaderBlock className="py-10" /> : isError ? <p role="alert" className="mt-6 text-sm text-destructive">{errorText(error)}</p> : data.length === 0 ? (
         <div className="empty-card"><p className="text-sm font-semibold text-muted-foreground">No developments yet. Add your first project so buyers can find it under New developments.</p></div>

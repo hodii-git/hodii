@@ -5,7 +5,9 @@ const isField = (el: EventTarget | null): el is HTMLElement =>
   el instanceof HTMLTextAreaElement || (el instanceof HTMLInputElement && TEXTY.test(el.type)) || (el instanceof HTMLElement && el.isContentEditable);
 
 /** Room kept between the line being typed on and the top of the on-screen keyboard, so the cursor never sits against it. */
-const GAP_BELOW = 104;
+const GAP_BELOW = 14;
+/** A field with buttons right under it (a comment box with its Post button) keeps those buttons in view too, up to this far below the field. */
+const BUTTONS_BELOW = 72;
 /** Room kept above the line, so it never hides under the header or the browser bar. */
 const GAP_ABOVE = 96;
 
@@ -80,7 +82,9 @@ export function useKeyboardSafeFocus() {
       const visibleTop = top + GAP_ABOVE * 0.6, visibleBottom = top + h - GAP_BELOW;
       const r = el.getBoundingClientRect();
       // A short field must be fully in view; a tall one only needs the line the cursor is on.
-      const band = r.height <= (h - GAP_BELOW - GAP_ABOVE) * 0.5 ? { top: r.top, bottom: r.bottom } : caretBand(el);
+      const form = el.closest("form")?.getBoundingClientRect();
+      const withButtons = form ? Math.min(Math.max(form.bottom, r.bottom), r.bottom + BUTTONS_BELOW) : r.bottom;
+      const band = r.height <= (h - GAP_BELOW - GAP_ABOVE) * 0.5 ? { top: r.top, bottom: withButtons } : caretBand(el);
       let by = 0;
       if (band.bottom > visibleBottom) by = band.bottom - visibleBottom;
       else if (band.top < visibleTop) by = band.top - visibleTop;

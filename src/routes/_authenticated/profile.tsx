@@ -1,3 +1,4 @@
+import { ConfirmDelete } from "@/components/confirm-delete";
 import { UserShell, CARD } from "@/components/dashboard/user-shell";
 import { UploadingOverlay } from "@/components/dashboard/upload-ui";
 import { absUrl } from "@/lib/site";
@@ -109,7 +110,7 @@ function MyComments() {
             <li key={c.id} className="comment-card !border-0 !shadow-none">
               <p className="text-xs text-muted-foreground">{c.isReply ? "Reply on" : "Comment on"} {c.property ? <Link to="/property/$slug" params={{ slug: c.property.slug }} hash="comments" className="font-semibold underline">{c.property.title}</Link> : "a listing that is no longer online"} · {fmtDate(c.at)}</p>
               <p className="mt-2 whitespace-pre-wrap break-words">{c.text}</p>
-              <button type="button" onClick={() => del.mutate(c.id)} className="comment-action mt-2 text-xs font-semibold hover:text-destructive"><Trash2 className="h-3.5 w-3.5" /> Delete</button>
+              <ConfirmDelete title="Delete this comment?" body="It will be removed from the discussion. This can't be undone." onConfirm={() => del.mutate(c.id)}><button type="button" className="comment-action mt-2 text-xs font-semibold hover:text-destructive"><Trash2 className="h-3.5 w-3.5" /> Delete</button></ConfirmDelete>
             </li>
           ))}
         </ul>

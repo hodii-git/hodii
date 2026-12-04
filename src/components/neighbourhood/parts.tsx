@@ -1,9 +1,11 @@
+import { ConfirmDelete, ConfirmDialog } from "@/components/confirm-delete";
 import { Loader } from "@/components/loader";
 import type { getMyNeighbourhoodState } from "@/lib/neighbourhoods.functions";
 import { VoiceButton } from "@/components/property/voice-button";
 import { LoaderBlock } from "@/components/loader";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Search, Send } from "lucide-react";
+import { CornerUpLeft, Flag, Search, Send, Trash2 } from "lucide-react";
+import { MessageGestures } from "@/components/neighbourhood/message-gestures";
 import { Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -78,7 +80,7 @@ function ReviewEditor({ areaKey, me }: { areaKey: string; me: NonNullable<Awaite
       </div>
       <div className="flex flex-wrap gap-3">
         <button className="h-11 rounded-xl bg-primary px-5 text-sm font-bold text-primary-foreground disabled:opacity-50" disabled={!any || save.isPending}>{save.isPending ? <Loader size="xs" label="Saving" /> : me.review ? "Update review" : "Post review"}</button>
-        {me.review && <button type="button" className="h-11 rounded-xl border border-input px-5 text-sm font-bold" disabled={del.isPending} onClick={() => del.mutate()}>Delete my review</button>}
+        {me.review && <ConfirmDelete title="Delete your review?" body="Your ratings and words about this area are removed for good." confirmLabel="Delete review" onConfirm={() => del.mutate()}><button type="button" className="h-11 rounded-xl border border-input px-5 text-sm font-bold" disabled={del.isPending}>Delete my review</button></ConfirmDelete>}
       </div>
     </form>
   );
@@ -146,6 +148,9 @@ export function Chat({ areaKey, path, name }: { areaKey: string; path: string; n
   const mine = new Set(me?.postIds ?? []);
   // Keep the newest message in view, unless the reader has scrolled up to read older ones.
   useEffect(() => { const el = list.current; if (el && stick.current) el.scrollTop = el.scrollHeight; }, [posts.length]);
+  const replyTo_ = (id: string) => { setReplyTo(id); window.setTimeout(() => document.getElementById("nb-chat")?.focus(), 30); };
+  const [ask, setAsk] = useState<{ kind: "delete" | "report"; id: string } | null>(null);
+  const report = useMutation({ mutationFn: (id: string) => reportNeighbourhoodItem({ data: { kind: "post", id } }), onSuccess: () => toast.success("Thanks. Our team will look at it."), onError: (e) => toast.error(errorText(e)) });
   const parent = replyTo ? byId.get(replyTo) : null;
   const submit = () => { if (text.trim() && !send.isPending) send.mutate(); };
   return (
@@ -154,7 +159,7 @@ export function Chat({ areaKey, path, name }: { areaKey: string; path: string; n
         <div className="min-w-0"><h2 className="truncate text-base font-extrabold"># {name}</h2><p className="truncate text-xs text-muted-foreground">Ask residents about water, security, schools and where to eat. Be kind, and keep private details private.</p></div>
         <span className="inline-flex shrink-0 items-center gap-1.5 text-xs font-semibold text-muted-foreground"><span className="size-2 rounded-full bg-emerald-500" aria-hidden />Live</span>
       </header>
-      <div ref={list} onScroll={(e) => { const el = e.currentTarget; stick.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80; }} className="flex h-[min(62vh,34rem)] flex-col gap-1 overflow-y-auto px-3 py-4 sm:px-5" role="log" aria-live="polite">
+      <div ref={list} onScroll={(e) => { const el = e.currentTarget; stick.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80; }} className="flex h-[min(62vh,34rem)] flex-col gap-1 overflow-y-auto overflow-x-hidden px-3 py-4 sm:px-5" role="log" aria-live="polite">
         {isPending ? <LoaderBlock className="py-10" /> : posts.length === 0 ? <p className="m-auto max-w-xs text-center text-sm font-semibold text-muted-foreground">No messages yet. Say hello to your neighbours in {name}.</p> : posts.map((p: Post, i: number) => {
           const prev = posts[i - 1] as Post | undefined, next = posts[i + 1] as Post | undefined;
           const newDay = !prev || dayKey(prev.at) !== dayKey(p.at);
@@ -170,17 +175,13 @@ export function Chat({ areaKey, path, name }: { areaKey: string; path: string; n
                 <div className={`flex max-w-[82%] flex-col sm:max-w-[70%] ${own ? "items-end" : "items-start"}`}>
                   {first && !own && !p.deleted && <span className="mb-0.5 ml-1 text-xs font-bold text-muted-foreground">{p.author.username}</span>}
                   {p.deleted ? <p className="rounded-2xl border border-dashed border-border px-3 py-1.5 text-xs italic text-muted-foreground">This message was removed.</p> : (
+                    <MessageGestures own={own} onSwipeReply={me ? () => replyTo_(p.id) : undefined} items={[...(me ? [{ key: "reply", label: "Reply", icon: CornerUpLeft, run: () => replyTo_(p.id) }] : []), ...(own ? [{ key: "delete", label: "Delete message", icon: Trash2, danger: true, run: () => setAsk({ kind: "delete", id: p.id }) }] : me ? [{ key: "report", label: "Report message", icon: Flag, danger: true, run: () => setAsk({ kind: "report", id: p.id }) }] : [])]}>
                     <div className={`rounded-2xl px-3.5 py-2 text-sm leading-relaxed ${own ? "rounded-br-md bg-[var(--brand-gradient)] text-white" : "rounded-bl-md bg-muted text-foreground"}`} style={own ? { background: "var(--brand-gradient)" } : undefined}>
                       {quoted && !quoted.deleted && <p className={`mb-1.5 line-clamp-2 rounded-lg border-l-2 px-2 py-1 text-xs ${own ? "border-white/70 bg-white/15" : "border-primary/60 bg-background/60 text-muted-foreground"}`}><span className="font-bold">{quoted.author.username}</span> {quoted.text}</p>}
                       <p className="whitespace-pre-line break-words">{p.text}</p>
                       <span className={`mt-0.5 block text-right text-[0.65rem] ${own ? "text-white/75" : "text-muted-foreground"}`}>{clock(p.at)}</span>
                     </div>
-                  )}
-                  {!p.deleted && (
-                    <p className={`mt-0.5 flex gap-3 px-1 text-[0.7rem] font-bold opacity-100 sm:opacity-0 sm:transition-opacity sm:group-hover:opacity-100 sm:group-focus-within:opacity-100`}>
-                      {me && <button type="button" className="text-muted-foreground hover:text-foreground" onClick={() => setReplyTo(p.id)}>Reply</button>}
-                      {own ? <button type="button" className="text-muted-foreground hover:text-foreground" onClick={() => del.mutate(p.id)}>Delete</button> : <ReportButton kind="post" id={p.id} signedIn={!!me} />}
-                    </p>
+                    </MessageGestures>
                   )}
                 </div>
               </div>
@@ -201,6 +202,8 @@ export function Chat({ areaKey, path, name }: { areaKey: string; path: string; n
           </form>
         ) : <SignInNote path={path} action="join the chat" />}
       </div>
+      <ConfirmDialog open={!!ask} onOpenChange={(o) => { if (!o) setAsk(null); }} title={ask?.kind === "report" ? "Report this message?" : "Delete this message?"} body={ask?.kind === "report" ? "Tell our team it is abusive, a scam or against our rules." : "It is removed from the chat for everyone."} confirmLabel={ask?.kind === "report" ? "Report" : "Delete"} cancelLabel={ask?.kind === "report" ? "Cancel" : "Keep it"}
+        onConfirm={() => { if (!ask) return; if (ask.kind === "delete") del.mutate(ask.id); else report.mutate(ask.id); setAsk(null); }} />
     </section>
   );
 }

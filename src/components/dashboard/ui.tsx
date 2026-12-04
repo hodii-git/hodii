@@ -11,7 +11,7 @@ export function PageTitle({ title, right }: { title: ReactNode; sub?: ReactNode;
   return (
     <header className="mb-5 flex flex-wrap items-end justify-between gap-3">
       <div className="min-w-0"><h1 className="text-2xl font-extrabold text-foreground md:text-3xl">{title}</h1></div>
-      {right && <div className="flex shrink-0 flex-wrap gap-2">{right}</div>}
+      {right && <div className="flex w-full flex-wrap gap-2 md:w-auto md:shrink-0">{right}</div>}
     </header>
   );
 }

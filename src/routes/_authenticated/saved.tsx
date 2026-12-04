@@ -1,3 +1,4 @@
+import { ConfirmDelete } from "@/components/confirm-delete";
 import { UserShell, CARD } from "@/components/dashboard/user-shell";
 import { LoaderBlock } from "@/components/loader";
 import { useState } from "react";
@@ -65,7 +66,7 @@ function SearchList({ query }: { query: ReturnType<typeof useQuery<Awaited<Retur
             <Sel id={`f-${s.id}`} value={s.frequency} onChange={(e) => update.mutate({ id: s.id, frequency: e.target.value as (typeof ALERT_FREQUENCIES)[number] })} className="h-9 rounded-xl border border-input bg-background px-2 text-sm">
               {ALERT_FREQUENCIES.map((f) => <option key={f} value={f}>{FREQUENCY_LABEL[f]}</option>)}
             </Sel>
-            <button type="button" aria-label={`Delete ${s.name}`} onClick={() => remove.mutate(s.id)} className="grid h-9 w-9 place-items-center rounded-full text-muted-foreground hover:bg-muted hover:text-destructive"><Trash2 className="h-4 w-4" /></button>
+            <ConfirmDelete title={`Delete "${s.name}"?`} body="You will stop getting alerts for this search." confirmLabel="Delete search" onConfirm={() => remove.mutate(s.id)}><button type="button" aria-label={`Delete ${s.name}`} className="grid h-9 w-9 place-items-center rounded-full text-muted-foreground hover:bg-muted hover:text-destructive"><Trash2 className="h-4 w-4" /></button></ConfirmDelete>
           </div>
         </li>
       ))}

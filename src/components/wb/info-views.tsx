@@ -204,13 +204,13 @@ export function AboutView({ page }: { page: InfoPage }) {
         title="Find a place to call home in Kenya"
         description={<p>{page.text}</p>}
       >
-        <div className="rise mt-10 flex flex-wrap justify-center gap-3"><DarkBtn to="/">Browse properties</DarkBtn><DarkBtn to="/list-property">List a property</DarkBtn></div>
+        <div className="rise mt-10 flex justify-center"><DarkBtn to="/">Browse properties</DarkBtn></div>
       </PageHero>
 
       <Wrap className="pt-[clamp(3rem,6vw,5rem)] pb-[clamp(3rem,6vw,5rem)]">
         <div className="reveal story-stats">
           {[{ n: "47", l: "Counties covered" }, { n: "4", l: "Sale, rent, land and commercial" }, { n: "Free", l: "To search and save" }].map((f) => (
-            <div key={f.l}><p className="text-cocoa font-display text-[clamp(2.25rem,5vw,4rem)] font-semibold leading-none">{f.n}</p><p className="mt-2 text-[0.9rem] opacity-60">{f.l}</p></div>
+            <div key={f.l} className="text-center"><p className="text-cocoa font-display text-[clamp(2.25rem,5vw,4rem)] font-semibold leading-none">{f.n}</p><p className="mt-2 text-[0.9rem] opacity-60">{f.l}</p></div>
           ))}
         </div>
       </Wrap>

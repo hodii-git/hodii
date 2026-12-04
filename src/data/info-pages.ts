@@ -10,37 +10,11 @@ const E = BRAND.emails;
 export const companyPages: Record<string, InfoPage> = {
   "about-us": {
     title: "About Hodii",
-    text: `“Hodi” is the Swahili call you make at a gate or door to ask if you may come in. The person inside replies “karibu”, welcome. ${BRAND.name} is Kenya's property marketplace, a place to find a home, a plot or a commercial space and to deal with people who are who they say they are.`,
+    text: `${BRAND.name} is a property marketplace for Kenya. Search homes, land and commercial space in every county, and deal directly with the agencies, developers and owners behind each listing.`,
     facts: [
       { label: "Based in", value: "Nairobi, Kenya" },
       { label: "Listings", value: "Sale · Rent · Land · Commercial" },
       { label: "Listed by", value: "Agencies, developers and owners" },
-    ],
-    sections: [
-      {
-        heading: "Why we exist",
-        body: [
-          "Looking for a place in Kenya still means too many phone calls, out-of-date adverts and photos that don't match the house. Good listings are scattered across social media, notice boards and agents' contact lists, and scammers use those gaps.",
-          "Hodii puts listings in one place and holds them to a standard: real photos, clear prices, an exact location, and an agency that stands behind each one.",
-        ],
-      },
-      {
-        heading: "What we stand for",
-        bullets: [
-          "Trust — every listing belongs to a named agency or owner, and we remove those that mislead.",
-          "Clarity — price, size, location and features are stated plainly, in Kenya shillings.",
-          "Fairness — buyers, tenants, landlords and agents all get a straight deal.",
-          "Safety — we publish fraud guidance and make it easy to report a listing.",
-          "Respect for your data — we ask for what we need and say what we do with it.",
-        ],
-      },
-      {
-        heading: "How Hodii works",
-        body: [
-          "Agencies and property owners create an account, publish listings and receive enquiries from people looking for a place. Buyers and renters browse and search for free, save the homes they like and contact the lister directly.",
-          "Hodii is a marketplace. We are not a party to any sale or tenancy, and we never ask you to pay rent, a deposit or a purchase price through us.",
-        ],
-      },
     ],
   },
   "listing-standards": {

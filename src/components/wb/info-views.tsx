@@ -4,7 +4,6 @@ import { useState, type ReactNode } from "react";
 import { ArrowRight, BadgeCheck, BookOpen, Building2, Check, FileText, Home, Mail, MapPin, Search, ShieldCheck, Sparkles, UserCog, Users, Wallet } from "lucide-react";
 import type { InfoPage, InfoPageSection } from "@/data/site-content";
 import { BRAND, LEGAL_UPDATED } from "@/lib/brand";
-import { founder } from "@/data/founder";
 import { paintings, type WbImage } from "@/lib/wb-images";
 import { useHeroCycle } from "@/lib/hero-cycle";
 import { Badge, Bold, DarkBtn, Faq, PageArt, PageHero, Pic, Reviews, SplitBtn, Wrap, WLink, hodiiFaqs, magnet, unmagnet, type Qa } from "@/components/wb/ui";
@@ -178,99 +177,87 @@ export function CompanyView({ slug, page }: { slug: string; page: InfoPage }) {
   );
 }
 
-/* ================= About (with the founder story) ================= */
+/* ================= About ================= */
+const aboutAudiences = [
+  { I: Search, t: "Buyers and renters", d: "Search homes, land and commercial space across all 47 counties. Filter by price, size, features and location, draw an area on the map, and save the places and searches you want to come back to." },
+  { I: Building2, t: "Agents and developers", d: "Publish listings, manage your team and answer enquiries from one dashboard. Your agency gets a public page where every listing, review and contact detail sits together." },
+  { I: Home, t: "Landlords and owners", d: "List a property you own and reach people actively looking. You choose how you are contacted, and every enquiry arrives in your inbox with the listing it came from." },
+];
+const aboutStandards = [
+  { I: ShieldCheck, t: "Every listing has an owner", d: "Each listing is published by a named agency, developer or owner, never anonymously. If it misleads people, we remove it." },
+  { I: Wallet, t: "Prices in Kenya shillings", d: "Rent, sale price, deposit and service charge are shown plainly, so you can compare before you call." },
+  { I: MapPin, t: "Exact locations", d: "Each listing is placed on the map. Where an owner hides the exact address, the pin shows the neighbourhood." },
+  { I: BadgeCheck, t: "Easy to report", d: "Report any listing in a few taps. Our team reads every report and acts on the ones that break the rules." },
+];
+const aboutSteps = [
+  { n: "1", t: "Search", d: "Browse by county, area, price and property type, or describe what you want in your own words." },
+  { n: "2", t: "Compare and save", d: "Shortlist homes, compare them side by side and set alerts for new matches." },
+  { n: "3", t: "Get in touch", d: "Call, message on WhatsApp or send an enquiry straight to the agency or owner." },
+];
+
 export function AboutView({ page }: { page: InfoPage }) {
-  const { step, selectStep } = useHeroCycle(founder.steps.length);
-  const values = page.sections?.find((s) => s.bullets)?.bullets ?? [];
-  const why = page.sections?.[0];
-  const how = page.sections?.find((s) => /how/i.test(s.heading));
   return (
     <WbPage slug="about-us">
-      <section className="page-hero home-style-hero about-hero">
-        <PageArt img={paintings.valley} />
-        <HeroRipples />
-        <div className="page-hero-body about-hero-body relative mx-auto w-[var(--site-w)] max-w-full pb-6 text-cream sm:pb-8 lg:pb-10">
-          <div className="grid items-end gap-12 lg:grid-cols-[1.25fr_1fr]">
-            <div className="text-center md:text-left">
-              <span className="chip-dark rise"><Sparkles className="h-3.5 w-3.5" />About {BRAND.name}</span>
-              <h1 className="mt-6 font-display text-[clamp(2rem,4.2vw,3.5rem)] font-semibold leading-[1.05]" aria-live="polite">
-                <span key={`a${step}`} className="rise block" style={{ animationDelay: "50ms" }}>{founder.titles[step]?.[0]}</span>
-                <span key={`b${step}`} className="rise block" style={{ animationDelay: "180ms" }}><span className="text-cocoa-hero">{founder.titles[step]?.[1]}</span></span>
-              </h1>
-              <p key={`p${step}`} className="rise mx-auto mt-5 max-w-xl text-[clamp(1rem,1.6vw,1.25rem)] text-cream/75 md:mx-0" style={{ animationDelay: "320ms" }}>{founder.lines[step]}</p>
-              <div className="rise mt-9 flex justify-center md:justify-start" style={{ animationDelay: "450ms" }}><DarkBtn to="/">Browse properties</DarkBtn></div>
-            </div>
-            <div className="about-ai-panel rise text-left" style={{ animationDelay: "520ms" }}>
-              <p className="about-ai-label">What we stand for</p>
-              <ul className="mt-5 space-y-5">
-                {[{ I: ShieldCheck, t: "Named, accountable listers", d: "Every listing belongs to an agency or owner who stands behind it." }, { I: MapPin, t: "Exact locations, plain prices", d: "Shillings, size, features and a pin on the map." }, { I: BadgeCheck, t: "Easy to report", d: "One tap on any listing, and we read every report." }].map(({ I, t, d }) => (
-                  <li key={t} className="flex gap-3.5"><span className="about-ai-icon"><I className="h-4 w-4" /></span><span><span className="block font-semibold">{t}</span><span className="block text-sm text-cream/70">{d}</span></span></li>
-                ))}
-              </ul>
-            </div>
-          </div>
-          <div className="about-steps rise mt-10 grid max-w-full grid-cols-2 gap-6 md:mt-16 md:grid-cols-4" style={{ animationDelay: "600ms" }}>
-            {founder.steps.map((t, i) => (
-              <button key={t} type="button" className="step text-[0.9rem]" data-active={step === i} onClick={() => selectStep(i)}><span className="mr-1.5 opacity-60">{i + 1}.</span><Bold t={t} /></button>
-            ))}
-          </div>
-        </div>
-      </section>
+      <PageHero
+        img={paintings.valley}
+        eyebrow={<><Sparkles className="h-3.5 w-3.5" />About {BRAND.name}</>}
+        title="Find a place to call home in Kenya"
+        description={<p>{page.text}</p>}
+      >
+        <div className="rise mt-10 flex flex-wrap justify-center gap-3"><DarkBtn to="/">Browse properties</DarkBtn><DarkBtn to="/list-property">List a property</DarkBtn></div>
+      </PageHero>
 
-      <Wrap className="pt-[clamp(4rem,8vw,7rem)] pb-[clamp(4rem,8vw,7rem)]">
-        <div className="mx-auto max-w-4xl text-center">
-          <h2 className="reveal display-title text-cocoa">About us</h2>
-          <p className="reveal lede mx-auto mt-8 max-w-2xl">{page.text}</p>
-          {why?.body?.[1] && <p className="reveal lede mx-auto mt-6 max-w-2xl">{why.body[1]}</p>}
-          <div className="reveal story-stats mt-16">
-            {[{ n: "47", l: "Counties covered" }, { n: "4", l: "Kinds of property" }, { n: "100%", l: "Named listers" }].map((f) => (
-              <div key={f.l}><p className="text-cocoa font-display text-[clamp(2.5rem,6vw,4.5rem)] font-semibold leading-none">{f.n}</p><p className="mt-2 text-[0.9rem] opacity-60">{f.l}</p></div>
-            ))}
-          </div>
+      <Wrap className="pt-[clamp(3rem,6vw,5rem)] pb-[clamp(3rem,6vw,5rem)]">
+        <div className="reveal story-stats">
+          {[{ n: "47", l: "Counties covered" }, { n: "4", l: "Sale, rent, land and commercial" }, { n: "Free", l: "To search and save" }].map((f) => (
+            <div key={f.l}><p className="text-cocoa font-display text-[clamp(2.25rem,5vw,4rem)] font-semibold leading-none">{f.n}</p><p className="mt-2 text-[0.9rem] opacity-60">{f.l}</p></div>
+          ))}
         </div>
       </Wrap>
 
-      {/* Founder story */}
-      <Wrap className="pb-[clamp(4rem,8vw,7rem)]">
-        <div className="reveal info-card grid items-center gap-10 !p-6 sm:!p-10 lg:grid-cols-[1fr_1.35fr] lg:gap-14" style={{ background: "linear-gradient(135deg, color-mix(in oklab, var(--brand-a) 9%, var(--paper)), color-mix(in oklab, var(--brand-b) 6%, var(--paper)))" }}>
-          <div>
-            <div className="relative aspect-[4/5] overflow-hidden rounded-[1.5rem]" style={{ background: "linear-gradient(135deg, color-mix(in oklab, var(--brand-a) 30%, transparent), color-mix(in oklab, var(--brand-b) 22%, transparent))" }}>
-              <Pic img={paintings.founder} className="absolute inset-0 h-full w-full object-cover" />
-              <div className="absolute inset-x-0 bottom-0 p-5 text-cream" style={{ background: "linear-gradient(0deg, color-mix(in oklab, var(--ink) 75%, transparent), transparent)" }}>
-                <p className="font-display text-lg font-semibold">{founder.name}</p><p className="text-sm opacity-80">{founder.role}</p>
-              </div>
-            </div>
-          </div>
-          <div>
-            <Badge>Our story</Badge>
-            <h2 className="display-title mt-5 !text-[clamp(2rem,4vw,3.4rem)]">Why we built Hodii</h2>
-            <blockquote className="mt-6 pl-5 font-display text-[clamp(1.15rem,1.8vw,1.5rem)] leading-snug" style={{ borderLeft: "3px solid transparent", borderImage: "linear-gradient(180deg, color-mix(in oklab, var(--brand-a) 45%, transparent), color-mix(in oklab, var(--brand-b) 35%, transparent)) 1" }}>“{founder.quote}”</blockquote>
-            {founder.story.map((p, i) => <p key={i} className="mt-5 text-[1.02rem] leading-relaxed opacity-70">{p}</p>)}
-          </div>
+      <Wrap className="pb-[clamp(3rem,6vw,5rem)]">
+        <h2 className="reveal display-title text-center">Built for everyone in the property market</h2>
+        <p className="reveal lede mx-auto mt-5 max-w-2xl text-center">{BRAND.name} brings listings from agencies, developers and owners into one searchable marketplace.</p>
+        <div className="mt-12 grid gap-4 md:grid-cols-3">
+          {aboutAudiences.map(({ I, t, d }) => (
+            <div key={t} className="reveal info-card"><span className="about-ai-icon"><I className="h-4 w-4" /></span><p className="mt-5 font-display text-xl font-semibold">{t}</p><p className="mt-2 text-[0.95rem] leading-relaxed opacity-65">{d}</p></div>
+          ))}
         </div>
       </Wrap>
 
-      {values.length > 0 && (
-        <Wrap className="pb-[clamp(4rem,8vw,7rem)]">
-          <h2 className="reveal display-title text-center">What we stand for</h2>
-          <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {values.map((v, i) => { const [h, ...r] = v.split(" — "); return (
-              <div key={v} className="reveal info-card"><span className="step-no">{i + 1}</span><p className="mt-5 font-display text-xl font-semibold">{h}</p><p className="mt-2 text-[0.95rem] opacity-65">{r.join(" — ")}</p></div>
-            ); })}
-          </div>
-        </Wrap>
-      )}
-      {how && (
-        <Wrap className="pb-[clamp(4rem,8vw,7rem)]"><div className="reveal info-card mx-auto max-w-3xl"><h2 className="font-display text-[clamp(1.5rem,2.6vw,2.2rem)] font-semibold">{how.heading}</h2><div className="mt-5"><SectionBody s={how} /></div></div></Wrap>
-      )}
-      <Reviews />
+      <Wrap className="pb-[clamp(3rem,6vw,5rem)]">
+        <h2 className="reveal display-title text-center">How it works</h2>
+        <div className="mt-12 grid gap-4 md:grid-cols-3">
+          {aboutSteps.map((x) => (
+            <div key={x.n} className="reveal info-card"><span className="step-no">{x.n}</span><p className="mt-5 font-display text-xl font-semibold">{x.t}</p><p className="mt-2 text-[0.95rem] leading-relaxed opacity-65">{x.d}</p></div>
+          ))}
+        </div>
+      </Wrap>
+
+      <Wrap className="pb-[clamp(3rem,6vw,5rem)]">
+        <h2 className="reveal display-title text-center">Standards you can rely on</h2>
+        <div className="mt-12 grid gap-4 sm:grid-cols-2">
+          {aboutStandards.map(({ I, t, d }) => (
+            <div key={t} className="reveal info-card flex gap-4"><span className="about-ai-icon shrink-0"><I className="h-4 w-4" /></span><div><p className="font-display text-lg font-semibold">{t}</p><p className="mt-1.5 text-[0.95rem] leading-relaxed opacity-65">{d}</p></div></div>
+          ))}
+        </div>
+        <p className="reveal mx-auto mt-8 max-w-3xl text-center text-sm leading-relaxed opacity-60">{BRAND.name} is a marketplace. We are not a party to any sale or tenancy, and we never ask you to pay rent, a deposit or a purchase price through us.</p>
+      </Wrap>
+
+      <Wrap className="pb-[clamp(3rem,6vw,5rem)]">
+        <div className="reveal info-card mx-auto grid max-w-4xl gap-6 sm:grid-cols-3">
+          {[{ l: "Headquarters", v: "Nairobi, Kenya" }, { l: "Support", v: BRAND.emails.support ?? BRAND.emails.agents }, { l: "Business enquiries", v: BRAND.emails.business }].map((f) => (
+            <div key={f.l}><p className="text-[0.75rem] font-medium uppercase opacity-60">{f.l}</p><p className="mt-1 font-medium">{f.v}</p></div>
+          ))}
+        </div>
+      </Wrap>
+
       <Faq items={hodiiFaqs} />
-      <CtaBand title="Come on in" text="Search homes, land and commercial space, or list yours." to="/" label="Browse properties" />
+      <CtaBand title="Start your search" text="Homes, land and commercial space across Kenya." to="/" label="Browse properties" />
     </WbPage>
   );
 }
 
-/* ================= Legal pages ================= */
 export function LegalView({ slug, page }: { slug: string; page: InfoPage }) {
   const wash = ["privacy-policy", "privacy", "cookie-policy", "cookies"].includes(slug) ? "pines" : "peaks";
   const secs = page.sections ?? [];

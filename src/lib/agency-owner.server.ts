@@ -3,7 +3,7 @@ import { accounts } from "./admin.server";
 import { agenciesCol, membersCol } from "./agency.server";
 import { emailHash, ensureAuthIndexes, users } from "./auth.server";
 import { encrypt } from "./community.server";
-import { adminSiteUser, agenciesWithoutOwner, ownerMembership } from "./import/owner";
+import { adminOwnsImported, adminSiteUser, agenciesWithoutOwner, ownerMembership } from "./import/owner";
 
 /**
  * Agencies the scraper imported belong to nobody until the real agency claims them. Until then the first admin owns them,
@@ -75,4 +75,23 @@ export async function assignAdminOwner(db: Db) {
     await membersCol(db).bulkWrite(ops as never, { ordered: false });
   }
   return { imported: imported.length, assigned: missing.length, owner: { username: owner.username, email: owner.email, created: owner.created } };
+}
+
+/**
+ * Opening an imported agency's dashboard as the site admin works at once, without waiting for the daily owner sweep or a button:
+ * if this agency was imported and the signed-in site account belongs to an admin, the owner membership is created now.
+ * Returns true when access was granted.
+ */
+export async function grantAdminOwnerNow(db: Db, userId: string, agencyId: string): Promise<boolean> {
+  const imported = !!(await db.collection("importSources").findOne({ kind: "agency", agencyId }, { projection: { _id: 1 } }))
+    || !!(await agenciesCol(db).findOne({ _id: agencyId, "contact.placeholder": true }, { projection: { _id: 1 } }));
+  if (!imported) return false;
+  const user = await users(db).findOne({ _id: userId }, { projection: { emailHash: 1 } });
+  const admins = await accounts(db).find({ role: "admin", disabled: false }).limit(20).toArray();
+  const adminEmailHashes = await Promise.all(admins.map((a) => emailHash(a.email)));
+  if (!adminOwnsImported({ imported, userEmailHash: user?.emailHash ?? null, adminEmailHashes })) return false;
+  const now = new Date();
+  const { _id, agencyId: _a, userId: _u, role: _r, status: _s, invite: _i, updatedAt: _up, joinedAt: _j, ...rest } = ownerMembership({ agencyId, userId, now });
+  await membersCol(db).updateOne({ agencyId, userId }, { $set: { role: "owner", status: "active", invite: null, joinedAt: now, updatedAt: now }, $setOnInsert: { _id, ...rest } } as never, { upsert: true });
+  return true;
 }

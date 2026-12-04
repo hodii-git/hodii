@@ -28,3 +28,14 @@ describe("owner upsert document", () => {
     void [_id, agencyId, userId, role, status, invite, updatedAt, joinedAt];
   });
 });
+
+import { adminOwnsImported } from "@/lib/import/owner";
+describe("admin owns imported agencies at once", () => {
+  it("only for an imported agency and an admin's own site account", () => {
+    const base = { imported: true, userEmailHash: "h1", adminEmailHashes: ["h1", "h2"] };
+    expect(adminOwnsImported(base)).toBe(true);
+    expect(adminOwnsImported({ ...base, imported: false })).toBe(false);
+    expect(adminOwnsImported({ ...base, userEmailHash: "x" })).toBe(false);
+    expect(adminOwnsImported({ ...base, userEmailHash: null })).toBe(false);
+  });
+});

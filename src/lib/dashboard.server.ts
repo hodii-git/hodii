@@ -30,7 +30,9 @@ export async function requireMember(db: Db, user: { id: string }, slug: string, 
   await ensureAgencyIndexes(db);
   const agency = await agenciesCol(db).findOne({ slug });
   if (!agency) return fail("Agency not found");
-  const m = await membersCol(db).findOne({ agencyId: agency._id, userId: user.id, status: "active" });
+  let m = await membersCol(db).findOne({ agencyId: agency._id, userId: user.id, status: "active" });
+  // The site admin owns imported agencies nobody has claimed yet: make that real the moment they open one.
+  if (!m && (await (await import("./agency-owner.server")).grantAdminOwnerNow(db, user.id, agency._id).catch(() => false))) m = await membersCol(db).findOne({ agencyId: agency._id, userId: user.id, status: "active" });
   if (!m) return fail("You are not a member of this agency");
   if (agency.status !== "active") return fail("This agency is suspended. Contact support@hodii.co.ke.");
   if (action && !can(m, action)) return fail("You do not have permission to do that");

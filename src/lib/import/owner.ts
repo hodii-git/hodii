@@ -30,3 +30,8 @@ export function agenciesWithoutOwner(importedIds: readonly string[], ownedIds: I
   const owned = new Set(ownedIds);
   return [...new Set(importedIds)].filter((id) => !owned.has(id));
 }
+
+/** The site admin owns every imported agency that nobody has claimed: true when the agency is imported and the signed-in account is an admin's own site account. */
+export function adminOwnsImported(a: { imported: boolean; userEmailHash: string | null; adminEmailHashes: readonly string[] }): boolean {
+  return a.imported && !!a.userEmailHash && a.adminEmailHashes.includes(a.userEmailHash);
+}

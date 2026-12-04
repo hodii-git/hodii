@@ -18,11 +18,11 @@ export const getPromoteInfo = createServerFn({ method: "GET" }).inputValidator((
   .handler(async ({ data }) => asMember(data.slug, async (db, m) => (await pay()).promoteInfo(db, m, data.id)));
 
 export const startBoostPayment = createServerFn({ method: "POST" })
-  .inputValidator((d) => z.object({ slug: slugIn, id: idIn, days: z.number().int().min(1).max(730), phone: z.string().trim().min(9).max(20) }).parse(d))
+  .inputValidator((d) => z.object({ slug: slugIn, id: idIn, days: z.number().int().min(1).max(730), phone: z.string().trim().min(9).max(20), level: z.enum(["silver", "gold"]).optional() }).parse(d))
   .handler(async ({ data }) => asMember(data.slug, async (db, m) => (await pay()).startBoost(db, m, data)));
 
 export const startPackagePayment = createServerFn({ method: "POST" })
-  .inputValidator((d) => z.object({ slug: slugIn, slots: z.number().int().min(1).max(2000), phone: z.string().trim().min(9).max(20), renewFrom: idIn.optional() }).parse(d))
+  .inputValidator((d) => z.object({ slug: slugIn, slots: z.number().int().min(1).max(2000), phone: z.string().trim().min(9).max(20), renewFrom: idIn.optional(), level: z.enum(["silver", "gold"]).optional() }).parse(d))
   .handler(async ({ data }) => asMember(data.slug, async (db, m) => (await pay()).startPackage(db, m, data)));
 
 const pk = () => import("./packages.server");

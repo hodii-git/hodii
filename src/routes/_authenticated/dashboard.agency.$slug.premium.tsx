@@ -1,7 +1,7 @@
 import { LoaderBlock } from "@/components/loader";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Crown, Home, TrendingUp } from "lucide-react";
+import { Gem, Home, TrendingUp } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { SpaceTabs } from "@/components/dashboard/space-tabs";
@@ -10,7 +10,7 @@ import { addListingsToPackage, getPackages, getPaymentStatus, removeListingFromP
 import { packagePrice } from "@/lib/promotions";
 
 export const Route = createFileRoute("/_authenticated/dashboard/agency/$slug/premium")({
-  head: () => ({ meta: [{ title: "Premium packages | Hodii" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: "Silver and Gold packages | Hodii" }, { name: "robots", content: "noindex" }] }),
   component: Premium,
 });
 
@@ -23,6 +23,7 @@ function Premium() {
   const key = ["agency", slug, "packages"];
   const { data, isPending, isError, error } = useQuery({ queryKey: key, queryFn: () => getPackages({ data: { slug } }), refetchOnWindowFocus: true });
   const [slots, setSlots] = useState<number | null>(null);
+  const [level, setLevel] = useState<"silver" | "gold">("gold");
   const [phone, setPhone] = useState("");
   const [renew, setRenew] = useState<string | undefined>(undefined);
   const [paymentId, setPaymentId] = useState<string | null>(null);
@@ -43,7 +44,7 @@ function Premium() {
   }, [waiting, paymentId, slug]);
 
   const buy = useMutation({
-    mutationFn: (n: number) => startPackagePayment({ data: { slug, slots: n, phone, ...(renew ? { renewFrom: renew } : {}) } }),
+    mutationFn: (n: number) => startPackagePayment({ data: { slug, slots: n, phone, level, ...(renew ? { renewFrom: renew } : {}) } }),
     onSuccess: (r) => { setPaymentId(r.paymentId); setWaiting(true); },
     onError: (e) => toast.error(errorText(e)),
   });
@@ -63,7 +64,8 @@ function Premium() {
   if (isError) return <p role="alert" className="text-sm text-destructive">{errorText(error)}</p>;
   const c = data.config;
   const n = slots ?? c.slots;
-  const q = packagePrice(n, c);
+  const q = packagePrice(n, c, level);
+  const qSilver = packagePrice(n, c, "silver"), qGold = packagePrice(n, c, "gold");
   const active = data.packages.filter((p) => p.state === "active");
   const ended = data.packages.filter((p) => p.state === "expired");
 
@@ -71,11 +73,11 @@ function Premium() {
     <section className="space-y-8">
       <SpaceTabs slug={slug} active="premium" />
       <header className="premium-hero rounded-[2rem] p-6 sm:p-8">
-        <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-xs font-bold text-foreground ring-1 ring-white/15"><Crown className="size-4" aria-hidden />Premium</span>
+        <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-xs font-bold text-foreground ring-1 ring-white/15"><Gem className="size-4" aria-hidden />Silver and Gold</span>
         <h1 className="mt-3 text-3xl font-extrabold md:text-4xl">Put your best listings first</h1>
-        <p className="mt-2 max-w-2xl text-muted-foreground">One package gives a number of your listings Premium placement for {c.days} days. Add and remove listings whenever you like.</p>
+        <p className="mt-2 max-w-2xl text-muted-foreground">One package puts a number of your listings at Silver or Gold for {c.days} days. A listing ranks the same whether it is in a package or boosted on its own. Add and remove listings whenever you like.</p>
         <ul className="mt-6 grid gap-3 sm:grid-cols-3">
-          {([[Crown, "Premium badge", "Stands out on every card"], [TrendingUp, "Higher in search", "Lifted above Basic listings"], [Home, "Home page strips", "Shown where buyers start"]] as const).map(([I, t, d]) => (
+          {([[Gem, "Silver or Gold mark", "A metallic finish on every card"], [TrendingUp, "Higher in search", "Gold above Silver above Basic"], [Home, "Home page strips", "Shown where buyers start"]] as const).map(([I, t, d]) => (
             <li key={t} className="flex items-center gap-3 rounded-2xl bg-white/5 p-3.5 ring-1 ring-white/10"><span className="grid size-10 shrink-0 place-items-center ph-tile rounded-xl"><I className="size-5" aria-hidden /></span><span className="min-w-0"><span className="block text-sm font-bold">{t}</span><span className="block text-xs text-muted-foreground">{d}</span></span></li>
           ))}
         </ul>
@@ -87,7 +89,16 @@ function Premium() {
           <p role="status" className="mt-3 text-sm">Check your phone and enter your M-Pesa PIN to pay {q ? kes(q.priceKes) : ""}. This page updates by itself.</p>
         ) : (
           <div className="mt-3 grid gap-4 sm:grid-cols-2">
-            <Field id="slots" label="Listings in this package" hint={`${c.slots} are included. Each extra listing adds ${kes(c.extraSlotKes)}. Up to ${c.maxSlots}.`}>
+            <div className="grid gap-3 sm:col-span-2 sm:grid-cols-2" role="radiogroup" aria-label="Level">
+              {([["silver", "Silver", qSilver], ["gold", "Gold", qGold]] as const).map(([k, name, qq]) => (
+                <button key={k} type="button" role="radio" aria-checked={level === k} onClick={() => setLevel(k)} className={`rounded-2xl border p-4 text-left ${level === k ? "border-foreground ring-2 ring-foreground/40" : "border-border"}`}>
+                  <span className={`metal metal-${k} inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold`}><Gem className="size-3" aria-hidden />{name}</span>
+                  <span className="mt-2 block text-lg font-extrabold">{qq ? kes(qq.priceKes) : "—"}</span>
+                  <span className="block text-xs text-muted-foreground">{name === "Gold" ? "Top of search, the strongest placement." : "Lifted above Basic listings."}</span>
+                </button>
+              ))}
+            </div>
+            <Field id="slots" label="Listings in this package" hint={`${c.slots} are included. Each extra listing adds ${kes(level === "gold" ? Math.round(c.extraSlotKes * c.goldMultiplier) : c.extraSlotKes)}. Up to ${c.maxSlots}.`}>
               <input id="slots" type="number" inputMode="numeric" min={1} max={c.maxSlots} value={n} onChange={(e) => setSlots(Math.max(0, Math.round(Number(e.target.value))))} className={inputCls} />
             </Field>
             <Field id="mp" label="M-Pesa number" hint="We send a payment request to this phone.">
@@ -113,7 +124,7 @@ function Premium() {
           return (
             <article key={p.id} className="rounded-2xl border border-border p-5">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <p className="font-extrabold">{p.listings.length} of {p.slots} listings used</p>
+                <p className="flex items-center gap-2 font-extrabold"><span className={`metal metal-${p.level} inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs`}><Gem className="size-3" aria-hidden />{p.level === "gold" ? "Gold" : "Silver"}</span>{p.listings.length} of {p.slots} listings used</p>
                 <p className="text-sm text-muted-foreground">{p.daysLeft} day{p.daysLeft === 1 ? "" : "s"} left · ends {day(p.endsAt)}</p>
               </div>
               <ul className="mt-3 divide-y divide-border">
@@ -148,8 +159,8 @@ function Premium() {
           <h3 className="text-lg font-extrabold">Ended</h3>
           {ended.map((p) => (
             <article key={p.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border p-4 text-sm">
-              <div><p className="font-bold">{p.slots} slots · {kes(p.priceKes)}</p><p className="text-muted-foreground">{day(p.startsAt)} to {day(p.endsAt)} · {p.listings.length} listing{p.listings.length === 1 ? "" : "s"}</p></div>
-              {data.paymentsEnabled && <button type="button" className={btnGhost} onClick={() => { setRenew(p.id); setSlots(p.slots); window.scrollTo({ top: 0, behavior: "smooth" }); }}>Renew this package</button>}
+              <div><p className="font-bold">{p.level === "gold" ? "Gold" : "Silver"} · {p.slots} slots · {kes(p.priceKes)}</p><p className="text-muted-foreground">{day(p.startsAt)} to {day(p.endsAt)} · {p.listings.length} listing{p.listings.length === 1 ? "" : "s"}</p></div>
+              {data.paymentsEnabled && <button type="button" className={btnGhost} onClick={() => { setRenew(p.id); setSlots(p.slots); setLevel(p.level); window.scrollTo({ top: 0, behavior: "smooth" }); }}>Renew this package</button>}
             </article>
           ))}
         </div>

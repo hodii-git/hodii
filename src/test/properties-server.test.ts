@@ -33,9 +33,9 @@ describe("cardOf", () => {
     const boost = doc({ promotion: { tier: "boost", until: new Date(NOW + 1000), boostUntil: new Date(NOW + 1000) } });
     const over = doc({ promotion: { tier: "boost", until: new Date(NOW - 1000), boostUntil: new Date(NOW - 1000) } });
     const both = doc({ promotion: { tier: "premium", until: new Date(NOW + 5000), boostUntil: new Date(NOW + 1000), premiumUntil: new Date(NOW + 5000) } });
-    expect(cardOf(boost, agencies, NOW).tier).toBe("boost");
+    expect(cardOf(boost, agencies, NOW).tier).toBe("silver");
     expect(cardOf(over, agencies, NOW).tier).toBe("none");
-    expect(cardOf(both, agencies, NOW).tier).toBe("premium");
+    expect(cardOf(both, agencies, NOW).tier).toBe("gold");
   });
   it("handles an unverified agency without a logo", () => {
     expect(agencyBadge({ slug: "s", name: "S", kind: "owner", verification: { status: "pending" } })).toMatchObject({ verified: false, logo: null });

@@ -1,8 +1,10 @@
-import { Rocket, Crown } from "lucide-react";
+import { Gem } from "lucide-react";
 
-/** Shown on a listing's photo. Basic listings have no badge, so a badge always means someone paid and the site says so. */
-export function TierBadge({ tier }: { tier: "boost" | "premium" }) {
-  return tier === "premium"
-    ? <span className="inline-flex items-center gap-1 rounded-full bg-amber-500 px-2.5 py-1 text-xs font-bold text-black"><Crown className="h-3 w-3" aria-hidden />Premium</span>
-    : <span className="inline-flex items-center gap-1 rounded-full bg-primary px-2.5 py-1 text-xs font-bold text-primary-foreground"><Rocket className="h-3 w-3" aria-hidden />Boosted</span>;
+/** Shown with a listing's level in words (on the listing page and in the dashboard). Basic listings have none, so a badge always means someone paid and the site says so. */
+export function TierBadge({ tier }: { tier: "silver" | "gold" }) {
+  return (
+    <span className={`metal ${tier === "gold" ? "metal-gold" : "metal-silver"} inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold`}>
+      <Gem className="h-3 w-3" aria-hidden />{tier === "gold" ? "Gold" : "Silver"}
+    </span>
+  );
 }

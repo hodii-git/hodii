@@ -495,7 +495,7 @@ export const adminRefundPayment = createServerFn({ method: "POST" })
   });
 
 export const adminRecordPayment = createServerFn({ method: "POST" })
-  .inputValidator((d) => z.object({ reference: z.string().trim().min(3).max(40), days: z.number().int().min(1).max(365), amountKes: z.number().int().min(0).max(10_000_000), receipt: z.string().trim().max(40).nullable() }).parse(d))
+  .inputValidator((d) => z.object({ reference: z.string().trim().min(3).max(40), days: z.number().int().min(1).max(365), amountKes: z.number().int().min(0).max(10_000_000), receipt: z.string().trim().max(40).nullable(), level: z.enum(["silver", "gold"]).optional() }).parse(d))
   .handler(async ({ data }) => {
     const { requireAdmin, adminDb, audit } = await srv();
     const me = await requireAdmin("admin");
@@ -503,14 +503,14 @@ export const adminRecordPayment = createServerFn({ method: "POST" })
     const out = await adminDb(async (db) => {
       const p = await db.collection("properties").findOne({ $or: [{ referenceCode: data.reference.toUpperCase() }, { slug: data.reference }] }, { projection: { _id: 1 } });
       if (!p) throw new Error("No listing has that reference code");
-      return recordManualPayment(db, { propertyId: String(p["_id"]), days: data.days, amountKes: data.amountKes, receipt: data.receipt, adminName: me.username });
+      return recordManualPayment(db, { ...(data.level ? { level: data.level } : {}), propertyId: String(p["_id"]), days: data.days, amountKes: data.amountKes, receipt: data.receipt, adminName: me.username });
     });
     await audit(me, "payment_recorded", { reference: data.reference, days: data.days, amountKes: data.amountKes });
     return out;
   });
 
 export const adminRecordPackage = createServerFn({ method: "POST" })
-  .inputValidator((d) => z.object({ agencySlug: z.string().trim().min(2).max(120), slots: z.number().int().min(1).max(2000), amountKes: z.number().int().min(0).max(100_000_000), receipt: z.string().trim().max(40).nullable() }).parse(d))
+  .inputValidator((d) => z.object({ agencySlug: z.string().trim().min(2).max(120), slots: z.number().int().min(1).max(2000), amountKes: z.number().int().min(0).max(100_000_000), receipt: z.string().trim().max(40).nullable(), level: z.enum(["silver", "gold"]).optional() }).parse(d))
   .handler(async ({ data }) => {
     const { requireAdmin, adminDb, audit } = await srv();
     const me = await requireAdmin("admin");
@@ -518,7 +518,7 @@ export const adminRecordPackage = createServerFn({ method: "POST" })
     const out = await adminDb(async (db) => {
       const a = await db.collection("agencies").findOne({ slug: data.agencySlug }, { projection: { _id: 1 } });
       if (!a) throw new Error("No agency has that address name");
-      return recordManualPackage(db, { agencyId: String(a["_id"]), slots: data.slots, amountKes: data.amountKes, receipt: data.receipt, adminName: me.username });
+      return recordManualPackage(db, { ...(data.level ? { level: data.level } : {}), agencyId: String(a["_id"]), slots: data.slots, amountKes: data.amountKes, receipt: data.receipt, adminName: me.username });
     });
     await audit(me, "package_recorded", { agency: data.agencySlug, slots: data.slots, amountKes: data.amountKes });
     return out;

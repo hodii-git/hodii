@@ -537,11 +537,11 @@ function Listings() {
               <div className="min-w-0 flex-1">
                 <p className="truncate font-semibold">{l.title}</p>
                 <p className="text-xs text-muted-foreground">{l.agency} · {money(l.price)} · {l.county} · ref {l.ref}</p>
-                <p className="mt-1 flex flex-wrap gap-2 text-xs"><span className="admin-badge">{l.status.replace("_", " ")}</span>{l.tier !== "none" && <span className="admin-badge" data-tone="warn">{l.tier === "premium" ? "Premium" : "Boosted"}</span>}<span className="text-muted-foreground">{l.views} views · {l.enquiries} enquiries</span></p>
+                <p className="mt-1 flex flex-wrap gap-2 text-xs"><span className="admin-badge">{l.status.replace("_", " ")}</span>{l.tier !== "none" && <span className="admin-badge" data-tone="warn">{l.tier === "gold" ? "Gold" : "Silver"}</span>}<span className="text-muted-foreground">{l.views} views · {l.enquiries} enquiries</span></p>
               </div>
               <div className="flex flex-wrap gap-2">
                 {l.status === "published" && <a className="admin-btn" href={`/property/${l.slug}`} target="_blank" rel="noopener">View</a>}
-                {l.status === "published" && (l.tier === "boost" ? <button className="admin-btn" onClick={() => act.mutate({ id: l.id, action: "unfeature" })}>Remove boost</button> : l.tier === "none" ? <button className="admin-btn" onClick={() => act.mutate({ id: l.id, action: "feature" })}>Boost free 30 days</button> : null)}
+                {l.status === "published" && (l.tier === "silver" ? <button className="admin-btn" onClick={() => act.mutate({ id: l.id, action: "unfeature" })}>Remove boost</button> : l.tier === "none" ? <button className="admin-btn" onClick={() => act.mutate({ id: l.id, action: "feature" })}>Boost free 30 days</button> : null)}
                 {l.status === "published" && <button className="admin-btn" data-tone="danger" onClick={async () => { if (await confirm({ title: "Pause this listing?", body: "It disappears from the site until it is resumed.", confirmLabel: "Pause", tone: "danger" })) act.mutate({ id: l.id, action: "pause" }); }}>Pause</button>}
                 {l.status === "paused" && <button className="admin-btn" onClick={() => act.mutate({ id: l.id, action: "resume" })}>Resume</button>}
               </div>

@@ -46,13 +46,13 @@ function Pricing() {
           <p>Up to <b>{n("basic.maxStored")}</b> Basic listings in total, counting drafts, paused and frozen ones.</p>
           <p>Verified badge once we approve your verification. You can list before that.</p>
         </Card>
-        <Card icon={Rocket} badge="Popular" title="Boost one listing" price={`from ${kes(n("boost.dailyBase"))} / day`} note={`Default ${n("boost.defaultDays")} days, up to ${n("boost.maxDays")}`}>
-          <p>Daily rate depends on the listing price: {kes(n("boost.dailyHigh"))} (high), {kes(n("boost.dailyMid"))} (mid), {kes(n("boost.dailyBase"))} (base). Longer boosts get a discount.</p>
-          <p>A boosted listing does not count towards your Basic cap.</p>
+        <Card icon={Rocket} badge="Popular" title="Boost one listing" price={`Silver from ${kes(n("boost.dailyBase"))} / day`} note={`Gold costs ${n("boost.goldMultiplier")}× Silver. Default ${n("boost.defaultDays")} days, up to ${n("boost.maxDays")}`}>
+          <p>Silver daily rate depends on the listing price: {kes(n("boost.dailyHigh"))} (high), {kes(n("boost.dailyMid"))} (mid), {kes(n("boost.dailyBase"))} (base). Gold is {n("boost.goldMultiplier")}× that. Longer boosts get a discount.</p>
+          <p>A Silver or Gold listing does not count towards your Basic cap.</p>
         </Card>
-        <Card featured icon={Crown} badge="Best value" title="Premium package" price={kes(n("premium.priceKes"))} note={`${n("premium.days")} days, ${n("premium.slots")} listings`}>
-          <p>Extra slots {kes(n("premium.extraSlotKes"))} each, up to {n("premium.maxSlots")} in one package.</p>
-          <p>Premium listings sit higher in search and do not count towards your Basic cap. Premium members also get more AI searches.</p>
+        <Card featured icon={Crown} badge="Best value" title="Silver or Gold package" price={`Silver ${kes(n("premium.priceKes"))}`} note={`Gold ${kes(Math.round((n("premium.priceKes") * n("premium.goldMultiplier")) / 10) * 10)} · ${n("premium.days")} days, ${n("premium.slots")} listings`}>
+          <p>Extra slots {kes(n("premium.extraSlotKes"))} each for Silver ({n("premium.goldMultiplier")}× for Gold), up to {n("premium.maxSlots")} in one package.</p>
+          <p>A listing is Silver or Gold the same way whether it is boosted on its own or in a package: it ranks the same and looks the same. Listings in a package do not count towards your Basic cap, and package members get more AI searches.</p>
         </Card>
         <Card icon={Sparkles} title="Extra space pack" price={kes(n("space.priceKes"))} note={`${n("space.slots")} more Basic listings for ${n("space.days")} days`}>
           <p>For agencies that need more free-style listings without boosting each one.</p>
@@ -61,20 +61,20 @@ function Pricing() {
 
       <Section title="How the limits work">
         <ul className="list-disc space-y-2 pl-5 text-sm">
-          <li>Only Basic listings are counted. Boosted and Premium listings are not.</li>
+          <li>Only Basic listings are counted. Silver and Gold listings are not.</li>
           <li>When a boost or package ends, the listing stays visible as Basic for <b>{n("basic.graceDays")} days</b>. After that, if you are over your cap, the oldest listings are <b>frozen</b>, never deleted.</li>
-          <li>A frozen listing is hidden from search. Bring it back by freeing space (freeze or delete another), buying a boost, a Premium slot or a space pack.</li>
+          <li>A frozen listing is hidden from search. Bring it back by freeing space (freeze or delete another), buying a boost, a package slot or a space pack.</li>
           <li>You can freeze a listing yourself at any time to make room. Nothing is lost.</li>
           <li>Listings expire after 90 days. Renew to keep them live.</li>
         </ul>
       </Section>
 
       <Section title="How ranking works">
-        <p className="max-w-3xl text-sm">Results are ordered by how well they match the search first. Boosted and Premium listings get a small lift, never a guaranteed top spot, and paid listings take at most <b>{n("rank.maxPaidSharePct")}%</b> of a results page. New listings get a small lift for {n("rank.freshDays")} days.</p>
+        <p className="max-w-3xl text-sm">Results are ordered by how well they match the search first. Silver listings get a small lift and Gold listings a bigger one (the same however it was bought), never a guaranteed top spot, and paid listings take at most <b>{n("rank.maxPaidSharePct")}%</b> of a results page. New listings get a small lift for {n("rank.freshDays")} days.</p>
       </Section>
 
       <Section title="AI search allowance">
-        <p className="text-sm">Per {n("ai.windowHours")} hours: visitors {n("ai.guestLimit")}, signed-in accounts {n("ai.userLimit")}, agency members {n("ai.agencyLimit")}, Premium agency members {n("ai.premiumLimit")}. Normal typed search is unlimited.</p>
+        <p className="text-sm">Per {n("ai.windowHours")} hours: visitors {n("ai.guestLimit")}, signed-in accounts {n("ai.userLimit")}, agency members {n("ai.agencyLimit")}, agencies with a package {n("ai.premiumLimit")}. Normal typed search is unlimited.</p>
       </Section>
 
         <p className="mt-10 text-sm opacity-60">Payments are by M-Pesa. Questions? Visit the help centre or write to us from the contact page.</p>

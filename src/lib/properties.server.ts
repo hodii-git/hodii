@@ -57,7 +57,7 @@ export function cardOf(d: Document, agencies: Map<string, Document>, now = Date.
     image: cover ? imageDto(cover) : null,
     more: (Array.isArray(d["more"]) ? (d["more"] as Document[]) : Array.isArray(d["images"]) ? (d["images"] as Document[]).slice(1, 5) : []).map(imageDto), imageCount: numOrNull(d["imageCount"]) ?? (Array.isArray(d["images"]) ? d["images"].length : 0),
     verified: (d["verified"] as Document | undefined)?.["isVerified"] === true,
-    tier: tierNow({ boostUntil: promotion["boostUntil"] as Date | null | undefined, premiumUntil: promotion["premiumUntil"] as Date | null | undefined }, now),
+    tier: tierNow(promotion as never, now),
     priceDrop: isPriceDrop(price ? Number(price["amount"]) : null, d["priceHistory"] as never, now),
     publishedAt: iso(d["publishedAt"]), agency: agencyBadge(agencies.get(str(d["agencyId"]))),
   };
@@ -131,7 +131,7 @@ export async function searchProperties(db: Db, original: SearchParams): Promise<
     ]);
     const now = Date.now();
     const byId = new Map(pool.map((d) => [String(d["_id"]), d]));
-    const order = rank(pool.map((d) => rankDocOf(d, now)), p.q, { boostLift: Number(v["rank.boostLift"]), premiumLift: Number(v["rank.premiumLift"]), freshDays: Number(v["rank.freshDays"]) }, now);
+    const order = rank(pool.map((d) => rankDocOf(d, now)), p.q, { silverLift: Number(v["rank.silverLift"]), goldLift: Number(v["rank.goldLift"]), freshDays: Number(v["rank.freshDays"]) }, now);
     const mixed = mixPaid(order, p.pageSize, Number(v["rank.maxPaidSharePct"]));
     const slice = mixed.slice((p.page - 1) * p.pageSize, p.page * p.pageSize).map((r) => byId.get(r.id)!);
     track(db, original, nearest ? 0 : total, fuzzy);

@@ -5,7 +5,7 @@ import { consistencyIssues, publishIssues, REFERENCE_CODE } from "./property-rul
 import {
   AGENCY_KIND_KEYS, ALERT_FREQUENCIES, AREA_UNITS, CONDITION_KEYS, CLOSED_REASONS, FREEZE_REASONS, CURRENCIES, DEVELOPMENT_STATUSES, ENQUIRY_CHANNELS,
   ENQUIRY_STATUSES, EVENT_KINDS, FEATURE_KEYS, FURNISHING_KEYS, LAND_ZONINGS, LISTING_STATUSES, LISTING_TYPE_KEYS, MEMBER_ROLES,
-  MEMBER_STATUSES, NEARBY_KEYS, PAYMENT_PLANS, PRICE_PERIODS, PROMOTION_TIERS, PROPERTY_CATEGORY_KEYS, PROPERTY_TYPE_KEYS, PUBLISH_STATUSES,
+  MEMBER_STATUSES, NEARBY_KEYS, PAYMENT_PLANS, PRICE_PERIODS, PROMOTION_LEVELS, PROMOTION_TIERS, PROPERTY_CATEGORY_KEYS, PROPERTY_TYPE_KEYS, PUBLISH_STATUSES,
   REPORT_REASON_KEYS, REPORT_STATUSES, TITLE_TYPE_KEYS, UTILITY_KEYS, VERIFICATION_STATUSES,
 } from "./taxonomy";
 
@@ -175,8 +175,8 @@ const propertyShape = {
   /** `tier` and `until` summarise what is running now (see promotions.ts). The raw ends and the payment or package each came from are kept so every paid listing is traceable. */
   promotion: z.object({
     tier: z.enum(PROMOTION_TIERS), until: date.nullable(),
-    boostUntil: date.nullable().optional(), boostPaymentId: id.nullable().optional(),
-    premiumUntil: date.nullable().optional(), packageId: id.nullable().optional(), packagePaymentId: id.nullable().optional(),
+    boostUntil: date.nullable().optional(), boostPaymentId: id.nullable().optional(), boostLevel: z.enum(PROMOTION_LEVELS).nullable().optional(),
+    premiumUntil: date.nullable().optional(), premiumLevel: z.enum(PROMOTION_LEVELS).nullable().optional(), packageId: id.nullable().optional(), packagePaymentId: id.nullable().optional(),
   }).strict(),
 
   /** Running totals, incremented atomically. Time series live in propertyDailyStats. */
@@ -277,7 +277,7 @@ export const PAYMENT_KINDS = ["boost", "premium_package", "space_pack"] as const
  * Nothing is applied until status is "paid". Every attempt is kept, with the price breakdown it was quoted, for accounting and disputes.
  */
 export const paymentSchema = z.object({
-  ...document, kind: z.enum(PAYMENT_KINDS).optional(), propertyId: id.nullable(), agencyId: id, userId: id, tier: z.enum(["boost", "premium"]).optional(),
+  ...document, kind: z.enum(PAYMENT_KINDS).optional(), propertyId: id.nullable(), agencyId: id, userId: id, tier: z.enum(["boost", "premium"]).optional(), level: z.enum(PROMOTION_LEVELS).optional(),
   days: z.number().int().min(1).max(365), amountKes: z.number().int().min(1),
   /** Premium packages: how many listing slots were bought, and the package this payment created. */
   slots: z.number().int().min(1).max(2000).nullable().optional(), packageId: id.nullable().optional(),
@@ -300,6 +300,8 @@ export const paymentSchema = z.object({
 export const premiumPackageSchema = z.object({
   ...document, agencyId: id, purchasedBy: id, paymentId: id, slots: z.number().int().min(1).max(2000), days: z.number().int().min(1).max(365), priceKes: z.number().int().min(0),
   startsAt: date, endsAt: date, listingIds: z.array(id).max(2000), renewedFrom: id.nullable().optional(),
+  /** Silver or Gold: the level every listing in the package gets. Packages bought before levels existed have none and are Gold. */
+  level: z.enum(PROMOTION_LEVELS).optional(),
   /** Which expiry notices have gone out, so each is sent once. */
   noticeSoonAt: date.nullable().optional(), noticeEndedAt: date.nullable().optional(),
   createdAt: date, updatedAt: date,

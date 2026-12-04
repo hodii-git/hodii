@@ -1,15 +1,46 @@
 /** Rules for paid visibility. Pure, so the money-adjacent logic is tested without a database. */
 
-export type Promotion = { boostUntil?: Date | null | undefined; premiumUntil?: Date | null | undefined };
-export type Tier = "none" | "boost" | "premium";
+/**
+ * Two paid levels, however they were bought. A single-listing boost and a package slot both put a listing at Silver or Gold, and
+ * ranking, the card and the badge look only at the level. Old listings with no level recorded read as before: a boost is Silver, a package is Gold.
+ */
+export type Level = "silver" | "gold";
+export const LEVELS = ["silver", "gold"] as const;
+export type Promotion = { boostUntil?: Date | null | undefined; premiumUntil?: Date | null | undefined; boostLevel?: Level | null | undefined; premiumLevel?: Level | null | undefined };
+export type Tier = "none" | Level;
+const WEIGHT: Record<Tier, number> = { none: 0, silver: 1, gold: 2 };
+export const higherTier = (a: Tier, b: Tier): Tier => (WEIGHT[a] >= WEIGHT[b] ? a : b);
+export const isLevel = (x: unknown): x is Level => x === "silver" || x === "gold";
 
 const live = (d: Date | null | undefined, now: number) => d instanceof Date && d.getTime() > now;
 
-/** What a listing is right now. Premium wins when both run, because it is the higher tier. */
+/** What a listing is right now: the higher of whatever is running. */
 export function tierNow(p: Promotion | null | undefined, now = Date.now()): Tier {
-  if (live(p?.premiumUntil, now)) return "premium";
-  if (live(p?.boostUntil, now)) return "boost";
-  return "none";
+  let t: Tier = "none";
+  if (live(p?.boostUntil, now)) t = higherTier(t, isLevel(p?.boostLevel) ? p!.boostLevel! : "silver");
+  if (live(p?.premiumUntil, now)) t = higherTier(t, isLevel(p?.premiumLevel) ? p!.premiumLevel! : "gold");
+  return t;
+}
+
+/** Whole days left on a run, rounded down. */
+const daysLeft = (until: Date, now: number) => Math.max(0, Math.floor((until.getTime() - now) / 86_400_000));
+
+/**
+ * What a paid boost does to a listing's boost run. Same level: it adds to the end of the current run. Gold bought while Silver is running:
+ * Gold starts now and the Silver days still left are credited as Gold days at the price ratio, so nothing paid for is lost.
+ * Silver bought while Gold is running: it only adds to the Gold run (the listing never drops a level it already paid for).
+ */
+export function applyBoost(cur: { until?: Date | null | undefined; level?: Level | null | undefined }, bought: Level, days: number, goldMultiplier: number, now = new Date()): { until: Date; level: Level } {
+  const running = cur.until instanceof Date && cur.until.getTime() > now.getTime();
+  const level: Level = running && isLevel(cur.level) ? cur.level : running ? "silver" : bought;
+  const add = (from: Date, n: number) => new Date(from.getTime() + n * 86_400_000);
+  if (!running) return { until: add(now, days), level: bought };
+  if (level === bought) return { until: add(cur.until!, days), level };
+  if (level === "silver" && bought === "gold") {
+    const credit = Math.floor(daysLeft(cur.until!, now.getTime()) / Math.max(1, goldMultiplier));
+    return { until: add(now, days + credit), level: "gold" };
+  }
+  return { until: add(cur.until!, days), level: "gold" }; // Gold running, Silver bought
 }
 
 /** The stored summary: tier now, and the latest end date of anything still running (so a plain `until > now` check keeps working). */
@@ -20,13 +51,15 @@ export function summarise(p: Promotion, now = Date.now()): { tier: Tier; until: 
 
 /* ---------- Premium packages ---------- */
 
-export type PackagePrice = { priceKes: number; slots: number; days: number; extraSlots: number };
+export type PackagePrice = { priceKes: number; slots: number; days: number; extraSlots: number; level: Level };
 
-/** Base price covers the standard number of slots; each slot above that costs extra. Never trust the browser: this runs on the server. */
-export function packagePrice(slots: number, v: { priceKes: number; slots: number; days: number; extraSlotKes: number; maxSlots: number }): PackagePrice | null {
+/** Base price covers the standard number of slots; each slot above that costs extra. A Gold package costs the Silver price times the Gold multiplier. Never trust the browser: this runs on the server. */
+export function packagePrice(slots: number, v: { priceKes: number; slots: number; days: number; extraSlotKes: number; maxSlots: number; goldMultiplier?: number }, level: Level = "silver"): PackagePrice | null {
   if (!Number.isInteger(slots) || slots < 1 || slots > v.maxSlots) return null;
   const extraSlots = Math.max(0, slots - v.slots);
-  return { priceKes: v.priceKes + extraSlots * v.extraSlotKes, slots, days: v.days, extraSlots };
+  const silver = v.priceKes + extraSlots * v.extraSlotKes;
+  const priceKes = level === "gold" ? Math.round((silver * Math.max(1, v.goldMultiplier ?? 2)) / 10) * 10 : silver;
+  return { priceKes, slots, days: v.days, extraSlots, level };
 }
 
 export type PackageState = "active" | "expired";

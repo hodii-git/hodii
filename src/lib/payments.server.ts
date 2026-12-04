@@ -1,8 +1,8 @@
 import type { Db, Document } from "mongodb";
 import { can, canEditListing } from "./access";
 import { DashboardError, loadOwned, fail, type Member } from "./dashboard.server";
-import { boostConfig, extendedUntil, normalizeMpesaPhone, quoteBoost, type PriceInput } from "./pricing";
-import { packageEnds, packagePrice, summarise } from "./promotions";
+import { boostConfig, normalizeMpesaPhone, quoteBoost, type PriceInput } from "./pricing";
+import { applyBoost, packageEnds, packagePrice, summarise } from "./promotions";
 import { getSettings } from "./settings.server";
 import { notify } from "./notifications.server";
 import { ensureCollectionIndexes } from "./mongodb/ensure";
@@ -33,6 +33,7 @@ async function daraja(path: string, body: Record<string, unknown>) {
 
 export const callbackUrl = () => `${env("PUBLIC_SITE_URL").replace(/\/$/, "")}/api/mpesa/callback/${env("DARAJA_CALLBACK_SECRET")}`;
 export const priceInput = (p: Document): PriceInput => ({ countyCode: (p["location"]?.countyCode as number | null) ?? null, listingType: p["listingType"], category: p["category"], amountKes: Math.max(0, Number(p["price"]?.amountKes ?? 0)) });
+const lvl = (x: unknown): "silver" | "gold" => (x === "gold" ? "gold" : "silver");
 const boostEnd = (p: Document) => (p["promotion"]?.boostUntil instanceof Date && p["promotion"].boostUntil.getTime() > Date.now() ? (p["promotion"].boostUntil as Date) : null);
 
 /** What the promote page needs: the price rules (the browser re-computes live, the server re-checks on purchase) and what the listing already has. */
@@ -48,12 +49,12 @@ export async function promoteInfo(db: Db, m: Member, id: string) {
     : [];
   return {
     id, title: p.title, slug: p.slug, status: p.status, areaName: p.location.areaName,
-    boostUntil: boostEnd(doc)?.toISOString() ?? null,
-    premiumUntil: doc["promotion"]?.premiumUntil instanceof Date && doc["promotion"].premiumUntil > now ? (doc["promotion"].premiumUntil as Date).toISOString() : null,
+    boostUntil: boostEnd(doc)?.toISOString() ?? null, boostLevel: boostEnd(doc) ? lvl(doc["promotion"]?.boostLevel) : null,
+    premiumUntil: doc["promotion"]?.premiumUntil instanceof Date && doc["promotion"].premiumUntil > now ? (doc["promotion"].premiumUntil as Date).toISOString() : null, premiumLevel: doc["promotion"]?.premiumUntil instanceof Date && doc["promotion"].premiumUntil > now ? (doc["promotion"].premiumLevel === "silver" ? "silver" : "gold") : null,
     priceInput: priceInput(doc), config: boostConfig(await getSettings()),
     paymentsEnabled: mpesaConfigured(), pendingPaymentId: pending ? String(pending["_id"]) : null,
     canBuyPackage: can(m, "billing.manage"),
-    packagesWithRoom: openPackages.filter((k) => (k["listingIds"] as string[]).length < Number(k["slots"]) && !(k["listingIds"] as string[]).includes(id)).map((k) => ({ id: String(k["_id"]), endsAt: (k["endsAt"] as Date).toISOString(), free: Number(k["slots"]) - (k["listingIds"] as string[]).length })),
+    packagesWithRoom: openPackages.filter((k) => (k["listingIds"] as string[]).length < Number(k["slots"]) && !(k["listingIds"] as string[]).includes(id)).map((k) => ({ id: String(k["_id"]), level: k["level"] === "silver" ? "silver" as const : "gold" as const, endsAt: (k["endsAt"] as Date).toISOString(), free: Number(k["slots"]) - (k["listingIds"] as string[]).length })),
   };
 }
 
@@ -61,7 +62,7 @@ export async function promoteInfo(db: Db, m: Member, id: string) {
 export async function refreshSummary(db: Db, propertyId: unknown) {
   const p = await db.collection("properties").findOne({ _id: propertyId as never }, { projection: { promotion: 1 } });
   if (!p) return;
-  const s = summarise({ boostUntil: p["promotion"]?.boostUntil, premiumUntil: p["promotion"]?.premiumUntil });
+  const s = summarise({ boostUntil: p["promotion"]?.boostUntil, premiumUntil: p["promotion"]?.premiumUntil, boostLevel: p["promotion"]?.boostLevel, premiumLevel: p["promotion"]?.premiumLevel });
   await db.collection("properties").updateOne({ _id: propertyId as never }, { $set: { "promotion.tier": s.tier, "promotion.until": s.until } });
 }
 
@@ -77,15 +78,17 @@ export async function settle(db: Db, payment: Document, fields: { receipt: strin
   const props = db.collection("properties");
   const p = await props.findOne({ _id: payment["propertyId"] });
   if (!p) return true;
-  const until = extendedUntil(boostEnd(p), Number(payment["days"]), now);
-  const pr = { ...(p["promotion"] ?? {}), boostUntil: until, boostPaymentId: String(payment["_id"]) };
-  const sum = summarise({ boostUntil: until, premiumUntil: pr.premiumUntil });
+  const bought = lvl(payment["level"]);
+  const run = applyBoost({ until: boostEnd(p), level: lvl(p["promotion"]?.boostLevel) }, bought, Number(payment["days"]), Number((await getSettings())["boost.goldMultiplier"] ?? 2), now);
+  const until = run.until;
+  const pr = { ...(p["promotion"] ?? {}), boostUntil: until, boostLevel: run.level, boostPaymentId: String(payment["_id"]) };
+  const sum = summarise({ boostUntil: until, boostLevel: run.level, premiumUntil: pr.premiumUntil, premiumLevel: pr.premiumLevel });
   // A boost the agency paid for must not outlive the listing: the listing stays live at least until the boost ends.
-  await props.updateOne({ _id: p["_id"] }, { $set: { "promotion.boostUntil": until, "promotion.boostPaymentId": String(payment["_id"]), "promotion.tier": sum.tier, "promotion.until": sum.until, updatedAt: now }, $max: { expiresAt: until } });
+  await props.updateOne({ _id: p["_id"] }, { $set: { "promotion.boostUntil": until, "promotion.boostLevel": run.level, "promotion.boostPaymentId": String(payment["_id"]), "promotion.tier": sum.tier, "promotion.until": sum.until, updatedAt: now }, $max: { expiresAt: until } });
   // A listing that was waiting for this payment (draft, frozen, expired) goes live now.
   const { publishPaid } = await import("./dashboard.server");
   await publishPaid(db, String(p["_id"]));
-  await notify(db, [String(payment["userId"])], { kind: "promotion", title: "Your listing is boosted", body: `${p["title"]} is boosted until ${until.toDateString()}.`, link: `/property/${p["slug"]}`, dedupeKey: `boost-paid:${String(payment["_id"])}` });
+  await notify(db, [String(payment["userId"])], { kind: "promotion", title: `Your listing is ${run.level === "gold" ? "Gold" : "Silver"}`, body: `${p["title"]} is ${run.level === "gold" ? "Gold" : "Silver"} until ${until.toDateString()}.`, link: `/property/${p["slug"]}`, dedupeKey: `boost-paid:${String(payment["_id"])}` });
   return true;
 }
 
@@ -94,12 +97,12 @@ async function createPackage(db: Db, payment: Document, now: Date) {
   const days = Number(payment["days"]);
   const _id = crypto.randomUUID();
   const endsAt = packageEnds(days, now);
-  await db.collection("premiumPackages").insertOne({ _id: _id as never, schemaVersion: 1, agencyId: payment["agencyId"], purchasedBy: payment["userId"], paymentId: String(payment["_id"]), slots: Number(payment["slots"]), days, priceKes: Number(payment["amountKes"]), startsAt: now, endsAt, listingIds: [], renewedFrom: payment["renewedFrom"] ?? null, noticeSoonAt: null, noticeEndedAt: null, createdAt: now, updatedAt: now });
+  await db.collection("premiumPackages").insertOne({ _id: _id as never, schemaVersion: 1, agencyId: payment["agencyId"], purchasedBy: payment["userId"], paymentId: String(payment["_id"]), slots: Number(payment["slots"]), days, priceKes: Number(payment["amountKes"]), startsAt: now, endsAt, listingIds: [], level: payment["level"] === "silver" ? "silver" : "gold", renewedFrom: payment["renewedFrom"] ?? null, noticeSoonAt: null, noticeEndedAt: null, createdAt: now, updatedAt: now });
   await col(db).updateOne({ _id: payment["_id"] }, { $set: { packageId: _id } });
   const { attachListings } = await import("./packages.server");
   const wanted = Array.isArray(payment["attachListingIds"]) ? (payment["attachListingIds"] as string[]) : [];
   const attached = wanted.length ? await attachListings(db, { agencyId: String(payment["agencyId"]) }, _id, wanted, { quiet: true }) : { added: [], skipped: [] };
-  await notify(db, [String(payment["userId"])], { kind: "promotion", title: "Premium package active", body: `${Number(payment["slots"])} listing slots until ${endsAt.toDateString()}.${attached.added.length ? ` ${attached.added.length} listing${attached.added.length === 1 ? "" : "s"} added.` : " Add your listings now."}`, link: null, dedupeKey: `package-paid:${_id}` });
+  await notify(db, [String(payment["userId"])], { kind: "promotion", title: `${payment["level"] === "silver" ? "Silver" : "Gold"} package active`, body: `${Number(payment["slots"])} listing slots until ${endsAt.toDateString()}.${attached.added.length ? ` ${attached.added.length} listing${attached.added.length === 1 ? "" : "s"} added.` : " Add your listings now."}`, link: null, dedupeKey: `package-paid:${_id}` });
 }
 
 /** A paid extra-space pack starts now. Listings frozen for being over the limit are not brought back on their own: the agency chooses. */
@@ -110,7 +113,7 @@ async function createSpacePack(db: Db, payment: Document, now: Date) {
   await notify(db, [String(payment["userId"])], { kind: "promotion", title: "Extra listing space added", body: `${slots} more Basic listings until ${endsAt.toDateString()}.`, link: "/dashboard", dedupeKey: `space-paid:${String(payment["_id"])}` });
 }
 
-type Checkout = { kind: "boost" | "premium_package" | "space_pack"; propertyId: string | null; days: number; amountKes: number; slots?: number; quote: Document; reference: string; desc: string; phone: string; attachListingIds?: string[]; renewedFrom?: string | null };
+type Checkout = { level?: "silver" | "gold"; kind: "boost" | "premium_package" | "space_pack"; propertyId: string | null; days: number; amountKes: number; slots?: number; quote: Document; reference: string; desc: string; phone: string; attachListingIds?: string[]; renewedFrom?: string | null };
 
 /** Records the attempt first (so nothing is lost if Safaricom or the network fails), then asks M-Pesa to prompt the phone. */
 async function startCheckout(db: Db, m: Member, c: Checkout) {
@@ -122,7 +125,7 @@ async function startCheckout(db: Db, m: Member, c: Checkout) {
   const now = new Date(), ts = stamp();
   const _id = crypto.randomUUID();
   await col(db).insertOne({
-    _id: _id as never, schemaVersion: 1, kind: c.kind, propertyId: c.propertyId, agencyId: m.agencyId, userId: m.userId, ...(c.kind === "space_pack" ? {} : { tier: c.kind === "boost" ? "boost" : "premium" }),
+    _id: _id as never, schemaVersion: 1, kind: c.kind, propertyId: c.propertyId, agencyId: m.agencyId, userId: m.userId, ...(c.kind === "space_pack" ? {} : { tier: c.kind === "boost" ? "boost" : "premium", level: c.level ?? (c.kind === "boost" ? "silver" : "gold") }),
     days: c.days, amountKes: c.amountKes, ...(c.slots ? { slots: c.slots } : {}), quote: c.quote, ...(c.attachListingIds?.length ? { attachListingIds: c.attachListingIds } : {}), ...(c.renewedFrom ? { renewedFrom: c.renewedFrom } : {}),
     provider: "mpesa", status: "pending", phoneHint: phone.slice(-3), checkoutRequestId: null, merchantRequestId: null, receipt: null, resultDesc: null, createdAt: now, updatedAt: now, paidAt: null,
   });
@@ -139,33 +142,39 @@ async function startCheckout(db: Db, m: Member, c: Checkout) {
   return { paymentId: _id, amountKes: c.amountKes, days: c.days };
 }
 
-export async function startBoost(db: Db, m: Member, input: { id: string; days: number; phone: string }) {
+export async function startBoost(db: Db, m: Member, input: { id: string; days: number; phone: string; level?: "silver" | "gold" | undefined }) {
   await ensure(db);
   const p = await loadOwned(db, m, input.id);
   if (!canEditListing(m, p)) return fail("You can only boost your own listings");
   if (!["published", "pending_review", "draft", "frozen", "expired"].includes(p.status)) return fail("This listing cannot be boosted in its current state");
-  const quote = quoteBoost(priceInput(p as unknown as Document), input.days, boostConfig(await getSettings()));
+  const level = lvl(input.level);
+  const running = boostEnd(p as unknown as Document);
+  if (level === "silver" && running && (p as unknown as Document)["promotion"]?.boostLevel === "gold") return fail(`This listing is already Gold until ${running.toDateString()}. Choose Gold to add more days.`);
+  const quote = quoteBoost(priceInput(p as unknown as Document), input.days, boostConfig(await getSettings()), level);
   if (!quote) return fail("Choose a whole number of days within the allowed range");
-  return startCheckout(db, m, { kind: "boost", propertyId: p._id, days: quote.days, amountKes: quote.amountKes, quote: { perDayKes: quote.perDayKes, discountPct: quote.discountPct, fullKes: quote.fullKes }, reference: p.referenceCode, desc: "Boost listing", phone: input.phone });
+  return startCheckout(db, m, { level, kind: "boost", propertyId: p._id, days: quote.days, amountKes: quote.amountKes, quote: { perDayKes: quote.perDayKes, discountPct: quote.discountPct, fullKes: quote.fullKes }, reference: p.referenceCode, desc: level === "gold" ? "Gold boost" : "Silver boost", phone: input.phone });
 }
 
-export async function packageQuote(slots: number) {
+export async function packageQuote(slots: number, level: "silver" | "gold" = "silver") {
   const v = await getSettings();
-  return packagePrice(slots, { priceKes: Number(v["premium.priceKes"]), slots: Number(v["premium.slots"]), days: Number(v["premium.days"]), extraSlotKes: Number(v["premium.extraSlotKes"]), maxSlots: Number(v["premium.maxSlots"]) });
+  return packagePrice(slots, { priceKes: Number(v["premium.priceKes"]), slots: Number(v["premium.slots"]), days: Number(v["premium.days"]), extraSlotKes: Number(v["premium.extraSlotKes"]), maxSlots: Number(v["premium.maxSlots"]), goldMultiplier: Number(v["premium.goldMultiplier"] ?? 2) }, level);
 }
 
-export async function startPackage(db: Db, m: Member, input: { slots: number; phone: string; renewFrom?: string | undefined }) {
+export async function startPackage(db: Db, m: Member, input: { slots: number; phone: string; renewFrom?: string | undefined; level?: "silver" | "gold" | undefined }) {
   if (!can(m, "billing.manage")) return fail("Only the agency owner or an admin can buy a package");
   await ensure(db);
-  const q = await packageQuote(input.slots);
-  if (!q) return fail("Choose a number of listing slots within the allowed range");
+  let level = lvl(input.level);
   let attach: string[] = [];
+  let q = await packageQuote(input.slots, level);
   if (input.renewFrom) {
     const old = await db.collection("premiumPackages").findOne({ _id: input.renewFrom as never, agencyId: m.agencyId });
     if (!old) return fail("Package not found");
+    if (!input.level) { level = old["level"] === "silver" ? "silver" : "gold"; q = await packageQuote(input.slots, level); }
+    if (!q) return fail("Choose a number of listing slots within the allowed range");
     attach = (old["listingIds"] as string[]).slice(0, q.slots);
   }
-  return startCheckout(db, m, { kind: "premium_package", propertyId: null, days: q.days, amountKes: q.priceKes, slots: q.slots, quote: { extraSlots: q.extraSlots }, reference: "PREMIUM", desc: "Premium package", phone: input.phone, attachListingIds: attach, renewedFrom: input.renewFrom ?? null });
+  if (!q) return fail("Choose a number of listing slots within the allowed range");
+  return startCheckout(db, m, { level, kind: "premium_package", propertyId: null, days: q.days, amountKes: q.priceKes, slots: q.slots, quote: { extraSlots: q.extraSlots }, reference: level === "gold" ? "GOLD" : "SILVER", desc: level === "gold" ? "Gold package" : "Silver package", phone: input.phone, attachListingIds: attach, renewedFrom: input.renewFrom ?? null });
 }
 
 /** What the payment page polls. Falls back to asking Safaricom directly when the callback is slow, and gives up after five minutes. */
@@ -218,26 +227,26 @@ export async function handleCallback(db: Db, body: unknown) {
 }
 
 /** Admin: records a boost paid outside the site (cash, bank, a paybill the callback missed) and applies it. */
-export async function recordManualPayment(db: Db, input: { propertyId: string; days: number; amountKes: number; receipt: string | null; adminName: string }) {
+export async function recordManualPayment(db: Db, input: { level?: "silver" | "gold"; propertyId: string; days: number; amountKes: number; receipt: string | null; adminName: string }) {
   await ensure(db);
   const p = await db.collection("properties").findOne({ _id: input.propertyId as never });
   if (!p) throw new DashboardError("Listing not found");
   const now = new Date(), _id = crypto.randomUUID();
-  await col(db).insertOne({ _id: _id as never, schemaVersion: 1, kind: "boost", propertyId: p["_id"], agencyId: p["agencyId"], userId: String(p["createdBy"] ?? p["agentId"] ?? "admin"), tier: "boost", days: input.days, amountKes: Math.max(1, Math.round(input.amountKes)), provider: "manual", status: "pending", phoneHint: null, checkoutRequestId: null, merchantRequestId: null, receipt: input.receipt, resultDesc: `Recorded by ${input.adminName}`.slice(0, 300), createdAt: now, updatedAt: now, paidAt: null });
+  await col(db).insertOne({ _id: _id as never, schemaVersion: 1, kind: "boost", propertyId: p["_id"], agencyId: p["agencyId"], userId: String(p["createdBy"] ?? p["agentId"] ?? "admin"), tier: "boost", level: input.level ?? "silver", days: input.days, amountKes: Math.max(1, Math.round(input.amountKes)), provider: "manual", status: "pending", phoneHint: null, checkoutRequestId: null, merchantRequestId: null, receipt: input.receipt, resultDesc: `Recorded by ${input.adminName}`.slice(0, 300), createdAt: now, updatedAt: now, paidAt: null });
   const pay = await col(db).findOne({ _id: _id as never });
   await settle(db, pay as Document, { receipt: input.receipt, provider: "manual" });
   return { ok: true as const };
 }
 
 /** Admin: records a Premium package paid outside the site, for an agency. */
-export async function recordManualPackage(db: Db, input: { agencyId: string; slots: number; amountKes: number; receipt: string | null; adminName: string }) {
+export async function recordManualPackage(db: Db, input: { level?: "silver" | "gold"; agencyId: string; slots: number; amountKes: number; receipt: string | null; adminName: string }) {
   await ensure(db);
   const agency = await db.collection("agencies").findOne({ _id: input.agencyId as never }, { projection: { _id: 1 } });
   if (!agency) throw new DashboardError("Agency not found");
   const owner = await db.collection("agencyMembers").findOne({ agencyId: input.agencyId, role: "owner", status: "active" }, { projection: { userId: 1 } });
   const days = Number((await getSettings())["premium.days"]);
   const now = new Date(), _id = crypto.randomUUID();
-  await col(db).insertOne({ _id: _id as never, schemaVersion: 1, kind: "premium_package", propertyId: null, agencyId: input.agencyId, userId: String(owner?.["userId"] ?? "admin"), tier: "premium", days, slots: input.slots, amountKes: Math.max(1, Math.round(input.amountKes)), provider: "manual", status: "pending", phoneHint: null, checkoutRequestId: null, merchantRequestId: null, receipt: input.receipt, resultDesc: `Recorded by ${input.adminName}`.slice(0, 300), createdAt: now, updatedAt: now, paidAt: null });
+  await col(db).insertOne({ _id: _id as never, schemaVersion: 1, kind: "premium_package", propertyId: null, agencyId: input.agencyId, userId: String(owner?.["userId"] ?? "admin"), tier: "premium", level: input.level ?? "gold", days, slots: input.slots, amountKes: Math.max(1, Math.round(input.amountKes)), provider: "manual", status: "pending", phoneHint: null, checkoutRequestId: null, merchantRequestId: null, receipt: input.receipt, resultDesc: `Recorded by ${input.adminName}`.slice(0, 300), createdAt: now, updatedAt: now, paidAt: null });
   await settle(db, (await col(db).findOne({ _id: _id as never })) as Document, { receipt: input.receipt, provider: "manual" });
   return { ok: true as const };
 }

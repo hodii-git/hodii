@@ -2330,3 +2330,10 @@ html:root .tour-prompt[role="dialog"], html:root:has(.view-pill) .tour-prompt[ro
 
 /* The same rule for every public page's main content (calculators, info pages, the listing page, developments, neighbourhoods). Listing card grids (.card-grid) keep their own sizing. */
 :where(main .grid:not([class*="items-"]):not([class*="place-"]):not(.card-grid)) { align-items: start; }
+
+/* Silver and Gold listings: a polished metal finish (a lit edge, a darker band and a sheen), the same wherever the level shows. */
+html:root .metal { border: 0 !important; backdrop-filter: none !important; text-shadow: 0 1px 0 rgb(255 255 255 / .5); font-weight: 700; }
+html:root .metal-silver { background: linear-gradient(125deg, #fbfcfd 0%, #dfe3e8 18%, #a3abb6 44%, #f1f3f6 60%, #b9c0ca 80%, #8f97a3 100%) !important; color: #1d222b !important;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .95), inset 0 -1px 0 rgb(60 70 85 / .35), 0 1px 3px rgb(0 0 0 / .4) !important; }
+html:root .metal-gold { background: linear-gradient(125deg, #fff4bd 0%, #f8d964 18%, #d7a321 44%, #fff0a3 60%, #cd9f2a 80%, #a3730f 100%) !important; color: #3a2704 !important;
+  box-shadow: inset 0 1px 0 rgb(255 250 210 / .95), inset 0 -1px 0 rgb(110 70 0 / .4), 0 1px 3px rgb(0 0 0 / .4) !important; }

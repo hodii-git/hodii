@@ -6,7 +6,7 @@ import { tierNow, type Tier } from "./promotions";
  *
  * score = how well the listing matches the words typed (0 to 100, or a flat 50 when nothing was typed)
  *       + a small freshness bonus for new listings
- *       + a capped lift for Boosted or Premium listings (admin Settings: rank.boostLift, rank.premiumLift)
+ *       + a capped lift for Silver or Gold listings, however they were bought (admin Settings: rank.silverLift, rank.goldLift)
  * and the page mixer then makes sure paid listings never fill more than rank.maxPaidSharePct of a page.
  * A listing that does not match the words never appears at all, however much was paid: matching is a filter, the lift only reorders.
  */
@@ -15,7 +15,7 @@ export type RankDoc = {
   title: string; areaName: string; county: string; propertyType: string; description: string;
   highlights: string[]; extras: string[]; nearby: string[]; place: string[];
 };
-export type RankSettings = { boostLift: number; premiumLift: number; freshDays: number };
+export type RankSettings = { silverLift: number; goldLift: number; freshDays: number };
 export type Ranked = RankDoc & { score: number; paid: boolean };
 
 const WEIGHTS = { title: 10, area: 8, type: 5, county: 4, highlights: 4, extras: 4, place: 3, nearby: 3, description: 2 } as const;
@@ -50,7 +50,7 @@ export function rank(docs: readonly RankDoc[], q: string | undefined, cfg: RankS
   return docs.map((d) => {
     const age = d.publishedAt ? (now - d.publishedAt.getTime()) / day : Infinity;
     const fresh = age <= cfg.freshDays ? 10 * (1 - age / Math.max(1, cfg.freshDays)) : 0;
-    const lift = d.tier === "premium" ? cfg.premiumLift : d.tier === "boost" ? cfg.boostLift : 0;
+    const lift = d.tier === "gold" ? cfg.goldLift : d.tier === "silver" ? cfg.silverLift : 0;
     return { ...d, score: textScore(d, words) + fresh + lift + (d.verified ? 3 : 0), paid: d.tier !== "none" };
   }).sort((a, b) => b.score - a.score || (b.publishedAt?.getTime() ?? 0) - (a.publishedAt?.getTime() ?? 0) || a.id.localeCompare(b.id));
 }

@@ -225,7 +225,9 @@ export const STATUS_TRANSITIONS: Record<ListingStatus, readonly ListingStatus[]>
 };
 export const canMoveStatus = (from: ListingStatus, to: ListingStatus) => from === to || STATUS_TRANSITIONS[from].includes(to);
 
-export const PROMOTION_TIERS = ["none", "boost", "premium"] as const;
+/** "boost" and "premium" are the names stored before the Silver and Gold levels; old listings still carry them and are read through tierNow, never by this value. */
+export const PROMOTION_TIERS = ["none", "silver", "gold", "boost", "premium"] as const;
+export const PROMOTION_LEVELS = ["silver", "gold"] as const;
 
 export const AGENCY_KINDS = [
   { key: "estate_agency", label: "Estate agency" },

@@ -120,7 +120,7 @@ function Editor() {
           const saved = await saveAgencyListing({ data: { slug, id: listingId, intent: "draft", form: { ...form, nearby: cleanNearby(form.nearby) } } });
           if (saved.ok) {
             idRef.current = saved.id; setListingId(saved.id); setStatus(saved.status);
-            if (vis.plan === "boost" && vis.days) { toast.message("Pay for your boost and the listing goes live."); navigate({ to: "/dashboard/agency/$slug/promote/$id", params: { slug, id: saved.id }, search: { days: vis.days } }); return true; }
+            if (vis.plan === "boost" && vis.days) { toast.message("Pay for your boost and the listing goes live."); navigate({ to: "/dashboard/agency/$slug/promote/$id", params: { slug, id: saved.id }, search: { days: vis.days, level: vis.level ?? "silver" } }); return true; }
             if (vis.plan === "premium" && vis.packageId) {
               const a = await addListingsToPackage({ data: { slug, packageId: vis.packageId, ids: [saved.id] } }).catch(() => null);
               if (a?.added.length) { toast.success("Added to your Premium package. Your listing is live."); navigate({ to: "/dashboard/agency/$slug/listings", params: { slug } }); return true; }
@@ -146,7 +146,7 @@ function Editor() {
         toast.success("Your listing is live");
         if (wasLive) { navigate({ to: "/dashboard/agency/$slug/listings", params: { slug } }); return true; }
         // The visibility choice was made on the last step; act on it now that the listing exists.
-        if (vis.plan === "boost" && vis.days) navigate({ to: "/dashboard/agency/$slug/promote/$id", params: { slug, id: r.id }, search: { days: vis.days } });
+        if (vis.plan === "boost" && vis.days) navigate({ to: "/dashboard/agency/$slug/promote/$id", params: { slug, id: r.id }, search: { days: vis.days, level: vis.level ?? "silver" } });
         else if (vis.plan === "premium" && vis.packageId) {
           if (r.status === "published") {
             const a = await addListingsToPackage({ data: { slug, packageId: vis.packageId, ids: [r.id] } }).catch(() => null);
@@ -191,7 +191,7 @@ function Editor() {
           const ok = listingId ? true : await save("draft", { stay: true });
           const id = idRef.current;
           if (!ok && !id) { navigate({ to: "/dashboard/agency/$slug/listings", params: { slug } }); return; }
-          if (then === "boost" && id) navigate({ to: "/dashboard/agency/$slug/promote/$id", params: { slug, id }, search: { days: vis.days ?? 7 } });
+          if (then === "boost" && id) navigate({ to: "/dashboard/agency/$slug/promote/$id", params: { slug, id }, search: { days: vis.days ?? 7, level: vis.level ?? "silver" } });
           else if (then === "premium") navigate({ to: "/dashboard/agency/$slug/premium", params: { slug } });
           else if (then === "space") navigate({ to: "/dashboard/agency/$slug/space", params: { slug } });
           else navigate({ to: "/dashboard/agency/$slug/listings", params: { slug } });

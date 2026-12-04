@@ -17,7 +17,7 @@ export const isDashboardPath = (p: string) => /^\/(dashboard|saved|notifications
 export const isFramedPath = (p: string) => isDashboardPath(p) && p !== "/dashboard/agency/new";
 
 const SECTION: Record<string, string> = {
-  listings: "Listings", developments: "Developments", enquiries: "Enquiries", space: "Listing space", premium: "Premium", billing: "Payments",
+  listings: "Listings", developments: "Developments", enquiries: "Enquiries", space: "Listing space", premium: "Silver and Gold", billing: "Payments",
   team: "Team", settings: "Agency settings", import: "Import", promote: "Promote a listing", new: "New", saved: "Saved homes", notifications: "Notifications", profile: "Your profile",
 };
 const ROLE_TONE: Record<string, string> = { owner: "bg-amber-500/15 text-amber-700 dark:text-amber-300", admin: "bg-violet-500/15 text-violet-700 dark:text-violet-300", agent: "bg-sky-500/15 text-sky-700 dark:text-sky-300" };
@@ -107,7 +107,7 @@ export function DashHeader({ framed = false }: { framed?: boolean } = {}) {
         {data.newLeads > 0 && can(acc, "lead.view.assigned") && <Action to="/dashboard/agency/$slug/enquiries" params={{ slug }} icon={Inbox}>{data.newLeads} new</Action>}
         {can(acc, "team.invite") && <Action to="/dashboard/agency/$slug/team" params={{ slug }} icon={Users}>Team</Action>}
         {manage
-          ? <Action primary to="/dashboard/agency/$slug/premium" params={{ slug }} icon={Plus}>Boost or go Premium</Action>
+          ? <Action primary to="/dashboard/agency/$slug/premium" params={{ slug }} icon={Plus}>Go Silver or Gold</Action>
           : can(acc, "listing.create") ? <Action dark to="/list-property" icon={Plus}>Add listing</Action> : null}
         <L to="/agency/$slug" params={{ slug }} className="hidden h-10 items-center gap-1.5 rounded-full px-3 text-sm font-semibold text-muted-foreground hover:text-foreground lg:inline-flex">Public page<ExternalLink className="size-3.5" /></L>
       </>

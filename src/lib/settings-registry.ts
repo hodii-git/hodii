@@ -10,6 +10,7 @@ export const SETTINGS: readonly SettingDef[] = [
   // Boosting: priced per day, from the county's demand and the listing's value (see pricing.ts).
   { key: "boost.defaultDays", group: "Boosting a single listing", label: "Default boost length", type: "int", default: 7, min: 1, max: 365, unit: "days" },
   { key: "boost.maxDays", group: "Boosting a single listing", label: "Longest boost", type: "int", default: 365, min: 1, max: 730, unit: "days" },
+  { key: "boost.goldMultiplier", group: "Boosting a single listing", label: "Gold price multiplier", help: "A Gold boost costs the Silver price (the daily rates below) times this.", type: "float", default: 2, min: 1, max: 10 },
   { key: "boost.dailyHigh", group: "Boosting a single listing", label: "Daily rate, busiest counties", help: "Nairobi, Mombasa, Kiambu.", type: "int", default: 60, min: 1, max: 100000, unit: "KES/day" },
   { key: "boost.dailyMid", group: "Boosting a single listing", label: "Daily rate, busy counties", type: "int", default: 40, min: 1, max: 100000, unit: "KES/day" },
   { key: "boost.dailyBase", group: "Boosting a single listing", label: "Daily rate, other counties", type: "int", default: 25, min: 1, max: 100000, unit: "KES/day" },
@@ -18,7 +19,8 @@ export const SETTINGS: readonly SettingDef[] = [
   { key: "boost.discount30", group: "Boosting a single listing", label: "Discount from 30 days", type: "float", default: 25, min: 0, max: 90, unit: "%" },
   { key: "boost.discount90", group: "Boosting a single listing", label: "Discount from 90 days", type: "float", default: 40, min: 0, max: 90, unit: "%" },
   // Premium: one tier, bought as packages.
-  { key: "premium.priceKes", group: "Premium packages", label: "Package price", type: "int", default: 15000, min: 1, max: 10_000_000, unit: "KES" },
+  { key: "premium.priceKes", group: "Premium packages", label: "Silver package price", type: "int", default: 15000, min: 1, max: 10_000_000, unit: "KES" },
+  { key: "premium.goldMultiplier", group: "Premium packages", label: "Gold package price multiplier", help: "The price above and the price of each extra slot are for a Silver package. A Gold package costs that times this.", type: "float", default: 2, min: 1, max: 10 },
   { key: "premium.days", group: "Premium packages", label: "Package length", type: "int", default: 30, min: 1, max: 365, unit: "days" },
   { key: "premium.slots", group: "Premium packages", label: "Listings per package", type: "int", default: 10, min: 1, max: 1000, unit: "listings" },
   { key: "premium.extraSlotKes", group: "Premium packages", label: "Price of each extra listing slot", help: "Charged on top of the package price when an agency picks more than the default slots.", type: "int", default: 1000, min: 0, max: 1_000_000, unit: "KES" },
@@ -49,8 +51,8 @@ export const SETTINGS: readonly SettingDef[] = [
   { key: "voice.premiumLimit", group: "Voice search", label: "Voice searches for Premium agency members", type: "int", default: 120, min: 0, max: 10000, unit: "per window" },
   { key: "voice.maxSeconds", group: "Voice search", label: "Longest recording", help: "Recordings stop by themselves at this length.", type: "int", default: 20, min: 5, max: 60, unit: "seconds" },
   // Ranking: how paid placement mixes with relevance. See search ranking notes in docs/ranking.md.
-  { key: "rank.boostLift", group: "Search ranking", label: "Boost lift", help: "Extra relevance points a boosted listing earns. A perfect match is 100.", type: "int", default: 12, min: 0, max: 50 },
-  { key: "rank.premiumLift", group: "Search ranking", label: "Premium lift", type: "int", default: 8, min: 0, max: 50 },
+  { key: "rank.silverLift", group: "Search ranking", label: "Silver lift", help: "Extra relevance points a Silver listing earns, however it was bought (a boost or a package). A perfect match is 100.", type: "int", default: 8, min: 0, max: 50 },
+  { key: "rank.goldLift", group: "Search ranking", label: "Gold lift", help: "Extra relevance points a Gold listing earns, however it was bought. Keep it above the Silver lift.", type: "int", default: 16, min: 0, max: 50 },
   { key: "rank.maxPaidSharePct", group: "Search ranking", label: "Most paid listings on a results page", type: "int", default: 35, min: 0, max: 100, unit: "%" },
   { key: "rank.freshDays", group: "Search ranking", label: "New listings get a small lift for", type: "int", default: 7, min: 0, max: 60, unit: "days" },
   // Safety

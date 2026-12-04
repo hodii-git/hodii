@@ -7,10 +7,10 @@
  *   then a discount for longer runs, rounded to the nearest KES 10, never below the minimum.
  * Rates, discounts and limits come from admin Settings (see settings-registry.ts); the numbers below are only the fallback shape.
  */
-export type BoostConfig = { dailyHigh: number; dailyMid: number; dailyBase: number; minPrice: number; maxDays: number; defaultDays: number; discounts: { fromDays: number; pct: number }[] };
+export type BoostConfig = { goldMultiplier: number; dailyHigh: number; dailyMid: number; dailyBase: number; minPrice: number; maxDays: number; defaultDays: number; discounts: { fromDays: number; pct: number }[] };
 
 export const boostConfig = (v: Record<string, number | boolean>): BoostConfig => ({
-  dailyHigh: Number(v["boost.dailyHigh"]), dailyMid: Number(v["boost.dailyMid"]), dailyBase: Number(v["boost.dailyBase"]), minPrice: Number(v["boost.minPriceKes"]),
+  goldMultiplier: Math.max(1, Number(v["boost.goldMultiplier"] ?? 2)), dailyHigh: Number(v["boost.dailyHigh"]), dailyMid: Number(v["boost.dailyMid"]), dailyBase: Number(v["boost.dailyBase"]), minPrice: Number(v["boost.minPriceKes"]),
   maxDays: Number(v["boost.maxDays"]), defaultDays: Number(v["boost.defaultDays"]),
   discounts: [{ fromDays: 14, pct: Number(v["boost.discount14"]) }, { fromDays: 30, pct: Number(v["boost.discount30"]) }, { fromDays: 90, pct: Number(v["boost.discount90"]) }],
 });
@@ -42,19 +42,20 @@ export const roundTo10 = (n: number) => Math.round(n / 10) * 10;
 
 export type Quote = { days: number; amountKes: number; perDayKes: number; discountPct: number; fullKes: number };
 
-const dailyRate = (i: PriceInput, c: BoostConfig) => ({ high: c.dailyHigh, mid: c.dailyMid, base: c.dailyBase })[demandTier(i.countyCode)] * valueMultiplier(i);
+const dailyRate = (i: PriceInput, c: BoostConfig, level: "silver" | "gold") => ({ high: c.dailyHigh, mid: c.dailyMid, base: c.dailyBase })[demandTier(i.countyCode)] * valueMultiplier(i) * (level === "gold" ? c.goldMultiplier : 1);
 const discountFor = (days: number, c: BoostConfig) => c.discounts.filter((d) => days >= d.fromDays).reduce((m, d) => Math.max(m, d.pct), 0);
 
 /** The price of boosting this listing for `days`, or null when the length is not allowed. Never trust a price sent from the browser: call this again on the server. */
-export function quoteBoost(i: PriceInput, days: number, c: BoostConfig): Quote | null {
+export function quoteBoost(i: PriceInput, days: number, c: BoostConfig, level: "silver" | "gold" = "silver"): Quote | null {
   if (!Number.isInteger(days) || days < 1 || days > c.maxDays) return null;
-  const full = dailyRate(i, c) * days;
+  const full = dailyRate(i, c, level) * days;
   const pct = discountFor(days, c);
-  const amountKes = Math.max(c.minPrice, roundTo10(full * (1 - pct / 100)));
-  return { days, amountKes, perDayKes: Math.round(amountKes / days), discountPct: pct, fullKes: Math.max(c.minPrice, roundTo10(full)) };
+  const min = c.minPrice * (level === "gold" ? c.goldMultiplier : 1);
+  const amountKes = Math.max(min, roundTo10(full * (1 - pct / 100)));
+  return { days, amountKes, perDayKes: Math.round(amountKes / days), discountPct: pct, fullKes: Math.max(min, roundTo10(full)) };
 }
 
-export const quoteBoostPresets = (i: PriceInput, c: BoostConfig): Quote[] => BOOST_PRESETS.filter((d) => d <= c.maxDays).flatMap((d) => quoteBoost(i, d, c) ?? []);
+export const quoteBoostPresets = (i: PriceInput, c: BoostConfig, level: "silver" | "gold" = "silver"): Quote[] => BOOST_PRESETS.filter((d) => d <= c.maxDays).flatMap((d) => quoteBoost(i, d, c, level) ?? []);
 
 /** Buying again while still boosted adds to the end of the current run rather than replacing it. */
 export const extendedUntil = (current: Date | null, days: number, now = new Date()) => {

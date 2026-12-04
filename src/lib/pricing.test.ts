@@ -44,3 +44,13 @@ describe("boost pricing", () => {
     expect(normalizeMpesaPhone("0212345678")).toBeNull(); expect(normalizeMpesaPhone("12345")).toBeNull();
   });
 });
+
+describe("Gold boosts", () => {
+  it("cost the Gold multiplier times the Silver price for the same days", () => {
+    const s = quoteBoost(nairobiRent, 14, cfg)!, g = quoteBoost(nairobiRent, 14, cfg, "gold")!;
+    expect(g.amountKes).toBe(Math.max(cfg.minPrice * cfg.goldMultiplier, Math.round((s.fullKes * cfg.goldMultiplier * (1 - g.discountPct / 100)) / 10) * 10));
+    expect(g.amountKes).toBeGreaterThan(s.amountKes);
+    expect(g.discountPct).toBe(s.discountPct);
+  });
+  it("never go below the Gold minimum", () => expect(quoteBoost(nairobiRent, 1, cfg, "gold")!.amountKes).toBeGreaterThanOrEqual(cfg.minPrice * cfg.goldMultiplier));
+});

@@ -8,10 +8,10 @@ import { SaveButton } from "./save-button";
 import { describeListing, formatPrice, listingTypeLabel } from "@/lib/format";
 import type { PropertyCard as Card } from "@/lib/property-dto";
 
-/** The pill on the photo carries the listing's rank in its colour, with no wording: Premium gold, boosted silver, everything else frosted white. */
+/** The pill on the photo carries the listing's level in its finish, with no wording: Gold is polished gold, Silver is polished silver, everything else frosted white. How it was paid for (a boost or a package) never shows. */
 const PILL: Record<Card["tier"], string> = {
-  premium: "bg-gradient-to-r from-amber-400 to-orange-500 text-black",
-  boost: "bg-gradient-to-r from-zinc-100 via-zinc-300 to-zinc-400 text-zinc-900",
+  gold: "metal metal-gold",
+  silver: "metal metal-silver",
   none: "bg-background/55 backdrop-blur-md",
 };
 
@@ -58,7 +58,7 @@ export function PropertyCard({ p, saved, priority = false }: { p: Card; saved?: 
       <div onClick={() => navigate({ to: "/property/$slug", params: { slug: p.slug } })} className="card-ph group/ph relative z-[1] aspect-[4/3] cursor-pointer bg-skeleton">
         <CardPhotos p={p} priority={priority} />
         <div className="ph-tags absolute left-2 top-2 flex flex-wrap gap-1 sm:left-3 sm:top-3 sm:gap-1.5">
-          <span className={`ph-pill rounded-full px-2 py-0.5 text-[0.7rem] font-medium shadow-sm sm:px-2.5 sm:py-1 sm:text-xs ${PILL[p.tier]}`}>{listingTypeLabel(p.listingType)}</span>
+          <span title={p.tier === "gold" ? "Gold listing" : p.tier === "silver" ? "Silver listing" : undefined} className={`ph-pill rounded-full px-2 py-0.5 text-[0.7rem] font-medium shadow-sm sm:px-2.5 sm:py-1 sm:text-xs ${PILL[p.tier]}`}>{listingTypeLabel(p.listingType)}</span>
           {p.priceDrop && <span className="ph-pill inline-flex items-center gap-1 rounded-full pill-drop px-2.5 py-1 text-xs font-medium"><TrendingDown className="h-3 w-3" aria-hidden />Price drop</span>}
         </div>
         <div className="ph-actions absolute right-2 top-2 flex items-center gap-0.5 sm:right-3 sm:top-3 sm:gap-1"><CompareButton propertyId={p.id} /><SaveButton propertyId={p.id} saved={saved} /></div>

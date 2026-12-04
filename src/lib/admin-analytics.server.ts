@@ -138,7 +138,7 @@ export async function actOnListing(db: Db, input: z.infer<typeof listingAction>)
   } else if (input.action === "feature") {
     if (p["status"] !== "published") throw new AdminDataError("Only live listings can be boosted");
     // A complimentary 30-day boost granted by staff: no payment is attached, which is how it can be told apart from a paid one.
-    await col.updateOne({ _id: input.id as never }, { $set: { "promotion.boostUntil": new Date(now.getTime() + 30 * 86_400_000), "promotion.boostPaymentId": null, updatedAt: now } });
+    await col.updateOne({ _id: input.id as never }, { $set: { "promotion.boostUntil": new Date(now.getTime() + 30 * 86_400_000), "promotion.boostLevel": "silver", "promotion.boostPaymentId": null, updatedAt: now } });
     await refreshSummary(db, input.id);
   } else {
     await col.updateOne({ _id: input.id as never }, { $set: { "promotion.boostUntil": null, "promotion.boostPaymentId": null, updatedAt: now } });

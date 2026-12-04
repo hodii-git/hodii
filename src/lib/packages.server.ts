@@ -27,11 +27,11 @@ export async function listPackages(db: Db, m: Member) {
   void inAny;
   return {
     paymentsEnabled: mpesaConfigured(),
-    config: { priceKes: Number(v["premium.priceKes"]), slots: Number(v["premium.slots"]), days: Number(v["premium.days"]), extraSlotKes: Number(v["premium.extraSlotKes"]), maxSlots: Number(v["premium.maxSlots"]) },
+    config: { priceKes: Number(v["premium.priceKes"]), slots: Number(v["premium.slots"]), days: Number(v["premium.days"]), extraSlotKes: Number(v["premium.extraSlotKes"]), maxSlots: Number(v["premium.maxSlots"]), goldMultiplier: Number(v["premium.goldMultiplier"] ?? 2) },
     packages: rows.map((r) => {
       const endsAt = r["endsAt"] as Date;
       return {
-        id: String(r["_id"]), slots: Number(r["slots"]), days: Number(r["days"]), priceKes: Number(r["priceKes"]), startsAt: (r["startsAt"] as Date).toISOString(), endsAt: endsAt.toISOString(),
+        id: String(r["_id"]), level: r["level"] === "silver" ? "silver" as const : "gold" as const, slots: Number(r["slots"]), days: Number(r["days"]), priceKes: Number(r["priceKes"]), startsAt: (r["startsAt"] as Date).toISOString(), endsAt: endsAt.toISOString(),
         state: packageState(endsAt), daysLeft: Math.max(0, Math.ceil((endsAt.getTime() - Date.now()) / 86_400_000)), paymentId: String(r["paymentId"]),
         listings: (r["listingIds"] as string[]).map((id) => { const l = byId.get(id); return { id, title: l ? String(l["title"]) : "Removed listing", slug: l ? String(l["slug"]) : null, referenceCode: l ? String(l["referenceCode"]) : "", status: l ? String(l["status"]) : "deleted" }; }),
       };
@@ -59,7 +59,7 @@ export async function attachListings(db: Db, who: { agencyId: string }, packageI
     const claim = await pkgs(db).updateOne({ _id: pkg["_id"], $expr: { $lt: [{ $size: "$listingIds" }, "$slots"] } }, { $addToSet: { listingIds: id }, $set: { updatedAt: new Date() } });
     if (!claim.modifiedCount) { skipped.push({ id, reason: "This package is full." }); continue; }
     attached.add(id);
-    await props(db).updateOne({ _id: l._id }, { $set: { "promotion.premiumUntil": endsAt, "promotion.packageId": String(pkg["_id"]), "promotion.packagePaymentId": String(pkg["paymentId"]), updatedAt: new Date() }, $max: { expiresAt: endsAt } });
+    await props(db).updateOne({ _id: l._id }, { $set: { "promotion.premiumUntil": endsAt, "promotion.premiumLevel": pkg["level"] === "silver" ? "silver" : "gold", "promotion.packageId": String(pkg["_id"]), "promotion.packagePaymentId": String(pkg["paymentId"]), updatedAt: new Date() }, $max: { expiresAt: endsAt } });
     await refreshSummary(db, l._id);
     added.push(id);
   }
@@ -75,7 +75,7 @@ export async function detachListing(db: Db, m: Member, packageId: string, listin
   if (!billing(m)) return fail("Only the agency owner or an admin manages Premium packages");
   const done = await pkgs(db).updateOne({ _id: packageId as never, agencyId: m.agencyId, listingIds: listingId }, { $pull: { listingIds: listingId } as Document, $set: { updatedAt: new Date() } });
   if (!done.modifiedCount) return fail("That listing is not in this package");
-  await props(db).updateOne({ _id: listingId as never, agencyId: m.agencyId, "promotion.packageId": packageId }, { $set: { "promotion.premiumUntil": null, "promotion.packageId": null, "promotion.packagePaymentId": null, updatedAt: new Date() } });
+  await props(db).updateOne({ _id: listingId as never, agencyId: m.agencyId, "promotion.packageId": packageId }, { $set: { "promotion.premiumUntil": null, "promotion.premiumLevel": null, "promotion.packageId": null, "promotion.packagePaymentId": null, updatedAt: new Date() } });
   await refreshSummary(db, listingId);
   return { ok: true as const };
 }

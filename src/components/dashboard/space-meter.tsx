@@ -13,7 +13,7 @@ export function SpaceMeter({ usage }: { usage: Pick<Usage, "used" | "allowance" 
       <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-muted" role="progressbar" aria-valuemin={0} aria-valuemax={usage.allowance} aria-valuenow={usage.used} aria-label="Free live listings used">
         <div className={`h-full rounded-full ${full ? "bg-red-500" : pct > 80 ? "bg-amber-500" : "bg-primary"}`} style={{ width: `${pct}%` }} />
       </div>
-      <p className="mt-1.5 text-xs text-muted-foreground">Boosted and Premium listings are not counted.</p>
+      <p className="mt-1.5 text-xs text-muted-foreground">Silver and Gold listings are not counted.</p>
     </div>
   );
 }

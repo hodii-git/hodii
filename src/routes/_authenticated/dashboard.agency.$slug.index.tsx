@@ -10,13 +10,13 @@ const parent = getRouteApi("/_authenticated/dashboard/agency/$slug");
 export const Route = createFileRoute("/_authenticated/dashboard/agency/$slug/")({ component: Overview });
 
 
-function Kpi({ icon, label, value, tone }: { icon: ReactNode; label: string; value: ReactNode; tone: string }) {
+function Kpi({ icon, label, value, tone, slug, to, search }: { icon: ReactNode; label: string; value: ReactNode; tone: string; slug: string; to: "/dashboard/agency/$slug/listings" | "/dashboard/agency/$slug/enquiries"; search?: Record<string, string> }) {
   return (
-    <div className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+    <Link to={to} params={{ slug }} {...(search ? { search: search as never } : {})} className="block rounded-2xl border border-border bg-card p-5 shadow-sm transition hover:border-foreground/30 hover:bg-foreground/[0.04]">
       <span className={`flex size-10 items-center justify-center rounded-xl ${tone}`} aria-hidden>{icon}</span>
       <p className="mt-4 text-3xl font-extrabold tabular-nums">{value}</p>
       <p className="text-sm text-muted-foreground">{label}</p>
-    </div>
+    </Link>
   );
 }
 
@@ -72,10 +72,10 @@ function Overview() {
       <AttentionSlot overview />
 
       {d.canSeeStats && <section aria-label="Last 30 days" className="grid grid-cols-2 gap-4 xl:grid-cols-4">
-        <Kpi icon={<Home className="size-5" />} label="Live listings" value={live} tone="bg-foreground/10 text-primary" />
-        <Kpi icon={<Eye className="size-5" />} label="Views, 30 days" value={d.last30.views.toLocaleString("en-KE")} tone="bg-sky-500/15 text-sky-600" />
-        <Kpi icon={<MessageSquare className="size-5" />} label="Enquiries, 30 days" value={d.last30.enquiries.toLocaleString("en-KE")} tone="bg-violet-500/15 text-violet-600" />
-        <Kpi icon={<Phone className="size-5" />} label="Phone reveals, 30 days" value={d.last30.phoneReveals.toLocaleString("en-KE")} tone="bg-emerald-500/15 text-emerald-600" />
+        <Kpi icon={<Home className="size-5" />} label="Live listings" value={live} tone="bg-foreground/10 text-primary" slug={slug} to="/dashboard/agency/$slug/listings" search={{ status: "published" }} />
+        <Kpi icon={<Eye className="size-5" />} label="Views, 30 days" value={d.last30.views.toLocaleString("en-KE")} tone="bg-sky-500/15 text-sky-600" slug={slug} to="/dashboard/agency/$slug/listings" search={{ sort: "views_high" }} />
+        <Kpi icon={<MessageSquare className="size-5" />} label="Enquiries, 30 days" value={d.last30.enquiries.toLocaleString("en-KE")} tone="bg-violet-500/15 text-violet-600" slug={slug} to="/dashboard/agency/$slug/enquiries" />
+        <Kpi icon={<Phone className="size-5" />} label="Phone reveals, 30 days" value={d.last30.phoneReveals.toLocaleString("en-KE")} tone="bg-emerald-500/15 text-emerald-600" slug={slug} to="/dashboard/agency/$slug/listings" search={{ sort: "phone_high" }} />
       </section>}
 
       <div className={`grid gap-6 ${d.canSeeStats ? "xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]" : ""}`}>

@@ -166,7 +166,7 @@ function Dashboard({ me }: { me: Me }) {
       >
         <AttentionProvider items={attention}>
         <div key={tab} className="min-w-0 space-y-6">
-        {tab === "overview" && <Overview name={me.username} />}
+        {tab === "overview" && <Overview name={me.username} go={go} />}
         {tab === "analytics" && <Analytics />}
         {tab === "moderation" && <Moderation isAdmin={me.role === "admin"} />}
         {tab === "listings" && <Listings />}
@@ -344,26 +344,26 @@ function BarList({ title, rows }: { title: string; rows: { label: string; value:
 
 const pct = (a: number, b: number) => (b ? `${Math.round((a / b) * 100)}%` : "—");
 
-function Tile({ icon, label, value, tone }: { icon: ReactNode; label: string; value: ReactNode; tone: string }) {
-  return (
-    <div className="rounded-2xl border border-border bg-card p-4 shadow-sm">
-      <span className={`grid size-10 place-items-center rounded-xl ${tone} [&>svg]:size-5`}>{icon}</span>
-      <p className="mt-3 text-2xl font-extrabold">{typeof value === "number" ? value.toLocaleString("en-KE") : value}</p>
-      <p className="text-xs font-semibold text-muted-foreground">{label}</p>
-    </div>
-  );
+function Tile({ icon, label, value, tone, to, go }: { icon: ReactNode; label: string; value: ReactNode; tone: string; to?: Tab; go?: (t: Tab) => void }) {
+  const inner = <>
+    <span className={`grid size-10 place-items-center rounded-xl ${tone} [&>svg]:size-5`}>{icon}</span>
+    <p className="mt-3 text-2xl font-extrabold">{typeof value === "number" ? value.toLocaleString("en-KE") : value}</p>
+    <p className="text-xs font-semibold text-muted-foreground">{label}</p>
+  </>;
+  const cls = "rounded-2xl border border-border bg-card p-4 shadow-sm";
+  return to && go ? <button type="button" onClick={() => go(to)} className={`${cls} block w-full text-left transition hover:border-foreground/30 hover:bg-foreground/[0.04]`}>{inner}</button> : <div className={cls}>{inner}</div>;
 }
 
-function Overview({ name }: { name: string }) {
+function Overview({ name, go }: { name: string; go: (t: Tab) => void }) {
   const greeting = useGreeting();
   const q = useQuery({ queryKey: ["admin", "overview"], queryFn: () => adminOverview(), refetchInterval: 30_000 });
   if (!q.data) return <><H overview>{`${greeting}, ${name}`}</H><State q={q} /></>;
   const { stats, settings, failedLogins24h, platform: p } = q.data;
   const attention = [
-    { n: p.pendingListings, text: "listings waiting for review", icon: <FileCheck2 />, tone: "bg-amber-500/15 text-amber-600" },
-    { n: p.agencies["pending"] ?? 0, text: "agencies waiting for verification", icon: <ShieldCheck />, tone: "bg-sky-500/15 text-sky-600" },
-    { n: p.openReports, text: "open reports", icon: <Flag />, tone: "bg-red-500/15 text-red-600" },
-    { n: p.neighbourhoodFlags, text: "reported neighbourhood reviews or messages", icon: <MessageSquareWarning />, tone: "bg-violet-500/15 text-violet-600" },
+    { n: p.pendingListings, text: "listings waiting for review", tab: "moderation" as Tab, icon: <FileCheck2 />, tone: "bg-amber-500/15 text-amber-600" },
+    { n: p.agencies["pending"] ?? 0, text: "agencies waiting for verification", tab: "agencies" as Tab, icon: <ShieldCheck />, tone: "bg-sky-500/15 text-sky-600" },
+    { n: p.openReports, text: "open reports", tab: "moderation" as Tab, icon: <Flag />, tone: "bg-red-500/15 text-red-600" },
+    { n: p.neighbourhoodFlags, text: "reported neighbourhood reviews or messages", tab: "reviews" as Tab, icon: <MessageSquareWarning />, tone: "bg-violet-500/15 text-violet-600" },
   ].filter((x) => x.n > 0);
   return (
     <>
@@ -373,23 +373,23 @@ function Overview({ name }: { name: string }) {
         <h2 className="text-lg font-extrabold">Needs your attention</h2>
         {attention.length === 0 ? <div className="empty-card"><p className="text-sm font-semibold text-muted-foreground">Nothing is waiting. You are all caught up.</p></div> : (
           <ul className="mt-3 grid gap-2 sm:grid-cols-2">
-            {attention.map((x) => <li key={x.text} className="flex items-center gap-3 rounded-xl border border-border bg-background p-3 text-sm"><span className={`grid size-9 shrink-0 place-items-center rounded-lg ${x.tone} [&>svg]:size-4`}>{x.icon}</span><span><strong className="mr-1">{x.n}</strong>{x.text}</span></li>)}
+            {attention.map((x) => <li key={x.text}><button type="button" onClick={() => go(x.tab)} className="flex w-full items-center gap-3 rounded-xl border border-border bg-background p-3 text-left text-sm transition hover:bg-foreground/[0.05]"><span className={`grid size-9 shrink-0 place-items-center rounded-lg ${x.tone} [&>svg]:size-4`}>{x.icon}</span><span><strong className="mr-1">{x.n}</strong>{x.text}</span></button></li>)}
           </ul>
         )}
       </section>
       <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
-        <Tile icon={<Home />} label="Live listings" value={p.listings["published"] ?? 0} tone="bg-foreground/10 text-primary" />
-        <Tile icon={<Building2 />} label="Agencies (verified)" value={`${Object.values(p.agencies).reduce((a, b) => a + b, 0)} (${p.agencies["verified"] ?? 0})`} tone="bg-sky-500/15 text-sky-600" />
-        <Tile icon={<Users />} label="Accounts (new this week)" value={`${p.users} (${p.newUsers})`} tone="bg-violet-500/15 text-violet-600" />
-        <Tile icon={<MessageSquare />} label="Enquiry response rate" value={p.responseRate === null ? "—" : `${p.responseRate}%`} tone="bg-emerald-500/15 text-emerald-600" />
-        <Tile icon={<Eye />} label="Listing views" value={p.last30.views} tone="bg-sky-500/15 text-sky-600" />
-        <Tile icon={<Inbox />} label="Enquiries" value={p.last30.enquiries} tone="bg-violet-500/15 text-violet-600" />
-        <Tile icon={<Phone />} label="Phone reveals" value={p.last30.phoneReveals} tone="bg-emerald-500/15 text-emerald-600" />
-        <Tile icon={<Heart />} label="Saves" value={p.last30.saves} tone="bg-violet-500/15 text-violet-400" />
-        <Tile icon={<Globe />} label="Site visitors" value={stats.visitors} tone="bg-indigo-500/15 text-indigo-600" />
-        <Tile icon={<MousePointerClick />} label="Site page views" value={stats.views} tone="bg-amber-500/15 text-amber-600" />
-        <Tile icon={<Sun />} label="Views today" value={stats.today} tone="bg-orange-500/15 text-orange-600" />
-        <Tile icon={<ShieldAlert />} label="Failed admin logins, 24h" value={failedLogins24h} tone="bg-red-500/15 text-red-600" />
+        <Tile icon={<Home />} label="Live listings" value={p.listings["published"] ?? 0} tone="bg-foreground/10 text-primary" to="listings" go={go} />
+        <Tile icon={<Building2 />} label="Agencies (verified)" value={`${Object.values(p.agencies).reduce((a, b) => a + b, 0)} (${p.agencies["verified"] ?? 0})`} tone="bg-sky-500/15 text-sky-600" to="agencies" go={go} />
+        <Tile icon={<Users />} label="Accounts (new this week)" value={`${p.users} (${p.newUsers})`} tone="bg-violet-500/15 text-violet-600" to="users" go={go} />
+        <Tile icon={<MessageSquare />} label="Enquiry response rate" value={p.responseRate === null ? "—" : `${p.responseRate}%`} tone="bg-emerald-500/15 text-emerald-600" to="analytics" go={go} />
+        <Tile icon={<Eye />} label="Listing views" value={p.last30.views} tone="bg-sky-500/15 text-sky-600" to="analytics" go={go} />
+        <Tile icon={<Inbox />} label="Enquiries" value={p.last30.enquiries} tone="bg-violet-500/15 text-violet-600" to="analytics" go={go} />
+        <Tile icon={<Phone />} label="Phone reveals" value={p.last30.phoneReveals} tone="bg-emerald-500/15 text-emerald-600" to="analytics" go={go} />
+        <Tile icon={<Heart />} label="Saves" value={p.last30.saves} tone="bg-violet-500/15 text-violet-400" to="analytics" go={go} />
+        <Tile icon={<Globe />} label="Site visitors" value={stats.visitors} tone="bg-indigo-500/15 text-indigo-600" to="analytics" go={go} />
+        <Tile icon={<MousePointerClick />} label="Site page views" value={stats.views} tone="bg-amber-500/15 text-amber-600" to="analytics" go={go} />
+        <Tile icon={<Sun />} label="Views today" value={stats.today} tone="bg-orange-500/15 text-orange-600" to="analytics" go={go} />
+        <Tile icon={<ShieldAlert />} label="Failed admin logins, 24h" value={failedLogins24h} tone="bg-red-500/15 text-red-600" to="site" go={go} />
       </div>
       <ViewsChart daily={stats.daily} />
     </>

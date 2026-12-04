@@ -63,13 +63,15 @@ async function oneArea(db: Db, key: string): Promise<AreaRow | null> {
 export async function getNeighbourhood(db: Db, key: string) {
   const area = await oneArea(db, key);
   if (!area) return null;
-  const [rv, prices] = await Promise.all([
+  const [rv, prices, pics] = await Promise.all([
     reviews(db).find({ areaKey: key, hidden: { $ne: true } }).sort({ updatedAt: -1 }).limit(100).toArray(),
     db.collection("properties").aggregate([{ $match: { ...liveFilter(new Date()), "location.areaSlug": area.areaSlug, "location.countySlug": area.countySlug, "price.amountKes": { $gt: 0 } } }, { $group: { _id: "$listingType", avg: { $avg: "$price.amountKes" } } }]).toArray(),
+    db.collection("properties").aggregate([{ $match: { ...liveFilter(new Date()), "location.areaSlug": area.areaSlug, "location.countySlug": area.countySlug, "images.0": { $exists: true } } }, { $sort: { updatedAt: -1 } }, { $limit: 8 }, { $project: { url: { $arrayElemAt: ["$images.url", 0] } } }]).toArray(),
   ]);
   const names = new Map((await db.collection("users").find({ _id: { $in: [...new Set(rv.map((r) => str(r["userId"])))] as never } }, { projection: { username: 1 } }).toArray()).map((u) => [String(u["_id"]), str(u["username"])]));
   return {
     area,
+    images: pics.map((x) => str(x["url"])).filter((u) => /^https?:\/\//.test(u)),
     averages: { rent: Math.round(Number(prices.find((x) => x["_id"] === "rent")?.["avg"] ?? 0)) || null, sale: Math.round(Number(prices.find((x) => x["_id"] === "sale")?.["avg"] ?? 0)) || null },
     reviews: await Promise.all(rv.map(async (r) => ({ id: str(r["_id"]), ratings: r["ratings"] as Ratings, relation: str(r["relation"]), text: await decrypt(r["textEnc"] as string | null), at: (r["updatedAt"] as Date).toISOString(), author: { username: names.get(str(r["userId"])) ?? "former_member", hue: hueFor(str(r["userId"])) } }))),
   };

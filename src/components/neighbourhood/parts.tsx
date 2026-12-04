@@ -3,7 +3,7 @@ import type { getMyNeighbourhoodState } from "@/lib/neighbourhoods.functions";
 import { VoiceButton } from "@/components/property/voice-button";
 import { LoaderBlock } from "@/components/loader";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Send } from "lucide-react";
+import { Search, Send } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -11,7 +11,7 @@ import { Stars, StarPicker } from "@/components/agency/stars";
 import { Pick } from "@/components/ui/pick";
 import { errorText } from "@/components/dashboard/ui";
 import { ASPECTS, NB_LIMITS, fixRatings, RELATIONS, viewReviews, type ReviewSort, type Ratings, type Summary } from "@/lib/neighbourhood";
-import { deleteNeighbourhoodReview, myStateQuery, neighbourhoodQuery, postToNeighbourhood, postsQuery, removeNeighbourhoodPost, reportNeighbourhoodItem, saveNeighbourhoodReview } from "@/lib/neighbourhoods.functions";
+import { searchNeighbourhoods, deleteNeighbourhoodReview, myStateQuery, neighbourhoodQuery, postToNeighbourhood, postsQuery, removeNeighbourhoodPost, reportNeighbourhoodItem, saveNeighbourhoodReview } from "@/lib/neighbourhoods.functions";
 
 const when = (iso: string) => new Date(iso).toLocaleDateString("en-KE", { day: "numeric", month: "short", year: "numeric", timeZone: "Africa/Nairobi" });
 export const Avatar = ({ name, hue }: { name: string; hue: number }) => <span aria-hidden className="flex size-8 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white" style={{ background: `hsl(${hue} 45% 40%)` }}>{name.slice(0, 1).toUpperCase()}</span>;
@@ -62,7 +62,7 @@ function ReviewEditor({ areaKey, me }: { areaKey: string; me: NonNullable<Awaite
   const del = useMutation({ mutationFn: () => deleteNeighbourhoodReview({ data: { key: areaKey } }), onSuccess: () => { toast.success("Review removed"); setRatings({}); setText(""); done(); }, onError: (e) => toast.error(errorText(e)) });
   const any = Object.values(r).some(Boolean);
   return (
-    <form className="grid gap-4 rounded-3xl border border-border p-5" onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>
+    <form className="grid gap-4 rounded-3xl bg-card p-6 shadow-[var(--lift-shadow)]" onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>
       <h3 className="text-lg font-extrabold">{me.review ? "Your review" : "Rate this neighbourhood"}</h3>
       <p className="text-sm text-muted-foreground">Rate what you know. You can skip anything you are not sure about.</p>
       <div className="grid gap-3 sm:grid-cols-2">
@@ -108,7 +108,7 @@ export function Reviews({ areaKey }: { areaKey: string }) {
           {shown.map((r) => {
             const vals = Object.values(fixRatings(r.ratings)).filter((x): x is number => typeof x === "number"), avg = vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : 0;
             return (
-              <li key={r.id} className="rounded-2xl border border-border p-4">
+              <li key={r.id} className="rounded-2xl bg-card p-4 shadow-[var(--lift-shadow)]">
                 <div className="flex flex-wrap items-center gap-2"><Avatar name={r.author.username} hue={r.author.hue} /><span className="font-bold">{r.author.username}</span><span className="text-xs text-muted-foreground">{RELATIONS.find((x) => x.key === r.relation)?.label} · {when(r.at)}</span><span className="ml-auto inline-flex items-center gap-1"><Stars value={avg} size={14} /><span className="text-sm font-bold">{avg.toFixed(1)}</span></span></div>
                 {r.text && <p className="mt-2 whitespace-pre-line break-words text-sm">{r.text}</p>}
                 <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">{ASPECTS.filter((a) => fixRatings(r.ratings)[a.key]).map((a) => <span key={a.key}>{a.label} {fixRatings(r.ratings)[a.key]}/5</span>)}{me?.review?.id !== r.id && <span className="ml-auto text-xs font-bold"><ReportButton kind="review" id={r.id} signedIn={!!me} /></span>}</p>
@@ -149,7 +149,7 @@ export function Chat({ areaKey, path, name }: { areaKey: string; path: string; n
   const parent = replyTo ? byId.get(replyTo) : null;
   const submit = () => { if (text.trim() && !send.isPending) send.mutate(); };
   return (
-    <section className="overflow-hidden rounded-3xl border border-border bg-card" aria-label={`${name} chat room`}>
+    <section className="overflow-hidden rounded-3xl bg-card shadow-[var(--lift-shadow)]" aria-label={`${name} chat room`}>
       <header className="flex items-center justify-between gap-3 border-b border-border px-4 py-3 sm:px-5">
         <div className="min-w-0"><h2 className="truncate text-base font-extrabold"># {name}</h2><p className="truncate text-xs text-muted-foreground">Ask residents about water, security, schools and where to eat. Be kind, and keep private details private.</p></div>
         <span className="inline-flex shrink-0 items-center gap-1.5 text-xs font-semibold text-muted-foreground"><span className="size-2 rounded-full bg-emerald-500" aria-hidden />Live</span>
@@ -202,5 +202,48 @@ export function Chat({ areaKey, path, name }: { areaKey: string; path: string; n
         ) : <SignInNote path={path} action="join the chat" />}
       </div>
     </section>
+  );
+}
+
+/** A photo banner that moves to the next listing photo of the area every 15 seconds. */
+export function AreaBanner({ images }: { images: string[] }) {
+  const [i, setI] = useState(0);
+  useEffect(() => {
+    if (images.length < 2) return;
+    const t = setInterval(() => setI((n) => (n + 1) % images.length), 15_000);
+    return () => clearInterval(t);
+  }, [images.length]);
+  return (
+    <div className="relative h-44 overflow-hidden bg-muted sm:h-64" style={images.length ? undefined : { background: "var(--brand-gradient)" }}>
+      {images.map((u, n) => <img key={u} src={u} alt="" loading={n === 0 ? "eager" : "lazy"} decoding="async" fetchPriority={n === 0 ? "high" : "auto"} aria-hidden={n !== i} className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ${n === i ? "opacity-100" : "opacity-0"}`} />)}
+      <div aria-hidden className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/50 to-transparent" />
+      {images.length > 1 && <div aria-hidden className="absolute bottom-3 right-4 flex gap-1.5">{images.map((u, n) => <span key={u} className={`h-1.5 rounded-full bg-white transition-all ${n === i ? "w-5 opacity-100" : "w-1.5 opacity-50"}`} />)}</div>}
+    </div>
+  );
+}
+
+/** Scrollable list of neighbourhoods with its own search, so people can hop between areas without leaving the chat. */
+export function AreaList({ current }: { current: string }) {
+  const [q, setQ] = useState("");
+  const [term, setTerm] = useState("");
+  useEffect(() => { const t = setTimeout(() => setTerm(q.trim()), 350); return () => clearTimeout(t); }, [q]);
+  const { data, isPending } = useQuery({ queryKey: ["nb-side", term], queryFn: () => searchNeighbourhoods({ data: { ...(term ? { q: term } : {}), sort: "listings", page: 1 } as never }), placeholderData: (p) => p });
+  return (
+    <aside aria-label="Neighbourhoods" className="flex h-80 flex-col overflow-hidden rounded-3xl bg-card shadow-[var(--lift-shadow)] lg:absolute lg:inset-0 lg:h-auto">
+      <div className="border-b border-border/60 p-3">
+        <div className="input-glass flex items-center gap-2 rounded-full px-4"><Search className="size-4 shrink-0" aria-hidden /><input data-bare type="search" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search neighbourhoods" placeholder="Search neighbourhoods" className="h-10 min-w-0 flex-1 bg-transparent text-sm outline-hidden placeholder:text-muted-foreground" /></div>
+      </div>
+      <ul className="min-h-0 flex-1 space-y-1 overflow-y-auto p-2">
+        {isPending ? <li className="p-4"><LoaderBlock className="py-6" /></li> : !data?.items.length ? <li className="p-4 text-sm text-muted-foreground">No neighbourhoods match.</li> : data.items.map((n) => (
+          <li key={n.key}>
+            <Link to="/neighbourhoods/$county/$area" params={{ county: n.countySlug, area: n.areaSlug }} aria-current={n.key === current ? "page" : undefined} className={`flex items-center gap-3 rounded-2xl p-2.5 transition ${n.key === current ? "bg-foreground/10" : "hover:bg-foreground/[0.06]"}`}>
+              <span aria-hidden className="flex size-10 shrink-0 items-center justify-center rounded-xl font-extrabold text-white" style={{ background: "var(--brand-gradient)" }}>{n.name[0]}</span>
+              <span className="min-w-0 flex-1"><span className="block truncate text-sm font-bold">{n.name}</span><span className="block truncate text-xs text-muted-foreground">{n.county}</span></span>
+              <span className="shrink-0 text-xs font-bold tabular-nums">{n.summary.overall ? `★ ${n.summary.overall.toFixed(1)}` : <span className="font-normal text-muted-foreground">New</span>}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </aside>
   );
 }

@@ -17,7 +17,7 @@ async function importedAgencyIds(db: Db): Promise<string[]> {
   for await (const r of db.collection("importSources").find({ kind: "agency" }, { projection: { agencyId: 1 } })) if (r["agencyId"]) ids.add(String(r["agencyId"]));
   for await (const r of agenciesCol(db).find({ "contact.placeholder": true }, { projection: { _id: 1 } })) ids.add(String(r._id));
   if (!ids.size) return [];
-  const real = await agenciesCol(db).find({ _id: { $in: [...ids] } }, { projection: { _id: 1 } }).toArray();
+  const real = await agenciesCol(db).find({ _id: { $in: [...ids] }, handover: { $exists: false } }, { projection: { _id: 1 } }).toArray();
   return real.map((a) => String(a._id));
 }
 
@@ -61,6 +61,19 @@ export async function ensureAdminSiteAccount(db: Db): Promise<{ id: string; user
   return { id: doc._id, username: doc.username, email: admin.email, created: true };
 }
 
+export async function isImported(db: Db, agencyId: string): Promise<boolean> {
+  return !!(await db.collection("importSources").findOne({ kind: "agency", agencyId }, { projection: { _id: 1 } }))
+    || !!(await agenciesCol(db).findOne({ _id: agencyId, "contact.placeholder": true }, { projection: { _id: 1 } }));
+}
+
+/** Ids and email hashes of the admin team, so their site accounts can be told apart from a real owner's. */
+export async function adminSiteIdentities(db: Db) {
+  const admins = await accounts(db).find({ role: "admin", disabled: false }).limit(20).toArray();
+  const hashes = await Promise.all(admins.map((a) => emailHash(a.email)));
+  const siteUsers = hashes.length ? await users(db).find({ emailHash: { $in: hashes } }, { projection: { _id: 1 } }).toArray() : [];
+  return { hashes, userIds: siteUsers.map((u) => String(u._id)) };
+}
+
 /** Makes the admin the owner of every imported agency that has none. Safe to repeat: agencies that already have an owner are left alone. */
 export async function assignAdminOwner(db: Db) {
   const { imported, missing } = await withoutOwner(db);
@@ -83,8 +96,9 @@ export async function assignAdminOwner(db: Db) {
  * Returns true when access was granted.
  */
 export async function grantAdminOwnerNow(db: Db, userId: string, agencyId: string): Promise<boolean> {
-  const imported = !!(await db.collection("importSources").findOne({ kind: "agency", agencyId }, { projection: { _id: 1 } }))
-    || !!(await agenciesCol(db).findOne({ _id: agencyId, "contact.placeholder": true }, { projection: { _id: 1 } }));
+  // Once handed to a real owner the agency is theirs: the admin does not get it back by opening the dashboard.
+  if (await agenciesCol(db).findOne({ _id: agencyId, handover: { $exists: true } }, { projection: { _id: 1 } })) return false;
+  const imported = await isImported(db, agencyId);
   if (!imported) return false;
   const user = await users(db).findOne({ _id: userId }, { projection: { emailHash: 1 } });
   const admins = await accounts(db).find({ role: "admin", disabled: false }).limit(20).toArray();

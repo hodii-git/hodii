@@ -304,6 +304,8 @@ export const premiumPackageSchema = z.object({
   startsAt: date, endsAt: date, listingIds: z.array(id).max(2000), renewedFrom: id.nullable().optional(),
   /** Silver or Gold: the level every listing in the package gets. Packages bought before levels existed have none and are Gold. */
   level: z.enum(PROMOTION_LEVELS).optional(),
+  /** "handover" for the free packages that come with a new owner; bought ones have none. */
+  source: z.enum(["purchase", "handover"]).optional(),
   /** Which expiry notices have gone out, so each is sent once. */
   noticeSoonAt: date.nullable().optional(), noticeEndedAt: date.nullable().optional(),
   createdAt: date, updatedAt: date,
@@ -391,6 +393,8 @@ export const agencySchema = z.object({
     documents: z.array(z.object({ id, kind: z.enum(["earb_certificate", "business_registration", "national_id", "authorisation_letter", "other"]), url: httpsUrl, uploadedAt: date }).strict()).max(10),
   }).strict(),
   status: z.enum(["active", "suspended"]),
+  /** Set when the admin hands an imported agency to its real owner. Until `graceUntil` the agency has no Basic limits. */
+  handover: z.object({ at: date, from: id.nullable(), to: id, graceUntil: date, listings: z.number().int().min(0), silverSlots: z.number().int().min(0), goldSlots: z.number().int().min(0) }).strict().optional(),
   suspendedReason: z.string().max(500).nullable(),
   createdBy: id,
   ...timestamps,

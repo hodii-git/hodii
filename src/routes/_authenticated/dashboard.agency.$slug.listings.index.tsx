@@ -1,3 +1,5 @@
+import { TierBadge } from "@/components/property/tier-badge";
+import { RankLine } from "@/components/dashboard/rank-line";
 import { LoaderBlock } from "@/components/loader";
 import { LISTING_SORTS } from "@/lib/admin-sort";
 type SortKey = (typeof LISTING_SORTS)[number]["value"];
@@ -148,7 +150,8 @@ function Listings() {
                 {l.canEdit && <input type="checkbox" aria-label={`Select ${l.title}`} className="mt-1 size-4 shrink-0" checked={picked.has(l.id)} onChange={() => toggle(l.id)} />}
                 <div className="h-24 w-full shrink-0 overflow-hidden rounded-xl bg-muted sm:w-36">{l.image && <img src={l.image.thumbUrl ?? l.image.url} alt="" width={144} height={96} loading="lazy" className="h-full w-full object-cover" />}</div>
                 <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-2"><Badge value={l.status} /><span className="text-xs text-muted-foreground">Ref {l.referenceCode}</span></div>
+                  <div className="flex flex-wrap items-center gap-2"><Badge value={l.status} />{l.rank.level === "none" ? <span className="rounded-full bg-muted px-2.5 py-1 text-xs font-bold">Basic</span> : <TierBadge tier={l.rank.level} />}<span className="text-xs text-muted-foreground">Ref {l.referenceCode}</span></div>
+                  <RankLine rank={l.rank} />
                   <p className="mt-1 truncate font-bold">{l.title}</p>
                   <p className="text-sm text-muted-foreground">{formatPrice(l.price)} · {propertyTypeLabel(l.propertyType)} · {[l.areaName, l.county].filter(Boolean).join(", ")}</p>
                   <p className="mt-1 flex flex-wrap gap-x-4 text-xs text-muted-foreground"><span className="inline-flex items-center gap-1"><Eye className="h-3 w-3" aria-hidden />{l.views} views</span><span>{l.enquiries} enquiries</span>{l.expiresAt && l.status === "published" && <span>Expires {new Date(l.expiresAt).toLocaleDateString("en-KE", { day: "numeric", month: "short", timeZone: "Africa/Nairobi" })}</span>}<span>{l.imageCount} photos</span></p>

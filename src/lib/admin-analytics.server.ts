@@ -1,3 +1,4 @@
+import { rankInfos } from "./rank-info.server";
 import { tierNow } from "./promotions";
 import { refreshSummary } from "./payments.server";
 import type { Db, Document } from "mongodb";
@@ -111,10 +112,12 @@ export async function adminListings(db: Db, f: z.infer<typeof listingsInput>) {
     db.collection("properties").countDocuments(filter),
   ]);
   const agencies = new Map((await db.collection("agencies").find({ _id: { $in: [...new Set(docs.map((d) => d["agencyId"]))] } as never }, { projection: { name: 1 } }).toArray()).map((a) => [str(a["_id"]), str(a["name"])]));
+  const ranks = await rankInfos(db, docs);
   const rows = docs.map((d) => ({
     id: str(d["_id"]), title: str(d["title"]), slug: str(d["slug"]), ref: str(d["referenceCode"]), status: str(d["status"]), listingType: str(d["listingType"]), agency: agencies.get(str(d["agencyId"])) ?? "Unknown",
     price: d["price"] ? `${str(d["price"]["currency"])} ${num(d["price"]["amount"]).toLocaleString("en-KE")}` : "—", county: str(d["location"]?.["county"]),
-    tier: tierNow({ boostUntil: d["promotion"]?.["boostUntil"], premiumUntil: d["promotion"]?.["premiumUntil"] }),
+    tier: tierNow(d["promotion"]),
+    rank: ranks[docs.indexOf(d)]!,
     views: num(d["stats"]?.["views"]), enquiries: num(d["stats"]?.["enquiries"]), expiresAt: iso(d["expiresAt"]),
     image: ((): string | null => { const im = Array.isArray(d["images"]) ? (d["images"][0] as Document | undefined) : undefined; const u = im ? (typeof im["thumbUrl"] === "string" && im["thumbUrl"] ? im["thumbUrl"] : im["url"]) : null; return typeof u === "string" && u ? u : null; })(),
   }));
@@ -164,6 +167,7 @@ export async function adminAgencies(db: Db, f: z.infer<typeof agenciesInput>) {
   ]);
   const ids = docs.map((d) => d["_id"]);
   const now = new Date();
+  const imported = new Set((await db.collection("importSources").find({ kind: "agency", agencyId: { $in: ids.map(String) } }, { projection: { agencyId: 1 } }).toArray()).map((r) => str(r["agencyId"])));
   const [live, members, waiting] = await Promise.all([
     db.collection("properties").aggregate([{ $match: { agencyId: { $in: ids }, ...liveFilter(now) } }, { $group: { _id: "$agencyId", n: { $sum: 1 } } }]).toArray(),
     db.collection("agencyMembers").aggregate([{ $match: { agencyId: { $in: ids }, status: "active" } }, { $group: { _id: "$agencyId", n: { $sum: 1 } } }]).toArray(),
@@ -172,7 +176,7 @@ export async function adminAgencies(db: Db, f: z.infer<typeof agenciesInput>) {
   ]);
   const waitBy = new Map(waiting.map((r) => [str(r["_id"]), num(r["n"])]));
   const liveBy = new Map(live.map((r) => [str(r["_id"]), num(r["n"])])), memBy = new Map(members.map((r) => [str(r["_id"]), num(r["n"])]));
-  const rows = docs.map((a) => ({ id: str(a["_id"]), name: str(a["name"]), slug: str(a["slug"]), kind: str(a["kind"]), verification: str(a["verification"]?.["status"], "unverified"), suspended: a["status"] === "suspended", suspendedReason: typeof a["suspendedReason"] === "string" ? a["suspendedReason"] : null, pendingListings: waitBy.get(str(a["_id"])) ?? 0, liveListings: liveBy.get(str(a["_id"])) ?? 0, team: memBy.get(str(a["_id"])) ?? 0, createdAt: iso(a["createdAt"]), image: ((): string | null => { for (const k of ["logo", "cover"]) { const o = a[k] as Document | null | undefined; if (o && typeof o["url"] === "string" && o["url"]) return o["url"]; } return null; })() }));
+  const rows = docs.map((a) => ({ imported: imported.has(str(a["_id"])) || a["contact"]?.["placeholder"] === true, handoverUntil: iso(a["handover"]?.["graceUntil"]), handedOver: !!a["handover"], id: str(a["_id"]), name: str(a["name"]), slug: str(a["slug"]), kind: str(a["kind"]), verification: str(a["verification"]?.["status"], "unverified"), suspended: a["status"] === "suspended", suspendedReason: typeof a["suspendedReason"] === "string" ? a["suspendedReason"] : null, pendingListings: waitBy.get(str(a["_id"])) ?? 0, liveListings: liveBy.get(str(a["_id"])) ?? 0, team: memBy.get(str(a["_id"])) ?? 0, createdAt: iso(a["createdAt"]), image: ((): string | null => { for (const k of ["logo", "cover"]) { const o = a[k] as Document | null | undefined; if (o && typeof o["url"] === "string" && o["url"]) return o["url"]; } return null; })() }));
   const next = f.offset + rows.length;
   return { rows, total, nextOffset: next < total ? next : null };
 }

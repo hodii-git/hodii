@@ -197,11 +197,23 @@ export const adminAssignImportedOwners = createServerFn({ method: "POST" }).hand
   return r;
 });
 
+export const adminHandoverAgency = createServerFn({ method: "POST" })
+  .inputValidator(async (d) => (await import("zod")).z.object({ agencyId: (await import("zod")).z.string().min(1).max(64), email: (await import("zod")).z.string().email().max(254) }).parse(d))
+  .handler(async ({ data }) => {
+    const { requireAdmin, adminDb, audit } = await srv();
+    const me = await requireAdmin("admin");
+    const { handoverAgency, HandoverError } = await import("./agency-handover.server");
+    const { AdminDataError } = await analytics();
+    const r = await adminDb((db) => handoverAgency(db, { agencyId: data.agencyId, newOwnerEmail: data.email }).catch((e) => { throw e instanceof HandoverError ? new AdminDataError(e.message) : e; }));
+    await audit(me, "agency_handover", { id: data.agencyId, to: r.newOwner });
+    return r;
+  });
+
 /* ---------- Activity: what the team did ---------- */
 
 export const ADMIN_ACTIONS = [
   "login", "login_failed", "logout", "listing_approve", "listing_reject", "listing_pause", "listing_resume", "listing_feature", "listing_unfeature",
-  "agency_verify", "agency_reject", "agency_suspend", "agency_reinstate", "imports_owned", "report_dismiss", "report_pause_listing", "report_remove_listing",
+  "agency_verify", "agency_reject", "agency_suspend", "agency_reinstate", "imports_owned", "agency_handover", "report_dismiss", "report_pause_listing", "report_remove_listing",
   "user_blocked", "user_unblocked", "user_deleted", "settings_changed", "session_revoked", "all_sessions_revoked",
   "comment_removed", "editor_added", "editor_updated", "editor_removed", "account_updated",
 ] as const;

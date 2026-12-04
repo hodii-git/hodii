@@ -34,7 +34,7 @@ import { AGENCY_SORTS, COMMENT_SORTS, LISTING_SORTS, USER_SORTS } from "@/lib/ad
 import { AgencyFilter, agencyParam, type AgencyPick } from "@/components/admin/agency-filter";
 import {
   adminMe, adminPendingCounts, adminLogin, adminLogout, adminStats, adminOverview, adminMarketAnalytics, adminListListings, adminListingAction,
-  adminListAgencies, adminAgencyAction, adminAssignImportedOwners, adminImportedOwners, adminListUsers, adminListComments, adminRemoveComment, adminSetUserBlocked, adminDeleteUser, adminResetUserPassword, adminBulkListingAction, adminExportCsv, adminSearchReport, adminSecurity, adminUpdateSettings, adminRevokeSession,
+  adminListAgencies, adminAgencyAction, adminHandoverAgency, adminAssignImportedOwners, adminImportedOwners, adminListUsers, adminListComments, adminRemoveComment, adminSetUserBlocked, adminDeleteUser, adminResetUserPassword, adminBulkListingAction, adminExportCsv, adminSearchReport, adminSecurity, adminUpdateSettings, adminRevokeSession,
   adminListTeam, adminActivityLog, adminCreateEditor, adminUpdateTeamMember, adminUpdateMyAccount, adminBegin2fa, adminConfirm2fa, adminDisable2fa, adminNewBackupCodes, adminReset2fa,
 } from "@/lib/admin.functions";
 import { gaIdQuery } from "@/lib/analytics.functions";
@@ -537,11 +537,12 @@ function Listings() {
               <div className="min-w-0 flex-1">
                 <p className="truncate font-semibold">{l.title}</p>
                 <p className="text-xs text-muted-foreground">{l.agency} · {money(l.price)} · {l.county} · ref {l.ref}</p>
-                <p className="mt-1 flex flex-wrap gap-2 text-xs"><span className="admin-badge">{l.status.replace("_", " ")}</span>{l.tier !== "none" && <span className="admin-badge" data-tone="warn">{l.tier === "gold" ? "Gold" : "Silver"}</span>}<span className="text-muted-foreground">{l.views} views · {l.enquiries} enquiries</span></p>
+                <p className="mt-1 flex flex-wrap gap-2 text-xs"><span className="admin-badge">{l.status.replace("_", " ")}</span><span className="admin-badge" data-tone={l.tier === "none" ? undefined : "warn"}>{l.tier === "gold" ? "Gold" : l.tier === "silver" ? "Silver" : "Basic"}</span><span className="text-muted-foreground">{l.views} views · {l.enquiries} enquiries</span></p>
+                {l.tier !== "none" && <RankDetails rank={l.rank} />}
               </div>
               <div className="flex flex-wrap gap-2">
                 {l.status === "published" && <a className="admin-btn" href={`/property/${l.slug}`} target="_blank" rel="noopener">View</a>}
-                {l.status === "published" && (l.tier === "silver" ? <button className="admin-btn" onClick={() => act.mutate({ id: l.id, action: "unfeature" })}>Remove boost</button> : l.tier === "none" ? <button className="admin-btn" onClick={() => act.mutate({ id: l.id, action: "feature" })}>Boost free 30 days</button> : null)}
+                {l.status === "published" && (l.rank.boost ? <button className="admin-btn" onClick={() => act.mutate({ id: l.id, action: "unfeature" })}>{l.rank.boost.free ? "Remove free boost" : "Remove paid boost"}</button> : l.tier === "none" ? <button className="admin-btn" onClick={() => act.mutate({ id: l.id, action: "feature" })}>Boost free 30 days</button> : null)}
                 {l.status === "published" && <button className="admin-btn" data-tone="danger" onClick={async () => { if (await confirm({ title: "Pause this listing?", body: "It disappears from the site until it is resumed.", confirmLabel: "Pause", tone: "danger" })) act.mutate({ id: l.id, action: "pause" }); }}>Pause</button>}
                 {l.status === "paused" && <button className="admin-btn" onClick={() => act.mutate({ id: l.id, action: "resume" })}>Resume</button>}
               </div>
@@ -605,6 +606,11 @@ function Agencies() {
   const dq = useDebounced(query);
   const f = { q: dq, status, sort };
   const { q, first, rows, total } = usePaged(["admin", "agencies", f], (offset) => adminListAgencies({ data: { ...f, offset } }));
+  const handover = useMutation({
+    mutationFn: (v: { agencyId: string; email: string }) => adminHandoverAgency({ data: v }),
+    onSuccess: (r) => { toast.success(`Handed over. ${r.listings} listings, welcome period ${r.welcomeDays} days${r.packages.length ? `, ${r.packages.map((p) => `${p.level === "gold" ? "Gold" : "Silver"} ${p.filled}/${p.slots}`).join(" and ")} filled` : ""}`); qc.invalidateQueries({ queryKey: ["admin", "agencies"] }); },
+    onError: err,
+  });
   const act = useMutation({ mutationFn: (v: { id: string; action: "suspend" | "reinstate"; reason?: string }) => adminAgencyAction({ data: v }), onSuccess: () => { toast.success("Done"); qc.invalidateQueries({ queryKey: ["admin", "agencies"] }); }, onError: err });
   return (
     <>
@@ -623,10 +629,11 @@ function Agencies() {
               <div className="min-w-0 flex-1">
                 <p className="truncate font-semibold">{a.name}</p>
                 <p className="text-xs text-muted-foreground">{a.kind.replace("_", " ")} · {a.liveListings} live listings{a.pendingListings > 0 ? ` · ${a.pendingListings} awaiting review` : ""} · {a.team} {a.team === 1 ? "member" : "members"}</p>
-                <p className="mt-1 flex flex-wrap gap-2 text-xs"><span className="admin-badge" data-tone={a.verification === "verified" ? undefined : "warn"}>{a.verification}</span>{a.suspended && <span className="admin-badge" data-tone="danger">Suspended</span>}{a.suspendedReason && <span className="text-muted-foreground">{a.suspendedReason}</span>}</p>
+                <p className="mt-1 flex flex-wrap gap-2 text-xs"><span className="admin-badge" data-tone={a.verification === "verified" ? undefined : "warn"}>{a.verification}</span>{a.imported && !a.handedOver && <span className="admin-badge">Imported · you own it</span>}{a.handedOver && <span className="admin-badge">Handed over{a.handoverUntil && new Date(a.handoverUntil).getTime() > Date.now() ? ` · welcome period to ${new Date(a.handoverUntil).toDateString()}` : ""}</span>}{a.suspended && <span className="admin-badge" data-tone="danger">Suspended</span>}{a.suspendedReason && <span className="text-muted-foreground">{a.suspendedReason}</span>}</p>
               </div>
               <div className="flex flex-wrap gap-2">
                 <a className="admin-btn" href={`/agency/${a.slug}`} target="_blank" rel="noopener">View</a>
+                {a.imported && !a.handedOver && <button className="admin-btn" disabled={handover.isPending} onClick={() => { const email = window.prompt(`Hand ${a.name} to its real owner. Enter the email of their Hodii account (they must have signed up). They become the owner and you stop owning it; they get a welcome period with no limits and free Silver and Gold packages.`); if (email && email.trim()) handover.mutate({ agencyId: a.id, email: email.trim() }); }}>Hand over…</button>}
                 {a.suspended ? <button className="admin-btn" onClick={() => act.mutate({ id: a.id, action: "reinstate" })}>Reinstate</button>
                   : <button className="admin-btn" data-tone="danger" onClick={() => { const reason = window.prompt("Why is this agency being suspended? The reason is kept on record. Its live listings are taken down at once."); if (reason && reason.trim().length >= 5) act.mutate({ id: a.id, action: "suspend", reason: reason.trim() }); else if (reason !== null) toast.error("Write a short reason"); }}>Suspend</button>}
               </div>
@@ -1012,5 +1019,16 @@ function TwoStep({ me }: { me: Me }) {
         </form>
       )}
     </section>
+  );
+}
+
+/** Where a listing's level comes from: the boost, or the package (with its id, size, term and whether it was bought or came with a new owner). */
+function RankDetails({ rank }: { rank: { source: string; boost: { level: string; until: string; free: boolean; paymentId: string | null } | null; package: { id: string; level: string; until: string; paymentId: string | null; meta?: { slots: number; used: number; startsAt: string; endsAt: string; source: string; days: number } | undefined } | null } }) {
+  const day = (iso: string) => new Date(iso).toDateString();
+  return (
+    <div className="mt-1 space-y-0.5 text-xs text-muted-foreground">
+      {rank.boost && <p>Boost ({rank.boost.level}) until {day(rank.boost.until)} · {rank.boost.free ? "free, given by staff" : `paid${rank.boost.paymentId ? `, payment ${rank.boost.paymentId.slice(0, 8)}` : ""}`}</p>}
+      {rank.package && <p>Package {rank.package.id ? rank.package.id.slice(0, 8) : "(older package)"} ({rank.package.level}) until {day(rank.package.until)}{rank.package.meta ? ` · ${rank.package.meta.used} of ${rank.package.meta.slots} slots used · ${rank.package.meta.days} days · ${rank.package.meta.source === "handover" ? "came with the new owner" : "bought"}` : ""}{rank.package.paymentId && !rank.package.paymentId.startsWith("handover:") ? ` · payment ${rank.package.paymentId.slice(0, 8)}` : ""}</p>}
+    </div>
   );
 }

@@ -4,7 +4,7 @@
  */
 export type SettingDef = { key: string; group: string; label: string; help?: string; type: "int" | "float" | "bool"; default: number | boolean; min?: number; max?: number; unit?: string };
 
-export const SETTING_GROUPS = ["Boosting a single listing", "Premium packages", "Basic listings", "Staff review", "AI search", "Search ranking", "Safety limits"] as const;
+export const SETTING_GROUPS = ["Boosting a single listing", "Premium packages", "Basic listings", "Agency handover", "Staff review", "AI search", "Search ranking", "Safety limits"] as const;
 
 export const SETTINGS: readonly SettingDef[] = [
   // Boosting: priced per day, from the county's demand and the listing's value (see pricing.ts).
@@ -33,6 +33,10 @@ export const SETTINGS: readonly SettingDef[] = [
   { key: "space.priceKes", group: "Basic listings", label: "Price of an extra-space pack", type: "int", default: 1500, min: 0, max: 1_000_000, unit: "KES" },
   { key: "space.slots", group: "Basic listings", label: "Extra Basic listings in a pack", type: "int", default: 10, min: 1, max: 1000, unit: "listings" },
   { key: "space.days", group: "Basic listings", label: "Length of an extra-space pack", type: "int", default: 30, min: 1, max: 365, unit: "days" },
+  // Moving an imported agency to its real owner.
+  { key: "handover.graceDays", group: "Agency handover", label: "Welcome period for a new owner", help: "When the admin hands an imported agency to its real owner, every listing stays Basic with no limits for this long, and the Silver and Gold packages below run the same time.", type: "int", default: 90, min: 1, max: 365, unit: "days" },
+  { key: "handover.silverPct", group: "Agency handover", label: "Share of listings in the free Silver package", help: "Of all the agency's listings, rounded to a whole number.", type: "int", default: 15, min: 0, max: 100, unit: "%" },
+  { key: "handover.goldPct", group: "Agency handover", label: "Share of listings in the free Gold package", help: "Of all the agency's listings, rounded to a whole number.", type: "int", default: 10, min: 0, max: 100, unit: "%" },
   // Staff review targets (shown as "overdue" in the admin queues).
   { key: "review.verifySlaHours", group: "Staff review", label: "Agency verification target", help: "A request waiting longer than this shows as overdue. 0 turns the flag off.", type: "int", default: 48, min: 0, max: 720, unit: "hours" },
   { key: "review.reportSlaHours", group: "Staff review", label: "Listing report target", type: "int", default: 24, min: 0, max: 720, unit: "hours" },

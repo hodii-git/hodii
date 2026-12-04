@@ -39,7 +39,7 @@ export const Route = createFileRoute("/agency/$slug")({
     if (!a) return { meta: [{ title: "Agency not found — Hodii" }, { name: "robots", content: "noindex" }] };
     const title = `${a.name} — properties on Hodii`;
     const desc = (a.tagline || a.description || `Browse ${loaderData.total} listings from ${a.name} on Hodii.`).slice(0, 155);
-    return { meta: [{ title }, { name: "description", content: desc }, { property: "og:title", content: title }, { property: "og:description", content: desc }, { property: "og:type", content: "profile" }], links: [{ rel: "canonical", href: absUrl(`/agency/${params.slug}`) }] };
+    return { meta: [{ title }, { name: "description", content: desc }, { property: "og:title", content: title }, { property: "og:description", content: desc }, { property: "og:type", content: "profile" }], links: [{ rel: "canonical", href: absUrl(`/agency/${params.slug}`) }, ...(a.cover ? [{ rel: "preload", as: "image", href: a.cover, fetchPriority: "high" } as const] : [])] };
   },
   notFoundComponent: () => (
     <main className="mx-auto max-w-xl px-4 pt-32 pb-24 text-center"><h1 className="text-3xl font-extrabold">Agency not found</h1><Link to="/" className="mt-6 inline-flex rounded-full bg-primary px-6 py-3 font-bold text-primary-foreground">Browse properties</Link></main>
@@ -67,7 +67,7 @@ function AgencyPage() {
   return (
     <main className="mx-auto max-w-[82rem] px-4 pt-36 pb-24">
       <header className="overflow-hidden rounded-3xl bg-card shadow-[var(--lift-shadow)]">
-        <div className="h-36 bg-muted sm:h-52">{a.cover && <img src={a.cover} alt="" className="h-full w-full object-cover" />}</div>
+        <div className="h-36 bg-muted sm:h-52">{a.cover && <img src={a.cover} alt="" loading="eager" decoding="async" fetchPriority="high" className="h-full w-full object-cover" />}</div>
         <div className="flex flex-col gap-5 p-6 sm:flex-row sm:items-end">
           <div className="-mt-16 sm:-mt-20">
             {a.logo ? <img src={a.logo} alt="" width={112} height={112} className="h-28 w-28 rounded-2xl border-4 border-background bg-white object-contain p-2 shadow" /> : <div className="flex h-28 w-28 items-center justify-center rounded-2xl border-4 border-background bg-muted text-4xl font-extrabold shadow">{a.name[0]}</div>}

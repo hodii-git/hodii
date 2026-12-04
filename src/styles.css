@@ -1663,8 +1663,11 @@ input[type="checkbox"], input[type="radio"], input[type="range"] { accent-color:
 .card-grid article h3, html[data-listing-dark="1"] .listing-page .surface h3 { font-weight: 400 !important; color: var(--muted-foreground) !important; }
 
 /* Map popup cards: Leaflet paints links blue, so the title and body text are set explicitly to black. */
-.leaflet-container .hodii-pop, .hodii-popup .hodii-pop-title { color: #09090b !important; }
-.hodii-popup .hodii-pop-place { color: #52525b !important; }
+.leaflet-container .hodii-pop, .hodii-popup .hodii-pop-title { color: #fff !important; }
+.hodii-popup .hodii-pop-place { color: rgb(255 255 255 / 72%) !important; }
+/* Map cards sit on the map as black, semi-transparent, blurred glass. */
+.hodii-popup .leaflet-popup-content-wrapper { background: rgb(9 9 11 / 62%) !important; -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4); border: 1px solid rgb(255 255 255 / 12%) !important; color: #fff; }
+.hodii-popup .leaflet-popup-tip { background: rgb(9 9 11 / 62%) !important; -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
 
 /* Tour card: the note uses the same neutral tint as the other popups, not amber. The compass icon sits on pure black. */
 .tour-prompt .popup-note, html:root[data-listing-dark="1"] .tour-prompt .popup-note { background: color-mix(in oklab, var(--foreground) 6%, transparent) !important; border: 0 !important; box-shadow: none !important; color: var(--muted-foreground) !important; }

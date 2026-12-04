@@ -2340,3 +2340,6 @@ html:root .metal-silver { background: linear-gradient(125deg, #fbfcfd 0%, #dfe3e
   box-shadow: inset 0 1px 0 rgb(255 255 255 / .95), inset 0 -1px 0 rgb(60 70 85 / .35), 0 1px 3px rgb(0 0 0 / .4) !important; }
 html:root .metal-gold { background: linear-gradient(125deg, #fff4bd 0%, #f8d964 18%, #d7a321 44%, #fff0a3 60%, #cd9f2a 80%, #a3730f 100%) !important; color: #3a2704 !important;
   box-shadow: inset 0 1px 0 rgb(255 250 210 / .95), inset 0 -1px 0 rgb(110 70 0 / .4), 0 1px 3px rgb(0 0 0 / .4) !important; }
+
+/* The active map tool uses the brand gradient, not a white pill. */
+.map-tool-on, .glass.map-tool-on { background: var(--brand-gradient) !important; color: #fff !important; border-color: transparent !important; }

@@ -1,3 +1,4 @@
+import { EXPIRY_NOTICE_DAYS } from "./listing-expiry";
 import type { Db, Document, Filter } from "mongodb";
 import { buildSearchFilter, liveFilter, type SearchParams } from "./listing-search";
 import { urlFromParams } from "./search-url";
@@ -108,12 +109,12 @@ export async function sweepSavedSearches(db: Db, userId: string, now: Date) {
   }
 }
 
-/** Tells an agency's people when their listings are about to run out (7 days) and when they have. One notice per listing per expiry date. */
+/** Tells an agency's people when their listings are about to run out (EXPIRY_NOTICE_DAYS days) and when they have. One notice per listing per expiry date. */
 export async function sweepListingExpiry(db: Db, userId: string, now: Date) {
   const memberships = await db.collection("agencyMembers").find({ userId, status: "active" }, { projection: { agencyId: 1, role: 1 } }).limit(20).toArray();
   if (!memberships.length) return;
   const agencies = new Map((await db.collection("agencies").find({ _id: { $in: memberships.map((m) => m["agencyId"]) as never } }, { projection: { slug: 1 } }).toArray()).map((a) => [String(a._id), String(a["slug"])]));
-  const soon = new Date(now.getTime() + 7 * 86_400_000);
+  const soon = new Date(now.getTime() + EXPIRY_NOTICE_DAYS * 86_400_000);
   const recent = new Date(now.getTime() - 30 * 86_400_000);
   for (const m of memberships) {
     const agencyId = String(m["agencyId"]);

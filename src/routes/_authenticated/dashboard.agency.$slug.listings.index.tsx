@@ -17,10 +17,9 @@ import { Badge, btnGhost, btnPrimary, errorText, inputCls, PageHeader } from "@/
 import { Pager } from "@/components/property/results";
 import { can } from "@/lib/access";
 import { bulkListingAction, exportAgencyListings, getAgencyListings, getAgencyAgents, renewListing, setListingStatus } from "@/lib/dashboard.functions";
+import { expiryState } from "@/lib/listing-expiry";
 import { formatPrice, propertyTypeLabel, timeAgo } from "@/lib/format";
 
-/** A live listing only needs "Still available" when it is about to run out. */
-const RENEW_WITHIN_DAYS = 14;
 const cardSize = "!h-10 !px-4";
 const cardBtn = `${btnGhost} ${cardSize}`;
 const bulkBtn = `${btnGhost} !h-10 !px-4`;
@@ -151,7 +150,8 @@ function Listings() {
           )}
           <ul className="space-y-4">
             {data.items.map((l) => {
-              const soon = l.status === "published" && !!l.expiresAt && new Date(l.expiresAt).getTime() - Date.now() < RENEW_WITHIN_DAYS * 86_400_000;
+              const ex = expiryState(l.status, l.expiresAt);
+              const day = (d: Date) => d.toLocaleDateString("en-KE", { day: "numeric", month: "short", timeZone: "Africa/Nairobi" });
               return (
               <li key={l.id} className="overflow-hidden rounded-3xl bg-card shadow-[var(--lift-shadow)] sm:flex">
                 <div className="relative aspect-[16/9] w-full shrink-0 bg-muted sm:aspect-auto sm:w-60 lg:w-72">
@@ -165,7 +165,6 @@ function Listings() {
                     <p className="mt-1 text-sm font-semibold">{formatPrice(l.price)}</p>
                     <p className="text-sm text-muted-foreground">{propertyTypeLabel(l.propertyType)} · {[l.areaName, l.county].filter(Boolean).join(", ")}</p>
                     <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground"><span className="inline-flex items-center gap-1"><Eye className="h-3 w-3" aria-hidden />{l.views} views</span><span>{l.enquiries} enquiries</span><span>{l.imageCount} photos</span>{l.expiresAt && l.status === "published" && <span>Expires {new Date(l.expiresAt).toLocaleDateString("en-KE", { day: "numeric", month: "short", timeZone: "Africa/Nairobi" })}</span>}</p>
-                    {soon && <p role="note" className="mt-2 rounded-lg bg-amber-500/10 p-2 text-xs">This listing expires soon. If it is still on the market, confirm it so it stays live.</p>}
                     {l.status === "frozen" && <p role="note" className="mt-2 flex items-start gap-2 rounded-lg bg-sky-500/10 p-2 text-xs"><Snowflake className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />{l.frozenReason === "over_limit" ? "Frozen: this listing lost its boost or Premium term and your agency is over its free limit. It is hidden but kept. Boost it, add it to Premium, or make room to bring it back." : "You froze this listing. It is hidden but kept. Bring it back when you have room."}</p>}
                     {l.status === "rejected" && l.rejectionReason && <p role="note" className="mt-2 rounded-lg bg-red-500/10 p-2 text-xs text-red-700 dark:text-red-300">Not approved: {l.rejectionReason}</p>}
                   </div>
@@ -175,7 +174,6 @@ function Listings() {
                       {l.status === "published" && <>
                         <Link to="/property/$slug" params={{ slug: l.slug }} className={cardBtn}>View</Link>
                         <Link to="/dashboard/agency/$slug/promote/$id" params={{ slug, id: l.id }} className={cardBtn}>Boost</Link>
-                        {soon && <button className={`${btnPrimary} ${cardSize}`} title="Confirm it is still on the market. This restarts its listing period." disabled={act.isPending} onClick={() => act.mutate({ kind: "renew", id: l.id })}>Still available</button>}
                         <button className={cardBtn} disabled={act.isPending} onClick={() => act.mutate({ kind: "pause", id: l.id })}>Pause</button>
                         <button className={cardBtn} title="Hide it and free its place. You can bring it back later." disabled={act.isPending} onClick={() => act.mutate({ kind: "freeze", id: l.id })}>Freeze</button>
                         <button className={cardBtn} disabled={act.isPending} onClick={() => confirm("Mark as let or sold and take it off the site?") && act.mutate({ kind: l.listingType === "sale" ? "close-sold" : "close-let", id: l.id })}>{l.listingType === "sale" ? "Mark sold" : "Mark let"}</button>
@@ -186,8 +184,13 @@ function Listings() {
                         <Link to="/dashboard/agency/$slug/premium" params={{ slug }} className={cardBtn}>Add to Premium</Link>
                         <button className={cardBtn} disabled={act.isPending} onClick={() => act.mutate({ kind: "resume", id: l.id })}>Bring back</button>
                       </>}
-                      {l.status === "expired" && <button className={`${btnPrimary} ${cardSize}`} disabled={act.isPending} onClick={() => act.mutate({ kind: "renew", id: l.id })}>Renew</button>}
                       {["draft", "rejected", "closed", "frozen"].includes(l.status) && <button className={`${cardBtn} text-destructive`} disabled={act.isPending} onClick={() => { setDelError(null); setPending({ ids: [l.id], refs: [l.referenceCode] }); }}>Delete</button>}
+                    </div>
+                  )}
+                  {ex && l.canEdit && (
+                    <div role="note" className={`-mx-4 -mb-4 flex flex-col gap-2 px-4 py-3 text-sm sm:-mx-5 sm:-mb-5 sm:flex-row sm:items-center sm:justify-between sm:px-5 ${ex.kind === "expired" ? "bg-red-500/15 text-red-700 dark:text-red-300" : "bg-amber-500/15 text-amber-700 dark:text-amber-300"}`}>
+                      <p className="min-w-0 font-semibold">{ex.kind === "expired" ? `Expired on ${day(ex.at)}. It is no longer visible. Confirm it is still available to put it back online.` : `Expires in ${ex.days} ${ex.days === 1 ? "day" : "days"}, on ${day(ex.at)}. Confirm it is still available to keep it online.`}</p>
+                      <button className={`${btnPrimary} ${cardSize}`} disabled={act.isPending} onClick={() => act.mutate({ kind: "renew", id: l.id })}>Still available</button>
                     </div>
                   )}
                 </div>

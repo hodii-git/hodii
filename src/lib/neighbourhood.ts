@@ -3,11 +3,20 @@ import { z } from "zod";
 /** Neighbourhood ratings, as pure rules shared by the pages and the server. */
 export const ASPECTS = [
   { key: "security", label: "Security", hint: "Feeling safe at night, patrols, crime" },
-  { key: "amenities", label: "Amenities", hint: "Shops, clinics, banks, restaurants nearby" },
-  { key: "transport", label: "Transport", hint: "Matatus, roads, commute times" },
-  { key: "quiet", label: "Quietness", hint: "Noise from traffic, bars and neighbours" },
-  { key: "utilities", label: "Water and power", hint: "How reliable water and electricity are" },
-  { key: "family", label: "Family life", hint: "Schools, parks and child-friendliness" },
+  { key: "quiet", label: "Noise levels", hint: "Traffic, bars, construction and neighbours (5 is very quiet)" },
+  { key: "water", label: "Water supply", hint: "How steady the water is, and how often you buy from vendors" },
+  { key: "electricity", label: "Electricity", hint: "Outages, voltage and how fast problems get fixed" },
+  { key: "internet", label: "Internet", hint: "Fibre and mobile data coverage and speed" },
+  { key: "roads", label: "Roads", hint: "Surface, potholes and how the roads cope when it rains" },
+  { key: "transport", label: "Transport", hint: "Matatus, boda boda, stages and commute times" },
+  { key: "drainage", label: "Drainage and flooding", hint: "Standing water, blocked drains and flooding after rain" },
+  { key: "cleanliness", label: "Cleanliness", hint: "Garbage collection, litter and general upkeep" },
+  { key: "amenities", label: "Shops and services", hint: "Supermarkets, banks, restaurants and daily needs nearby" },
+  { key: "health", label: "Healthcare", hint: "Clinics, hospitals and pharmacies within easy reach" },
+  { key: "schools", label: "Schools", hint: "Quality and choice of schools nearby" },
+  { key: "family", label: "Parks and family life", hint: "Parks, playgrounds and child-friendliness" },
+  { key: "parking", label: "Parking", hint: "Parking at home and on the street" },
+  { key: "community", label: "Community", hint: "How friendly and helpful neighbours are" },
   { key: "value", label: "Value for money", hint: "Rent and prices for what you get" },
 ] as const;
 export type AspectKey = (typeof ASPECTS)[number]["key"];
@@ -30,13 +39,20 @@ export const reviewInput = z.object({
 export type ReviewInput = z.infer<typeof reviewInput>;
 
 export type Ratings = Partial<Record<AspectKey, number>>;
+/** Reviews written before water and electricity were rated separately carry one "utilities" score; it counts for both. */
+export function fixRatings<T extends Record<string, unknown>>(r: T): Ratings {
+  const out = { ...r } as Record<string, number | undefined>;
+  const u = out["utilities"]; delete out["utilities"];
+  if (typeof u === "number") { out["water"] ??= u; out["electricity"] ??= u; }
+  return out as Ratings;
+}
 export type Summary = { count: number; overall: number | null; aspects: Partial<Record<AspectKey, { avg: number; n: number }>> };
 
 /** Averages every aspect over the reviews that rated it; "overall" is the mean of the aspect averages. */
 export function summarise(rows: readonly Ratings[]): Summary {
   const aspects: Summary["aspects"] = {};
   for (const k of ASPECT_KEYS) {
-    const v = rows.map((r) => r[k]).filter((x): x is number => typeof x === "number");
+    const v = rows.map((r) => fixRatings(r)[k]).filter((x): x is number => typeof x === "number");
     if (v.length) aspects[k] = { avg: Math.round((v.reduce((a, b) => a + b, 0) / v.length) * 10) / 10, n: v.length };
   }
   const avgs = Object.values(aspects).map((a) => a!.avg);
@@ -64,9 +80,9 @@ export type ReviewSort = "newest" | "highest" | "lowest";
 export type ReviewView = { id: string; ratings: Ratings; relation: string; text: string; at: string };
 /** Filters and orders reviews already loaded for an area: by connection, by words in the text, and by their average rating. */
 export function viewReviews<T extends ReviewView>(rows: readonly T[], o: { sort: ReviewSort; relation?: string | undefined; q?: string | undefined; aspect?: AspectKey | undefined }): T[] {
-  const avg = (r: T) => { const v = Object.values(r.ratings).filter((x): x is number => typeof x === "number"); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : 0; };
+  const avg = (r: T) => { const v = Object.values(fixRatings(r.ratings)).filter((x): x is number => typeof x === "number"); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : 0; };
   const q = o.q?.trim().toLowerCase();
   return rows
-    .filter((r) => (!o.relation || r.relation === o.relation) && (!q || r.text.toLowerCase().includes(q)) && (!o.aspect || r.ratings[o.aspect] !== undefined))
+    .filter((r) => (!o.relation || r.relation === o.relation) && (!q || r.text.toLowerCase().includes(q)) && (!o.aspect || fixRatings(r.ratings)[o.aspect] !== undefined))
     .sort((a, b) => o.sort === "highest" ? avg(b) - avg(a) || b.at.localeCompare(a.at) : o.sort === "lowest" ? avg(a) - avg(b) || b.at.localeCompare(a.at) : b.at.localeCompare(a.at));
 }

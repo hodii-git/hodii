@@ -2,14 +2,15 @@ import { Loader } from "@/components/loader";
 import type { getMyNeighbourhoodState } from "@/lib/neighbourhoods.functions";
 import { VoiceButton } from "@/components/property/voice-button";
 import { LoaderBlock } from "@/components/loader";
-import { useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Send } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Stars, StarPicker } from "@/components/agency/stars";
 import { Pick } from "@/components/ui/pick";
 import { errorText } from "@/components/dashboard/ui";
-import { ASPECTS, NB_LIMITS, RELATIONS, viewReviews, type ReviewSort, type Ratings, type Summary } from "@/lib/neighbourhood";
+import { ASPECTS, NB_LIMITS, fixRatings, RELATIONS, viewReviews, type ReviewSort, type Ratings, type Summary } from "@/lib/neighbourhood";
 import { deleteNeighbourhoodReview, myStateQuery, neighbourhoodQuery, postToNeighbourhood, postsQuery, removeNeighbourhoodPost, reportNeighbourhoodItem, saveNeighbourhoodReview } from "@/lib/neighbourhoods.functions";
 
 const when = (iso: string) => new Date(iso).toLocaleDateString("en-KE", { day: "numeric", month: "short", year: "numeric", timeZone: "Africa/Nairobi" });
@@ -23,7 +24,7 @@ export function RatingBars({ s }: { s: Summary }) {
         <li key={a.key} className="flex items-center gap-3 text-sm">
           <span className="w-32 shrink-0 font-semibold">{a.label}</span>
           <span className="h-2 flex-1 overflow-hidden rounded-full bg-muted" aria-hidden><span className="block h-full rounded-full bg-primary" style={{ width: `${r ? (r.avg / 5) * 100 : 0}%` }} /></span>
-          <span className="w-16 shrink-0 text-right tabular-nums text-muted-foreground">{r ? `${r.avg.toFixed(1)} (${r.n})` : "No ratings"}</span>
+          <span className="w-[4.5rem] shrink-0 whitespace-nowrap text-right tabular-nums text-muted-foreground">{r ? `${r.avg.toFixed(1)} (${r.n})` : "No ratings"}</span>
         </li>
       ); })}
     </ul>
@@ -55,7 +56,7 @@ function ReviewEditor({ areaKey, me }: { areaKey: string; me: NonNullable<Awaite
   const [ratings, setRatings] = useState<Ratings | null>(null);
   const [text, setText] = useState<string | null>(null);
   const [relation, setRelation] = useState<string | null>(null);
-  const r = ratings ?? me.review?.ratings ?? {}, t = text ?? me.review?.text ?? "", rel = relation ?? me.review?.relation ?? "live";
+  const r = ratings ?? (me.review?.ratings ? fixRatings(me.review.ratings) : {}), t = text ?? me.review?.text ?? "", rel = relation ?? me.review?.relation ?? "live";
   const done = () => { void qc.invalidateQueries({ queryKey: ["neighbourhood", areaKey] }); void qc.invalidateQueries({ queryKey: ["neighbourhoods"] }); };
   const save = useMutation({ mutationFn: () => saveNeighbourhoodReview({ data: { areaKey, ratings: r as never, text: t, relation: rel as never } }), onSuccess: () => { toast.success("Thanks, your review is saved"); done(); }, onError: (e) => toast.error(errorText(e)) });
   const del = useMutation({ mutationFn: () => deleteNeighbourhoodReview({ data: { key: areaKey } }), onSuccess: () => { toast.success("Review removed"); setRatings({}); setText(""); done(); }, onError: (e) => toast.error(errorText(e)) });
@@ -105,12 +106,12 @@ export function Reviews({ areaKey }: { areaKey: string }) {
       {shown.length === 0 ? <div className="empty-card"><p className="text-sm font-semibold text-muted-foreground">No reviews match. Clear a filter.</p></div> : (
         <ul className="grid gap-3">
           {shown.map((r) => {
-            const vals = Object.values(r.ratings).filter((x): x is number => typeof x === "number"), avg = vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : 0;
+            const vals = Object.values(fixRatings(r.ratings)).filter((x): x is number => typeof x === "number"), avg = vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : 0;
             return (
               <li key={r.id} className="rounded-2xl border border-border p-4">
                 <div className="flex flex-wrap items-center gap-2"><Avatar name={r.author.username} hue={r.author.hue} /><span className="font-bold">{r.author.username}</span><span className="text-xs text-muted-foreground">{RELATIONS.find((x) => x.key === r.relation)?.label} · {when(r.at)}</span><span className="ml-auto inline-flex items-center gap-1"><Stars value={avg} size={14} /><span className="text-sm font-bold">{avg.toFixed(1)}</span></span></div>
                 {r.text && <p className="mt-2 whitespace-pre-line break-words text-sm">{r.text}</p>}
-                <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">{ASPECTS.filter((a) => r.ratings[a.key]).map((a) => <span key={a.key}>{a.label} {r.ratings[a.key]}/5</span>)}{me?.review?.id !== r.id && <span className="ml-auto text-xs font-bold"><ReportButton kind="review" id={r.id} signedIn={!!me} /></span>}</p>
+                <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">{ASPECTS.filter((a) => fixRatings(r.ratings)[a.key]).map((a) => <span key={a.key}>{a.label} {fixRatings(r.ratings)[a.key]}/5</span>)}{me?.review?.id !== r.id && <span className="ml-auto text-xs font-bold"><ReportButton kind="review" id={r.id} signedIn={!!me} /></span>}</p>
               </li>
             );
           })}
@@ -121,42 +122,85 @@ export function Reviews({ areaKey }: { areaKey: string }) {
 }
 
 type Post = { id: string; parentId: string | null; at: string; deleted: boolean; text: string; author: { username: string; hue: number } };
+const clock = (iso: string) => new Date(iso).toLocaleTimeString("en-KE", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Africa/Nairobi" });
+const dayKey = (iso: string) => new Date(iso).toLocaleDateString("en-CA", { timeZone: "Africa/Nairobi" });
+const dayLabel = (iso: string) => {
+  const k = dayKey(iso), today = dayKey(new Date().toISOString()), y = dayKey(new Date(Date.now() - 864e5).toISOString());
+  return k === today ? "Today" : k === y ? "Yesterday" : new Date(iso).toLocaleDateString("en-KE", { weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: "Africa/Nairobi" });
+};
+
+/** The neighbourhood chat room: messages run oldest to newest in a scrolling window, yours on the right, with the box to type in fixed underneath. */
 export function Chat({ areaKey, path, name }: { areaKey: string; path: string; name: string }) {
   const qc = useQueryClient();
-  const { data: posts = [] } = useQuery(postsQuery(areaKey));
+  const { data: raw = [], isPending } = useQuery({ ...postsQuery(areaKey), refetchInterval: 6_000 });
   const { data: me } = useQuery(myStateQuery(areaKey));
   const [text, setText] = useState("");
   const [replyTo, setReplyTo] = useState<string | null>(null);
+  const list = useRef<HTMLDivElement>(null);
+  const stick = useRef(true);
   const refresh = () => { void qc.invalidateQueries({ queryKey: ["neighbourhood", areaKey, "posts"] }); void qc.invalidateQueries({ queryKey: ["neighbourhood", areaKey, "me"] }); };
-  const send = useMutation({ mutationFn: () => postToNeighbourhood({ data: { key: areaKey, text, parentId: replyTo } }), onSuccess: () => { setText(""); setReplyTo(null); refresh(); }, onError: (e) => toast.error(errorText(e)) });
+  const send = useMutation({ mutationFn: () => postToNeighbourhood({ data: { key: areaKey, text, parentId: replyTo } }), onSuccess: () => { setText(""); setReplyTo(null); stick.current = true; refresh(); }, onError: (e) => toast.error(errorText(e)) });
   const del = useMutation({ mutationFn: (id: string) => removeNeighbourhoodPost({ data: { id } }), onSuccess: refresh, onError: (e) => toast.error(errorText(e)) });
-  const kids = (id: string | null) => posts.filter((p: Post) => p.parentId === id);
+  const posts = useMemo(() => [...raw].sort((x: Post, y: Post) => x.at.localeCompare(y.at)), [raw]);
+  const byId = useMemo(() => new Map(posts.map((p: Post) => [p.id, p])), [posts]);
   const mine = new Set(me?.postIds ?? []);
-  const Node = ({ p, depth }: { p: Post; depth: number }) => (
-    <li className={depth ? "mt-3 border-l-2 border-border pl-3" : "rounded-2xl border border-border p-4"}>
-      {p.deleted ? <p className="text-sm italic text-muted-foreground">This message was removed.</p> : (
-        <>
-          <div className="flex items-center gap-2"><Avatar name={p.author.username} hue={p.author.hue} /><span className="text-sm font-bold">{p.author.username}</span><span className="text-xs text-muted-foreground">{when(p.at)}</span></div>
-          <p className="mt-1 whitespace-pre-line break-words text-sm">{p.text}</p>
-          <p className="mt-1 flex gap-3 text-xs font-bold">{me && depth < NB_LIMITS.replyDepth - 1 && <button type="button" className="text-primary hover:underline" onClick={() => setReplyTo(p.id)}>Reply</button>}{mine.has(p.id) ? <button type="button" className="text-muted-foreground hover:underline" onClick={() => del.mutate(p.id)}>Delete</button> : <ReportButton kind="post" id={p.id} signedIn={!!me} />}</p>
-        </>
-      )}
-      {kids(p.id).length > 0 && <ul>{kids(p.id).map((c: Post) => <Node key={c.id} p={c} depth={depth + 1} />)}</ul>}
-    </li>
-  );
-  const parent = replyTo ? posts.find((p: Post) => p.id === replyTo) : null;
+  // Keep the newest message in view, unless the reader has scrolled up to read older ones.
+  useEffect(() => { const el = list.current; if (el && stick.current) el.scrollTop = el.scrollHeight; }, [posts.length]);
+  const parent = replyTo ? byId.get(replyTo) : null;
+  const submit = () => { if (text.trim() && !send.isPending) send.mutate(); };
   return (
-    <div className="grid gap-4">
-      <p className="text-sm text-muted-foreground">Talk with people who live in or know {name}: ask about water, security, the best schools, new places to eat. Be kind and do not share anyone's private details.</p>
-      {me ? (
-        <form className="grid gap-2" onSubmit={(e) => { e.preventDefault(); if (text.trim()) send.mutate(); }}>
-          {parent && <p className="text-xs text-muted-foreground">Replying to {parent.author.username} · <button type="button" className="font-bold text-primary" onClick={() => setReplyTo(null)}>cancel</button></p>}
-          <label htmlFor="nb-chat" className="sr-only">Your message</label>
-          <textarea id="nb-chat" rows={3} maxLength={NB_LIMITS.postMax} value={text} onChange={(e) => setText(e.target.value)} placeholder={`Say something to ${name}…`} className="w-full rounded-xl border border-input bg-background px-3 py-2.5 text-sm" />
-          <div className="flex items-center justify-between"><span className="text-xs text-muted-foreground">{text.length}/{NB_LIMITS.postMax}</span><button className="h-10 rounded-xl bg-primary px-5 text-sm font-bold text-primary-foreground disabled:opacity-50" disabled={!text.trim() || send.isPending}>{send.isPending ? <Loader size="xs" label="Sending" /> : "Send"}</button></div>
-        </form>
-      ) : <SignInNote path={path} action="join the conversation" />}
-      {posts.length === 0 ? <div className="empty-card"><p className="text-sm font-semibold text-muted-foreground">No messages yet. Start the conversation.</p></div> : <ul className="grid gap-3">{kids(null).map((p: Post) => <Node key={p.id} p={p} depth={0} />)}</ul>}
-    </div>
+    <section className="overflow-hidden rounded-3xl border border-border bg-card" aria-label={`${name} chat room`}>
+      <header className="flex items-center justify-between gap-3 border-b border-border px-4 py-3 sm:px-5">
+        <div className="min-w-0"><h2 className="truncate text-base font-extrabold"># {name}</h2><p className="truncate text-xs text-muted-foreground">Ask residents about water, security, schools and where to eat. Be kind, and keep private details private.</p></div>
+        <span className="inline-flex shrink-0 items-center gap-1.5 text-xs font-semibold text-muted-foreground"><span className="size-2 rounded-full bg-emerald-500" aria-hidden />Live</span>
+      </header>
+      <div ref={list} onScroll={(e) => { const el = e.currentTarget; stick.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80; }} className="flex h-[min(62vh,34rem)] flex-col gap-1 overflow-y-auto px-3 py-4 sm:px-5" role="log" aria-live="polite">
+        {isPending ? <LoaderBlock className="py-10" /> : posts.length === 0 ? <p className="m-auto max-w-xs text-center text-sm font-semibold text-muted-foreground">No messages yet. Say hello to your neighbours in {name}.</p> : posts.map((p: Post, i: number) => {
+          const prev = posts[i - 1] as Post | undefined, next = posts[i + 1] as Post | undefined;
+          const newDay = !prev || dayKey(prev.at) !== dayKey(p.at);
+          const own = mine.has(p.id);
+          const first = newDay || prev?.author.username !== p.author.username || prev?.deleted;
+          const last = !next || dayKey(next.at) !== dayKey(p.at) || next.author.username !== p.author.username;
+          const quoted = p.parentId ? byId.get(p.parentId) : null;
+          return (
+            <div key={p.id} className="contents">
+              {newDay && <p className="my-3 self-center rounded-full bg-muted px-3 py-1 text-[0.7rem] font-semibold text-muted-foreground">{dayLabel(p.at)}</p>}
+              <div className={`group flex items-end gap-2 ${own ? "flex-row-reverse" : ""} ${first ? "mt-2" : ""}`}>
+                {!own && (last ? <Avatar name={p.author.username} hue={p.author.hue} /> : <span className="size-8 shrink-0" aria-hidden />)}
+                <div className={`flex max-w-[82%] flex-col sm:max-w-[70%] ${own ? "items-end" : "items-start"}`}>
+                  {first && !own && !p.deleted && <span className="mb-0.5 ml-1 text-xs font-bold text-muted-foreground">{p.author.username}</span>}
+                  {p.deleted ? <p className="rounded-2xl border border-dashed border-border px-3 py-1.5 text-xs italic text-muted-foreground">This message was removed.</p> : (
+                    <div className={`rounded-2xl px-3.5 py-2 text-sm leading-relaxed ${own ? "rounded-br-md bg-[var(--brand-gradient)] text-white" : "rounded-bl-md bg-muted text-foreground"}`} style={own ? { background: "var(--brand-gradient)" } : undefined}>
+                      {quoted && !quoted.deleted && <p className={`mb-1.5 line-clamp-2 rounded-lg border-l-2 px-2 py-1 text-xs ${own ? "border-white/70 bg-white/15" : "border-primary/60 bg-background/60 text-muted-foreground"}`}><span className="font-bold">{quoted.author.username}</span> {quoted.text}</p>}
+                      <p className="whitespace-pre-line break-words">{p.text}</p>
+                      <span className={`mt-0.5 block text-right text-[0.65rem] ${own ? "text-white/75" : "text-muted-foreground"}`}>{clock(p.at)}</span>
+                    </div>
+                  )}
+                  {!p.deleted && (
+                    <p className={`mt-0.5 flex gap-3 px-1 text-[0.7rem] font-bold opacity-100 sm:opacity-0 sm:transition-opacity sm:group-hover:opacity-100 sm:group-focus-within:opacity-100`}>
+                      {me && <button type="button" className="text-muted-foreground hover:text-foreground" onClick={() => setReplyTo(p.id)}>Reply</button>}
+                      {own ? <button type="button" className="text-muted-foreground hover:text-foreground" onClick={() => del.mutate(p.id)}>Delete</button> : <ReportButton kind="post" id={p.id} signedIn={!!me} />}
+                    </p>
+                  )}
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+      <div className="border-t border-border p-3 sm:p-4">
+        {me ? (
+          <form className="grid gap-2" onSubmit={(e) => { e.preventDefault(); submit(); }}>
+            {parent && <p className="flex items-center justify-between gap-3 rounded-xl bg-muted px-3 py-1.5 text-xs text-muted-foreground"><span className="line-clamp-1">Replying to <b>{parent.author.username}</b>: {parent.text}</span><button type="button" className="shrink-0 font-bold text-primary" onClick={() => setReplyTo(null)}>Cancel</button></p>}
+            <div className="flex items-end gap-2">
+              <label htmlFor="nb-chat" className="sr-only">Your message</label>
+              <textarea id="nb-chat" rows={1} maxLength={NB_LIMITS.postMax} value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); submit(); } }} placeholder={`Message #${name}`} className="max-h-32 min-h-11 flex-1 resize-none rounded-2xl border border-input bg-background px-4 py-2.5 text-sm" />
+              <button type="submit" disabled={!text.trim() || send.isPending} aria-label="Send message" className="grid size-11 shrink-0 place-items-center rounded-full text-white disabled:opacity-40" style={{ background: "var(--brand-gradient)" }}><Send className="size-[18px]" aria-hidden /></button>
+            </div>
+            {text.length > NB_LIMITS.postMax * 0.8 && <span className="text-right text-xs text-muted-foreground">{text.length}/{NB_LIMITS.postMax}</span>}
+          </form>
+        ) : <SignInNote path={path} action="join the chat" />}
+      </div>
+    </section>
   );
 }

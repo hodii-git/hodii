@@ -1,5 +1,5 @@
 import type { Db, Document } from "mongodb";
-import { allowance, isLive, pickToFreeze, roomFor, type Row } from "./basic-limit";
+import { allowance, isLive, limitsExempt, NO_LIMIT, pickToFreeze, roomFor, type Row } from "./basic-limit";
 import { agencyPeople, notify } from "./notifications.server";
 import { PAID_NOW } from "./properties.server";
 import { getSettings } from "./settings.server";
@@ -13,12 +13,21 @@ const STORED = ["draft", "pending_review", "published", "paused", "frozen", "exp
 export type Usage = {
   allowance: number; used: number; room: number; full: boolean; stored: number; storedMax: number;
   freeLimit: number; packSlots: number; packs: { id: string; slots: number; endsAt: string }[];
+  /** True while the agency has no limits: an imported agency the admin owns, or a new owner's welcome period. */
+  exempt: boolean; exemptReason: "imported" | "welcome" | null; exemptUntil: string | null;
   frozen: number; frozenOverLimit: number;
 };
 
 async function rowsOf(db: Db, agencyId: string): Promise<Row[]> {
   const docs = await props(db).find({ agencyId, status: { $in: ["published", "pending_review"] } }, { projection: { status: 1, promotion: 1, "stats.views": 1, publishedAt: 1 } }).limit(20000).toArray();
   return docs.map((d) => ({ id: String(d._id), status: String(d["status"]), promotion: d["promotion"], views: Number(d["stats"]?.views ?? 0), publishedAt: d["publishedAt"] instanceof Date ? d["publishedAt"] : null }));
+}
+
+/** Whether this agency currently has no Basic limit (see limitsExempt). */
+export async function exemptionOf(db: Db, agencyId: string, now = new Date()) {
+  const a = await db.collection("agencies").findOne({ _id: agencyId as never }, { projection: { handover: 1 } });
+  const imported = a?.["handover"] ? false : !!(await db.collection("importSources").findOne({ kind: "agency", agencyId }, { projection: { _id: 1 } }));
+  return limitsExempt({ imported, handover: a?.["handover"] ?? null }, now.getTime());
 }
 
 export async function agencyUsage(db: Db, agencyId: string, now = new Date()): Promise<Usage> {
@@ -32,9 +41,10 @@ export async function agencyUsage(db: Db, agencyId: string, now = new Date()): P
   ]);
   const packSlots = packs.reduce((n, p) => n + Number(p["slots"]), 0);
   const free = Number(v["basic.maxLive"]);
-  const a = allowance(free, packSlots);
+  const ex = await exemptionOf(db, agencyId, now);
+  const a = ex.exempt ? NO_LIMIT : allowance(free, packSlots);
   const r = roomFor(rows, a, now.getTime());
-  return { allowance: a, used: r.used, room: r.room, full: r.full, stored, storedMax: Number(v["basic.maxStored"]) + packSlots, freeLimit: free, packSlots, packs: packs.map((p) => ({ id: String(p["_id"]), slots: Number(p["slots"]), endsAt: (p["endsAt"] as Date).toISOString() })), frozen, frozenOverLimit: frozenOver };
+  return { allowance: a, used: r.used, room: r.room, full: r.full, stored, storedMax: ex.exempt ? NO_LIMIT : Number(v["basic.maxStored"]) + packSlots, exempt: ex.exempt, exemptReason: ex.reason, exemptUntil: ex.until ? ex.until.toISOString() : null, freeLimit: free, packSlots, packs: packs.map((p) => ({ id: String(p["_id"]), slots: Number(p["slots"]), endsAt: (p["endsAt"] as Date).toISOString() })), frozen, frozenOverLimit: frozenOver };
 }
 
 export type LimitInfo = { kind: "live" | "stored"; used: number; allowance: number; message: string };

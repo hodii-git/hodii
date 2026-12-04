@@ -1,3 +1,5 @@
+import { TierBadge } from "@/components/property/tier-badge";
+import { RankLine } from "@/components/dashboard/rank-line";
 import { LoaderBlock } from "@/components/loader";
 import { LISTING_SORTS } from "@/lib/admin-sort";
 type SortKey = (typeof LISTING_SORTS)[number]["value"];
@@ -160,7 +162,8 @@ function Listings() {
                 </div>
                 <div className="flex min-w-0 flex-1 flex-col gap-3 p-4 sm:p-5">
                   <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-2"><Badge value={l.status} /><span className="text-xs text-muted-foreground">Ref {l.referenceCode}</span></div>
+                    <div className="flex flex-wrap items-center gap-2"><Badge value={l.status} />{l.rank.level === "none" ? <span className="rounded-full bg-muted px-2.5 py-1 text-xs font-bold">Basic</span> : <TierBadge tier={l.rank.level} />}<span className="text-xs text-muted-foreground">Ref {l.referenceCode}</span></div>
+                    <RankLine rank={l.rank} />
                     <p className="mt-2 line-clamp-2 font-extrabold leading-snug">{l.title}</p>
                     <p className="mt-1 text-sm font-semibold">{formatPrice(l.price)}</p>
                     <p className="text-sm text-muted-foreground">{propertyTypeLabel(l.propertyType)} · {[l.areaName, l.county].filter(Boolean).join(", ")}</p>

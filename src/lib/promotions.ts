@@ -118,3 +118,25 @@ export function mixPaid<T extends { paid: boolean }>(items: readonly T[], pageSi
   }
   return out;
 }
+
+/* ---------- Where a listing's level comes from ---------- */
+
+export type RankInfo = {
+  level: Tier;
+  /** What is giving the listing its level right now. A free boost from staff is a boost with `free: true`. */
+  source: "none" | "boost" | "package" | "both";
+  boost: { level: Level; until: string; free: boolean; paymentId: string | null } | null;
+  package: { id: string; level: Level; until: string; paymentId: string | null; meta?: PackageMeta | undefined } | null;
+};
+/** Facts about the package a listing sits in, filled in from the package record. */
+export type PackageMeta = { slots: number; used: number; startsAt: string; endsAt: string; source: "purchase" | "handover"; days: number };
+type PromotionDoc = Promotion & { boostPaymentId?: string | null | undefined; packageId?: string | null | undefined; packagePaymentId?: string | null | undefined };
+
+export function rankInfo(p: PromotionDoc | null | undefined, now = Date.now()): RankInfo {
+  const boosting = live(p?.boostUntil, now);
+  const packaged = live(p?.premiumUntil, now) && !!p?.packageId;
+  const legacyPackage = live(p?.premiumUntil, now) && !p?.packageId;
+  const boost = boosting ? { level: isLevel(p?.boostLevel) ? p!.boostLevel! : ("silver" as Level), until: (p!.boostUntil as Date).toISOString(), free: !p?.boostPaymentId, paymentId: p?.boostPaymentId ?? null } : null;
+  const pkg = packaged || legacyPackage ? { id: p?.packageId ?? "", level: isLevel(p?.premiumLevel) ? p!.premiumLevel! : ("gold" as Level), until: (p!.premiumUntil as Date).toISOString(), paymentId: p?.packagePaymentId ?? null } : null;
+  return { level: tierNow(p, now), source: boost && pkg ? "both" : boost ? "boost" : pkg ? "package" : "none", boost, package: pkg };
+}

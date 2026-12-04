@@ -46,3 +46,24 @@ export function pickToFreeze(rows: readonly Row[], allow: number, graceDays: num
   const others = basic.filter((r) => !lostIds.has(r.id)).sort((a, b) => a.views - b.views || (a.publishedAt?.getTime() ?? 0) - (b.publishedAt?.getTime() ?? 0));
   return [...picked, ...others.slice(0, excess - picked.length).map((r) => r.id)];
 }
+
+/* ---------- Agencies that have no Basic limit ---------- */
+
+/** Big enough that nothing ever reaches it, but still a number a meter or JSON can carry. */
+export const NO_LIMIT = 1_000_000;
+
+export type Exempt = { exempt: boolean; reason: "imported" | "welcome" | null; until: Date | null };
+/**
+ * An imported agency the admin still owns has no limits: the admin should not buy space for scraped listings.
+ * When it is handed to its real owner it gets a welcome period with no limits, then the normal rules apply.
+ */
+export function limitsExempt(a: { imported: boolean; handover?: { graceUntil: Date } | null | undefined }, now = Date.now()): Exempt {
+  if (a.handover) return a.handover.graceUntil.getTime() > now ? { exempt: true, reason: "welcome", until: a.handover.graceUntil } : { exempt: false, reason: null, until: null };
+  return a.imported ? { exempt: true, reason: "imported", until: null } : { exempt: false, reason: null, until: null };
+}
+
+/** How many listings go in the free Silver and Gold packages: a share of all the agency's listings, rounded, Gold taken from the best first. */
+export function handoverSlots(total: number, silverPct: number, goldPct: number): { silver: number; gold: number } {
+  const n = Math.max(0, Math.floor(total));
+  return { silver: Math.round((n * Math.max(0, silverPct)) / 100), gold: Math.round((n * Math.max(0, goldPct)) / 100) };
+}

@@ -1,7 +1,15 @@
 import type { Usage } from "@/lib/basic-space.server";
 
 /** How much of the free (Basic) listing allowance is used. Paid listings are not counted. */
-export function SpaceMeter({ usage }: { usage: Pick<Usage, "used" | "allowance" | "stored" | "storedMax" | "packSlots"> }) {
+export function SpaceMeter({ usage }: { usage: Pick<Usage, "used" | "allowance" | "stored" | "storedMax" | "packSlots"> & Partial<Pick<Usage, "exempt" | "exemptReason" | "exemptUntil">> }) {
+  if (usage.exempt) {
+    return (
+      <div>
+        <p className="text-sm font-bold">No limit on Basic listings right now ({usage.used} live, {usage.stored} kept)</p>
+        <p className="mt-1 text-xs text-muted-foreground">{usage.exemptReason === "welcome" ? `Your welcome period runs until ${new Date(usage.exemptUntil ?? Date.now()).toDateString()}. After that the normal free limit applies.` : "This imported agency is managed by Hodii, so the free limit does not apply."}</p>
+      </div>
+    );
+  }
   const pct = usage.allowance ? Math.min(100, Math.round((usage.used / usage.allowance) * 100)) : 100;
   const full = usage.used >= usage.allowance;
   return (

@@ -1,3 +1,5 @@
+import { rankInfos } from "./rank-info.server";
+import type { RankInfo } from "./promotions";
 import { LISTING_SORTS, computedSort, sortValues, storedSort } from "./admin-sort";
 import { countOf } from "./admin-sort.server";
 import type { Db, Document, Filter } from "mongodb";
@@ -78,7 +80,7 @@ export async function overview(db: Db, m: Member) {
 
 /* ───────────────────────────────── Listings ───────────────────────────────── */
 
-export type ListingRow = PropertyCard & { status: ListingStatus; frozenReason: "owner" | "over_limit" | null; expiresAt: string | null; rejectionReason: string | null; views: number; enquiries: number; canEdit: boolean; createdByMe: boolean };
+export type ListingRow = PropertyCard & { status: ListingStatus; frozenReason: "owner" | "over_limit" | null; expiresAt: string | null; rejectionReason: string | null; views: number; enquiries: number; canEdit: boolean; createdByMe: boolean; rank: RankInfo };
 export const listingFilter = z.object({ status: z.enum(["draft", "pending_review", "published", "paused", "frozen", "expired", "rejected", "closed"]).optional(), q: z.string().trim().max(80).optional(), page: z.number().int().min(1).max(200).default(1), sort: z.enum(sortValues(LISTING_SORTS)).optional() });
 
 export async function listAgencyListings(db: Db, m: Member, f: z.infer<typeof listingFilter>) {
@@ -105,7 +107,9 @@ export async function listAgencyListings(db: Db, m: Member, f: z.infer<typeof li
     propertiesCol(db).countDocuments(filter),
   ]);
   const agencies = await agenciesById(db, [m.agencyId]);
-  const items: ListingRow[] = docs.map((d) => ({
+  const ranks = await rankInfos(db, docs);
+  const items: ListingRow[] = docs.map((d, i) => ({
+    rank: ranks[i]!,
     ...cardOf(d, agencies), status: d["status"] as ListingStatus, frozenReason: d["frozen"]?.["reason"] === "owner" || d["frozen"]?.["reason"] === "over_limit" ? d["frozen"]["reason"] : null, expiresAt: iso(d["expiresAt"]), rejectionReason: typeof d["moderation"]?.["rejectionReason"] === "string" ? d["moderation"]["rejectionReason"] : null,
     views: Number(d["stats"]?.["views"] ?? 0), enquiries: Number(d["stats"]?.["enquiries"] ?? 0),
     canEdit: canEditListing(m, { agencyId: m.agencyId, createdBy: str(d["createdBy"]), agentId: typeof d["agentId"] === "string" ? d["agentId"] : null }), createdByMe: d["createdBy"] === m.userId,

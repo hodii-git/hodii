@@ -192,7 +192,7 @@ export type MapPin = { id: string; slug: string; title: string; lat: number; lng
 /** Pins for the map view: the same filter as the list, capped, with hidden addresses rounded to the neighbourhood. */
 export async function searchMapPins(db: Db, p: SearchParams): Promise<{ pins: MapPin[]; total: number }> {
   const base = buildSearchFilter(p);
-  const filter = { ...base, "location.point": { ...(base["location.point"] as object | undefined), $exists: true } };
+  const filter = base["location.point"] ? base : { ...base, "location.point": { $exists: true } };
   const [docs, total] = await Promise.all([
     propertiesCol(db).aggregate([{ $match: filter }, { $sort: buildSort(p.sort) }, { $limit: 300 }, { $project: { slug: 1, title: 1, price: 1, listingType: 1, cover: { $arrayElemAt: ["$images", 0] }, "location.areaName": 1, "location.county": 1, "location.point": 1, "location.hideExactLocation": 1 } }]).toArray(),
     propertiesCol(db).countDocuments(filter),

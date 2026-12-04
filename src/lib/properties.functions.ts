@@ -16,7 +16,7 @@ const visitor = z.string().min(8).max(64);
 const idSchema = z.string().min(1).max(64);
 
 /** Public listing search. Cached at the edge for a minute: listings change slowly, searches repeat a lot. */
-export const searchListings = createServerFn({ method: "GET" })
+export const searchListings = createServerFn({ method: "POST" })
   .inputValidator((d) => searchParamsSchema.parse(d))
   .handler(async ({ data }) => {
     await cdn(60, 300);
@@ -30,7 +30,7 @@ export const searchListings = createServerFn({ method: "GET" })
     }
   });
 /** Pins for the map view. Same filters as the list, so the map and the list never disagree. */
-export const searchMapPins = createServerFn({ method: "GET" })
+export const searchMapPins = createServerFn({ method: "POST" })
   .inputValidator((d) => searchParamsSchema.parse(d))
   .handler(async ({ data }) => {
     await cdn(60, 300);

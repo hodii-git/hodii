@@ -131,7 +131,7 @@ export async function searchProperties(db: Db, original: SearchParams): Promise<
     ]);
     const now = Date.now();
     const byId = new Map(pool.map((d) => [String(d["_id"]), d]));
-    const order = rank(pool.map((d) => rankDocOf(d, now)), p.q, { silverLift: Number(v["rank.silverLift"]), goldLift: Number(v["rank.goldLift"]), freshDays: Number(v["rank.freshDays"]) }, now);
+    const order = rank(pool.map((d) => rankDocOf(d, now)), p.q, { silverLift: Number(v["rank.silverLift"]), goldLift: Number(v["rank.goldLift"]), freshDays: Number(v["rank.freshDays"]), ...(p.q ? {} : { seed: p.seed }) }, now);
     const mixed = mixPaid(order, p.pageSize, Number(v["rank.maxPaidSharePct"]));
     const slice = mixed.slice((p.page - 1) * p.pageSize, p.page * p.pageSize).map((r) => byId.get(r.id)!);
     track(db, original, nearest ? 0 : total, fuzzy);

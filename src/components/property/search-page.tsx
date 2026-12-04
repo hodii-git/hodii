@@ -25,8 +25,8 @@ import type { SearchParams } from "@/lib/listing-search";
 const SearchMap = lazy(() => import("@/components/property/search-map").then((m) => ({ default: m.SearchMap })));
 const SORTS = [["relevance", "Best match"], ["newest", "Newest"], ["price_asc", "Price: low to high"], ["price_desc", "Price: high to low"], ["size_desc", "Largest"]] as const;
 /** The whole search experience (filters, results, map). It lives on the homepage; the old /properties address redirects here. */
-export function SearchPage({ search, go }: { search: SearchUrl; go: (s: SearchUrl, o?: { resetScroll?: boolean }) => void }) {
-  const params = paramsFromUrl(search);
+export function SearchPage({ search, go, seed }: { search: SearchUrl; seed?: number | undefined; go: (s: SearchUrl, o?: { resetScroll?: boolean }) => void }) {
+  const params = { ...paramsFromUrl(search), ...(seed !== undefined ? { seed } : {}) };
   const q = useQuery({ ...searchQuery(params), placeholderData: keepPreviousData });
   const result = q.data;
   const updating = q.isPlaceholderData || (q.isFetching && !!result);

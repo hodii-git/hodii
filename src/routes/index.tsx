@@ -24,11 +24,13 @@ export const Route = createFileRoute("/")({
   }),
   loader: ({ deps, context }) => {
     // The first page of results is ready before the page is sent (server) or fetched in the background (browser).
-    const q = searchQuery(paramsFromUrl(deps.search));
+    // Every visit (and refresh) draws its own gentle reshuffle of the default order, so the same listings are not first for everybody.
+    const seed = Math.floor(Math.random() * 12);
+    const q = searchQuery({ ...paramsFromUrl(deps.search), seed });
     // A slow or failed lookup must not take the whole page down: the page draws its own loading and error states.
-    if (typeof window === "undefined") return context.queryClient.ensureQueryData(q).then(() => null, () => null);
+    if (typeof window === "undefined") return context.queryClient.ensureQueryData(q).then(() => ({ seed }), () => ({ seed }));
     void context.queryClient.prefetchQuery(q);
-    return null;
+    return { seed };
   },
   component: HomePage,
 });
@@ -36,5 +38,6 @@ export const Route = createFileRoute("/")({
 function HomePage() {
   const navigate = useNavigate({ from: "/" });
   const search = Route.useSearch();
-  return <SearchPage search={search} go={(s, o) => void navigate({ to: "/", search: s, ...(o?.resetScroll === false ? { resetScroll: false } : {}) })} />;
+  const { seed } = Route.useLoaderData();
+  return <SearchPage seed={seed} search={search} go={(s, o) => void navigate({ to: "/", search: s, ...(o?.resetScroll === false ? { resetScroll: false } : {}) })} />;
 }

@@ -72,8 +72,15 @@ export function LocationBar({ label, onChange, onFilters, withLayout = true, com
         const lat = Math.round(pos.coords.latitude * 1000) / 1000, lng = Math.round(pos.coords.longitude * 1000) / 1000;
         onChange({ lat, lng }); onFilters?.({ circle: { lat: pos.coords.latitude, lng: pos.coords.longitude, radiusM: 5000 }, countyCodes: undefined, polygon: undefined }); setOpen(false);
       },
-      () => toast.error("We couldn't get your location. Choose a county instead."),
-      { maximumAge: 600_000, timeout: 8000 },
+      (err) => {
+        // The device would not say (blocked, no signal, slow): fall back to the visitor's approximate place from their connection.
+        void getNearbyHome({ data: {} }).then((r) => {
+          const code = r.place?.countyCode;
+          if (code) { onChange({ countyCode: code }); onFilters?.({ countyCodes: [code], circle: undefined, polygon: undefined }); setOpen(false); toast.info(`Showing ${r.place?.county ?? "your county"}, based on your connection.${err.code === 1 ? " Allow location access in your browser for exact results." : ""}`); }
+          else toast.error(err.code === 1 ? "Location access is blocked. Allow it for Hodii in your browser settings, or choose a county." : "We couldn't get your location. Choose a county instead.");
+        }).catch(() => toast.error("We couldn't get your location. Choose a county instead."));
+      },
+      { maximumAge: 600_000, timeout: 15_000 },
     );
   };
   return (

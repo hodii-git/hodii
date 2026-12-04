@@ -244,6 +244,8 @@ export const searchParamsSchema = z.object({
   sort: z.enum(["newest", "price_asc", "price_desc", "size_desc", "relevance"]).default("relevance"),
   page: z.number().int().min(1).max(500).default(1),
   pageSize: z.number().int().min(1).max(48).default(24),
+  /** Picks one of 12 gentle reshuffles of the default "best match" order, so visitors and refreshes do not all see the same first page. Never typed in the address bar. */
+  seed: z.number().int().min(0).max(11).optional(),
 }).strict().refine(priceRangeOk, RANGE_MESSAGE);
 
 export const savedSearchSchema = z.object({

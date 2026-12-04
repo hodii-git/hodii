@@ -15,7 +15,16 @@ export type RankDoc = {
   title: string; areaName: string; county: string; propertyType: string; description: string;
   highlights: string[]; extras: string[]; nearby: string[]; place: string[];
 };
-export type RankSettings = { silverLift: number; goldLift: number; freshDays: number };
+export type RankSettings = { silverLift: number; goldLift: number; freshDays: number; /** Shuffle seed (0-11). Only given when nothing was typed, so a real search keeps its exact order. */ seed?: number | undefined };
+
+/** A steady 0..1 number for this listing and seed: the same pair always gives the same value, so pages of one visit never overlap. */
+export function jitterOf(id: string, seed: number): number {
+  let h = 2166136261 ^ seed;
+  for (let i = 0; i < id.length; i++) { h ^= id.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return ((h >>> 0) % 10_000) / 10_000;
+}
+/** Largest score change the shuffle can make. Smaller than the gap between Basic, Silver and Gold, so paid levels keep their order. */
+export const JITTER_MAX = 6;
 export type Ranked = RankDoc & { score: number; paid: boolean };
 
 const WEIGHTS = { title: 10, area: 8, type: 5, county: 4, highlights: 4, extras: 4, place: 3, nearby: 3, description: 2 } as const;
@@ -51,7 +60,7 @@ export function rank(docs: readonly RankDoc[], q: string | undefined, cfg: RankS
     const age = d.publishedAt ? (now - d.publishedAt.getTime()) / day : Infinity;
     const fresh = age <= cfg.freshDays ? 10 * (1 - age / Math.max(1, cfg.freshDays)) : 0;
     const lift = d.tier === "gold" ? cfg.goldLift : d.tier === "silver" ? cfg.silverLift : 0;
-    return { ...d, score: textScore(d, words) + fresh + lift + (d.verified ? 3 : 0), paid: d.tier !== "none" };
+    return { ...d, score: textScore(d, words) + fresh + lift + (d.verified ? 3 : 0) + (cfg.seed === undefined ? 0 : jitterOf(d.id, cfg.seed) * JITTER_MAX), paid: d.tier !== "none" };
   }).sort((a, b) => b.score - a.score || (b.publishedAt?.getTime() ?? 0) - (a.publishedAt?.getTime() ?? 0) || a.id.localeCompare(b.id));
 }
 

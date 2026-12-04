@@ -34,3 +34,19 @@ describe("rank", () => {
     expect(rank([old, fresh], undefined, cfg, now)[0]!.id).toBe("new");
   });
 });
+
+describe("homepage reshuffle", () => {
+  const mk = (id: string, tier: "none" | "silver" | "gold"): RankDoc => ({ id, publishedAt: new Date(now - 86_400_000), tier, verified: false, title: id, areaName: "", county: "", propertyType: "", description: "", highlights: [], extras: [], nearby: [], place: [] });
+  const docs = [...Array.from({ length: 30 }, (_, i) => mk(`b${i}`, "none")), mk("s", "silver"), mk("g", "gold")];
+  it("gives different first pages for different seeds but the same one for the same seed", () => {
+    const first = (seed: number) => rank(docs, undefined, { ...cfg, seed }, now).slice(0, 8).map((r) => r.id).join();
+    expect(first(3)).toBe(first(3));
+    expect(new Set([0, 1, 2, 3, 4, 5].map(first)).size).toBeGreaterThan(1);
+  });
+  it("keeps Gold above Silver above Basic whatever the seed", () => {
+    for (let seed = 0; seed < 12; seed++) { const ids = rank(docs, undefined, { ...cfg, seed }, now).map((r) => r.id); expect(ids[0]).toBe("g"); expect(ids[1]).toBe("s"); }
+  });
+  it("does not shuffle without a seed", () => {
+    expect(rank(docs, undefined, cfg, now).map((r) => r.id)).toEqual(rank(docs, undefined, cfg, now).map((r) => r.id));
+  });
+});

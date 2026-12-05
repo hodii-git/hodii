@@ -7,7 +7,7 @@ import { compareAreas } from "@/lib/neighbourhoods.functions";
 type Search = { a?: string | undefined };
 export const Route = createFileRoute("/neighbourhoods/compare")({
   validateSearch: (s): Search => ({ ...(typeof s["a"] === "string" ? { a: s["a"].slice(0, 400) } : {}) }),
-  head: () => ({ meta: [{ title: "Compare neighbourhoods — Hodii" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: "Compare neighbourhoods — Hodii" }] }),
   component: Compare,
 });
 const kes = (n: number | null) => (n ? `KES ${n.toLocaleString("en-KE")}` : "—");

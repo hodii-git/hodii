@@ -30,7 +30,6 @@ export const Route = createFileRoute("/auth")({
       { property: "og:description", content: "Save properties, track your searches and contact listers on Hodii." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
-      { name: "robots", content: "noindex" },
     ],
     links: [{ rel: "canonical", href: absUrl("/auth") }],
   }),

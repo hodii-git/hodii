@@ -14,7 +14,7 @@ const q = (ids: string[]) => queryOptions({ queryKey: ["compare", ids], queryFn:
 
 export const Route = createFileRoute("/compare")({
   validateSearch: (s): { ids?: string | undefined } => (typeof s["ids"] === "string" ? { ids: s["ids"] } : {}),
-  head: () => ({ meta: [{ title: `Compare properties — ${BRAND.name}` }, { name: "robots", content: "noindex, follow" }] }),
+  head: () => ({ meta: [{ title: `Compare properties — ${BRAND.name}` }] }),
   component: Compare,
 });
 

@@ -146,3 +146,39 @@ describe("a place named in two words", () => {
     expect(r.criteria.bedroomsMin).toBe(3);
   });
 });
+
+describe("picking the place people mean", () => {
+  const MAP4: Record<string, PlaceHit[]> = {
+    "garden city": [
+      { id: "s", label: "Garden City Villas", detail: "Kasarani, Nairobi", kind: "place", lat: -1.2, lng: 36.9, type: "residential" },
+      { id: "g", label: "Garden City Mall", detail: "Kasarani, Nairobi", kind: "place", lat: -1.2326, lng: 36.8789, type: "mall" },
+    ],
+    "zetech main campus": [
+      { id: "c", label: "Zetech University - Nairobi City Campus", detail: "CBD, Nairobi", kind: "place", lat: -1.28, lng: 36.82, type: "university" },
+      { id: "r", label: "Zetech University", detail: "Ruiru, Kiambu", kind: "place", lat: -1.1456, lng: 36.9611, type: "university" },
+    ],
+    "garden city mall": [{ id: "g2", label: "Garden City Mall", detail: "Kasarani, Nairobi", kind: "place", lat: -1.2326, lng: 36.8789, type: "mall" }],
+    "the hub karen": [{ id: "h", label: "The Hub Karen", detail: "Karen, Nairobi", kind: "place", lat: -1.3318, lng: 36.7194, type: "mall" }],
+    "zetech": [{ id: "z1", label: "Zetech College", detail: "CBD, Nairobi", kind: "place", lat: -1.28, lng: 36.82, type: "college" }],
+    "zetech ruiru": [{ id: "z2", label: "Zetech University", detail: "Ruiru, Kiambu", kind: "place", lat: -1.1456, lng: 36.9611, type: "university" }],
+  };
+  const geo: Geocoder = async (q) => MAP4[q.toLowerCase().trim()] ?? [];
+  const say = (text: string, current?: object) => basicSearch(null, { text, current: current as never }, status, geo).then((r) => { if (!r.ok) throw new Error("no"); return r; });
+  it("a mall beats a villas of the same name", async () => { expect((await say("2 km around garden city")).criteria.circle).toMatchObject({ label: "Garden City Mall", radiusM: 2000 }); });
+  it("'main campus' is not a side campus", async () => { expect((await say("Zetech main campus")).criteria.circle).toMatchObject({ label: "Zetech University" }); });
+  it("'Around the hub Karen' and 'Set it to around the hub Karen' are the mall", async () => {
+    expect((await say("Around the hub Karen")).criteria.circle).toMatchObject({ label: "The Hub Karen" });
+    expect((await say("Set it to around the hub Karen", { bedroomsMin: 3 })).criteria).toMatchObject({ bedroomsMin: 3, circle: { label: "The Hub Karen" } });
+  });
+  it("'Near zetech' is a distance from Zetech, not the word", async () => {
+    const r = await say("Near zetech");
+    expect(r.criteria.circle).toMatchObject({ label: "Zetech College" });
+    expect(r.criteria.q).toBeUndefined();
+  });
+  it("'Zetech ruiru' keeps both words", async () => { expect((await say("Zetech ruiru")).criteria.circle).toMatchObject({ label: "Zetech University" }); });
+  it("a place on the map replaces the old place, with no stale note", async () => {
+    const r = await say("Garden city mall area", { q: "City Stadium", countyCodes: [47] });
+    expect(r.criteria.q).toBeUndefined();
+    expect(r.notes.join(" ")).not.toMatch(/City Stadium/);
+  });
+});

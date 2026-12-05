@@ -148,7 +148,7 @@ export function nearIn(text: string, hasPin: boolean): { ask: NearAsk | null; re
     (m) => ({ place: m[3]!.trim(), radiusKm: /^met/i.test(m[2]!) ? Number(m[1]) / 1000 : Number(m[1]) }));
   take(rest.match(new RegExp(`walking distance(?:\\s+(?:of|from|to))?\\s+([^,.;]+?)${TAIL}`, "i")), (m) => ({ place: m[1]!.trim(), radiusKm: 1 }));
   take(rest.match(new RegExp(`\\b(closer|nearer)\\s+to\\s+([^,.;]+?)${TAIL}`, "i")), (m) => ({ place: m[2]!.trim(), change: "smaller" }));
-  take(rest.match(new RegExp(`\\b(?:not (?:so |too )?far (?:from|to)|close to|next to)\\s+([^,.;]+?)${TAIL}`, "i")), (m) => ({ place: m[1]!.trim() }));
+  take(rest.match(new RegExp(`\\b(?:not (?:so |too )?far (?:from|to)|close to|next to|around|near(?:by)?|beside|opposite|set it to around)\\s+(?!\\d)([^,.;]+?)${TAIL}`, "i")), (m) => ({ place: m[1]!.trim() }));
   if (!ask && hasPin) {
     take(rest.match(/\b(closer|nearer|tighter|reduce(?: the)?(?: distance| radius)?|smaller (?:radius|distance)|less far|not so far)\b/i), () => ({ change: "smaller" }));
     take(rest.match(/\b(further|farther|wider|increase(?: the)?(?: distance| radius)?|expand|bigger (?:radius|distance)|more distance|extend)\b/i), () => ({ change: "larger" }));
@@ -273,17 +273,22 @@ export function placePhrase(text: string): string | null {
 }
 
 export async function basicSearch(db: Db | null, input: { text: string; current: Criteria | undefined }, status: AiStatus, geocode?: Geocoder): Promise<AiAnswer> {
+    /** A county, an estate with listings or a known town that the whole phrase names (every word of it): then it is a place filter, not a spot on the map. */
+    const exactLocal = async (phrase: string) => {
+      const local = await resolvePlace(db, phrase).catch(() => null);
+      if (!local || /^read “/.test(local.note) || / on the map$/.test(local.note)) return false;
+      const said = local.note.toLowerCase();
+      return phrase.toLowerCase().split(/\s+/).filter((w) => w.length > 2 && !/^(?:the|and|county)$/.test(w)).every((w) => said.includes(w));
+    };
     let named = landmarkOnly(input.text);
     if (!named && !nearIn(input.text, !!input.current?.circle).ask) {
       const phrase = placePhrase(input.text);
-      if (phrase) {
-        // A county, an estate with listings or a known town is read as that. Anything else is looked up on the map as a whole name, so "garden city" is not split into a garden and a city.
-        const local = await resolvePlace(db, phrase).catch(() => null);
-        const exact = !!local && !/^read “/.test(local.note) && !/ on the map$/.test(local.note);
-        if (!exact) named = phrase;
-      }
+      // Anything that is not wholly a known area or county is looked up on the map as a whole name, so "garden city" is not split into a garden and a city.
+      if (phrase && !(await exactLocal(phrase))) named = phrase;
     }
-    const mapRead = named ? { ask: { place: named } as NearAsk, rest: "" } : nearIn(input.text, !!input.current?.circle);
+    let mapRead = named ? { ask: { place: named } as NearAsk, rest: "" } : nearIn(input.text, !!input.current?.circle);
+    // "near Karen": a bare "near" with no distance and a known area stays an area filter.
+    if (mapRead.ask?.place && mapRead.ask.radiusKm === undefined && !mapRead.ask.change && !named && (await exactLocal(mapRead.ask.place))) mapRead = { ask: null, rest: input.text };
     const text = mapRead.rest;
     const again = /\b(forget (?:all )?(?:that|it)|start (?:over|again|afresh)|new search|from scratch|ignore (?:all )?(?:that|the above)|reset)\b/i.test(text);
     const cancel = text.match(/\b(?:not a must|no need for|don'?t need|dont need|without|remove|drop|skip|no longer need)\b\s*(?:the\s+)?(.*)$/i);
@@ -305,7 +310,7 @@ export async function basicSearch(db: Db | null, input: { text: string; current:
     if (cancel && !again) delete u.criteria.q;
     const merged = { ...base, ...u.criteria };
     delete merged.circle;
-    let r = await refinePlace(db, merged);
+    let r = mapRead.ask?.place ? { criteria: merged, notes: [] as string[] } : await refinePlace(db, merged); // a place on the map replaces the old place: no point checking the old one
     // A place that cannot be found changes nothing: the search the person already has stays exactly as it was.
     if (merged.q && r.criteria.q === undefined && Object.keys(u.criteria).every((k) => k === "q") && !mapRead.ask) r = { criteria: base, notes: r.notes };
     // Stray words in a follow-up ("actually", "instead") are not a new place: when they do not name one, the place already chosen stays.

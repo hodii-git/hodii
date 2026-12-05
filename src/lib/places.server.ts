@@ -6,7 +6,7 @@ import { GAZETTEER } from "./gazetteer";
 
 // Server-only. Finds the place a person means: counties, areas and estates that already have listings, then map data (Photon, built on OpenStreetMap).
 
-export type PlaceHit = { id: string; label: string; detail: string; kind: "county" | "area" | "place"; countyCode?: number; areaSlug?: string; lat?: number; lng?: number };
+export type PlaceHit = { id: string; label: string; detail: string; kind: "county" | "area" | "place"; countyCode?: number; areaSlug?: string; lat?: number; lng?: number; /** What the map says it is (mall, university, hospital, residential…). Used to prefer well-known places. */ type?: string };
 
 type Area = { name: string; countyCode: number | null; county: string; areaSlug: string };
 let cache: { at: number; areas: Area[] } | null = null;
@@ -42,7 +42,7 @@ export async function mapPlaces(q: string, limit = 6, bias?: { lat: number; lng:
       const key = norm(`${p.name} ${detail}`);
       if (seen.has(key)) continue;
       seen.add(key);
-      out.push({ id: `m:${c[1]},${c[0]}:${p.name}`, label: p.name, detail: detail || "Kenya", kind: "place", lat: c[1], lng: c[0] });
+      out.push({ id: `m:${c[1]},${c[0]}:${p.name}`, label: p.name, detail: detail || "Kenya", kind: "place", lat: c[1], lng: c[0], ...(p.osm_value ? { type: p.osm_value } : {}) });
       if (out.length >= limit) break;
     }
     return out;
@@ -112,6 +112,21 @@ export async function resolvePlace(db: Db | null, phrase: string): Promise<{ not
 /* ─────────────── "Within 3 km of Sarit Centre": a place on the map and a distance ─────────────── */
 
 /** Words that describe a place without naming it, so they are the first to go when a map search finds nothing. */
+/** Places people mean when they name something: shopping centres, universities, hospitals, stadiums, stations. A "villas" or a street of the same name is rarely it. */
+const PROMINENT = /^(?:mall|department_store|supermarket|marketplace|university|college|hospital|stadium|aerodrome|airport|station|bus_station|attraction|theme_park|zoo|museum|library|arena|sports_centre|townhall|government|embassy|hotel|school|place_of_worship)$/;
+const NOT_THE_MAIN_ONE = /\b(?:city campus|town campus|nairobi campus|branch|annex|extension|cbd|town)\b/i;
+/** Out of what the map found, the one the person most likely means: it holds every distinctive word asked for, is a well-known kind of place, and is not a side branch when they said "main". */
+export function bestHit(name: string, hits: PlaceHit[]): PlaceHit | undefined {
+  const want = norm(name).split(" ").filter((w) => w.length > 2 && !GENERIC_PLACE_WORDS.test(w));
+  const saidMain = /\bmain\b/i.test(name);
+  const score = (h: PlaceHit) => {
+    const l = norm(h.label);
+    return (want.length && want.every((w) => l.includes(w)) ? 100 : want.filter((w) => l.includes(w)).length * 10)
+      + (h.type && PROMINENT.test(h.type) ? 30 : 0)
+      + (saidMain && NOT_THE_MAIN_ONE.test(h.label) ? -60 : 0);
+  };
+  return [...hits].sort((a, b) => score(b) - score(a))[0];
+}
 const GENERIC_PLACE_WORDS = /^(?:main|campus|branch|building|head|office|town|the|premises|gate|area)$/i;
 
 export type Geocoder = (q: string, limit: number, bias?: { lat: number; lng: number }) => Promise<PlaceHit[]>;
@@ -146,7 +161,7 @@ export async function resolveNear(ask: NearAsk, current: { lat: number; lng: num
   }
   // The most fitting result first: the one whose name holds every distinctive word asked for ("Garden City Mall"), else the map's own first pick.
   const want = norm(name).split(" ").filter((w) => w.length > 2 && !GENERIC_PLACE_WORDS.test(w));
-  const hit = hits.find((h) => want.length > 0 && want.every((w) => norm(h.label).includes(w))) ?? hits[0];
+  const hit = bestHit(name, hits);
   if (!hit) return { note: `I could not find “${name}” on the map` };
   const label = hit.label.slice(0, 80);
   return { circle: { lat: hit.lat!, lng: hit.lng!, radiusM, label }, note: `within ${radiusM >= 1000 ? `${radiusM / 1000} km` : `${radiusM} m`} of ${label}${hit.detail && hit.detail !== "Kenya" ? ` (${hit.detail})` : ""}` };

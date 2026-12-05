@@ -95,8 +95,8 @@ export function SearchPage({ search, go, seed }: { search: SearchUrl; seed?: num
 
   return (
     <main className={`props-page pt-[calc(var(--head-full,var(--head-h,9.75rem))+1rem)] pb-24 max-md:px-4 min-[900px]:pt-[calc(var(--head-full,var(--head-h,11rem))+.25rem)]`}>
-      {/* A filtered or paged search is not indexed; the plain homepage is. */}
-      <meta name="robots" content="noindex, follow" />
+      {/* A filtered, sorted or paged search is not indexed; the plain homepage (no search settings in the address) is. */}
+      {Object.values(search).some((v) => v !== undefined && v !== "" && v !== null) && <meta name="robots" content="noindex, follow" />}
       <div className="mx-auto max-w-[112rem]">
         <div className="mx-auto mt-4 max-w-4xl lg:hidden"><HomeSearch value={params} onChange={change} result={aiResult} /></div>
       </div>

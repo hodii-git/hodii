@@ -263,8 +263,26 @@ export function landmarkOnly(text: string): string | null {
   return t;
 }
 
+/** Two or more words that only name a place ("around garden city"): no type, size, price or other ask in them. */
+export function placePhrase(text: string): string | null {
+  const t = text.trim().replace(/[.;!?]+$/, "").replace(/^(?:(?:somewhere|something|anything|houses?|homes?|properties|places?)\s+)?(?:in|at|around|near|by|close to|next to|within)\s+/i, "");
+  const words = t.split(/\s+/).filter(Boolean);
+  if (words.length < 2 || words.length > 5 || /\d/.test(t)) return null;
+  if (/\b(?:bed(?:room)?s?|bath(?:room)?s?|rent|sale|buy|house|apartment|flat|studio|villa|land|plot|office|shop|cheap|under|below|above|with|without|furnished|price|budget|not|no|make|forget|new|reset|and|or|also|too|but|than|more|less|bigger|smaller|closer|further|nearer|farther|wider|reduce|increase|expand|extend|distance|radius|pin|km|kilomet\w*|remove|drop|skip|cancel|undo|cheaper|dearer|tighter|map|instead|actually|start|over|again|scratch|ignore)\b/i.test(t)) return null;
+  return t;
+}
+
 export async function basicSearch(db: Db | null, input: { text: string; current: Criteria | undefined }, status: AiStatus, geocode?: Geocoder): Promise<AiAnswer> {
-    const named = landmarkOnly(input.text);
+    let named = landmarkOnly(input.text);
+    if (!named && !nearIn(input.text, !!input.current?.circle).ask) {
+      const phrase = placePhrase(input.text);
+      if (phrase) {
+        // A county, an estate with listings or a known town is read as that. Anything else is looked up on the map as a whole name, so "garden city" is not split into a garden and a city.
+        const local = await resolvePlace(db, phrase).catch(() => null);
+        const exact = !!local && !/^read “/.test(local.note) && !/ on the map$/.test(local.note);
+        if (!exact) named = phrase;
+      }
+    }
     const mapRead = named ? { ask: { place: named } as NearAsk, rest: "" } : nearIn(input.text, !!input.current?.circle);
     const text = mapRead.rest;
     const again = /\b(forget (?:all )?(?:that|it)|start (?:over|again|afresh)|new search|from scratch|ignore (?:all )?(?:that|the above)|reset)\b/i.test(text);

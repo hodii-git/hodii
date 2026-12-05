@@ -2351,3 +2351,7 @@ html:root .metal-gold { background: linear-gradient(125deg, #fff4bd 0%, #f8d964 
 
 /* Inside a popup or the phone sheet the chat is not a card of its own: the popup already is the card. (Same layer as the dark-mode rule that gives it one elsewhere.) */
 @layer base { html:root:root:root :is([role=dialog], .popup-frame, .m-sheet) .ai-chat.ai-chat, html[data-listing-dark="1"] :is([role=dialog], .popup-frame, .m-sheet) .ai-chat { padding: 0 !important; border: 0 !important; background: transparent !important; box-shadow: none !important; background-color: transparent !important; } }
+
+/* The AI chat sheet: whatever height it has (fitted, or dragged taller), the chat takes the spare room and the box with its buttons stays on the bottom edge. */
+.m-sheet[data-ai] > .ai-layout { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+.m-sheet[data-ai] > .ai-layout > .ai-chat { flex: 1 1 auto; min-height: 0; }

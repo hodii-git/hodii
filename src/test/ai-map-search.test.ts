@@ -129,3 +129,20 @@ describe("a landmark named on its own", () => {
     expect(r.criteria.bedroomsMin).toBe(3);
   });
 });
+
+describe("a place named in two words", () => {
+  const MAP3: Record<string, PlaceHit[]> = {
+    "garden city": [
+      { id: "s", label: "Garden City Villas", detail: "Kasarani, Nairobi", kind: "place", lat: -1.2, lng: 36.9 },
+      { id: "g", label: "Garden City Mall", detail: "Roysambu, Nairobi", kind: "place", lat: -1.2326, lng: 36.8789 },
+    ],
+  };
+  const geo: Geocoder = async (q) => MAP3[q.toLowerCase().trim()] ?? [];
+  const say = (text: string, current?: object) => basicSearch(null, { text, current: current as never }, status, geo).then((r) => { if (!r.ok) throw new Error("no"); return r; });
+  it("'Around garden city' goes to the map as a whole and is not read as a garden", async () => {
+    const r = await say("Around garden city", { propertyTypes: ["apartment"], bedroomsMin: 3 });
+    expect(r.criteria.circle).toBeDefined();
+    expect(r.criteria.features).toBeUndefined();
+    expect(r.criteria.bedroomsMin).toBe(3);
+  });
+});

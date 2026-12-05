@@ -144,7 +144,9 @@ export async function resolveNear(ask: NearAsk, current: { lat: number; lng: num
     const core = name.split(/\s+/).filter((w) => !GENERIC_PLACE_WORDS.test(w)).join(" ");
     if (core && core.toLowerCase() !== name.toLowerCase()) hits = await found(core);
   }
-  const hit = hits[0];
+  // The most fitting result first: the one whose name holds every distinctive word asked for ("Garden City Mall"), else the map's own first pick.
+  const want = norm(name).split(" ").filter((w) => w.length > 2 && !GENERIC_PLACE_WORDS.test(w));
+  const hit = hits.find((h) => want.length > 0 && want.every((w) => norm(h.label).includes(w))) ?? hits[0];
   if (!hit) return { note: `I could not find “${name}” on the map` };
   const label = hit.label.slice(0, 80);
   return { circle: { lat: hit.lat!, lng: hit.lng!, radiusM, label }, note: `within ${radiusM >= 1000 ? `${radiusM / 1000} km` : `${radiusM} m`} of ${label}${hit.detail && hit.detail !== "Kenya" ? ` (${hit.detail})` : ""}` };

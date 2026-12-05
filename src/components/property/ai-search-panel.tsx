@@ -16,7 +16,7 @@ import { aiStatusQuery, useCountdown } from "./ai-allowance";
 import { Loader } from "@/components/loader";
 
 /** Every filter an AI answer can set. Applying an answer clears the ones it leaves out, so the filters always match what was understood. */
-export const CRITERIA_KEYS = ["q", "listingType", "propertyTypes", "countyCodes", "priceMin", "priceMax", "bedroomsMin", "bathroomsMin", "features", "furnishing", "verifiedOnly"] as const;
+export const CRITERIA_KEYS = ["q", "listingType", "propertyTypes", "countyCodes", "priceMin", "priceMax", "bedroomsMin", "bathroomsMin", "features", "furnishing", "verifiedOnly", "areaSlugs", "circle"] as const;
 export const pickCriteria = (p: Partial<SearchParams>) => Object.fromEntries(CRITERIA_KEYS.flatMap((k) => (p[k] === undefined ? [] : [[k, p[k]]])));
 export const replaceCriteria = (c: Record<string, unknown>): Partial<SearchParams> => ({ ...Object.fromEntries(CRITERIA_KEYS.map((k) => [k, undefined])), ...c, page: 1 }) as Partial<SearchParams>;
 

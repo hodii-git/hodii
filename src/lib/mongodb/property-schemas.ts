@@ -233,7 +233,7 @@ const searchCriteriaShape = {
   verifiedOnly: z.boolean().optional(),
   conditions: z.array(z.enum(CONDITION_KEYS)).max(5).optional(),
   /** Map search: listings within a radius of a point (metres). The smallest radius is 500 m so a search cannot pinpoint a hidden address. */
-  circle: z.object({ lat: z.number().min(-5).max(5.5), lng: z.number().min(33.5).max(42), radiusM: z.number().int().min(500).max(100_000) }).strict().optional(),
+  circle: z.object({ lat: z.number().min(-5).max(5.5), lng: z.number().min(33.5).max(42), radiusM: z.number().int().min(500).max(100_000), /** The place the circle is around, when a search named one ("Sarit Centre"). Display only. */ label: z.string().max(80).optional() }).strict().optional(),
   /** Map search: listings inside a drawn shape, as [longitude, latitude] pairs. The shape is closed for you. */
   polygon: z.array(z.array(z.number()).length(2)).min(3).max(80).optional(),
 };

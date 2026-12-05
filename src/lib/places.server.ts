@@ -26,9 +26,9 @@ export async function knownAreas(db: Db): Promise<Area[]> {
 type Photon = { features?: { geometry?: { coordinates?: [number, number] }; properties?: { name?: string; street?: string; district?: string; locality?: string; city?: string; county?: string; state?: string; osm_value?: string; countrycode?: string } }[] };
 
 /** Map search limited to Kenya. Any failure just means no map suggestions. */
-export async function mapPlaces(q: string, limit = 6): Promise<PlaceHit[]> {
+export async function mapPlaces(q: string, limit = 6, bias?: { lat: number; lng: number }): Promise<PlaceHit[]> {
   try {
-    const url = `https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=${limit + 4}&lang=en&bbox=33.8,-4.9,42.0,5.2`;
+    const url = `https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=${limit + 4}&lang=en&bbox=33.8,-4.9,42.0,5.2${bias ? `&lat=${bias.lat}&lon=${bias.lng}` : ""}`;
     const res = await fetch(url, { signal: AbortSignal.timeout(2500), headers: { "user-agent": "Hodii/1.0 (place suggestions)" } });
     if (!res.ok) return [];
     const j = (await res.json()) as Photon;
@@ -72,7 +72,7 @@ export async function suggestPlaces(db: Db | null, text: string): Promise<PlaceH
 }
 
 /** Reads a place word the language rules could not place: a county by spelling, a known area, or a spot on the map. */
-export async function resolvePlace(db: Db | null, phrase: string): Promise<{ note: string; countyCodes?: number[]; q?: string; circle?: { lat: number; lng: number; radiusM: number } } | null> {
+export async function resolvePlace(db: Db | null, phrase: string): Promise<{ note: string; countyCodes?: number[]; q?: string; areaSlug?: string; circle?: { lat: number; lng: number; radiusM: number } } | null> {
   const words = norm(phrase).split(" ").filter((x) => x.length > 1);
   if (!words.length) return null;
   // Try the longest runs of words first, so "south b" beats "south", and stray words ("said", "make it") are ignored.
@@ -82,8 +82,9 @@ export async function resolvePlace(db: Db | null, phrase: string): Promise<{ not
   if (db) { try { areas = await knownAreas(db); } catch { /* use the built-in list */ } }
   const areaList = areas.map((x) => ({ name: x.name, item: x }));
   const gazList = GAZETTEER.map((g) => ({ name: g.name, item: g }));
-  let best: { score: number; out: { note: string; countyCodes?: number[]; q?: string } } | null = null;
-  const offer = (score: number, out: { note: string; countyCodes?: number[]; q?: string }) => { if (!best || score > best.score) best = { score, out }; };
+  type Out = { note: string; countyCodes?: number[]; q?: string; areaSlug?: string };
+  let best: { score: number; out: Out } | null = null;
+  const offer = (score: number, out: Out) => { if (!best || score > best.score) best = { score, out }; };
   for (const w of runs) {
     if (w.length < 3) continue;
     const len = w.split(" ").length;
@@ -92,12 +93,12 @@ export async function resolvePlace(db: Db | null, phrase: string): Promise<{ not
     const ar = areaList.length ? closest(w, areaList) : null;
     if (county?.exact) offer(100 + len, { note: `${county.name} county`, countyCodes: [county.item] });
     if (gz?.exact) offer(100 + len, { note: `${gz.name}, ${COUNTY_LIST.find((c) => c.code === gz.item.code)?.name ?? ""}`.replace(/, $/, ""), countyCodes: [gz.item.code], q: gz.name });
-    if (ar?.exact) offer(100 + len, { note: ar.name, q: ar.name, ...(ar.item.countyCode ? { countyCodes: [ar.item.countyCode] } : {}) });
+    if (ar?.exact) offer(100.5 + len, { note: ar.name, q: ar.name, areaSlug: ar.item.areaSlug, ...(ar.item.countyCode ? { countyCodes: [ar.item.countyCode] } : {}) });
     if (gz && !gz.exact) offer(50 + len, { note: `read “${w}” as ${gz.name}`, countyCodes: [gz.item.code], q: gz.name });
-    if (ar && !ar.exact) offer(45 + len, { note: `read “${w}” as ${ar.name}`, q: ar.name, ...(ar.item.countyCode ? { countyCodes: [ar.item.countyCode] } : {}) });
+    if (ar && !ar.exact) offer(45 + len, { note: `read “${w}” as ${ar.name}`, q: ar.name, areaSlug: ar.item.areaSlug, ...(ar.item.countyCode ? { countyCodes: [ar.item.countyCode] } : {}) });
     if (county && !county.exact) offer(40 + len, { note: `read “${w}” as ${county.name} county`, countyCodes: [county.item] });
   }
-  if (best) return (best as { out: { note: string; countyCodes?: number[]; q?: string } }).out;
+  if (best) return (best as { out: Out }).out;
   // Last resort: the map. Only real places that look like what was typed; never a business that happens to share a word.
   for (const w of runs.filter((r) => r.length >= 4).slice(0, 2)) {
     const hits = await mapPlaces(w, 4);
@@ -105,4 +106,48 @@ export async function resolvePlace(db: Db | null, phrase: string): Promise<{ not
     if (m) return { note: `${m.label}${m.detail ? `, ${m.detail}` : ""} on the map`, q: m.label };
   }
   return null;
+}
+
+/* ─────────────── "Within 3 km of Sarit Centre": a place on the map and a distance ─────────────── */
+
+export type Geocoder = (q: string, limit: number, bias?: { lat: number; lng: number }) => Promise<PlaceHit[]>;
+/** What the AI (or the plain reader) understood about a map search: the place, and how far, or whether to change the distance already set. */
+export type NearAsk = { place?: string | undefined; radiusKm?: number | undefined; change?: "smaller" | "larger" | undefined; remove?: boolean | undefined };
+
+export const NEAR_DEFAULT_M = 2000, NEAR_MIN_M = 500, NEAR_MAX_M = 50_000;
+const clampM = (m: number) => Math.max(NEAR_MIN_M, Math.min(NEAR_MAX_M, Math.round(m / 100) * 100));
+
+/**
+ * Turns a map search into a circle. The place is found on the map by name (nothing about landmarks is built in), and the distance is
+ * either said ("3 km"), changed from what is already set ("a bit closer", "wider"), or a sensible default when someone only says "near".
+ */
+export async function resolveNear(ask: NearAsk, current: { lat: number; lng: number; radiusM: number; label?: string | undefined } | undefined, geocode: Geocoder = mapPlaces):
+  Promise<{ circle?: { lat: number; lng: number; radiusM: number; label?: string }; removed?: boolean; note: string } | null> {
+  if (ask.remove) return { removed: true, note: "I took the distance filter off" };
+  const base = current?.radiusM ?? NEAR_DEFAULT_M;
+  let radiusM = ask.radiusKm !== undefined && ask.radiusKm > 0 ? clampM(ask.radiusKm * 1000) : ask.change === "smaller" ? clampM(base * 0.5) : ask.change === "larger" ? clampM(base * 2) : base;
+  const name = ask.place?.trim();
+  // No new place: the distance changes around the pin that is already there.
+  if (!name) {
+    if (!current) return null;
+    return { circle: { lat: current.lat, lng: current.lng, radiusM, ...(current.label ? { label: current.label } : {}) }, note: `within ${radiusM >= 1000 ? `${radiusM / 1000} km` : `${radiusM} m`} of ${current.label ?? "your pin"}` };
+  }
+  const hits = (await geocode(name, 5, current ? { lat: current.lat, lng: current.lng } : undefined)).filter((h) => h.lat !== undefined && h.lng !== undefined);
+  const hit = hits[0];
+  if (!hit) return { note: `I could not find “${name}” on the map` };
+  const label = hit.label.slice(0, 80);
+  return { circle: { lat: hit.lat!, lng: hit.lng!, radiusM, label }, note: `within ${radiusM >= 1000 ? `${radiusM / 1000} km` : `${radiusM} m`} of ${label}${hit.detail && hit.detail !== "Kenya" ? ` (${hit.detail})` : ""}` };
+}
+
+/** Several places in one request ("Kikuyu or Gigiri"): the ones that are estates with listings become area filters, county-only ones become counties. */
+export async function resolvePlaces(db: Db | null, names: string[]): Promise<{ areaSlugs: string[]; countyCodes: number[]; notes: string[] }> {
+  const areaSlugs: string[] = [], countyCodes: number[] = [], notes: string[] = [];
+  for (const n of names.slice(0, 4)) {
+    const hit = await resolvePlace(db, n).catch(() => null);
+    if (hit?.areaSlug) { if (!areaSlugs.includes(hit.areaSlug)) areaSlugs.push(hit.areaSlug); }
+    else if (hit?.countyCodes?.length) { for (const c of hit.countyCodes) if (!countyCodes.includes(c)) countyCodes.push(c); }
+    else notes.push(`I could not find a place called “${n}”`);
+  }
+  // Area filters and county filters are both required at once, so when every place is an area only areas are kept; otherwise counties.
+  return areaSlugs.length && !countyCodes.length ? { areaSlugs, countyCodes: [], notes } : countyCodes.length && !areaSlugs.length ? { areaSlugs: [], countyCodes, notes } : { areaSlugs, countyCodes: [], notes: [...notes, ...(countyCodes.length ? ["I kept the estates and left the county-wide places out"] : [])] };
 }

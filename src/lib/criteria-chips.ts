@@ -11,7 +11,8 @@ export function criteriaChips(c: Partial<SearchParams>): Chip[] {
   if (c.listingType) out.push({ key: "listingType", label: LISTING_TYPES.find((t) => t.key === c.listingType)?.label ?? c.listingType });
   if (c.countyCodes?.length) out.push({ key: "countyCodes", label: c.countyCodes.map((n) => COUNTY_LIST.find((k) => k.code === n)?.name ?? String(n)).join(" or ") });
   if (c.q) out.push({ key: "q", label: `“${c.q}”` });
-  if (c.circle) out.push({ key: "circle", label: `Within ${c.circle.radiusM >= 1000 ? `${Math.round(c.circle.radiusM / 100) / 10} km` : `${c.circle.radiusM} m`} of a pin` });
+  if (c.circle) out.push({ key: "circle", label: `Within ${c.circle.radiusM >= 1000 ? `${Math.round(c.circle.radiusM / 100) / 10} km` : `${c.circle.radiusM} m`} of ${c.circle.label ?? "a pin"}` });
+  if (c.areaSlugs?.length) out.push({ key: "areaSlugs", label: c.areaSlugs.map((s) => s.split("-").map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(" ")).join(" or ") });
   if (c.polygon) out.push({ key: "polygon", label: "Inside the drawn area" });
   if (c.propertyTypes?.length) out.push({ key: "propertyTypes", label: c.propertyTypes.map((k) => PROPERTY_TYPES.find((t) => t.key === k)?.label ?? k).join(" or ") });
   if (c.bedroomsMin !== undefined) out.push({ key: "bedroomsMin", label: `${c.bedroomsMin}+ bedrooms` });

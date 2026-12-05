@@ -70,7 +70,7 @@ export function SearchPage({ search, go, seed }: { search: SearchUrl; seed?: num
   // What the location dropdown says it is looking near.
   const countyName = params.countyCodes?.[0] ? COUNTY_LIST.find((c) => c.code === params.countyCodes![0])?.name : undefined;
   const areaName = params.areaSlugs?.length ? params.areaSlugs[0]!.split("-").map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(" ") : undefined;
-  const placeLabel = params.circle ? "you" : params.polygon ? "your drawn area" : areaName ?? countyName ?? null;
+  const placeLabel = params.circle ? (params.circle.label ?? "you") : params.polygon ? "your drawn area" : areaName ?? countyName ?? null;
   // The location pill is the first button in the row. It stays a pill (pin + place name) and turns into a round pin only when the row has no room left for it.
   const toolRow = useRef<HTMLDivElement>(null);
   const [iconOnly, setIconOnly] = useState(false);
@@ -105,8 +105,8 @@ export function SearchPage({ search, go, seed }: { search: SearchUrl; seed?: num
         <Suspense fallback={<LoaderBlock className="py-10" />}><SearchMap params={params} onGeo={setGeo} /></Suspense>
       </aside>}
       <div className="min-w-0">
-      <div ref={bar} className="mb-4 lg:mb-5"><ExploreBar value={params} onChange={change} result={aiResult} /></div>
-      <div className={`-mt-1 mb-3 ${map ? "2xl:flex 2xl:items-end 2xl:justify-between 2xl:gap-4" : "md:flex md:items-end md:justify-between md:gap-4"}`}>
+      <div ref={bar} className="mb-4 max-sm:mb-2 lg:mb-5"><ExploreBar value={params} onChange={change} result={aiResult} /></div>
+      <div className={`-mt-1 max-sm:-mt-2 mb-3 ${map ? "2xl:flex 2xl:items-end 2xl:justify-between 2xl:gap-4" : "md:flex md:items-end md:justify-between md:gap-4"}`}>
         <div className="min-w-0">
           <h1 title={`${countBadge ? countBadge + " " : ""}${countTitle}`} className="flex items-center gap-2.5 font-display text-xl font-extrabold leading-tight">{countBadge && <span className="count-chip" aria-label={`${countBadge} results`}>{countBadge}</span>}<span className="line-clamp-1 min-w-0">{countBadge ? countTitle : heading.title}</span></h1>
           {heading.subtitle && <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{heading.subtitle}</p>}

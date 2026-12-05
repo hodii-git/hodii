@@ -1,7 +1,7 @@
 import { searchParamsSchema } from "./mongodb/property-schemas";
 import type { Criteria } from "./query-intent";
 
-const KEYS = ["q", "listingType", "propertyTypes", "countyCodes", "priceMin", "priceMax", "bedroomsMin", "bathroomsMin", "features", "furnishing", "verifiedOnly"] as const;
+const KEYS = ["q", "listingType", "propertyTypes", "countyCodes", "priceMin", "priceMax", "bedroomsMin", "bathroomsMin", "features", "furnishing", "verifiedOnly", "areaSlugs"] as const;
 
 /**
  * Takes whatever the AI returned and keeps only the filters that are valid, one at a time, so one wrong value never loses the rest.

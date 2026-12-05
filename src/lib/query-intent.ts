@@ -6,7 +6,7 @@ import type { SearchParams } from "./listing-search";
  * Reads a typed search such as "2 bedroom apartment in kilimani under 80k to rent" and turns the parts it is sure about into filters.
  * Whatever is left over ("kilimani") stays as the keyword search. Pure and free: no AI is involved, so it works for everyone, always.
  */
-export type Criteria = Partial<Pick<SearchParams, "q" | "listingType" | "propertyTypes" | "countyCodes" | "priceMin" | "priceMax" | "bedroomsMin" | "bathroomsMin" | "features" | "furnishing" | "verifiedOnly">>;
+export type Criteria = Partial<Pick<SearchParams, "q" | "listingType" | "propertyTypes" | "countyCodes" | "priceMin" | "priceMax" | "bedroomsMin" | "bathroomsMin" | "features" | "furnishing" | "verifiedOnly" | "areaSlugs" | "circle">>;
 export type Understood = { criteria: Criteria; /** Short plain phrases for what was understood, for display. */ notes: string[] };
 
 const WORD_NUMBERS: Record<string, number> = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 };

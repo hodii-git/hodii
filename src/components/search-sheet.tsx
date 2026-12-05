@@ -13,6 +13,16 @@ export function SearchSheet({ children, ai = false, keepHeight = false, onNew }:
   const box = useRef<HTMLDivElement>(null);
   const anchor = useRef<HTMLDivElement>(null);
   const [h, setH] = useState<number | null>(null);
+  // While a box inside the sheet has the cursor the keyboard is up: the sheet then sits right on the keyboard, with no room kept for the bottom bar.
+  const [typing, setTyping] = useState(false);
+  useEffect(() => {
+    const el = box.current; if (!el || !open) { setTyping(false); return; }
+    const field = (t: EventTarget | null) => t instanceof HTMLElement && (t.matches("textarea, input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit])") || t.isContentEditable);
+    const on = (e: FocusEvent) => { if (field(e.target)) setTyping(true); };
+    const off = (e: FocusEvent) => { if (!field(e.relatedTarget)) setTyping(false); };
+    el.addEventListener("focusin", on); el.addEventListener("focusout", off);
+    return () => { el.removeEventListener("focusin", on); el.removeEventListener("focusout", off); };
+  }, [open]);
   const drag = useRef<{ y: number; h: number } | null>(null);
   // The default height is whatever fits the content (the CSS gives the sheet no fixed height). Closing the sheet drops any dragged height, so it always reopens that way and the user can drag it again.
   // The exception is an active chat or filters that were not reset: then it keeps the height it was left at.
@@ -30,7 +40,7 @@ export function SearchSheet({ children, ai = false, keepHeight = false, onNew }:
   }, [open]);
   return (
     <div ref={anchor} className="m-anchor">
-    <div ref={box} className="m-sheet" style={h && open ? { height: h, maxHeight: "none" } : undefined} data-open={open ? "true" : undefined} data-ai={ai ? "true" : undefined} role={open ? "dialog" : undefined} aria-label={open ? "Search" : undefined}>
+    <div ref={box} className="m-sheet" style={h && open ? { height: h, maxHeight: "none" } : undefined} data-open={open ? "true" : undefined} data-typing={open && typing ? "true" : undefined} data-ai={ai ? "true" : undefined} role={open ? "dialog" : undefined} aria-label={open ? "Search" : undefined}>
       <div className="m-grab" aria-hidden
         onPointerDown={(e) => { drag.current = { y: e.clientY, h: box.current?.offsetHeight ?? 300 }; (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); }}
         onPointerMove={(e) => { const d = drag.current; if (!d) return; const [lo, hi] = limits(); setH(Math.min(hi, Math.max(lo, d.h + (d.y - e.clientY)))); }}

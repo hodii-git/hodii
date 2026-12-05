@@ -253,8 +253,19 @@ export async function placesListed(db: Db | null, text: string, earlier: string[
 }
 
 /** Plain understanding of a sentence, with no AI call. It also answers when the database is unreachable. */
+/** A landmark named on its own ("Garden City Mall", "Zetech main campus", "Aga Khan Hospital"): the whole phrase is the place, not a mix of features and area words. */
+const LANDMARK_WORD = /\b(?:mall|malls|centre|center|campus|university|college|hospital|plaza|towers?|square|junction|airport|station|market|stadium|park|school|church|mosque|hotel|roundabout|interchange|bypass|highway)\b/i;
+export function landmarkOnly(text: string): string | null {
+  const t = text.trim().replace(/[.;!?]+$/, "").replace(/^(?:in|at|around|near|by|close to|next to)\s+/i, "");
+  if (!t || t.split(/\s+/).length > 6 || /\d/.test(t) || !LANDMARK_WORD.test(t)) return null;
+  // Anything else a person asks for in the same sentence (a type, a size, a price, a "for rent") means this is a search, not just a place.
+  if (/\b(?:bed(?:room)?s?|bath(?:room)?s?|rent|sale|buy|house|apartment|flat|studio|villa|land|plot|office|shop|cheap|under|below|above|with|furnished|price|budget|and|or)\b/i.test(t)) return null;
+  return t;
+}
+
 export async function basicSearch(db: Db | null, input: { text: string; current: Criteria | undefined }, status: AiStatus, geocode?: Geocoder): Promise<AiAnswer> {
-    const mapRead = nearIn(input.text, !!input.current?.circle);
+    const named = landmarkOnly(input.text);
+    const mapRead = named ? { ask: { place: named } as NearAsk, rest: "" } : nearIn(input.text, !!input.current?.circle);
     const text = mapRead.rest;
     const again = /\b(forget (?:all )?(?:that|it)|start (?:over|again|afresh)|new search|from scratch|ignore (?:all )?(?:that|the above)|reset)\b/i.test(text);
     const cancel = text.match(/\b(?:not a must|no need for|don'?t need|dont need|without|remove|drop|skip|no longer need)\b\s*(?:the\s+)?(.*)$/i);
@@ -277,6 +288,8 @@ export async function basicSearch(db: Db | null, input: { text: string; current:
     const merged = { ...base, ...u.criteria };
     delete merged.circle;
     let r = await refinePlace(db, merged);
+    // A place that cannot be found changes nothing: the search the person already has stays exactly as it was.
+    if (merged.q && r.criteria.q === undefined && Object.keys(u.criteria).every((k) => k === "q") && !mapRead.ask) r = { criteria: base, notes: r.notes };
     // Stray words in a follow-up ("actually", "instead") are not a new place: when they do not name one, the place already chosen stays.
     if (u.criteria.q && base.q && r.criteria.q === undefined) r = await refinePlace(db, { ...merged, q: base.q });
     // A new place by name replaces the pin; asking for a distance from a place sets it.

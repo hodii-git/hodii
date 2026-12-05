@@ -948,8 +948,13 @@ html[data-sheet] .fb-fab, html[data-sheet] .view-pill, html[data-sheet] .tour-pr
 
 /* Voice recording: rings grow with the real loudness of the voice (--lvl set from the microphone) */
 .voice-btn { position: absolute; --lvl: 0; }
-.voice-ring { position: absolute; inset: 0; border-radius: 9999px; background: rgb(255 255 255 / .6); opacity: calc(.18 + var(--lvl) * .35); transform: scale(calc(1 + var(--lvl) * .9)); transition: transform .08s linear, opacity .08s linear; pointer-events: none; z-index: -1; }
-.voice-ring-2 { opacity: calc(.1 + var(--lvl) * .2); transform: scale(calc(1 + var(--lvl) * 1.6)); }
+.voice-bars { display: inline-flex; align-items: center; justify-content: center; gap: 2.5px; height: 1.25rem; }
+.voice-bars i { display: block; width: 3px; border-radius: 9999px; background: currentColor; height: calc(4px + var(--lvl) * 14px * var(--m, 1)); min-height: 4px; max-height: 18px; transition: height .09s ease-out; animation: voice-idle 1.4s ease-in-out infinite; animation-delay: var(--d, 0s); }
+.voice-bars i:nth-child(1) { --m: .6; --d: -.2s; } .voice-bars i:nth-child(2) { --m: 1; --d: -.5s; } .voice-bars i:nth-child(3) { --m: 1.3; --d: -.8s; } .voice-bars i:nth-child(4) { --m: .9; --d: -1.1s; } .voice-bars i:nth-child(5) { --m: .5; --d: -.35s; }
+@keyframes voice-idle { 0%, 100% { opacity: .75; } 50% { opacity: 1; transform: scaleY(1.18); } }
+@keyframes voice-halo { 0% { box-shadow: 0 0 0 0 rgb(253 38 122 / .45), 0 8px 22px -8px rgb(253 38 122 / .7); } 70%, 100% { box-shadow: 0 0 0 12px rgb(253 38 122 / 0), 0 8px 22px -8px rgb(253 38 122 / .7); } }
+html:root :is(.voice-btn, .voice-btn-inline)[data-state="rec"] { animation: voice-halo 1.8s ease-out infinite; }
+@media (prefers-reduced-motion: reduce) { .voice-bars i, html:root :is(.voice-btn, .voice-btn-inline)[data-state="rec"] { animation: none; } }
 
 /* Padding that stays even while the content scrolls: the border is outside the scrolling area, so content is clipped at it */
 .pad-fixed { padding-block: 0 !important; border-block: 0.5rem solid transparent; }
@@ -1925,8 +1930,8 @@ html:root [data-floating-panel] :is([aria-selected="true"], [data-state="checked
 /* AI popup and every AI chat: the conversation first, the typing area at the bottom. */
 .ai-layout { min-height: 0; }
 .ai-layout > .ai-chat { margin-top: 0; }
-.popup-frame .ai-chat { background: transparent !important; box-shadow: none !important; padding: .5rem .75rem .75rem !important; margin-top: .25rem; }
-.popup-frame .ai-chat > div:first-child > :is(svg, h3, .close-circle) { display: none; }
+.popup-frame .ai-chat { background: transparent !important; box-shadow: none !important; margin-top: .25rem; }
+.popup-frame .ai-chat > div:first-child, .m-sheet .ai-chat > div:first-child { display: none; }
 .popup-frame .ai-chat .ai-log { max-height: clamp(14rem, 44dvh, 30rem); }
 .ai-chat .rounded-bl-md { background: var(--popup-card) !important; border: 1px solid rgb(255 255 255 / .1); }
 .ai-chat .rounded-br-md { background: var(--brand-gradient) !important; color: #fff !important; }
@@ -1943,7 +1948,7 @@ html:root :is(.voice-btn, .voice-btn-inline) { background: rgb(255 255 255 / .08
 html:root :is(.voice-btn, .voice-btn-inline):hover { background: var(--brand-gradient) !important; color: #fff !important; box-shadow: 0 6px 16px -8px rgb(253 38 122 / .8); }
 html:root :is(.voice-btn, .voice-btn-inline):active { transform: translateY(-50%) scale(.9); }
 html:root .voice-btn-inline:active { transform: scale(.9); }
-html:root :is(.voice-btn, .voice-btn-inline)[data-state="rec"] { background: var(--brand-gradient) !important; color: #fff !important; box-shadow: 0 0 0 3px rgb(253 38 122 / .25); }
+html:root :is(.voice-btn, .voice-btn-inline)[data-state="rec"] { background: var(--brand-gradient) !important; color: #fff !important; }
 /* Search, clear and similar round buttons inside every search bar. */
 html:root :is(.hdr-search-go, [role="search"] button[type="submit"]):not(.send-icon) { transition: transform .12s, filter .15s, box-shadow .15s; }
 html:root :is(.hdr-search-go, [role="search"] button[type="submit"]):not(.send-icon):hover { filter: brightness(1.12); transform: scale(1.06); box-shadow: 0 6px 16px -6px rgb(253 38 122 / .8); }
@@ -2343,3 +2348,6 @@ html:root .metal-gold { background: linear-gradient(125deg, #fff4bd 0%, #f8d964 
 
 /* The active map tool uses the brand gradient, not a white pill. */
 .map-tool-on, .glass.map-tool-on { background: var(--brand-gradient) !important; color: #fff !important; border-color: transparent !important; }
+
+/* Inside a popup or the phone sheet the chat is not a card of its own: the popup already is the card. (Same layer as the dark-mode rule that gives it one elsewhere.) */
+@layer base { html:root:root:root :is([role=dialog], .popup-frame, .m-sheet) .ai-chat.ai-chat, html[data-listing-dark="1"] :is([role=dialog], .popup-frame, .m-sheet) .ai-chat { padding: 0 !important; border: 0 !important; background: transparent !important; box-shadow: none !important; background-color: transparent !important; } }

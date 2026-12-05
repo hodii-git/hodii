@@ -10,7 +10,7 @@ import { MultiPick } from "@/components/ui/multi-pick";
 import { areaChoice, CATEGORY_TYPE_OPTIONS, COUNTY_OPTIONS, toOptions } from "@/lib/pick-options";
 import type { SearchParams } from "@/lib/listing-search";
 import { shouldAskAi, understand } from "@/lib/query-intent";
-import { VoiceButton } from "./voice-button";
+import { VoiceButton, stopVoiceIfRecording } from "./voice-button";
 import { pickCriteria, replaceCriteria, useAiSearch, type AiResult } from "./ai-search-panel";
 import { PlaceSuggest, placeWords } from "./place-suggest";
 import { CLEAR_ALL, hasFilters } from "@/lib/criteria-chips";
@@ -84,7 +84,7 @@ function SearchFormInner({ value, onChange, side = false, result }: Props & { re
   const active = [value.category, value.propertyTypes?.length, value.priceMin, value.priceMax, value.bedroomsMin, value.bathroomsMin, value.areaSqmMin, value.areaSqmMax, value.features?.length, value.furnishing, value.conditions?.length, value.verifiedOnly].filter(Boolean).length;
 
   return (
-    <form role="search" aria-label="Search properties" data-tour="filters" onSubmit={(e) => { e.preventDefault(); clearTimeout(timers.current.get("q")); if (ai.open || shouldAskAi(q)) { const t = q; setQ(""); ai.send(t); } else search(true); }} className={`rounded-2xl border border-border bg-card p-6 shadow-sm md:p-8 ${side ? "lg:sticky lg:top-20 lg:max-h-[calc(100dvh-6rem)] lg:overflow-y-auto lg:overscroll-contain" : ""}`}>
+    <form role="search" aria-label="Search properties" data-tour="filters" onSubmit={(e) => { e.preventDefault(); if (stopVoiceIfRecording()) return; clearTimeout(timers.current.get("q")); if (ai.open || shouldAskAi(q)) { const t = q; setQ(""); ai.send(t); } else search(true); }} className={`rounded-2xl border border-border bg-card p-6 shadow-sm md:p-8 ${side ? "lg:sticky lg:top-20 lg:max-h-[calc(100dvh-6rem)] lg:overflow-y-auto lg:overscroll-contain" : ""}`}>
       <div className="mb-5 flex flex-wrap items-center gap-2"><div className={`rounded-full bg-muted p-1 ${side ? "flex w-full" : "inline-flex"}`} role="tablist" aria-label="Listing type">
         {[{ key: undefined, label: "All" }, ...LISTING_TYPES.map((t) => ({ key: t.key as string | undefined, label: t.short }))].map((t) => (
           <button key={t.label} type="button" role="tab" aria-selected={value.listingType === t.key} onClick={() => set({ listingType: t.key as SearchParams["listingType"] })} className={`whitespace-nowrap rounded-full ${side ? "flex-1 px-2" : "px-3"} py-1.5 text-sm font-semibold transition ${value.listingType === t.key ? "bg-foreground text-background shadow" : "text-muted-foreground hover:text-foreground"}`}>{t.label}</button>

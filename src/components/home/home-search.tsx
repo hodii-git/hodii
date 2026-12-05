@@ -1,7 +1,7 @@
 import { createPortal } from "react-dom";
 import { Link } from "@tanstack/react-router";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { Send, Bath, BedDouble, Building2, Coins, LayoutGrid, LocateFixed, MapPin, Ruler, Search, ShieldCheck, Sofa, Sparkles, Star, Wallet, Wrench, X, type LucideIcon } from "lucide-react";
+import { RotateCcw, Send, Bath, BedDouble, Building2, Coins, LayoutGrid, LocateFixed, MapPin, Ruler, Search, ShieldCheck, Sofa, Sparkles, Star, Wallet, Wrench, X, type LucideIcon } from "lucide-react";
 import { ToneIcon, type Tone } from "@/components/ui/tone-icon";
 import { Pick, type PickOption } from "@/components/ui/pick";
 import { MultiPick } from "@/components/ui/multi-pick";
@@ -13,7 +13,7 @@ import type { SearchParams } from "@/lib/listing-search";
 import { pickCriteria, replaceCriteria, useAiSearch, type AiResult } from "@/components/property/ai-search-panel";
 import { PlaceSuggest, placeWords } from "@/components/property/place-suggest";
 import { CLEAR_ALL, hasFilters } from "@/lib/criteria-chips";
-import { VoiceButton } from "@/components/property/voice-button";
+import { VoiceButton, stopVoiceIfRecording } from "@/components/property/voice-button";
 import { locateMe } from "@/components/property/use-my-location";
 import { shouldAskAi, understand } from "@/lib/query-intent";
 import { Button } from "@/components/ui/button";
@@ -111,7 +111,7 @@ export function HomeSearch({ value, onChange, result, deferred = false, popup, o
   /** The X: closes the chat and clears the box. Words typed without chat only lose what they set. */
   const clearBox = () => { clearTimeout(timer.current); if (ai.open) { clearAll(); return; } setText(""); search(""); };
   const submitAi = () => { clearTimeout(timer.current); const t = text; setText(""); ai.send(t); };
-  const submit = () => { clearTimeout(timer.current); if (ai.open) { const t = text; setText(""); ai.send(t); } else if (shouldAskAi(text)) { const t = text; setText(""); ai.send(t); } else { search(text); setSheet(false); if (isPopup) onPopupClose?.(); } };
+  const submit = () => { if (stopVoiceIfRecording()) return; clearTimeout(timer.current); if (ai.open) { const t = text; setText(""); ai.send(t); } else if (shouldAskAi(text)) { const t = text; setText(""); ai.send(t); } else { search(text); setSheet(false); if (isPopup) onPopupClose?.(); } };
   const pickPlace = (h: import("@/lib/places.server").PlaceHit) => {
     const base = Object.fromEntries(Object.entries(pickCriteria(latest.current)).filter(([k]) => k !== "q" && k !== "countyCodes"));
     const rest = understand(text.trim()).understood.criteria;
@@ -229,10 +229,10 @@ export function HomeSearch({ value, onChange, result, deferred = false, popup, o
     return (
       <>
         {filtersDialog}
-        {phone ? (ownSheet ? <SearchSheet ai={ai.open} keepHeight={keepSheet}>{sheetBody}</SearchSheet> : null) : <Dialog open={popup === "ai"} onOpenChange={(o) => { if (!o) onPopupClose?.(); }} modal={false}>
+        {phone ? (ownSheet ? <SearchSheet ai={ai.open} keepHeight={keepSheet} onNew={ai.newSearch}>{sheetBody}</SearchSheet> : null) : <Dialog open={popup === "ai"} onOpenChange={(o) => { if (!o) onPopupClose?.(); }} modal={false}>
           {popup === "ai" && typeof document !== "undefined" && createPortal(<div aria-hidden className="popup-scrim fixed inset-0 z-[80]" onClick={() => onPopupClose?.()} />, document.body)}
           <DialogContent onInteractOutside={(e) => { if (moreOpen || (e.target as Element | null)?.closest?.("[data-floating-panel], [data-filters-popup]")) e.preventDefault(); }} onEscapeKeyDown={(e) => { if (moreOpen) e.preventDefault(); }} className={`${POPUP_CARD} z-[81] sm:max-w-xl md:max-w-2xl [&>*]:min-w-0`}>
-            <DialogHeader className="mb-1 text-left"><DialogTitle className="flex items-center gap-3"><span className="ai-tile" aria-hidden><Sparkles className="size-5 text-white" /></span>Ask AI</DialogTitle><DialogDescription className="sr-only">Tell me what you want in your own words, then keep refining it.</DialogDescription></DialogHeader>
+            <DialogHeader className="mb-1 text-left"><DialogTitle className="flex w-full items-center gap-3 pr-11"><span className="ai-tile" aria-hidden><Sparkles className="size-5 text-white" /></span>AI search{ai.hasChat && <button type="button" onClick={ai.newSearch} className="ml-auto inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-xs font-bold text-muted-foreground transition hover:bg-foreground/10 hover:text-foreground"><RotateCcw className="size-3.5" aria-hidden />New search</button>}</DialogTitle><DialogDescription className="sr-only">Tell me what you want in your own words, then keep refining it.</DialogDescription></DialogHeader>
             {sheetBody}
           </DialogContent>
         </Dialog> }
@@ -240,7 +240,7 @@ export function HomeSearch({ value, onChange, result, deferred = false, popup, o
     );
   }
   return (
-    <SearchSheet ai={ai.open} keepHeight={keepSheet}>
+    <SearchSheet ai={ai.open} keepHeight={keepSheet} onNew={ai.newSearch}>
       {sheetBody}
     </SearchSheet>
   );

@@ -6,6 +6,17 @@ import { transcribeVoice, voiceStatusQuery } from "@/lib/voice.functions";
 import { retry } from "@/lib/retry";
 import { POPUP_CARD, Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
+/** Sent by a search box's send button. If a recording is running it ends it and sends what was said, instead of searching for the half-typed box. */
+export const VOICE_STOP_EVENT = "hodii:voice-stop";
+/** How long a pause counts as "finished talking". Long on purpose: people stop to think. Tapping the mic or pressing send ends it sooner. */
+/** Ends a running recording and sends what was said. True when there was one, so the caller can skip its own search. */
+export function stopVoiceIfRecording(): boolean {
+  if (typeof window === "undefined") return false;
+  const d = { handled: false };
+  window.dispatchEvent(new CustomEvent(VOICE_STOP_EVENT, { detail: d }));
+  return d.handled;
+}
+const QUIET_MS = 6000;
 const TYPES = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus"];
 const toBase64 = (b: Blob) => new Promise<string>((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(",")[1] ?? ""); r.onerror = () => rej(r.error); r.readAsDataURL(b); });
 
@@ -23,6 +34,13 @@ export function VoiceButton({ onText, inline = false, className = "" }: { onText
   const Speech = typeof window !== "undefined" ? ((window as unknown as { SpeechRecognition?: SpeechCtor; webkitSpeechRecognition?: SpeechCtor }).SpeechRecognition ?? (window as unknown as { webkitSpeechRecognition?: SpeechCtor }).webkitSpeechRecognition) : undefined;
   useEffect(() => () => { if (timer.current) clearInterval(timer.current); rec.current?.stream.getTracks().forEach((t) => t.stop()); speech.current?.abort(); }, []);
   const server = supported && !!status?.enabled;
+  const stateRef = useRef(state); stateRef.current = state;
+  const stopRef = useRef<() => void>(() => {});
+  useEffect(() => {
+    const on = (e: Event) => { if (stateRef.current !== "rec") return; const d = (e as CustomEvent<{ handled: boolean }>).detail; if (d) d.handled = true; stopRef.current(); };
+    window.addEventListener(VOICE_STOP_EVENT, on);
+    return () => window.removeEventListener(VOICE_STOP_EVENT, on);
+  }, []);
   const btn = useRef<HTMLButtonElement | null>(null);
 
   /** Reads the real microphone loudness while recording and feeds it to the pulsing rings (CSS variable --lvl, 0 to 1). */
@@ -65,7 +83,7 @@ export function VoiceButton({ onText, inline = false, className = "" }: { onText
     if (!Speech) { setInfo("This browser cannot listen for voice search. Try Chrome, Edge or Safari, or just type what you are looking for."); return; }
     const r = new Speech();
     r.lang = "en-KE"; r.interimResults = true; r.maxAlternatives = 1; r.continuous = true;
-    let said = "", done = false, quiet: ReturnType<typeof setTimeout> | undefined;
+    let said = "", prior = "", done = false, quiet: ReturnType<typeof setTimeout> | undefined;
     const finish = () => {
       if (done) return; done = true; clearTimeout(quiet);
       const text = said.replace(/\b(?:please\s+)?stop(?:\s+(?:listening|recording|talking))?[.!?]*\s*$/i, "").trim();
@@ -73,19 +91,25 @@ export function VoiceButton({ onText, inline = false, className = "" }: { onText
       if (text) onText(text); else toast.error("We did not catch that. Please try again.");
     };
     r.onresult = (e) => {
-      said = Array.from({ length: e.results.length }, (_, i) => e.results[i]?.[0]?.transcript ?? "").join(" ").replace(/\s+/g, " ").trim();
+      said = [prior, ...Array.from({ length: e.results.length }, (_, i) => e.results[i]?.[0]?.transcript ?? "")].join(" ").replace(/\s+/g, " ").trim();
       clearTimeout(quiet);
       if (/\bstop(?:\s+(?:listening|recording|talking))?[.!?]*\s*$/i.test(said)) { finish(); return; }
-      quiet = setTimeout(finish, 2200);
+      quiet = setTimeout(finish, QUIET_MS);
     };
     r.onerror = (e) => { clearTimeout(quiet); setState("idle"); if (e.error === "not-allowed" || e.error === "service-not-allowed") setInfo("Allow microphone access in your browser settings, or type your search."); else if (e.error !== "aborted" && e.error !== "no-speech") toast.error("Voice search stopped. Please try again."); };
-    r.onend = () => { clearTimeout(quiet); if (!done && said.trim()) { done = true; onText(said.trim()); } speech.current = null; setState("idle"); };
+    // Browsers end a recognition after a short pause. While nobody has pressed stop or send, listen again and keep what was said.
+    r.onend = () => {
+      if (!done) { prior = said; try { r.start(); return; } catch { /* cannot restart: finish below */ } }
+      clearTimeout(quiet); if (!done && said.trim()) { done = true; onText(said.trim()); } speech.current = null; setState("idle");
+    };
     speech.current = { stop: () => { finish(); }, abort: () => { done = true; clearTimeout(quiet); try { r.abort(); } catch { /* ignore */ } } };
     setState("rec"); setLeft(0);
     try { r.start(); } catch { setState("idle"); }
   };
 
   const stop = () => { if (speech.current) { speech.current.stop(); return; } if (timer.current) { clearInterval(timer.current); timer.current = null; } if (rec.current?.state === "recording") rec.current.stop(); };
+
+  stopRef.current = stop;
 
   const send = async (blob: Blob) => {
     setState("busy");
@@ -126,7 +150,7 @@ export function VoiceButton({ onText, inline = false, className = "" }: { onText
           if (mr.state !== "recording") { clearInterval(tick); void ctx.close(); return; }
           an.getByteTimeDomainData(buf);
           let peak = 0; for (const v of buf) peak = Math.max(peak, Math.abs(v - 128));
-          if (peak > 14) { spoke = true; quietSince = 0; } else if (spoke) { quietSince ||= Date.now(); if (Date.now() - quietSince > 1800) { clearInterval(tick); stop(); } }
+          if (peak > 14) { spoke = true; quietSince = 0; } else if (spoke) { quietSince ||= Date.now(); if (Date.now() - quietSince > QUIET_MS) { clearInterval(tick); stop(); } }
         }, 150);
       }
     } catch { /* no silence detection: the stop button and the time limit still work */ }
@@ -135,9 +159,9 @@ export function VoiceButton({ onText, inline = false, className = "" }: { onText
   };
 
   return (<>
-    <button ref={btn} type="button" onClick={state === "rec" ? stop : start} disabled={state === "busy"} aria-label={state === "rec" ? "Stop recording" : "Search by voice"} aria-pressed={state === "rec"} title={state === "rec" ? "Tap to stop" : "Speak your search"}
+    <button ref={btn} type="button" onClick={state === "rec" ? stop : start} disabled={state === "busy"} aria-label={state === "rec" ? "Stop recording" : "Search by voice"} aria-pressed={state === "rec"} title={state === "rec" ? "Tap when you are done" : "Speak your search"}
       data-state={state} className={`${inline ? "voice-btn-inline relative isolate size-9" : "voice-btn absolute right-1.5 top-1/2 size-9 -translate-y-1/2"} inline-grid shrink-0 place-items-center rounded-full text-xs font-bold ${state === "rec" ? "bg-foreground text-background" : "text-muted-foreground hover:bg-muted"} ${className}`}>
-      {state === "busy" ? <Loader2 className="size-4 animate-spin" aria-hidden /> : state === "rec" ? <><span className="voice-ring" aria-hidden /><span className="voice-ring voice-ring-2" aria-hidden /><Mic className="relative size-5" aria-hidden /></> : <Mic className="size-5" aria-hidden />}
+      {state === "busy" ? <Loader2 className="size-4 animate-spin" aria-hidden /> : state === "rec" ? <span className="voice-bars" aria-hidden><i /><i /><i /><i /><i /></span> : <Mic className="size-5" aria-hidden />}
     </button>
     <Dialog open={info !== null} onOpenChange={(o) => { if (!o) setInfo(null); }}>
       <DialogContent className={`${POPUP_CARD} sm:max-w-md [&>*]:min-w-0`}>

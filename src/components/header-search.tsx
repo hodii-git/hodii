@@ -3,7 +3,7 @@ import { useNavigate, useRouterState } from "@tanstack/react-router";
 import { ChevronLeft, ChevronRight, Send, X } from "lucide-react";
 import { TypePills } from "@/components/property/type-pills";
 import { PROPERTY_TYPES } from "@/lib/mongodb/taxonomy";
-import { VoiceButton } from "@/components/property/voice-button";
+import { VoiceButton, stopVoiceIfRecording } from "@/components/property/voice-button";
 import { pickCriteria, replaceCriteria } from "@/components/property/ai-search-panel";
 import { ASK_AI_EVENT, shouldAskAi, understand } from "@/lib/query-intent";
 import { paramsFromUrl, urlFromParams, type SearchUrl } from "@/lib/search-url";
@@ -29,7 +29,7 @@ export function HeaderSearch() {
     void navigate({ to: "/", search: { ...urlFromParams({ ...params, ...next, page: 1 }), ...keepView(search) }, replace: true, resetScroll: false });
   };
   return (
-    <form role="search" className="hdr-search mx-auto flex w-full items-center gap-1.5 rounded-full bg-muted pl-6 pr-1.5 shadow-[0_10px_30px_-14px_rgb(0_0_0/0.8)] ring-1 ring-border transition-shadow" onSubmit={(e) => { e.preventDefault(); clearTimeout(timer.current); if (shouldAskAi(text)) { const t = text; setText(""); void navigate({ to: "/", search: { ...keepView(search) }, replace: false, resetScroll: false }).then(() => setTimeout(() => window.dispatchEvent(new CustomEvent(ASK_AI_EVENT, { detail: { text: t, handled: false } })), 50)); } else run(text); }}>
+    <form role="search" className="hdr-search mx-auto flex w-full items-center gap-1.5 rounded-full bg-muted pl-6 pr-1.5 shadow-[0_10px_30px_-14px_rgb(0_0_0/0.8)] ring-1 ring-border transition-shadow" onSubmit={(e) => { e.preventDefault(); if (stopVoiceIfRecording()) return; clearTimeout(timer.current); if (shouldAskAi(text)) { const t = text; setText(""); void navigate({ to: "/", search: { ...keepView(search) }, replace: false, resetScroll: false }).then(() => setTimeout(() => window.dispatchEvent(new CustomEvent(ASK_AI_EVENT, { detail: { text: t, handled: false } })), 50)); } else run(text); }}>
       <input data-bare type="search" value={text} aria-label="Search properties" placeholder="Try “2 bedroom in Kilimani under 80k” or a place"
         onChange={(e) => { const v = e.target.value; setText(v); clearTimeout(timer.current); timer.current = v.trim() === "" ? undefined : setTimeout(() => run(v), 800); if (v.trim() === "") run(""); }}
         className="min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground md:placeholder:text-[0.875rem] [&::-webkit-search-cancel-button]:hidden" />

@@ -111,6 +111,9 @@ export async function resolvePlace(db: Db | null, phrase: string): Promise<{ not
 
 /* ─────────────── "Within 3 km of Sarit Centre": a place on the map and a distance ─────────────── */
 
+/** Words that describe a place without naming it, so they are the first to go when a map search finds nothing. */
+const GENERIC_PLACE_WORDS = /^(?:main|campus|branch|building|head|office|town|the|premises|gate|area)$/i;
+
 export type Geocoder = (q: string, limit: number, bias?: { lat: number; lng: number }) => Promise<PlaceHit[]>;
 /** What the AI (or the plain reader) understood about a map search: the place, and how far, or whether to change the distance already set. */
 export type NearAsk = { place?: string | undefined; radiusKm?: number | undefined; change?: "smaller" | "larger" | undefined; remove?: boolean | undefined };
@@ -133,7 +136,14 @@ export async function resolveNear(ask: NearAsk, current: { lat: number; lng: num
     if (!current) return null;
     return { circle: { lat: current.lat, lng: current.lng, radiusM, ...(current.label ? { label: current.label } : {}) }, note: `within ${radiusM >= 1000 ? `${radiusM / 1000} km` : `${radiusM} m`} of ${current.label ?? "your pin"}` };
   }
-  const hits = (await geocode(name, 5, current ? { lat: current.lat, lng: current.lng } : undefined)).filter((h) => h.lat !== undefined && h.lng !== undefined);
+  const bias = current ? { lat: current.lat, lng: current.lng } : undefined;
+  const found = async (q: string) => (await geocode(q, 5, bias)).filter((h) => h.lat !== undefined && h.lng !== undefined);
+  let hits = await found(name);
+  // Nothing for the full words ("Zetech main campus")? Drop the generic ones ("main", "campus", "branch") and look for the name itself.
+  if (!hits.length) {
+    const core = name.split(/\s+/).filter((w) => !GENERIC_PLACE_WORDS.test(w)).join(" ");
+    if (core && core.toLowerCase() !== name.toLowerCase()) hits = await found(core);
+  }
   const hit = hits[0];
   if (!hit) return { note: `I could not find “${name}” on the map` };
   const label = hit.label.slice(0, 80);

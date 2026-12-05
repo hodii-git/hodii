@@ -100,3 +100,32 @@ describe("several places in plain words (no AI)", () => {
   });
   it("'2 bed and 3 bath' is not two places", async () => { expect((await go("2 bed and 3 bath")).areaSlugs).toBeUndefined(); });
 });
+
+describe("a landmark named on its own", () => {
+  const MAP2: Record<string, PlaceHit> = {
+    "garden city mall": { id: "g", label: "Garden City Mall", detail: "Roysambu, Nairobi", kind: "place", lat: -1.2326, lng: 36.8789 },
+    "zetech": { id: "z", label: "Zetech University", detail: "Ruiru, Kiambu", kind: "place", lat: -1.1456, lng: 36.9611 },
+  };
+  const geo: Geocoder = async (q) => { const k = q.toLowerCase().trim(); return MAP2[k] ? [MAP2[k]!] : []; };
+  const say = (text: string, current?: object) => basicSearch(null, { text, current: current as never }, status, geo).then((r) => { if (!r.ok) throw new Error("no"); return r; });
+  it("'Garden city mall' is the mall, not a garden feature plus 'City Mall'", async () => {
+    const r = await say("Garden city mall", { propertyTypes: ["apartment"], bedroomsMin: 3 });
+    expect(r.criteria.circle).toMatchObject({ label: "Garden City Mall", radiusM: 2000 });
+    expect(r.criteria.features).toBeUndefined();
+    expect(r.criteria.q).toBeUndefined();
+    expect(r.criteria).toMatchObject({ bedroomsMin: 3 });
+  });
+  it("'Zetech main campus' finds Zetech once the generic words are dropped", async () => {
+    const r = await say("Zetech main campus");
+    expect(r.criteria.circle).toMatchObject({ label: "Zetech University" });
+  });
+  it("a place that cannot be found leaves the search as it was", async () => {
+    const before = { propertyTypes: ["apartment"], bedroomsMin: 3, circle: { lat: -1.2, lng: 36.8, radiusM: 2000, label: "Old pin" } };
+    const r = await say("Narnia main campus", before);
+    expect(r.criteria).toMatchObject(before);
+  });
+  it("a sentence with other asks is not treated as a bare landmark", async () => {
+    const r = await say("3 bedroom house near the mall");
+    expect(r.criteria.bedroomsMin).toBe(3);
+  });
+});

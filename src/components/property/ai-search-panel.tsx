@@ -136,7 +136,7 @@ export function useAiSearch({ value, onApply, result }: Props) {
   );
 
   const panel = open ? <ChatPanel msgs={msgs} pending={run.isPending} result={result} remaining={remaining} onNew={() => { reset(); onApply({ ...CLEAR_ALL }); }} onClose={() => { close(); }} /> : null;
-  return { open, hasChat: msgs.length > 0, pending: run.isPending, send, reset, close, panel, dialog, remaining, show: () => setOpen(true) };
+  return { open, newSearch: () => { reset(); onApply({ ...CLEAR_ALL }); }, hasChat: msgs.length > 0, pending: run.isPending, send, reset, close, panel, dialog, remaining, show: () => setOpen(true) };
 }
 
 const tone = { added: "chip-quiet chip-added", changed: "chip-quiet chip-changed", removed: "chip-quiet chip-removed" } as const;

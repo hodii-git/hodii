@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { X } from "lucide-react";
+import { RotateCcw, Sparkles, X } from "lucide-react";
 import { setSheet, useSheetOpen } from "@/lib/search-sheet";
 
 /**
@@ -8,7 +8,7 @@ import { setSheet, useSheetOpen } from "@/lib/search-sheet";
  * On a phone it is hidden until the search bar (or the bottom bar's Search icon) opens it, then it slides up from the bottom and rests on the bottom bar.
  * The card stays mounted, so what was typed, picked or chatted is never lost by closing it.
  */
-export function SearchSheet({ children, ai = false, keepHeight = false }: { children: ReactNode; ai?: boolean; /** There is an active chat or filters that have not been reset: the sheet then reopens at the height the person left it. */ keepHeight?: boolean }) {
+export function SearchSheet({ children, ai = false, keepHeight = false, onNew }: { children: ReactNode; ai?: boolean; /** Starts a fresh AI search. Shown beside the close button while the AI chat is open. */ onNew?: () => void; /** There is an active chat or filters that have not been reset: the sheet then reopens at the height the person left it. */ keepHeight?: boolean }) {
   const open = useSheetOpen();
   const box = useRef<HTMLDivElement>(null);
   const anchor = useRef<HTMLDivElement>(null);
@@ -36,8 +36,11 @@ export function SearchSheet({ children, ai = false, keepHeight = false }: { chil
         onPointerMove={(e) => { const d = drag.current; if (!d) return; const [lo, hi] = limits(); setH(Math.min(hi, Math.max(lo, d.h + (d.y - e.clientY)))); }}
         onPointerUp={() => { drag.current = null; }} onPointerCancel={() => { drag.current = null; }} />
       <div className="m-sheet-bar">
-        <span className="text-base font-extrabold">Search</span>
-        <button type="button" onClick={() => setSheet(false)} aria-label="Close search" className="close-circle"><X className="h-4 w-4" aria-hidden /></button>
+        <span className="flex items-center gap-2 text-base font-extrabold">{ai && <Sparkles className="ai-star size-5" aria-hidden />}{ai ? "AI search" : "Search"}</span>
+        <span className="flex items-center gap-1.5">
+          {ai && onNew && <button type="button" onClick={onNew} className="inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-xs font-bold text-muted-foreground transition hover:bg-foreground/10 hover:text-foreground"><RotateCcw className="size-3.5" aria-hidden />New search</button>}
+          <button type="button" onClick={() => setSheet(false)} aria-label="Close search" className="close-circle"><X className="h-4 w-4" aria-hidden /></button>
+        </span>
       </div>
       {children}
       {open && typeof document !== "undefined" && createPortal(<div aria-hidden className="m-sheet-scrim" onClick={() => setSheet(false)} />, document.body)}

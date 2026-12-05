@@ -119,10 +119,16 @@ export function MobileListingHeroBody({
     } finally { setSaving(false); }
   };
 
+  // Location button. One tap takes you down to the map. A second tap (a quick double tap, or any later tap while you are still around the map)
+  // does what "Take me there" does and opens directions. A double tap skips the scroll and goes straight to directions.
+  const mapStep = useRef({ at: 0, timer: 0, armedUntil: 0 });
+  const takeMeThere = () => { if (p.location.point) window.open(directionsUrl(p.location.point.lat, p.location.point.lng), "_blank", "noopener,noreferrer"); else toast("Location details are shown below"); };
   const handleLocation = () => {
-    if (scrollTo("map") || scrollTo("near")) return;
-    if (p.location.point) window.open(directionsUrl(p.location.point.lat, p.location.point.lng), "_blank", "noopener,noreferrer");
-    else toast("Location details are shown below");
+    const s = mapStep.current, now = Date.now();
+    if (now - s.at < 400 || now < s.armedUntil) { window.clearTimeout(s.timer); s.at = 0; s.armedUntil = 0; takeMeThere(); return; }
+    s.at = now; s.armedUntil = now + 15_000;
+    // The scroll waits a moment so a double tap can cancel it.
+    s.timer = window.setTimeout(() => { if (!scrollTo("map") && !scrollTo("near")) takeMeThere(); }, 260);
   };
 
   // After the number is revealed, bring the Agent phone card into the middle of the screen. The card is drawn by React a moment after
@@ -136,12 +142,24 @@ export function MobileListingHeroBody({
     tick();
   };
 
+  // Call button. One tap shows the number (and brings the phone card into view); tapping again calls. A quick double tap shows the number
+  // and calls as soon as it is ready, without scrolling anywhere.
+  const shownNow = useRef(shown);
+  shownNow.current = shown;
+  const phoneTap = useRef({ at: 0, callWhenReady: false });
+  const callWhenReady = async () => {
+    for (let i = 0; i < 60 && !shownNow.current?.phone; i++) await new Promise((r) => window.setTimeout(r, 50));
+    const number = shownNow.current?.phone;
+    if (number) window.location.href = `tel:${number}`;
+  };
   const handlePhone = async () => {
-    if (shown?.phone) {
-      window.location.href = `tel:${shown.phone}`;
-      return;
-    }
+    const s = phoneTap.current, now = Date.now();
+    const double = now - s.at < 400; s.at = now;
+    if (shown?.phone) { window.location.href = `tel:${shown.phone}`; return; }
+    if (double || busy === "phone") { s.callWhenReady = true; return; }   // the number is already being fetched by the first tap: call when it arrives
+    s.callWhenReady = false;
     await onReveal("phone");
+    if (s.callWhenReady) { s.callWhenReady = false; await callWhenReady(); return; }
     scrollToPhoneCard();
   };
 
@@ -201,7 +219,7 @@ export function MobileListingHeroBody({
             </button>
           </IconHint>
           <IconHint label={shown?.phone ? "Call the agent" : "Show phone number"} side="top">
-            <button type="button" onClick={handlePhone} disabled={busy !== null} aria-label={shown?.phone ? `Call ${shown.phone}` : "Show phone number"} className="ld-action-btn ld-action-sm disabled:opacity-60">
+            <button type="button" onClick={handlePhone} disabled={busy === "whatsapp"} aria-label={shown?.phone ? `Call ${shown.phone}` : "Show phone number"} className="ld-action-btn ld-action-sm disabled:opacity-60">
               {busy === "phone" ? <Loader size="xs" /> : <PhoneGlyph className="size-[24px]" />}
             </button>
           </IconHint>

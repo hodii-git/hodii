@@ -1041,7 +1041,8 @@ html[data-sheet] .mobile-tabbar { border-top-color: transparent; }
 @media (min-width: 640px) { .card-grid { row-gap: 2.25rem !important; } }
 
 /* Chat mode on a phone: the chat fills the sheet and scrolls by touch; the input (with mic and send arrow) stays fixed at the bottom, on top of the bottom bar */
-.ai-mic .voice-btn { right: 3rem !important; }
+.ai-mic .voice-btn { right: 2.5rem !important; }
+@media (min-width: 640px) { .ai-mic .voice-btn { right: 3rem !important; } }
 @media (max-width: 899px) {
   .m-sheet[data-open][data-ai] { display: flex; flex-direction: column; height: auto; max-height: min(650px, 72dvh, calc(100dvh - var(--kb) - 5rem)); overflow: hidden; }
   .m-sheet[data-ai] > .m-grab, .m-sheet[data-ai] > .m-sheet-bar { flex-shrink: 0; }

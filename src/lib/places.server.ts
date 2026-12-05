@@ -10,6 +10,7 @@ export type PlaceHit = { id: string; label: string; detail: string; kind: "count
 
 type Area = { name: string; countyCode: number | null; county: string; areaSlug: string };
 let cache: { at: number; areas: Area[] } | null = null;
+export const forgetAreas = () => { cache = null; };
 /** Areas that have a live listing. Cached for ten minutes: place suggestions run on every few keystrokes. */
 export async function knownAreas(db: Db): Promise<Area[]> {
   if (cache && Date.now() - cache.at < 600_000) return cache.areas;

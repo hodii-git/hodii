@@ -1,7 +1,7 @@
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import type { Db } from "mongodb";
 import { applyMapAsk, askFrom, basicSearch, nearIn } from "@/lib/ai-search.server";
-import { resolveNear, resolvePlaces, type Geocoder, type PlaceHit } from "@/lib/places.server";
+import { forgetAreas, resolveNear, resolvePlaces, type Geocoder, type PlaceHit } from "@/lib/places.server";
 import type { AiStatus } from "@/lib/ai-search.server";
 
 // The map is searched by name: nothing about any landmark is built in. These stand-ins play the map.
@@ -67,6 +67,8 @@ describe("a place the map does not know", () => {
   });
 });
 
+beforeEach(() => forgetAreas());
+
 describe("what the AI sends back", () => {
   it("keeps only well-formed near and places", () => {
     expect(askFrom({ near: { place: " Sarit Centre ", radiusKm: "3", change: "bogus" }, places: ["Kikuyu", "", 5, "Gigiri"] })).toEqual({ near: { place: "Sarit Centre", radiusKm: 3 }, places: ["Kikuyu", "Gigiri"] });
@@ -83,4 +85,18 @@ describe("what the AI sends back", () => {
     const m = await applyMapAsk(db, { q: "Kikuyu", listingType: "rent" }, undefined, { places: ["Kikuyu", "Gigiri"] });
     expect(m.criteria).toMatchObject({ listingType: "rent", areaSlugs: expect.arrayContaining(["kikuyu", "gigiri"]) }); expect(m.criteria.q).toBeUndefined();
   });
+});
+
+describe("several places in plain words (no AI)", () => {
+  const db = { collection: () => ({ aggregate: () => ({ toArray: async () => ["Kileleshwa", "Kilimani", "Westlands", "Lavington"].map((n) => ({ _id: { c: "nairobi", a: n.toLowerCase() }, name: n, county: "Nairobi", code: 47 })) }) }) } as unknown as Db;
+  const go = (text: string, current?: object) => basicSearch(db, { text, current: current as never }, status, geocode).then((r) => (r.ok ? r.criteria : ({} as never)));
+  it("'A or B' and 'A and B' keep both", async () => {
+    expect((await go("Kileleshwa or kilimani")).areaSlugs?.sort()).toEqual(["kileleshwa", "kilimani"]);
+    expect((await go("3 bedroom apartment in Kilimani, Lavington and Westlands under 90k")).areaSlugs?.sort()).toEqual(["kilimani", "lavington", "westlands"]);
+  });
+  it("'or kilimani' on a follow-up adds to the place already chosen", async () => {
+    const c = await go("Or kilimani", { q: "Kileleshwa", areaSlugs: ["kileleshwa"], bedroomsMin: 3 });
+    expect(c.areaSlugs?.sort()).toEqual(["kileleshwa", "kilimani"]); expect(c.bedroomsMin).toBe(3);
+  });
+  it("'2 bed and 3 bath' is not two places", async () => { expect((await go("2 bed and 3 bath")).areaSlugs).toBeUndefined(); });
 });

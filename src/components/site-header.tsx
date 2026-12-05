@@ -150,8 +150,8 @@ export function SiteHeader() {
       <button type="button" onClick={openSearch} aria-expanded={sheet} aria-label="Search properties" className="flex h-12 min-w-0 flex-1 items-center gap-2.5 rounded-full bg-foreground/[0.06] px-4 text-left text-[0.95rem] font-medium text-muted-foreground">
         <Search className="size-[1.1rem] shrink-0 text-foreground" aria-hidden /><span className="truncate">Search homes, places…</span>
       </button>
-      <button type="button" aria-label="Ask AI" aria-haspopup="dialog" onClick={() => popup("ai")} className="ph-ai grid size-12 shrink-0 place-items-center rounded-full text-white active:scale-95" style={{ background: "var(--brand-gradient)" }}>
-        <Sparkles className="size-5" aria-hidden />
+      <button type="button" aria-label="Ask AI" aria-haspopup="dialog" onClick={() => popup("ai")} className="ph-ai grid size-10 shrink-0 place-items-center rounded-full text-white active:scale-95" style={{ background: "var(--brand-gradient)" }}>
+        <Sparkles className="size-[1.1rem]" aria-hidden />
       </button>
     </div>
   );

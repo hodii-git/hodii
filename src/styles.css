@@ -1041,8 +1041,7 @@ html[data-sheet] .mobile-tabbar { border-top-color: transparent; }
 @media (min-width: 640px) { .card-grid { row-gap: 2.25rem !important; } }
 
 /* Chat mode on a phone: the chat fills the sheet and scrolls by touch; the input (with mic and send arrow) stays fixed at the bottom, on top of the bottom bar */
-.ai-mic .voice-btn { right: 2.5rem !important; }
-@media (min-width: 640px) { .ai-mic .voice-btn { right: 3rem !important; } }
+.ai-mic .voice-btn { right: 3rem !important; }
 @media (max-width: 899px) {
   .m-sheet[data-open][data-ai] { display: flex; flex-direction: column; height: auto; max-height: min(650px, 72dvh, calc(100dvh - var(--kb) - 5rem)); overflow: hidden; }
   .m-sheet[data-ai] > .m-grab, .m-sheet[data-ai] > .m-sheet-bar { flex-shrink: 0; }
@@ -1888,7 +1887,7 @@ html:has(body[data-scroll-locked]) { overflow: hidden !important; }
   .ph-r1-in { height: var(--r1); }
   .solid-head[data-collapsed] .ph-r1 { pointer-events: none; }
   .ph-menu { position: absolute; right: .5rem; top: .875rem; width: 2.5rem; height: 2.5rem; z-index: 3; }
-  .ph-ai { width: calc(3rem * (1 - var(--sp, 0))); height: calc(3rem * (1 - var(--sp, 0))); margin-left: calc(-.625rem * var(--sp, 0)); opacity: calc(1 - var(--sp, 0) * 1.6); overflow: visible; pointer-events: auto; }
+  .ph-ai { width: calc(2.5rem * (1 - var(--sp, 0))); height: calc(2.5rem * (1 - var(--sp, 0))); margin-left: calc(-.625rem * var(--sp, 0)); opacity: calc(1 - var(--sp, 0) * 1.6); overflow: visible; pointer-events: auto; }
   .ph-ai > svg { transform: scale(calc(1 - var(--sp, 0))); }
   .solid-head[data-collapsed] .ph-ai { pointer-events: none; }
   /* On scroll the icon lines (not the button) take the gradient: a second gradient-stroked copy fades in over the white one. */

@@ -137,7 +137,7 @@ export function SiteHeader() {
   const showHeaderSearch = solid;
   const explore = isSearchPage(path) || path === "/developments" || path === "/neighbourhoods" || path === "/agencies";
   const isPropertyPage = path.startsWith("/property/");
-  const openSearch = () => { setOpen(false); if (path === "/") toggleSheet(); else { void navigate({ to: "/" }); setSheet(true); } };
+  const openSearch = () => { setOpen(false); if (path === "/") { if (sheet) setSheet(false); else popup("ai"); } else { void navigate({ to: "/" }); setSheet(true); } };
   const popup = (which: "filters" | "ai") => window.dispatchEvent(new CustomEvent("hodii:open-popup", { detail: which }));
   /** Second phone row: the filters icon, the search bar, and the round AI button. */
   const phoneRow = (

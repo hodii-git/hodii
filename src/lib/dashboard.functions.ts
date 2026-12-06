@@ -21,6 +21,10 @@ async function asMember<T>(slug: string, action: Parameters<Awaited<ReturnType<t
 export const getAgencyOverview = createServerFn({ method: "GET" }).inputValidator((d) => z.object({ slug: slugIn }).parse(d))
   .handler(async ({ data }) => asMember(data.slug, undefined, async (db, m) => ({ agency: { name: m.agency.name, slug: m.agency.slug, role: m.role, access: { role: m.role, permissions: m.permissions ?? null } }, ...(await (await dash()).overview(db, m)) })));
 
+export const getAgencyAnalytics = createServerFn({ method: "GET" })
+  .inputValidator(async (d) => { const { analyticsRange } = await dash(); return z.object({ slug: slugIn }).and(analyticsRange).parse(d); })
+  .handler(async ({ data }) => asMember(data.slug, undefined, async (db, m) => (await dash()).agencyAnalytics(db, m, { from: data.from, to: data.to })));
+
 export const getAgencyListings = createServerFn({ method: "GET" })
   .inputValidator(async (d) => { const { listingFilter } = await dash(); return z.object({ slug: slugIn }).and(listingFilter).parse(d); })
   .handler(async ({ data }) => asMember(data.slug, undefined, async (db, m) => (await dash()).listAgencyListings(db, m, data)));

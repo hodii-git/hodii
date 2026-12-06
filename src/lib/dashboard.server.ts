@@ -45,6 +45,44 @@ export async function requireMember(db: Db, user: { id: string }, slug: string, 
 const listingScope = (m: Member): Filter<PropertyDocument> =>
   can(m, "listing.edit.any") ? { agencyId: m.agencyId } : { agencyId: m.agencyId, $or: [{ createdBy: m.userId }, { agentId: m.userId }] };
 
+/* ───────────────────────────────── Analytics (any date range) ───────────────────────────────── */
+
+export const analyticsRange = z.object({ from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), to: z.string().regex(/^\d{4}-\d{2}-\d{2}$/) });
+
+/** Everything on the agency analytics page for the dates asked: the numbers, the chart and the lists all come from the same days. */
+export async function agencyAnalytics(db: Db, m: Member, range: z.infer<typeof analyticsRange>) {
+  const all = can(m, "analytics.view.all");
+  if (!all && !can(m, "analytics.view.own")) throw new Error("You do not have permission to see these numbers");
+  let { from, to } = range;
+  if (from > to) [from, to] = [to, from];
+  const day = (d: string) => Date.parse(`${d}T00:00:00.000Z`);
+  const span = Math.round((day(to) - day(from)) / 86_400_000) + 1;
+  if (!Number.isFinite(span) || span > 366) throw new Error("Pick a range of up to a year");
+  const dates: string[] = [];
+  for (let i = 0; i < span; i++) dates.push(new Date(day(from) + i * 86_400_000).toISOString().slice(0, 10));
+  const ownIds = all ? [] : (await propertiesCol(db).find(listingScope(m), { projection: { _id: 1 } }).limit(5000).toArray()).map((p) => String(p._id));
+  const match = { agencyId: m.agencyId, date: { $gte: from, $lte: to }, ...(all ? {} : { propertyId: { $in: ownIds } }) };
+  const stats = db.collection("propertyDailyStats");
+  const sums = { views: { $sum: "$views" }, visitors: { $sum: "$uniqueViews" }, enquiries: { $sum: "$enquiries" }, saves: { $sum: "$saves" }, phoneReveals: { $sum: "$phoneReveals" }, whatsappClicks: { $sum: "$whatsappClicks" } };
+  const [daily, byType, top] = await Promise.all([
+    stats.aggregate([{ $match: match }, { $group: { _id: "$date", ...sums } }]).toArray(),
+    stats.aggregate([{ $match: match }, { $group: { _id: "$listingType", views: sums.views, enquiries: sums.enquiries } }, { $sort: { views: -1 } }]).toArray(),
+    stats.aggregate([{ $match: match }, { $group: { _id: "$propertyId", views: sums.views, enquiries: sums.enquiries, contacts: { $sum: { $add: ["$phoneReveals", "$whatsappClicks"] } } } }, { $sort: { views: -1, enquiries: -1 } }, { $limit: 10 }]).toArray(),
+  ]);
+  const titles = new Map((await propertiesCol(db).find({ _id: { $in: top.map((t) => t["_id"]) } as never }, { projection: { title: 1, slug: 1, referenceCode: 1 } }).toArray()).map((p) => [String(p._id), p as unknown as Record<string, unknown>]));
+  const byDate = new Map(daily.map((d) => [str(d["_id"]), d]));
+  const n = (v: unknown) => Number(v ?? 0);
+  const series = dates.map((date) => { const d = byDate.get(date); return { date, views: n(d?.["views"]), visitors: n(d?.["visitors"]), enquiries: n(d?.["enquiries"]), saves: n(d?.["saves"]), contacts: n(d?.["phoneReveals"]) + n(d?.["whatsappClicks"]) }; });
+  const sum = (k: "views" | "visitors" | "enquiries" | "saves" | "contacts") => series.reduce((a, d) => a + d[k], 0);
+  return {
+    from, to, days: span, scope: all ? "agency" as const : "own" as const,
+    totals: { views: sum("views"), visitors: sum("visitors"), enquiries: sum("enquiries"), saves: sum("saves"), contacts: sum("contacts") },
+    series,
+    byType: byType.map((t) => ({ label: str(t["_id"]).replace("_", " "), views: n(t["views"]), enquiries: n(t["enquiries"]) })),
+    top: top.map((t) => { const p = titles.get(str(t["_id"])); return { id: str(t["_id"]), title: str(p?.["title"], "Removed listing").slice(0, 80), ref: str(p?.["referenceCode"]), views: n(t["views"]), enquiries: n(t["enquiries"]), contacts: n(t["contacts"]) }; }),
+  };
+}
+
 /* ───────────────────────────────── Overview ───────────────────────────────── */
 
 export async function overview(db: Db, m: Member) {

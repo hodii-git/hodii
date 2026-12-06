@@ -1,5 +1,5 @@
 import { createFileRoute, Link, Outlet, useParams } from "@tanstack/react-router";
-import { AlertTriangle, BadgeCheck, Building2, Clock, ShieldAlert, ClipboardList, Crown, Receipt, Inbox, LayoutGrid, LayoutDashboard, PanelLeftClose, PanelLeftOpen, Plus, Settings, Users } from "lucide-react";
+import { AlertTriangle, BarChart3, BadgeCheck, Building2, Clock, ShieldAlert, ClipboardList, Crown, Receipt, Inbox, LayoutGrid, LayoutDashboard, PanelLeftClose, PanelLeftOpen, Plus, Settings, Users } from "lucide-react";
 import { getAgencyOverview } from "@/lib/dashboard.functions";
 import { can, roleOf } from "@/lib/access";
 import { DashFrame } from "@/components/dashboard/dash-frame";
@@ -31,6 +31,7 @@ function AgencyLayout() {
       { to: "/dashboard/agency/$slug/listings", label: "Listings", icon: ClipboardList, exact: false, show: true },
       { to: "/dashboard/agency/$slug/developments", label: "Developments", icon: Building2, exact: false, show: can(r, "development.manage") },
       { to: "/dashboard/agency/$slug/enquiries", label: "Enquiries", icon: Inbox, exact: false, show: can(r, "lead.view.all") || can(r, "lead.view.assigned") },
+      { to: "/dashboard/agency/$slug/analytics", label: "Analytics", icon: BarChart3, exact: false, show: can(r, "analytics.view.all") || can(r, "analytics.view.own") },
     ] },
     { title: "Business", items: [
       { to: "/dashboard/agency/$slug/space", label: "Listing space", icon: LayoutGrid, exact: false, show: can(r, "billing.manage") },

@@ -47,6 +47,7 @@ import { Route as AuthenticatedDashboardAgencySlugRouteImport } from './routes/_
 import { Route as AuthenticatedDashboardAgencyNewRouteImport } from './routes/_authenticated/dashboard.agency.new'
 import { Route as ApiMpesaCallbackSecretRouteImport } from './routes/api.mpesa.callback.$secret'
 import { Route as AuthenticatedDashboardAgencySlugIndexRouteImport } from './routes/_authenticated/dashboard.agency.$slug.index'
+import { Route as AuthenticatedDashboardAgencySlugAnalyticsRouteImport } from './routes/_authenticated/dashboard.agency.$slug.analytics'
 import { Route as AuthenticatedDashboardAgencySlugBillingRouteImport } from './routes/_authenticated/dashboard.agency.$slug.billing'
 import { Route as AuthenticatedDashboardAgencySlugDevelopmentsRouteImport } from './routes/_authenticated/dashboard.agency.$slug.developments'
 import { Route as AuthenticatedDashboardAgencySlugEnquiriesRouteImport } from './routes/_authenticated/dashboard.agency.$slug.enquiries'
@@ -254,6 +255,12 @@ const AuthenticatedDashboardAgencySlugIndexRoute =
     path: '/',
     getParentRoute: () => AuthenticatedDashboardAgencySlugRoute,
   } as any)
+const AuthenticatedDashboardAgencySlugAnalyticsRoute =
+  AuthenticatedDashboardAgencySlugAnalyticsRouteImport.update({
+    id: '/analytics',
+    path: '/analytics',
+    getParentRoute: () => AuthenticatedDashboardAgencySlugRoute,
+  } as any)
 const AuthenticatedDashboardAgencySlugBillingRoute =
   AuthenticatedDashboardAgencySlugBillingRouteImport.update({
     id: '/billing',
@@ -358,6 +365,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/agency/$slug': typeof AuthenticatedDashboardAgencySlugRouteWithChildren
   '/dashboard/agency/new': typeof AuthenticatedDashboardAgencyNewRoute
   '/api/mpesa/callback/$secret': typeof ApiMpesaCallbackSecretRoute
+  '/dashboard/agency/$slug/analytics': typeof AuthenticatedDashboardAgencySlugAnalyticsRoute
   '/dashboard/agency/$slug/billing': typeof AuthenticatedDashboardAgencySlugBillingRoute
   '/dashboard/agency/$slug/developments': typeof AuthenticatedDashboardAgencySlugDevelopmentsRoute
   '/dashboard/agency/$slug/enquiries': typeof AuthenticatedDashboardAgencySlugEnquiriesRoute
@@ -407,6 +415,7 @@ export interface FileRoutesByTo {
   '/locations/$county': typeof LocationsCountyIndexRoute
   '/dashboard/agency/new': typeof AuthenticatedDashboardAgencyNewRoute
   '/api/mpesa/callback/$secret': typeof ApiMpesaCallbackSecretRoute
+  '/dashboard/agency/$slug/analytics': typeof AuthenticatedDashboardAgencySlugAnalyticsRoute
   '/dashboard/agency/$slug/billing': typeof AuthenticatedDashboardAgencySlugBillingRoute
   '/dashboard/agency/$slug/developments': typeof AuthenticatedDashboardAgencySlugDevelopmentsRoute
   '/dashboard/agency/$slug/enquiries': typeof AuthenticatedDashboardAgencySlugEnquiriesRoute
@@ -459,6 +468,7 @@ export interface FileRoutesById {
   '/_authenticated/dashboard/agency/$slug': typeof AuthenticatedDashboardAgencySlugRouteWithChildren
   '/_authenticated/dashboard/agency/new': typeof AuthenticatedDashboardAgencyNewRoute
   '/api/mpesa/callback/$secret': typeof ApiMpesaCallbackSecretRoute
+  '/_authenticated/dashboard/agency/$slug/analytics': typeof AuthenticatedDashboardAgencySlugAnalyticsRoute
   '/_authenticated/dashboard/agency/$slug/billing': typeof AuthenticatedDashboardAgencySlugBillingRoute
   '/_authenticated/dashboard/agency/$slug/developments': typeof AuthenticatedDashboardAgencySlugDevelopmentsRoute
   '/_authenticated/dashboard/agency/$slug/enquiries': typeof AuthenticatedDashboardAgencySlugEnquiriesRoute
@@ -511,6 +521,7 @@ export interface FileRouteTypes {
     | '/dashboard/agency/$slug'
     | '/dashboard/agency/new'
     | '/api/mpesa/callback/$secret'
+    | '/dashboard/agency/$slug/analytics'
     | '/dashboard/agency/$slug/billing'
     | '/dashboard/agency/$slug/developments'
     | '/dashboard/agency/$slug/enquiries'
@@ -560,6 +571,7 @@ export interface FileRouteTypes {
     | '/locations/$county'
     | '/dashboard/agency/new'
     | '/api/mpesa/callback/$secret'
+    | '/dashboard/agency/$slug/analytics'
     | '/dashboard/agency/$slug/billing'
     | '/dashboard/agency/$slug/developments'
     | '/dashboard/agency/$slug/enquiries'
@@ -611,6 +623,7 @@ export interface FileRouteTypes {
     | '/_authenticated/dashboard/agency/$slug'
     | '/_authenticated/dashboard/agency/new'
     | '/api/mpesa/callback/$secret'
+    | '/_authenticated/dashboard/agency/$slug/analytics'
     | '/_authenticated/dashboard/agency/$slug/billing'
     | '/_authenticated/dashboard/agency/$slug/developments'
     | '/_authenticated/dashboard/agency/$slug/enquiries'
@@ -926,6 +939,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDashboardAgencySlugIndexRouteImport
       parentRoute: typeof AuthenticatedDashboardAgencySlugRoute
     }
+    '/_authenticated/dashboard/agency/$slug/analytics': {
+      id: '/_authenticated/dashboard/agency/$slug/analytics'
+      path: '/analytics'
+      fullPath: '/dashboard/agency/$slug/analytics'
+      preLoaderRoute: typeof AuthenticatedDashboardAgencySlugAnalyticsRouteImport
+      parentRoute: typeof AuthenticatedDashboardAgencySlugRoute
+    }
     '/_authenticated/dashboard/agency/$slug/billing': {
       id: '/_authenticated/dashboard/agency/$slug/billing'
       path: '/billing'
@@ -1007,6 +1027,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedDashboardAgencySlugRouteChildren {
+  AuthenticatedDashboardAgencySlugAnalyticsRoute: typeof AuthenticatedDashboardAgencySlugAnalyticsRoute
   AuthenticatedDashboardAgencySlugBillingRoute: typeof AuthenticatedDashboardAgencySlugBillingRoute
   AuthenticatedDashboardAgencySlugDevelopmentsRoute: typeof AuthenticatedDashboardAgencySlugDevelopmentsRoute
   AuthenticatedDashboardAgencySlugEnquiriesRoute: typeof AuthenticatedDashboardAgencySlugEnquiriesRoute
@@ -1023,6 +1044,8 @@ interface AuthenticatedDashboardAgencySlugRouteChildren {
 
 const AuthenticatedDashboardAgencySlugRouteChildren: AuthenticatedDashboardAgencySlugRouteChildren =
   {
+    AuthenticatedDashboardAgencySlugAnalyticsRoute:
+      AuthenticatedDashboardAgencySlugAnalyticsRoute,
     AuthenticatedDashboardAgencySlugBillingRoute:
       AuthenticatedDashboardAgencySlugBillingRoute,
     AuthenticatedDashboardAgencySlugDevelopmentsRoute:

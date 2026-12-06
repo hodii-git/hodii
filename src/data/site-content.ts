@@ -15,7 +15,7 @@ export type InfoPage = {
 export type FooterColumn = { heading: string; kind: "section" | "info"; links: string[] };
 export const footerSections: FooterColumn[] = [
   { heading: "Properties", kind: "section", links: ["Houses for sale", "Apartments for rent", "Land for sale", "Commercial property", "Short stays", "New developments", "Neighbourhoods"] },
-  { heading: "Resources", kind: "info", links: ["Buying guide", "Renting guide", "Selling and letting", "Safety and fraud"] },
+  { heading: "Resources", kind: "info", links: ["Buying guide", "Renting guide", "Selling and letting", "Safety and fraud", "Documentation"] },
   { heading: "Company", kind: "info", links: ["About us", "List with Hodii", "Listing standards", "Careers", "Press room", "Contact us", "Advertise", "Pricing", "Help centre"] },
   { heading: "Support", kind: "info", links: ["Help centre", "Report a listing", "Manage account", "Privacy policy", "Terms of use", "Cookie policy"] },
 ];

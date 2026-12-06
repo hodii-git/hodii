@@ -16,6 +16,7 @@ import { Route as AgenciesRouteImport } from './routes/agencies'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as CompareRouteImport } from './routes/compare'
 import { Route as DevelopmentsRouteImport } from './routes/developments'
+import { Route as DocsRouteImport } from './routes/docs'
 import { Route as FeedbackRouteImport } from './routes/feedback'
 import { Route as ListPropertyRouteImport } from './routes/list-property'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
@@ -90,6 +91,11 @@ const CompareRoute = CompareRouteImport.update({
 const DevelopmentsRoute = DevelopmentsRouteImport.update({
   id: '/developments',
   path: '/developments',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DocsRoute = DocsRouteImport.update({
+  id: '/docs',
+  path: '/docs',
   getParentRoute: () => rootRouteImport,
 } as any)
 const FeedbackRoute = FeedbackRouteImport.update({
@@ -322,6 +328,7 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/compare': typeof CompareRoute
   '/developments': typeof DevelopmentsRoute
+  '/docs': typeof DocsRoute
   '/feedback': typeof FeedbackRoute
   '/list-property': typeof ListPropertyRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -371,6 +378,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/compare': typeof CompareRoute
   '/developments': typeof DevelopmentsRoute
+  '/docs': typeof DocsRoute
   '/feedback': typeof FeedbackRoute
   '/list-property': typeof ListPropertyRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -421,6 +429,7 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/compare': typeof CompareRoute
   '/developments': typeof DevelopmentsRoute
+  '/docs': typeof DocsRoute
   '/feedback': typeof FeedbackRoute
   '/list-property': typeof ListPropertyRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -472,6 +481,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/compare'
     | '/developments'
+    | '/docs'
     | '/feedback'
     | '/list-property'
     | '/sitemap.xml'
@@ -521,6 +531,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/compare'
     | '/developments'
+    | '/docs'
     | '/feedback'
     | '/list-property'
     | '/sitemap.xml'
@@ -570,6 +581,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/compare'
     | '/developments'
+    | '/docs'
     | '/feedback'
     | '/list-property'
     | '/sitemap.xml'
@@ -621,6 +633,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   CompareRoute: typeof CompareRoute
   DevelopmentsRoute: typeof DevelopmentsRoute
+  DocsRoute: typeof DocsRoute
   FeedbackRoute: typeof FeedbackRoute
   ListPropertyRoute: typeof ListPropertyRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
@@ -694,6 +707,13 @@ declare module '@tanstack/react-router' {
       path: '/developments'
       fullPath: '/developments'
       preLoaderRoute: typeof DevelopmentsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/docs': {
+      id: '/docs'
+      path: '/docs'
+      fullPath: '/docs'
+      preLoaderRoute: typeof DocsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/feedback': {
@@ -1066,6 +1086,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   CompareRoute: CompareRoute,
   DevelopmentsRoute: DevelopmentsRoute,
+  DocsRoute: DocsRoute,
   FeedbackRoute: FeedbackRoute,
   ListPropertyRoute: ListPropertyRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,

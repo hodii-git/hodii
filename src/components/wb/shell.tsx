@@ -92,6 +92,7 @@ export function WbHeader({ cfg, slug }: { cfg: HeaderCfg; slug: string }) {
 function FooterLink({ label, kind }: { label: string; kind: FooterColumn["kind"] }) {
   if (label === "New developments") return <Link to="/developments" className="foot-link"><Bold t={label} /></Link>;
   if (label === "Neighbourhoods") return <Link to="/neighbourhoods" className="foot-link"><Bold t={label} /></Link>;
+  if (label === "Documentation") return <Link to="/docs" className="foot-link"><Bold t={label} /></Link>;
   const c = kind === "section" ? categorySearch(label) : null;
   return c ? (
     <Link to="/" search={c.search} className="foot-link"><Bold t={label} /></Link>

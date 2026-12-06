@@ -11,6 +11,7 @@ const LINK = "transition hover:text-foreground";
 function FooterLink({ label, kind }: { label: string; kind: FooterColumn["kind"] }) {
   if (label === "New developments") return <Link to="/developments" className={LINK}>{label}</Link>;
   if (label === "Neighbourhoods") return <Link to="/neighbourhoods" className={LINK}>{label}</Link>;
+  if (label === "Documentation") return <Link to="/docs" className={LINK}>{label}</Link>;
   const c = kind === "section" ? categorySearch(label) : null;
   return c ? (
     <Link to="/" search={c.search} className={LINK}>{label}</Link>

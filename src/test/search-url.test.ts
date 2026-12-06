@@ -40,12 +40,3 @@ describe("search url", () => {
     for (const label of [...primaryCategories, ...moreCategories]) expect(categorySearch(label), label).not.toBeNull();
   });
 });
-
-describe("numbers that the router has already turned into numbers", () => {
-  it("?county=47&beds=3&q=3 does not crash the page", () => {
-    const p = paramsFromUrl({ county: 47, beds: 3, q: 3, min: 5000 } as never);
-    expect(p.countyCodes).toEqual([47]);
-    expect(p.bedroomsMin).toBe(3);
-    expect(p.priceMin).toBe(5000);
-  });
-});

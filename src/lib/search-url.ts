@@ -18,9 +18,7 @@ const num = (v?: string) => { const n = Number(v); return v !== undefined && v !
 export const polyToUrl = (p: number[][]) => cleanRing(p.map((c) => [c[0]!, c[1]!] as [number, number])).map((c) => `${c[0]!.toFixed(5)},${c[1]!.toFixed(5)}`).join("_");
 const polyFromUrl = (v?: string) => v ? v.split("_").map((s) => s.split(",").map(Number)).filter((c) => c.length === 2 && c.every(Number.isFinite)) : undefined;
 
-export function paramsFromUrl(input: SearchUrl): SearchParams {
-  // The router reads "?county=47" or "?q=3" as the number 47 or 3, not text. Everything below expects text, so turn any value back into text first.
-  const u = Object.fromEntries(Object.entries(input as Record<string, unknown>).map(([k, v]) => [k, v === undefined || v === null ? undefined : typeof v === "string" ? v : String(v)])) as SearchUrl;
+export function paramsFromUrl(u: SearchUrl): SearchParams {
   const lat = num(u.lat), lng = num(u.lng), r = num(u.r);
   const raw = {
     circle: lat !== undefined && lng !== undefined && r !== undefined ? { lat, lng, radiusM: Math.round(r) } : undefined, polygon: polyFromUrl(u.poly),

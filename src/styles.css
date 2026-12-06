@@ -1248,12 +1248,12 @@ input.bg-transparent:focus, textarea.bg-transparent:focus { box-shadow: none !im
     color: #f4f4f5 !important;
     border: 1px solid var(--ld-border) !important;
   }
-  html[data-listing-dark="1"] .listing-page .surface {
+  html[data-listing-dark="1"] .listing-page .surface:not(.card-art) {
     background-color: var(--ld-surface) !important;
     border: 1px solid var(--ld-border) !important;
   }
-  html[data-listing-dark="1"] .listing-page .surface h3 { color: #a1a1aa; }
-  html[data-listing-dark="1"] .listing-page .surface p { color: #ffffff; }
+  html[data-listing-dark="1"] .listing-page .surface:not(.card-art) h3 { color: #a1a1aa; }
+  html[data-listing-dark="1"] .listing-page .surface:not(.card-art) p { color: #ffffff; }
   html[data-listing-dark="1"] .listing-page .card-grid img { background: #1c1c1f; }
   html[data-listing-dark="1"] .wb.wb-site .menu-panel.glass-menu {
     background: #141416 !important;

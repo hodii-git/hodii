@@ -34,7 +34,7 @@ function AgencyLayout() {
     ] },
     { title: "Business", items: [
       { to: "/dashboard/agency/$slug/space", label: "Listing space", icon: LayoutGrid, exact: false, show: can(r, "billing.manage") },
-      { to: "/dashboard/agency/$slug/premium", label: "Packages", icon: Crown, exact: false, show: can(r, "billing.manage") },
+      { to: "/dashboard/agency/$slug/premium", label: "Premium packages", icon: Crown, exact: false, show: can(r, "billing.manage") },
       { to: "/dashboard/agency/$slug/billing", label: "Payments", icon: Receipt, exact: false, show: can(r, "billing.manage") },
     ] },
     { title: "Manage", items: [

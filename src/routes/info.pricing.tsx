@@ -50,7 +50,7 @@ function Pricing() {
           <p>Silver daily rate depends on the listing price: {kes(n("boost.dailyHigh"))} (high), {kes(n("boost.dailyMid"))} (mid), {kes(n("boost.dailyBase"))} (base). Gold is {n("boost.goldMultiplier")}× that. Longer boosts get a discount.</p>
           <p>A Silver or Gold listing does not count towards your Basic cap.</p>
         </Card>
-        <Card featured icon={Crown} badge="Best value" title="Silver or Gold package" price={`Silver ${kes(n("premium.priceKes"))}`} note={`Gold ${kes(Math.round((n("premium.priceKes") * n("premium.goldMultiplier")) / 10) * 10)} · ${n("premium.days")} days, ${n("premium.slots")} listings`}>
+        <Card featured icon={Crown} badge="Best value" title="Premium packages" price={`Silver ${kes(n("premium.priceKes"))}`} note={`Gold ${kes(Math.round((n("premium.priceKes") * n("premium.goldMultiplier")) / 10) * 10)} · ${n("premium.days")} days, ${n("premium.slots")} listings`}>
           <p>Extra slots {kes(n("premium.extraSlotKes"))} each for Silver ({n("premium.goldMultiplier")}× for Gold), up to {n("premium.maxSlots")} in one package.</p>
           <p>A listing is Silver or Gold the same way whether it is boosted on its own or in a package: it ranks the same and looks the same. Listings in a package do not count towards your Basic cap, and package members get more AI searches.</p>
         </Card>

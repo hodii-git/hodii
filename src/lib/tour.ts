@@ -77,7 +77,7 @@ export function tourForPath(path: string, signedIn: boolean): TourId | null {
 export const TOUR_TITLES: Record<TourId, string> = {
   home: "Find a place", listing: "What to do on a listing",
   "agency-overview": "Your dashboard at a glance", "agency-listings": "Add and manage listings", "agency-space": "Your free listing space",
-  "agency-premium": "Silver and Gold packages", "agency-enquiries": "Handle enquiries", "agency-settings": "Agency details and verification",
+  "agency-premium": "Premium packages", "agency-enquiries": "Handle enquiries", "agency-settings": "Agency details and verification",
 };
 
 /**
@@ -125,7 +125,7 @@ export const TOURS: Record<TourId, TourStep[]> = {
     { title: "Need more room?", text: "Buy an extra-space pack below, or make a listing Silver or Gold. Frozen listings come back as soon as there is room." },
   ],
   "agency-premium": [
-    { title: "Silver and Gold packages", text: "A package puts a number of your listings at Silver or Gold for a set time and keeps them out of your free-space count. Gold costs more and ranks above Silver. Choose the level and how many listings, pay with M-Pesa, then add listings to the package." },
+    { title: "Premium packages", text: "A premium package puts a number of your listings at Silver or Gold for a set time and keeps them out of your free-space count. Gold costs more and ranks above Silver. Choose the level and how many listings, pay with M-Pesa, then add listings to the package." },
   ],
   "agency-enquiries": [
     { title: "Enquiries", text: "People who message you from a listing appear here. Open one to reply. Leads can be assigned to a teammate. Reply the same day: fast replies win deals." },

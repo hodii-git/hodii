@@ -8,7 +8,7 @@ export function SpaceTabs({ slug, active }: { slug: string; active: "space" | "p
   return (
     <nav aria-label="Get more listing room" className="flex flex-wrap gap-2">
       <Link to="/dashboard/agency/$slug/space" params={{ slug }} className={`${base} ${active === "space" ? on : off}`}><LayoutGrid className="size-4" aria-hidden />Extra space</Link>
-      <Link to="/dashboard/agency/$slug/premium" params={{ slug }} className={`${base} ${active === "premium" ? on : off}`}><Crown className="size-4" aria-hidden />Silver and Gold</Link>
+      <Link to="/dashboard/agency/$slug/premium" params={{ slug }} className={`${base} ${active === "premium" ? on : off}`}><Crown className="size-4" aria-hidden />Premium packages</Link>
       <Link to="/dashboard/agency/$slug/listings" params={{ slug }} className={`${base} ${off}`}><Rocket className="size-4" aria-hidden />Boost a listing</Link>
     </nav>
   );

@@ -147,7 +147,7 @@ function Promote() {
 
       {data.canBuyPackage && !data.premiumUntil && state !== "waiting" && (
         <aside className="rounded-2xl border border-amber-500/40 bg-amber-500/5 p-5">
-          <p className="inline-flex items-center gap-2 font-extrabold"><Gem className="size-4" aria-hidden />Have many listings? Buy a Silver or Gold package</p>
+          <p className="inline-flex items-center gap-2 font-extrabold"><Gem className="size-4" aria-hidden />Have many listings? Buy a premium package</p>
           <p className="mt-1 text-sm text-muted-foreground">A package puts a block of your listings at Silver or Gold for a full term at one price. You can swap listings in and out any time.</p>
           <div className="mt-3 flex flex-wrap gap-2">
             {data.packagesWithRoom.map((k) => <button key={k.id} type="button" onClick={() => addToPackage(k.id)} className={btnGhost}>Add to my {k.level === "gold" ? "Gold" : "Silver"} package ({k.free} free, ends {new Date(k.endsAt).toLocaleDateString("en-KE", { dateStyle: "medium", timeZone: "Africa/Nairobi" })})</button>)}

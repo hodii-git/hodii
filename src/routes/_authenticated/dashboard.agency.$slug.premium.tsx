@@ -10,7 +10,7 @@ import { addListingsToPackage, getPackages, getPaymentStatus, removeListingFromP
 import { packagePrice } from "@/lib/promotions";
 
 export const Route = createFileRoute("/_authenticated/dashboard/agency/$slug/premium")({
-  head: () => ({ meta: [{ title: "Silver and Gold packages | Hodii" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: "Premium packages | Hodii" }, { name: "robots", content: "noindex" }] }),
   component: Premium,
 });
 
@@ -73,9 +73,9 @@ function Premium() {
     <section className="space-y-8">
       <SpaceTabs slug={slug} active="premium" />
       <header className="premium-hero rounded-[2rem] p-6 sm:p-8">
-        <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-xs font-bold text-foreground ring-1 ring-white/15"><Gem className="size-4" aria-hidden />Silver and Gold</span>
+        <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-xs font-bold text-foreground ring-1 ring-white/15"><Gem className="size-4" aria-hidden />Premium packages</span>
         <h1 className="mt-3 text-3xl font-extrabold md:text-4xl">Put your best listings first</h1>
-        <p className="mt-2 max-w-2xl text-muted-foreground">One package puts a number of your listings at Silver or Gold for {c.days} days. A listing ranks the same whether it is in a package or boosted on its own. Add and remove listings whenever you like.</p>
+        <p className="mt-2 max-w-2xl text-muted-foreground">A premium package puts a number of your listings at Silver or Gold for {c.days} days. A listing ranks the same whether it is in a package or boosted on its own. Add and remove listings whenever you like.</p>
         <ul className="mt-6 grid gap-3 sm:grid-cols-3">
           {([[Gem, "Silver or Gold mark", "A metallic finish on every card"], [TrendingUp, "Higher in search", "Gold above Silver above Basic"], [Home, "Home page strips", "Shown where buyers start"]] as const).map(([I, t, d]) => (
             <li key={t} className="flex items-center gap-3 rounded-2xl bg-white/5 p-3.5 ring-1 ring-white/10"><span className="grid size-10 shrink-0 place-items-center ph-tile rounded-xl"><I className="size-5" aria-hidden /></span><span className="min-w-0"><span className="block text-sm font-bold">{t}</span><span className="block text-xs text-muted-foreground">{d}</span></span></li>

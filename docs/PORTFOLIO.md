@@ -82,7 +82,7 @@ One person has **one sign-in**. What they can reach is decided by their agency m
 
 ### 3.3 Agency dashboard (`/dashboard/agency/<slug>`)
 
-Overview (a "needs your attention" card, views, enquiries, verification status, space meter), Listings (add, edit, pause, freeze, renew, boost, bulk actions), Developments (projects), Listing space (limit meter, extra-space packs), Silver and Gold packages, Payments (receipts), Enquiries (inbox with threads and assignment), Team (invite, roles), Import (bulk upload) and Agency settings (profile, branding, verification). On a phone the same pages sit behind a bottom bar (Menu, Overview, Listings, Developments, Add listing); on larger screens a sidebar carries them. Tabs appear only if the person's role allows them.
+Overview (a "needs your attention" card, views, enquiries, verification status, space meter), Listings (add, edit, pause, freeze, renew, boost, bulk actions), Developments (projects), Listing space (limit meter, extra-space packs), Premium packages, Payments (receipts), Enquiries (inbox with threads and assignment), Team (invite, roles), Import (bulk upload) and Agency settings (profile, branding, verification). On a phone the same pages sit behind a bottom bar (Menu, Overview, Listings, Developments, Add listing); on larger screens a sidebar carries them. Tabs appear only if the person's role allows them.
 
 ### 3.4 Admin dashboard (`/admin`)
 
@@ -222,9 +222,9 @@ Gold price   = the same, times the Gold multiplier (default 2)
 
 Buying again while a boost is running adds to the end of the current run rather than replacing it.
 
-### 6.4 Silver and Gold packages (many listings)
+### 6.4 Premium packages (many listings)
 
-A package puts a set number of listings at one level for a set time. A **Silver** package defaults to **KES 15,000 for 30 days and 10 listings**; a **Gold** package costs the Silver price times the Gold multiplier (default 2, so **KES 30,000**). More listings cost extra each (default KES 1,000 per extra slot for Silver, times the multiplier for Gold), up to 200 in one package. Agencies assign and remove listings from a package at any time, can renew it, and are warned before it ends (default 3 days). Package listings do not count toward the Basic cap, and agency members of an agency with a running package get a larger AI and voice allowance.
+A **premium package** puts a set number of listings at one level for a set time. A **Silver** package defaults to **KES 15,000 for 30 days and 10 listings**; a **Gold** package costs the Silver price times the Gold multiplier (default 2, so **KES 30,000**). More listings cost extra each (default KES 1,000 per extra slot for Silver, times the multiplier for Gold), up to 200 in one package. Agencies assign and remove listings from a package at any time, can renew it, and are warned before it ends (default 3 days). Package listings do not count toward the Basic cap, and agency members of an agency with a running package get a larger AI and voice allowance.
 
 ### 6.5 Extra Basic space
 
@@ -360,7 +360,7 @@ A pure state machine (`tour.ts`) with states *new, running, paused, snoozed, dis
 - A calm prompt appears (never on admin, sign-in or form pages): **Start tour**, **Remind me tomorrow**, **Don't show again**.
 - "Remind me" escalates: **1, 1, 3, then 7 days**, then stops asking.
 - During the tour a spotlight highlights real parts of the page (found by `data-tour` attributes) with Back, Next, **Pause**, remind-me-later and don't-show-again. Escape pauses; a small "Tour paused, Resume" chip stays.
-- Separate tours exist for **seekers** (the home and search page, and a listing) and **agencies** (overview, listings, listing space, Silver and Gold packages, enquiries, agency settings).
+- Separate tours exist for **seekers** (the home and search page, and a listing) and **agencies** (overview, listings, listing space, premium packages, enquiries, agency settings).
 - **Tours follow the layout.** The site has a phone layout (under 900 px wide: a bottom bar, a search pill in the header, the dashboard menu behind a Menu button) and a computer layout (header search, side menu). A tour step can point at a different part of the page, use different words, appear on one kind of screen only, or be skipped when nothing it points at is on screen (for example the card-layout switch, which phones have and computers do not). The spotlight always picks the part that is actually visible, so a tour never highlights something hidden.
 - **Progress is saved per person on the server** (`tourProgress`), so it follows them to any device, and also cached in the browser for guests. It can be restarted from the Help page.
 
@@ -538,7 +538,7 @@ A web manifest and service worker with an offline page let the site be installed
 - **Basic listing.** A free, unpromoted listing, counted against the agency cap.
 - **Silver and Gold.** The two paid levels of visibility. Gold ranks higher and costs more. A listing has the level it was last paid for, however it was bought.
 - **Boost.** A paid, time-limited Silver or Gold lift for one listing.
-- **Package.** A paid, time-limited Silver or Gold lift for many listings, which also keeps them out of the Basic cap.
+- **Premium package.** A paid, time-limited Silver or Gold lift for many listings, which also keeps them out of the Basic cap.
 - **Space pack.** A paid, time-limited increase of the Basic cap.
 - **Frozen.** A listing hidden because the agency is over its Basic cap; kept, never deleted, restorable.
 - **Grace period.** Days a listing stays visible as Basic after its boost or package ends.

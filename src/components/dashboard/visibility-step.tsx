@@ -66,8 +66,8 @@ export function VisibilityStep({ slug, listingId, value, onChange, live }: { slu
         {data.canBuyPackage && (
           <label className={card(value.plan === "premium")}>
             <input type="radio" name="plan" className="sr-only" checked={value.plan === "premium"} onChange={() => onChange({ plan: "premium", days: null, packageId: data.packagesWithRoom[0]?.id ?? null })} />
-            <span className="flex items-center gap-2 text-lg font-extrabold"><Gem className="h-5 w-5 text-amber-500" aria-hidden />Silver or Gold package</span>
-            <span className="block text-sm text-muted-foreground">Silver or Gold, as part of a package for many listings. Add this listing to a package you already have; it takes that package's level.</span>
+            <span className="flex items-center gap-2 text-lg font-extrabold"><Gem className="h-5 w-5 text-amber-500" aria-hidden />Premium package</span>
+            <span className="block text-sm text-muted-foreground">Silver or Gold, as part of a premium package for many listings. Add this listing to a package you already have; it takes that package's level.</span>
             {value.plan === "premium" && (
               <span className="mt-4 block space-y-2">
                 {data.packagesWithRoom.length ? data.packagesWithRoom.map((k) => (

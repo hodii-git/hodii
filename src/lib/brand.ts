@@ -18,7 +18,7 @@ export const BRAND = {
   locale: "en-KE",
   currency: "KES",
   /** Registered company that operates the platform (used in the legal pages). */
-  legalName: "Hodii Limited",
+  legalName: "Hodii",
   address: "Nairobi, Kenya",
   /** Stored in localStorage; keep in sync with the boot script in theme-toggle. */
   themeStorageKey: "hodii-theme",

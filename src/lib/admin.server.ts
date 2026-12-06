@@ -162,7 +162,9 @@ export type Stats = {
 
 export async function viewStats(days: number): Promise<Stats> {
   const d = Math.max(1, Math.min(days, 365));
-  const match: Record<string, unknown> = { createdAt: { $gte: new Date(Date.now() - d * 86_400_000) } };
+  // The same calendar days the other analytics use: today and the d-1 days before it, from midnight (UTC).
+  const windowStart = new Date(); windowStart.setUTCHours(0, 0, 0, 0); windowStart.setUTCDate(windowStart.getUTCDate() - (d - 1));
+  const match: Record<string, unknown> = { createdAt: { $gte: windowStart } };
   const today = new Date(); today.setUTCHours(0, 0, 0, 0);
   const grp = (key: unknown, limit?: number) => [
     { $group: { _id: key, views: { $sum: 1 }, v: { $addToSet: "$visitorId" } } },

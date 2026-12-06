@@ -52,11 +52,12 @@ export async function platformOverview(db: Db) {
   };
 }
 
-export const analyticsInput = z.object({ days: z.number().int().min(7).max(365) });
+export const analyticsInput = z.object({ days: z.number().int().min(1).max(365) });
 
 export async function marketAnalytics(db: Db, days: number) {
   const dates = dayRange(days);
   const since = dates[0]!;
+  const sinceDate = new Date(`${since}T00:00:00.000Z`);
   const match = { date: { $gte: since } };
   const stats = db.collection("propertyDailyStats");
   const [daily, byType, byCounty, topListings, topAgencies, supply, categories] = await Promise.all([
@@ -65,8 +66,8 @@ export async function marketAnalytics(db: Db, days: number) {
     stats.aggregate([{ $match: { ...match, countyCode: { $ne: null } } }, { $group: { _id: "$countyCode", views: { $sum: "$views" }, enquiries: { $sum: "$enquiries" } } }, { $sort: { views: -1 } }, { $limit: 10 }]).toArray(),
     stats.aggregate([{ $match: match }, { $group: { _id: "$propertyId", views: { $sum: "$views" }, enquiries: { $sum: "$enquiries" } } }, { $sort: { views: -1 } }, { $limit: 10 }]).toArray(),
     stats.aggregate([{ $match: match }, { $group: { _id: "$agencyId", views: { $sum: "$views" }, enquiries: { $sum: "$enquiries" } } }, { $sort: { enquiries: -1, views: -1 } }, { $limit: 10 }]).toArray(),
-    db.collection("properties").aggregate([{ $match: liveFilter(new Date()) }, { $group: { _id: "$location.countyCode", listings: { $sum: 1 } } }]).toArray(),
-    db.collection("properties").aggregate([{ $match: liveFilter(new Date()) }, { $group: { _id: { t: "$listingType", c: "$category" }, listings: { $sum: 1 } } }]).toArray(),
+    db.collection("properties").aggregate([{ $match: { publishedAt: { $gte: sinceDate } } }, { $group: { _id: "$location.countyCode", listings: { $sum: 1 } } }]).toArray(),
+    db.collection("properties").aggregate([{ $match: { publishedAt: { $gte: sinceDate } } }, { $group: { _id: { t: "$listingType", c: "$category" }, listings: { $sum: 1 } } }]).toArray(),
   ]);
   const props = new Map((await db.collection("properties").find({ _id: { $in: topListings.map((t) => t["_id"]) } as never }, { projection: { title: 1, slug: 1, referenceCode: 1 } }).toArray()).map((p) => [str(p["_id"]), p]));
   const agencies = new Map((await db.collection("agencies").find({ _id: { $in: topAgencies.map((t) => t["_id"]) } as never }, { projection: { name: 1, slug: 1 } }).toArray()).map((a) => [str(a["_id"]), a]));
@@ -78,7 +79,7 @@ export async function marketAnalytics(db: Db, days: number) {
     series,
     funnel: { views: sum("views"), saves: sum("saves"), phoneReveals: sum("phoneReveals") + sum("whatsappClicks"), enquiries: sum("enquiries") },
     byType: byType.map((t) => ({ label: str(t["_id"]).replace("_", " "), value: num(t["views"]), sub: `${num(t["enquiries"])} enquiries` })),
-    byCounty: byCounty.map((c) => ({ label: countyName(c["_id"]), value: num(c["views"]), sub: `${num(c["enquiries"])} enquiries · ${supplyByCounty.get(c["_id"]) ?? 0} listings` })),
+    byCounty: byCounty.map((c) => ({ label: countyName(c["_id"]), value: num(c["views"]), sub: `${num(c["enquiries"])} enquiries · ${supplyByCounty.get(c["_id"]) ?? 0} new listings` })),
     topListings: topListings.map((t) => ({ label: str(props.get(str(t["_id"]))?.["title"], "Removed listing").slice(0, 70), value: num(t["views"]), sub: `${num(t["enquiries"])} enquiries` })),
     topAgencies: topAgencies.map((t) => ({ label: str(agencies.get(str(t["_id"]))?.["name"], "Removed agency"), value: num(t["enquiries"]), sub: `${num(t["views"])} views` })),
     supply: categories.map((c) => ({ label: `${str(c["_id"]?.["t"]).replace("_", " ")} · ${str(c["_id"]?.["c"])}`, value: num(c["listings"]) })).sort((a, b) => b.value - a.value),

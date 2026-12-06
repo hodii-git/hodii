@@ -28,10 +28,10 @@ export async function logSearch(db: Db, q: string | undefined, total: number, cl
   } catch { ready = null; }
 }
 
-export const searchReportInput = z.object({ days: z.number().int().min(1).max(120).default(30) });
+export const searchReportInput = z.object({ days: z.number().int().min(1).max(365).default(30) });
 
 export async function searchReport(db: Db, days: number) {
-  const since = dayOf(new Date(Date.now() - days * 86_400_000));
+  const since = dayOf(new Date(Date.now() - (days - 1) * 86_400_000));
   const grouped = await db.collection("searchTerms").aggregate([
     { $match: { day: { $gte: since } } },
     { $group: { _id: "$term", searches: { $sum: "$searches" }, zero: { $sum: "$zero" }, closeMatch: { $sum: "$closeMatch" } } },

@@ -406,7 +406,7 @@ function SeriesChart({ series }: { series: { day: string; views: number; visitor
           <XAxis dataKey="day" fontSize={11} stroke="var(--muted-foreground)" tickFormatter={(d: string) => d.slice(5)} />
           <YAxis fontSize={11} stroke="var(--muted-foreground)" allowDecimals={false} width={32} />
           <Tooltip />
-          <Area dataKey="views" name="Views" stroke="var(--foreground)" strokeWidth={2} fill="none" />
+          <Area dataKey="views" name="Views" stroke="var(--foreground)" strokeWidth={2} fill="none" dot={series.length <= 3} />
           <Area dataKey="visitors" name="Unique viewers" stroke="var(--muted-foreground)" strokeWidth={2} strokeDasharray="5 4" fill="none" />
           <Area dataKey="enquiries" name="Enquiries" stroke="var(--primary)" strokeWidth={2} fill="none" />
         </AreaChart>
@@ -417,15 +417,17 @@ function SeriesChart({ series }: { series: { day: string; views: number; visitor
 
 function Analytics() {
   const [days, setDays] = useState<number | null>(30);
-  const d = Math.max(7, days ?? 30);
+  const d = Math.max(1, Math.min(days ?? 30, 365));
   const m = useQuery({ queryKey: ["admin", "market", d], queryFn: () => adminMarketAnalytics({ data: { days: d } }) });
   const t = useQuery({ queryKey: ["admin", "stats", d], queryFn: () => adminStats({ data: { days: d } }) });
-  const sr = useQuery({ queryKey: ["admin", "searches", d], queryFn: () => adminSearchReport({ data: { days: Math.min(d, 120) } }) });
+  const sr = useQuery({ queryKey: ["admin", "searches", d], queryFn: () => adminSearchReport({ data: { days: d } }) });
   const GA_ID = useQuery(gaIdQuery).data?.gaId;
   const f = m.data?.funnel;
+  const first = m.data?.series[0]?.day, last = m.data?.series.at(-1)?.day;
+  const range = first && last ? (first === last ? `Showing ${first} only. ` : `Showing ${first} to ${last}. `) : "";
   return (
     <>
-      <H sub={GA_ID ? `Google Analytics is also collecting (${GA_ID}).` : "Google Analytics turns on once a measurement ID is added."} right={<DaysPicker value={days} onChange={setDays} align="end" />}>Analytics</H>
+      <H sub={`${range}${GA_ID ? `Google Analytics is also collecting (${GA_ID}).` : "Google Analytics turns on once a measurement ID is added."}`} right={<DaysPicker value={days} onChange={setDays} align="end" />}>Analytics</H>
       <p className="admin-stat-label">Buyer and tenant activity</p>
       <State q={m}>
         {m.data && f && (
@@ -442,7 +444,7 @@ function Analytics() {
               <BarList title="Agencies by enquiries" rows={m.data.topAgencies} />
               <BarList title="Counties by views" rows={m.data.byCounty} />
               <BarList title="Views by listing type" rows={m.data.byType} />
-              <BarList title="Live listings by type and category" rows={m.data.supply} />
+              <BarList title="New listings by type and category" rows={m.data.supply} />
             </div>
           </>
         )}
@@ -463,7 +465,7 @@ function Analytics() {
       <State q={t}>
         {t.data && (
           <>
-            <div className="grid grid-cols-1 gap-4 min-[420px]:grid-cols-3"><Stat label="Page views" value={t.data.views} /><Stat label="Visitors" value={t.data.visitors} /><Stat label="Today" value={t.data.today} /></div>
+            <div className="grid grid-cols-1 gap-4 min-[420px]:grid-cols-3"><Stat label="Page views" value={t.data.views} /><Stat label="Visitors" value={t.data.visitors} /><Stat label="Average per day" value={Math.round(t.data.views / d)} /></div>
             <div className="grid gap-4 lg:grid-cols-2">
               <BarList title="Pages" rows={t.data.paths.map((p) => ({ label: p.path, value: p.views, sub: `${p.visitors} people` }))} />
               <BarList title="Where visitors came from" rows={t.data.referrers.map((r) => ({ label: r.referrer, value: r.views }))} />

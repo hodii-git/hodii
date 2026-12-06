@@ -18,7 +18,7 @@ export function SearchCard({ q, onQ, children, more, onClear, active, label = "S
   const clearAll = () => { clearTimeout(timer.current); setText(""); applied.current = ""; onClear(); };
   return (
     <form role="search" aria-label={label} onSubmit={(e) => { e.preventDefault(); run(text, 0); }} className="calm-fields agency-search home-search mt-6 flex flex-col gap-3 rounded-[2rem] p-3 sm:p-4">
-      <div className="input-glass relative flex min-w-0 items-center gap-3 rounded-[1.5rem] px-5 py-3">
+      <div data-multi="" className="input-glass relative flex min-w-0 items-center gap-3 rounded-[1.5rem] px-5 py-3">
         <Search className="size-5 shrink-0" strokeWidth={1.7} aria-hidden />
         <label htmlFor={id} className="sr-only">{label}</label>
         <input id={id} data-bare type="text" inputMode="search" maxLength={120} value={text} onChange={(e) => run(e.target.value)} placeholder={placeholder} className="min-h-6 min-w-0 flex-1 bg-transparent pr-[5.4rem] text-base leading-6 outline-hidden placeholder:text-muted-foreground md:text-[1.05rem]" />

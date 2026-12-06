@@ -2174,7 +2174,7 @@ html:root:root .input-glass[data-multi] :is(.send-icon, .ai-mic .voice-btn) { to
 html:root:root .input-glass[data-multi] .send-icon:hover { transform: scale(1.07) !important; }
 html:root:root .input-glass[data-multi] .send-icon:active { transform: scale(.92) !important; }
 html:root:root .input-glass[data-multi] .close-circle { top: auto !important; bottom: .7rem !important; --tw-translate-y: 0px !important; translate: none !important; transform: none !important; }
-html:root:root .input-glass[data-multi] textarea { padding-right: 0 !important; padding-bottom: 1.6rem; }
+html:root:root .input-glass[data-multi] :is(textarea, input[data-bare]) { padding-right: 0 !important; padding-bottom: 2.9rem !important; }
 
 /* ===== Smooth keyboard: sheets, popups and the page glide to their new place instead of jumping ===== */
 @media (prefers-reduced-motion: no-preference) {
@@ -2184,7 +2184,8 @@ html:root:root .input-glass[data-multi] textarea { padding-right: 0 !important; 
   html[data-kb] body, body { transition: padding-bottom .22s cubic-bezier(.2,.8,.2,1); }
 }
 html:root:root .input-glass[data-multi] .ai-star { margin-left: 0 !important; }
-html:root:root .input-glass[data-multi] { gap: .6rem; }
+html:root:root .input-glass[data-multi] { gap: .6rem; align-items: flex-start; }
+html:root:root .input-glass[data-multi] > svg:first-child { margin-top: .125rem; }
 
 /* Header menu: regular weight text, nothing bold. */
 html:root .wb.wb-site .site-menu-panel,

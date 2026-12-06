@@ -68,12 +68,9 @@ export function HomeSearch({ value, onChange, result, deferred = false, popup, o
   const typing = text.length > 0;
   useLayoutEffect(() => {
     const el = box.current; if (!el) return;
-    const wrap = el.closest<HTMLElement>(".input-glass");
-    if (!typing) { el.style.height = ""; wrap?.removeAttribute("data-multi"); return; }
+    if (!typing) { el.style.height = ""; return; }
     el.style.height = "auto";
     // More than one line (24px each): the mic and send buttons drop to the bottom corner and the text spreads the full width.
-    const multi = el.scrollHeight > 30;
-    if (multi) wrap?.setAttribute("data-multi", ""); else wrap?.removeAttribute("data-multi");
     // Measured again after the bottom padding for the buttons is in place, so the box is exactly as tall as its text plus that strip.
     el.style.height = "auto";
     el.style.height = `${Math.min(el.scrollHeight, Math.max(120, window.innerHeight * 0.3))}px`;
@@ -191,14 +188,14 @@ export function HomeSearch({ value, onChange, result, deferred = false, popup, o
   const sheetBody = (
     <div className={`flex min-w-0 flex-col ${ai.open ? "ai-layout" : ""}`}>
       <form role="search" aria-label="Search properties" data-tour="hero-search" onSubmit={(e) => { e.preventDefault(); submit(); }} className={`home-search glass-solid ${ai.open ? "order-2 mt-3" : "mt-8 lg:mt-12"} flex w-full min-w-0 flex-col gap-3 rounded-[2rem] p-3 sm:p-4 ${typing || sheetLike ? "" : "2xl:flex-row 2xl:items-center"}`}>
-        <div className={`input-glass relative flex min-w-0 items-start gap-3 rounded-[1.75rem] px-5 py-5 md:py-3.5 ${typing ? "w-full" : "flex-1"}`}>
-          {ai.open ? <Sparkles className="ai-star ml-2 mt-0.5 h-5 w-5 shrink-0" style={{ stroke: "url(#hodii-grad)" }} aria-hidden /> : <Search className="mt-0.5 h-5 w-5 shrink-0" strokeWidth={1.7} aria-hidden />}
+        <div data-multi="" className={`input-glass relative flex min-w-0 items-start gap-3 rounded-[1.75rem] px-5 py-5 md:py-3.5 ${typing ? "w-full" : "flex-1"}`}>
+          {!ai.open && <Search className="mt-0.5 h-5 w-5 shrink-0" strokeWidth={1.7} aria-hidden />}
           <label htmlFor="home-q" className="sr-only">Describe the place you want</label>
           <textarea id="home-q" ref={box} rows={ai.open && !ai.hasChat && !ai.pending && !text ? 5 : 1} maxLength={300} value={text}
             onChange={(e) => { const v = e.target.value; setText(v); clearTimeout(timer.current); if (!ai.open && !deferred) { if (v.trim() === "") search(""); else timer.current = setTimeout(() => search(v), 800); } }}
             onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); submit(); } }}
             placeholder={ai.open ? (ai.hasChat ? "Keep going: “make it Kiambu”, “balcony is not a must”…" : "Tell me what you want in your own words, like “4 bedroom in Ruiru with a balcony”. Then keep going: “make it Kiambu”.") : "Search homes, places…"}
-            className={`min-h-6 min-w-0 flex-1 resize-none bg-transparent ${text.length > 0 && !ai.open ? "pr-[8.6rem]" : "pr-[5.4rem]"} text-base leading-6 md:text-[1.05rem] outline-hidden placeholder:text-[0.92rem] placeholder:text-muted-foreground md:placeholder:text-[0.9rem] ${typing ? "max-h-[30dvh] overflow-y-auto overscroll-contain" : ai.open && !ai.hasChat && !ai.pending ? "h-[7.6rem] overflow-hidden" : "h-6 overflow-hidden whitespace-nowrap placeholder:truncate"}`} />
+            className={`min-h-6 min-w-0 flex-1 resize-none bg-transparent ${text.length > 0 && !ai.open ? "pr-[8.6rem]" : "pr-[5.4rem]"} text-base leading-6 md:text-[1.05rem] outline-hidden placeholder:text-[0.92rem] placeholder:text-muted-foreground md:placeholder:text-[0.9rem] ${typing ? "max-h-[30dvh] overflow-y-auto overscroll-contain" : ai.open && !ai.hasChat && !ai.pending ? "overflow-hidden" : "overflow-hidden whitespace-nowrap placeholder:truncate"}`} />
           {text.length > 0 && !ai.open && <button type="button" onClick={clearBox} aria-label={ai.open ? "Close chat and clear everything" : "Clear what I typed"} title={ai.open ? "Close chat and clear" : "Clear"} className="close-circle absolute right-[5.9rem] top-1/2 -translate-y-1/2"><X className="size-4" /></button>}
           <span data-tour="voice" className="ai-mic inline-flex"><VoiceButton onText={(t) => { if (ai.open) ai.send(t); else { setText(t); search(t); } }} /></span>
           <button type="submit" aria-label={ai.open ? "Send message" : "Search"} disabled={ai.pending} className="send-icon absolute right-1.5 top-1/2 grid size-9 -translate-y-1/2 place-items-center rounded-full text-muted-foreground hover:text-foreground disabled:opacity-60">{ai.pending ? <Loader size="xs" /> : <Send className="size-5" aria-hidden />}</button>

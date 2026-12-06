@@ -2367,4 +2367,6 @@ html:root .metal-gold { background: linear-gradient(125deg, #fff4bd 0%, #f8d964 
 @media (max-width: 899px) {
   html:root:has(.props-page) .wb.wb-site .solid-head::after { background: var(--background) !important; }
   html:root:has(.props-page) .wb.wb-site .solid-head { background: transparent !important; }
+  /* The faint line under it is the one that fades out at both sides (.head-rule), not a hard edge line. */
+  html:root:has(.props-page) .wb.wb-site .solid-head:is([data-collapsed], .is-scrolled)::after { box-shadow: none !important; }
 }

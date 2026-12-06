@@ -259,7 +259,7 @@ export function SiteHeader() {
           </div>
         </header>
         {solid && <ExtraRows search={showHeaderSearch} phoneRow={phoneRow} />}
-        {solid && <div className="head-rule max-[899px]:hidden" aria-hidden="true" />}
+        {solid && <div className="head-rule" aria-hidden="true" />}
         <div className="menu-scrim pointer-events-auto" data-open={open} onClick={close} aria-hidden="true" />
         <div id="site-menu" data-open={open} className="menu-panel site-menu-panel glass-menu pointer-events-auto mt-3 rounded-[1.75rem] lg:ml-auto lg:w-[34rem]">
           <div className="menu-scroll">

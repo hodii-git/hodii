@@ -2037,7 +2037,6 @@ html:root .voice-btn[data-state="rec"] svg { stroke: #fff !important; }
    heavier text (no tint, no coloured edge). Inside the header, whose own surface is about as dark, the pills sit a step lighter. */
 html:root .ld-pill { background: #141417 !important; border: 1px solid rgb(255 255 255 / .09) !important; color: #d4d4d8 !important; }
 html:root .ld-pill-on, html:root .ld-pill[aria-pressed="true"] { color: #fff !important; font-weight: 600; }
-html:root .solid-head .ld-pill { background: #27272b !important; }
 @media (hover: hover) { html:root .ld-pill:hover { border-color: rgb(255 255 255 / .22) !important; box-shadow: none; } }
 
 /* Sign-in and sign-up greetings ("Welcome back", "Join ...") are light, not heavy. */
@@ -2047,8 +2046,6 @@ html:root .solid-head .ld-pill { background: #27272b !important; }
 @media (max-width: 639px) { .card-cq { padding-inline: 5px; } }
 
 /* Active top pills (For sale, To rent, Short stays, property types): the text keeps its normal colour; only the border becomes a little clearer than the resting one. */
-html:root .ph-r1 :is(.ld-pill-on, .ld-pill[aria-pressed="true"], .ld-pill[aria-current="page"]) { color: #d4d4d8 !important; font-weight: 500 !important; background: #141417 !important; border-color: rgb(255 255 255 / .28) !important; }
-@media (hover: hover) { html:root .ph-r1 .ld-pill:hover { border-color: rgb(255 255 255 / .28) !important; } }
 
 /* The chosen row in a dropdown always shows its text. */
 html:root [data-floating-panel] [role="option"][aria-selected="true"] { color: #fff !important; font-weight: 700; }

@@ -46,7 +46,7 @@ export function HeaderPills({ fade = "card" }: { fade?: "card" | "page" }) {
   const search = useRouterState({ select: (s) => s.location.search }) as SearchUrl;
   const params = paramsFromUrl(search);
   const none = !params.propertyTypes?.length;
-  const pill = "ld-pill shrink-0 whitespace-nowrap !h-10 !text-[0.9rem]";
+  const pill = "ld-pill shrink-0 whitespace-nowrap";
   const edge = fade === "page" ? "var(--background)" : "var(--card)";
   const row = useRef<HTMLDivElement>(null);
   const [more, setMore] = useState({ left: false, right: false });

@@ -62,7 +62,7 @@ export function MobileTabBar() {
   );
 
   return (
-    <nav ref={nav} aria-label="Main" data-floating className="mobile-tabbar mobile-tabbar-dark fixed inset-x-0 bottom-0 z-[45] flex items-center justify-around border-t border-white/10 bg-black px-1 pb-[env(safe-area-inset-bottom)] md:hidden">
+    <nav ref={nav} aria-label="Main" data-tour="tab-bar" data-floating className="mobile-tabbar mobile-tabbar-dark fixed inset-x-0 bottom-0 z-[45] flex items-center justify-around border-t border-white/10 bg-black px-1 pb-[env(safe-area-inset-bottom)] md:hidden">
       <Link to="/" className={item(on.home)} aria-current={current(on.home)}>
         <Home {...ico(on.home)} className={`size-[22px] fill-current ${on.home ? "text-primary" : ""}`} />Home
       </Link>

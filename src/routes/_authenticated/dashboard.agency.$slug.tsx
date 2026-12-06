@@ -34,7 +34,7 @@ function AgencyLayout() {
     ] },
     { title: "Business", items: [
       { to: "/dashboard/agency/$slug/space", label: "Listing space", icon: LayoutGrid, exact: false, show: can(r, "billing.manage") },
-      { to: "/dashboard/agency/$slug/premium", label: "Premium", icon: Crown, exact: false, show: can(r, "billing.manage") },
+      { to: "/dashboard/agency/$slug/premium", label: "Packages", icon: Crown, exact: false, show: can(r, "billing.manage") },
       { to: "/dashboard/agency/$slug/billing", label: "Payments", icon: Receipt, exact: false, show: can(r, "billing.manage") },
     ] },
     { title: "Manage", items: [
@@ -49,7 +49,7 @@ function AgencyLayout() {
   else if (v === "pending") attention.push({ id: "ver", level: "info", title: "Verification in progress", text: "We are checking your details. You can keep listing; the badge appears once approved." });
   if (data.newLeads > 0 && (can(r, "lead.view.all") || can(r, "lead.view.assigned"))) attention.push({ id: "leads", level: "warn", title: `${data.newLeads} new enquir${data.newLeads === 1 ? "y" : "ies"} waiting`, text: "Reply the same day. Fast replies win deals.", to: "/dashboard/agency/$slug/enquiries", params: { slug }, cta: "Reply" });
   const frozen = Number((data.statuses as Record<string, number>)?.["frozen"] ?? 0);
-  if (frozen > 0) attention.push({ id: "frozen", level: "warn", title: `${frozen} listing${frozen === 1 ? " is" : "s are"} frozen`, text: "You are over your free space. Free some room or go Premium to bring them back.", to: "/dashboard/agency/$slug/space", params: { slug }, cta: "See space" });
+  if (frozen > 0) attention.push({ id: "frozen", level: "warn", title: `${frozen} listing${frozen === 1 ? " is" : "s are"} frozen`, text: "You are over your free space. Free some room, or buy a boost or a Silver or Gold package, to bring them back.", to: "/dashboard/agency/$slug/space", params: { slug }, cta: "See space" });
   const rejected = Number((data.statuses as Record<string, number>)?.["rejected"] ?? 0);
   if (rejected > 0) attention.push({ id: "rej", level: "urgent", title: `${rejected} listing${rejected === 1 ? " was" : "s were"} rejected`, text: "Open the listing to see what to fix, then submit it again.", to: "/dashboard/agency/$slug/listings", params: { slug }, cta: "Review" });
   const sideGroups = groups.map((g) => ({ title: g.title, items: g.items.filter((t) => t.show).map((t) => ({ key: t.to, to: t.to, params: { slug }, label: t.label, icon: t.icon, exact: t.exact, tour: `tab-${t.label.toLowerCase().replace(/\s+/g, "-")}`, badge: t.label === "Enquiries" ? data.newLeads : 0, ...(t.label === "Listings" ? { avoid: "/listings/new" } : {}) })) }));

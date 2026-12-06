@@ -184,7 +184,7 @@ export function DashFrame({ brand, groups, bar, children, footer = "site", extra
       </div>
       {mobile && (
         <nav ref={bar_} aria-label={`${label} quick links`} data-floating className="dash-bottombar mobile-tabbar mobile-tabbar-dark fixed inset-x-0 bottom-0 z-[45] flex items-center justify-around border-t border-white/10 bg-black px-1 pb-[env(safe-area-inset-bottom)]">
-          <button type="button" onClick={() => setOpen(true)} aria-expanded={open} aria-label="Open menu" className={open ? barOn : barOff}><Menu {...ico(open)} />Menu</button>
+          <button type="button" onClick={() => setOpen(true)} aria-expanded={open} aria-label="Open menu" data-tour="tab-menu" className={open ? barOn : barOff}><Menu {...ico(open)} />Menu</button>
           {barItems.map((it) => {
             const inner = (active: boolean) => (<><span className="relative"><it.icon {...ico(active)} />{!!it.badge && it.badge > 0 && <span className="absolute -right-3 -top-2 grid min-w-[1.15rem] place-items-center rounded-full bg-[#fbbf24] px-1 text-[0.6rem] font-extrabold leading-[1.1rem] text-black" aria-label={`${it.badge > 99 ? "More than 99" : it.badge} new`}>{it.badge > 99 ? "99+" : it.badge}</span>}</span><span className="max-w-full truncate px-1">{it.label}</span></>);
             return it.to

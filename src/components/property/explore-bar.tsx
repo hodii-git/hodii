@@ -26,7 +26,7 @@ export function ExploreBar({ value, onChange, result, deferred = false }: { valu
     <>
       <div className="hidden items-center gap-4 lg:flex">
         <div className="min-w-0 flex-1"><HeaderPills fade="page" /></div>
-        <button type="button" onClick={() => setPopup("filters")} aria-haspopup="dialog" className={btn}>
+        <button type="button" data-tour="filters" onClick={() => setPopup("filters")} aria-haspopup="dialog" className={btn}>
           <span className="relative grid"><FiltersIcon className="size-[1.15rem]" strokeWidth={2.4} /><FilterBadge n={n} /></span>Filters
         </button>
         <button type="button" data-tour="ask-ai" onClick={() => setPopup("ai")} aria-haspopup="dialog" className={btn}>

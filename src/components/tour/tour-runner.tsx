@@ -5,7 +5,7 @@ import { useRouterState } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/use-auth";
 import { getTourProgress, saveTourProgress } from "@/lib/tour.functions";
-import { TOURS, TOUR_EVENT, TOUR_TITLES, back, dismiss, finish, load, next, pause, resume, save, shouldPrompt, snooze, start, tourForPath, type TourId, type TourState } from "@/lib/tour";
+import { PHONE_QUERY, TOUR_EVENT, TOUR_TITLES, back, dismiss, finish, load, next, pause, resume, save, shouldPrompt, snooze, start, stepsFor, tourForPath, type TourId, type TourState } from "@/lib/tour";
 
 type Box = { top: number; left: number; width: number; height: number } | null;
 const PAD = 6;
@@ -77,15 +77,29 @@ export function TourRunner() {
     return () => window.removeEventListener(TOUR_EVENT, on);
   }, [who, user]);
 
-  const steps = active ? TOURS[active] : [];
+  // Phones and computers are laid out differently, so each gets its own version of the steps (and follows the screen if it is resized).
+  const [phone, setPhone] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia(PHONE_QUERY); setPhone(mq.matches);
+    const on = () => setPhone(mq.matches); mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, []);
+  const steps = active ? stepsFor(active, phone) : [];
+  // Which way the person is moving, so a step that has nothing to show on this screen is passed over in the same direction.
+  const dir = useRef(1);
   const step = state && state.status === "running" ? steps[state.step] : undefined;
 
   // Find and follow the highlighted element.
   useLayoutEffect(() => {
     if (!step?.target) { setBox(null); return; }
     const find = () => {
-      const all = Array.from(document.querySelectorAll<HTMLElement>(`[data-tour="${step.target}"]`));
-      return all.find((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; }) ?? null;
+      // A comma list is tried in order: the first name that has something on screen wins.
+      for (const name of step.target!.split(",").map((n) => n.trim())) {
+        const all = Array.from(document.querySelectorAll<HTMLElement>(`[data-tour="${name}"]`));
+        const hit = all.find((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; });
+        if (hit) return hit;
+      }
+      return null;
     };
     const measure = () => {
       const el = find();
@@ -107,6 +121,16 @@ export function TourRunner() {
     window.addEventListener("resize", measure); window.addEventListener("scroll", measure, true);
     return () => { window.clearTimeout(t); window.removeEventListener("resize", measure); window.removeEventListener("scroll", measure, true); };
   }, [step?.target]);
+
+  // An optional step whose target is not on this screen (a layout switch that only phones have, say) is skipped.
+  useEffect(() => {
+    if (!step?.optional || !step.target || !state || state.status !== "running") return;
+    const t = window.setTimeout(() => {
+      const there = step.target!.split(",").some((n) => Array.from(document.querySelectorAll<HTMLElement>(`[data-tour="${n.trim()}"]`)).some((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; }));
+      if (!there) update(dir.current < 0 ? back(state) : next(state, steps.length));
+    }, 700);
+    return () => window.clearTimeout(t);
+  }, [step?.target, step?.optional, state?.step, state?.status, phone]);
 
   // Escape pauses.
   useEffect(() => {
@@ -172,8 +196,8 @@ export function TourRunner() {
         <h2 className="text-lg font-bold">{step.title}</h2></div></div>
         <p className="popup-note mt-3">{step.text}</p>
         <div className="mt-4 flex flex-wrap items-center gap-2">
-          {state.step > 0 && <Button size="sm" variant="outline" className={POP_BTN_OUTLINE} onClick={() => update(back(state))}>Back</Button>}
-          <Button size="sm" className={POP_BTN} onClick={() => update(last ? finish(state) : next(state, steps.length))} autoFocus>{last ? "Finish" : "Next"}</Button>
+          {state.step > 0 && <Button size="sm" variant="outline" className={POP_BTN_OUTLINE} onClick={() => { dir.current = -1; update(back(state)); }}>Back</Button>}
+          <Button size="sm" className={POP_BTN} onClick={() => { dir.current = 1; update(last ? finish(state) : next(state, steps.length)); }} autoFocus>{last ? "Finish" : "Next"}</Button>
           <Button size="sm" variant="ghost" className={POP_BTN_GHOST} onClick={() => update(pause(state))}>Pause</Button>
           <Button size="sm" variant="ghost" className={POP_BTN_GHOST} onClick={() => update(snooze(state, Date.now()))}>Remind me tomorrow</Button>
         </div>

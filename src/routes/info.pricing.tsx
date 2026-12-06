@@ -62,7 +62,7 @@ function Pricing() {
       <Section title="How the limits work">
         <ul className="list-disc space-y-2 pl-5 text-sm">
           <li>Only Basic listings are counted. Silver and Gold listings are not.</li>
-          <li>When a boost or package ends, the listing stays visible as Basic for <b>{n("basic.graceDays")} days</b>. After that, if you are over your cap, the oldest listings are <b>frozen</b>, never deleted.</li>
+          <li>When a boost or package ends, the listing stays visible as Basic for <b>{n("basic.graceDays")} days</b>. After that, if you are over your cap, listings are <b>frozen</b> (never deleted): first the ones that just lost their Silver or Gold level, then the Basic listings with the fewest views.</li>
           <li>A frozen listing is hidden from search. Bring it back by freeing space (freeze or delete another), buying a boost, a package slot or a space pack.</li>
           <li>You can freeze a listing yourself at any time to make room. Nothing is lost.</li>
           <li>Listings expire after 90 days. Renew to keep them live.</li>

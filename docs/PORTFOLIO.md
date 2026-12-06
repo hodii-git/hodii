@@ -360,7 +360,8 @@ A pure state machine (`tour.ts`) with states *new, running, paused, snoozed, dis
 - A calm prompt appears (never on admin, sign-in or form pages): **Start tour**, **Remind me tomorrow**, **Don't show again**.
 - "Remind me" escalates: **1, 1, 3, then 7 days**, then stops asking.
 - During the tour a spotlight highlights real parts of the page (found by `data-tour` attributes) with Back, Next, **Pause**, remind-me-later and don't-show-again. Escape pauses; a small "Tour paused, Resume" chip stays.
-- Separate tours exist for **seekers** (search, list a property, notifications, account, feedback) and **agencies** (overview, listings, listing space, premium, enquiries, agency settings, feedback).
+- Separate tours exist for **seekers** (the home and search page, and a listing) and **agencies** (overview, listings, listing space, Silver and Gold packages, enquiries, agency settings).
+- **Tours follow the layout.** The site has a phone layout (under 900 px wide: a bottom bar, a search pill in the header, the dashboard menu behind a Menu button) and a computer layout (header search, side menu). A tour step can point at a different part of the page, use different words, appear on one kind of screen only, or be skipped when nothing it points at is on screen (for example the card-layout switch, which phones have and computers do not). The spotlight always picks the part that is actually visible, so a tour never highlights something hidden.
 - **Progress is saved per person on the server** (`tourProgress`), so it follows them to any device, and also cached in the browser for guests. It can be restarted from the Help page.
 
 ### 13.3 Feedback

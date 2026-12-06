@@ -2367,3 +2367,20 @@ html:root .metal-gold { background: linear-gradient(125deg, #fff4bd 0%, #f8d964 
   /* The faint line under it is the one that fades out at both sides (.head-rule), not a hard edge line. */
   html:root:has(.props-page) .wb.wb-site .solid-head:is([data-collapsed], .is-scrolled)::after { box-shadow: none !important; }
 }
+
+/* AI search bottom sheet: the site's own background, and every panel, input, bubble and button in the same soft grey as the header pills (#141417 with a faint .09 edge) instead of bright greys. */
+/* In @layer base, with the dark rules it replaces (their !important beats unlayered ones). */
+@layer base {
+html:root .m-sheet[data-ai],
+html:root .m-sheet[data-ai] .m-sheet-bar,
+html:root .m-sheet[data-ai] .m-grab { background: var(--background, #09090b) !important; color: #f4f4f5; }
+html:root .m-sheet[data-open][data-ai] { border-top: 1px solid rgb(255 255 255 / .09) !important; box-shadow: 0 -18px 50px -20px rgb(0 0 0 / .9) !important; }
+html:root .m-sheet[data-ai] .m-grab::after { background: rgb(255 255 255 / .18) !important; }
+html:root .m-sheet[data-ai] .home-search { background: transparent !important; background-image: none !important; border: 0 !important; box-shadow: none !important; backdrop-filter: none !important; }
+html:root .m-sheet[data-ai] .input-glass { background: #141417 !important; background-image: none !important; border: 1px solid rgb(255 255 255 / .09) !important; box-shadow: none !important; backdrop-filter: none !important; }
+html:root .m-sheet[data-ai] .ai-chat :is([class*="bg-muted"], [class*="bg-white/"], [class*="bg-card"]) { background: #141417 !important; border: 1px solid rgb(255 255 255 / .09) !important; box-shadow: none !important; color: #e4e4e7; }
+html:root .m-sheet[data-ai] .ai-chat [class*="bg-white/"] { background: #1a1a1d !important; }
+html:root .m-sheet[data-ai] :is(.close-circle, [data-tour="clear-all"]) { background: #141417 !important; border: 1px solid rgb(255 255 255 / .09) !important; color: #d4d4d8 !important; box-shadow: none !important; }
+html:root .m-sheet[data-ai] .ai-chat button:not(.close-circle):hover { background: #141417 !important; }
+html:root .m-sheet[data-ai] * { border-color: rgb(255 255 255 / .09); }
+}

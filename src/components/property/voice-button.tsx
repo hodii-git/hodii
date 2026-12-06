@@ -16,7 +16,9 @@ export function stopVoiceIfRecording(): boolean {
   window.dispatchEvent(new CustomEvent(VOICE_STOP_EVENT, { detail: d }));
   return d.handled;
 }
-const QUIET_MS = 6000;
+const QUIET_MS = 12000;
+/** Longest a browser recording may run without anyone pressing stop or send. */
+const BROWSER_MAX_MS = 180_000;
 const TYPES = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus"];
 const toBase64 = (b: Blob) => new Promise<string>((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(",")[1] ?? ""); r.onerror = () => rej(r.error); r.readAsDataURL(b); });
 
@@ -96,11 +98,24 @@ export function VoiceButton({ onText, inline = false, className = "" }: { onText
       if (/\bstop(?:\s+(?:listening|recording|talking))?[.!?]*\s*$/i.test(said)) { finish(); return; }
       quiet = setTimeout(finish, QUIET_MS);
     };
-    r.onerror = (e) => { clearTimeout(quiet); setState("idle"); if (e.error === "not-allowed" || e.error === "service-not-allowed") setInfo("Allow microphone access in your browser settings, or type your search."); else if (e.error !== "aborted" && e.error !== "no-speech") toast.error("Voice search stopped. Please try again."); };
+    r.onerror = (e) => {
+      // Silence and the browser's own short timeouts are not reasons to stop: onend listens again. Only real failures end it.
+      if (e.error === "no-speech" || e.error === "aborted") return;
+      clearTimeout(quiet); done = true; setState("idle"); speech.current = null;
+      if (e.error === "not-allowed" || e.error === "service-not-allowed") setInfo("Allow microphone access in your browser settings, or type your search.");
+      else { if (said.trim()) onText(said.trim()); else toast.error("Voice search stopped. Please try again."); }
+    };
     // Browsers end a recognition after a short pause. While nobody has pressed stop or send, listen again and keep what was said.
+    let restarts = 0;
+    const began = Date.now();
     r.onend = () => {
-      if (!done) { prior = said; try { r.start(); return; } catch { /* cannot restart: finish below */ } }
-      clearTimeout(quiet); if (!done && said.trim()) { done = true; onText(said.trim()); } speech.current = null; setState("idle");
+      if (!done && Date.now() - began < BROWSER_MAX_MS) {
+        prior = said;
+        const again = () => { try { r.start(); restarts = 0; } catch { if (++restarts < 6) setTimeout(() => { if (!done) again(); }, 250); else { done = true; if (said.trim()) onText(said.trim()); speech.current = null; setState("idle"); } } };
+        setTimeout(() => { if (!done) again(); }, 120);
+        return;
+      }
+      clearTimeout(quiet); if (!done && said.trim()) { done = true; onText(said.trim()); } done = true; speech.current = null; setState("idle");
     };
     speech.current = { stop: () => { finish(); }, abort: () => { done = true; clearTimeout(quiet); try { r.abort(); } catch { /* ignore */ } } };
     setState("rec"); setLeft(0);
@@ -150,7 +165,7 @@ export function VoiceButton({ onText, inline = false, className = "" }: { onText
           if (mr.state !== "recording") { clearInterval(tick); void ctx.close(); return; }
           an.getByteTimeDomainData(buf);
           let peak = 0; for (const v of buf) peak = Math.max(peak, Math.abs(v - 128));
-          if (peak > 14) { spoke = true; quietSince = 0; } else if (spoke) { quietSince ||= Date.now(); if (Date.now() - quietSince > QUIET_MS) { clearInterval(tick); stop(); } }
+          if (peak > 8) { spoke = true; quietSince = 0; } else if (spoke) { quietSince ||= Date.now(); if (Date.now() - quietSince > QUIET_MS) { clearInterval(tick); stop(); } }
         }, 150);
       }
     } catch { /* no silence detection: the stop button and the time limit still work */ }

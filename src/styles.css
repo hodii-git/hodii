@@ -2362,3 +2362,9 @@ html:root .metal-gold { background: linear-gradient(125deg, #fff4bd 0%, #f8d964 
   html:root .m-sheet[data-open][data-typing][data-ai] > .ai-layout > form[role="search"] { margin-bottom: 0 !important; }
 }
 
+
+/* Phone home header: no tinted block, it is simply the site's own background (still solid, so listings never show through when scrolling). */
+@media (max-width: 899px) {
+  html:root:has(.props-page) .wb.wb-site .solid-head::after { background: var(--background) !important; }
+  html:root:has(.props-page) .wb.wb-site .solid-head { background: transparent !important; }
+}

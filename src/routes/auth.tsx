@@ -25,6 +25,7 @@ export const Route = createFileRoute("/auth")({
     meta: [
       { property: "og:url", content: absUrl("/auth") },
       { title: "Sign in or join — Hodii" },
+      { name: "robots", content: "noindex, follow" },
       { name: "description", content: "Sign in to Hodii to save properties, track your searches and contact listers." },
       { property: "og:title", content: "Sign in or join — Hodii" },
       { property: "og:description", content: "Save properties, track your searches and contact listers on Hodii." },

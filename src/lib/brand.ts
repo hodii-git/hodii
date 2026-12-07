@@ -12,7 +12,7 @@ export const BRAND = {
   description:
     "Hodii is Kenya's property marketplace: houses, apartments, land and commercial space for sale and to rent, listed by verified agencies and owners.",
   domain: "hodii.co.ke",
-  url: "https://hodii.co.ke",
+  url: "https://www.hodii.co.ke",
   country: "Kenya",
   /** BCP-47 language tag for <html lang>. */
   locale: "en-KE",

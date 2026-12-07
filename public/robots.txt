@@ -8,5 +8,7 @@ Disallow: /notifications
 Disallow: /dashboard
 Disallow: /_serverFn
 Disallow: /api
+Disallow: /auth
+Disallow: /*?redirect=
 
-Sitemap: https://hodii.co.ke/sitemap.xml
+Sitemap: https://www.hodii.co.ke/sitemap.xml

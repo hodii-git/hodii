@@ -22,15 +22,15 @@ export const BRAND = {
   address: "Nairobi, Kenya",
   /** Stored in localStorage; keep in sync with the boot script in theme-toggle. */
   themeStorageKey: "hodii-theme",
-  /** The only four addresses Hodii uses: info, hello, contact and support. */
+  /** The only three addresses Hodii uses: info, business and support. */
   emails: {
-    general: "hello@hodii.co.ke",
-    business: "info@hodii.co.ke",
-    contact: "contact@hodii.co.ke",
+    general: "info@hodii.co.ke",
+    business: "business@hodii.co.ke",
+    contact: "info@hodii.co.ke",
     support: "support@hodii.co.ke",
-    agents: "info@hodii.co.ke",
-    privacy: "contact@hodii.co.ke",
-    legal: "contact@hodii.co.ke",
+    agents: "business@hodii.co.ke",
+    privacy: "support@hodii.co.ke",
+    legal: "info@hodii.co.ke",
     report: "support@hodii.co.ke",
   },
 } as const;

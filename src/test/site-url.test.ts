@@ -7,6 +7,6 @@ describe("public site address", () => {
     expect(absUrl()).toBe("https://www.hodii.co.ke/");
   });
   it("uses the hodii.co.ke email domain", () => {
-    expect(CONTACT_EMAIL).toBe("hello@hodii.co.ke");
+    expect(CONTACT_EMAIL).toBe("info@hodii.co.ke");
   });
 });

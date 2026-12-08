@@ -10,6 +10,7 @@ from pathlib import Path
 
 from .http import AccessDenied, Fetcher
 from .browser import BrowserFetcher
+from .engine import RunLock, audit, run_listings
 from .pipeline import crawl_agencies, crawl_development, crawl_developments, crawl_listings
 
 
@@ -32,12 +33,18 @@ def _main(argv: list[str] | None = None) -> int:
     p.add_argument("--refresh", action="store_true", help="fetch again even if saved")
     sub = p.add_subparsers(dest="cmd", required=True)
     a = sub.add_parser("agencies"); a.add_argument("--limit", type=int)
-    l = sub.add_parser("listings"); l.add_argument("slug", nargs="?"); l.add_argument("--all", action="store_true"); l.add_argument("--limit", type=int); l.add_argument("--no-photos", action="store_true", help="skip measuring photos")
+    l = sub.add_parser("listings"); l.add_argument("slug", nargs="?"); l.add_argument("--all", action="store_true"); l.add_argument("--limit", type=int); l.add_argument("--no-photos", action="store_true", help="skip measuring photos"); l.add_argument("--workers", type=int, default=None, help="how many at once (default 10 with --all, otherwise 1)"); l.add_argument("--rate", type=float, default=2.0, help="most requests per second across ALL workers together (default 2)")
     ds = sub.add_parser("developments", help="find every development on /projects and collect each"); ds.add_argument("--limit", type=int); ds.add_argument("--no-photos", action="store_true")
     d = sub.add_parser("development"); d.add_argument("url", nargs="+"); d.add_argument("--no-photos", action="store_true")
+    au = sub.add_parser("audit", help="check saved listings against their agency folder; --fix moves wrong ones to the right agency or out/quarantine"); au.add_argument("--fix", action="store_true")
     sub.add_parser("status")
     args = p.parse_args(argv)
     out = Path(args.out)
+    if args.cmd in ("audit", "status"):
+        return _run(args, None, out)
+    workers = (args.workers if args.workers is not None else (10 if args.cmd == "listings" and args.all else 1)) if args.cmd == "listings" else 1
+    if args.cmd == "listings" and workers > 1 and (args.all or not args.slug):
+        return _run_many(args, out, workers)
     f = BrowserFetcher(out / "cache", delay=args.delay, profile=args.profile or str(out / "browser-profile"), cdp=args.cdp, headless=args.headless) if (args.browser or args.cdp) else Fetcher(out / "cache", delay=args.delay)
     try:
         return _run(args, f, out)
@@ -46,17 +53,37 @@ def _main(argv: list[str] | None = None) -> int:
             f.close()
 
 
+def _run_many(args, out: Path, workers: int) -> int:
+    files = sorted((out / "agencies").glob("*.json"))
+    if not files:
+        raise SystemExit("No agencies yet. Run:  python -m brk.cli agencies")
+    records = [json.loads(fp.read_text(encoding="utf-8")) for fp in files]
+    spec = {"out": str(out), "delay": args.delay, "browser": bool(args.browser or args.cdp), "cdp": args.cdp, "headless": args.headless, "profile": args.profile or str(out / "browser-profile")}
+    print(f"{len(records)} agencies, {workers} workers, at most {args.rate:g} requests a second altogether.")
+    with RunLock(out):
+        res = run_listings(out, records, spec, workers=workers, refresh=args.refresh, photos=not args.no_photos, rate=args.rate)
+    bad = [k for k, v in res.items() if v["problem"]]
+    print(f"\nDone. saved {sum(v['saved'] for v in res.values())}, already had {sum(v['had'] for v in res.values())}, wrong agency (rejected) {sum(v['mismatch'] for v in res.values())}, failed {sum(v['failed'] for v in res.values())}.")
+    if bad:
+        print(f"{len(bad)} agencies were stopped or refused; see out/reports/<agency>.json and out/rejected.jsonl: {', '.join(bad[:10])}{' ...' if len(bad) > 10 else ''}")
+    return 0
+
+
 def _run(args, f, out: Path) -> int:
+    if args.cmd == "audit":
+        audit(out, args.fix)
+        return 0
     if args.cmd == "agencies":
         crawl_agencies(f, out, args.limit, args.refresh)
     elif args.cmd == "listings":
         files = sorted((out / "agencies").glob("*.json"))
         if not files:
             raise SystemExit("No agencies yet. Run:  python -m brk.cli agencies")
-        for fp in files:
-            rec = json.loads(fp.read_text(encoding="utf-8"))
-            if args.all or rec["card"]["slug"] == args.slug:
-                crawl_listings(f, out, rec, args.limit, args.refresh, not args.no_photos)
+        with RunLock(out):
+            for fp in files:
+                rec = json.loads(fp.read_text(encoding="utf-8"))
+                if args.all or rec["card"]["slug"] == args.slug:
+                    crawl_listings(f, out, rec, args.limit, args.refresh, not args.no_photos)
     elif args.cmd == "developments":
         crawl_developments(f, out, args.limit, args.refresh, not args.no_photos)
     elif args.cmd == "development":

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import hashlib
+import os
 import random
 import time
 from pathlib import Path
@@ -17,6 +18,13 @@ class AccessDenied(Exception):
     """The site answered 401/403: it does not let this client in. We stop instead of trying to get around it."""
 
 
+def save_page(path: Path, text: str) -> None:
+    """Atomic, so two workers (or a crash) never leave half a page in the cache."""
+    tmp = path.with_name(f"{path.name}.{os.getpid()}.tmp")
+    tmp.write_text(text, encoding="utf-8")
+    tmp.replace(path)
+
+
 class Blocked(Exception):
     """robots.txt disallows this path for our user-agent."""
 
@@ -30,6 +38,7 @@ class Fetcher:
         self.s.headers.update({"User-Agent": USER_AGENT, "Accept": "text/html,application/xhtml+xml,image/webp,*/*;q=0.8", "Accept-Language": "en-KE,en;q=0.9"})
         self._robots: dict[str, RobotFileParser] = {}
         self._last = 0.0
+        self.throttle = None            # set by the worker pool: one pace for every worker together
 
     def _allowed(self, url: str) -> bool:
         if not self.respect_robots:
@@ -47,6 +56,8 @@ class Fetcher:
         return rp.can_fetch(USER_AGENT, url)
 
     def _wait(self) -> None:
+        if self.throttle is not None:
+            self.throttle.wait()        # the shared pace across all workers, on top of this worker's own delay
         gap = self.delay + random.random() * self.jitter - (time.monotonic() - self._last)
         if gap > 0:
             time.sleep(gap)
@@ -82,5 +93,5 @@ class Fetcher:
         if r.status_code in (401, 403):
             raise AccessDenied(f"{r.status_code} for {url}. The site is refusing automated access from this machine. Try the browser mode (python -m brk.cli --browser ...), where a person clears any check in a real window, or ask the site owner to allow the HodiiImporter user-agent or your IP address. This scraper does not disguise itself.")
         r.raise_for_status()
-        f.write_text(r.text, encoding="utf-8")
+        save_page(f, r.text)
         return r.text

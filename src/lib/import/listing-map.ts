@@ -11,7 +11,10 @@ import type { z } from "zod";
 export type ScrapedListing = {
   source: { kind: "scraper"; site: string; externalId: string | number; url: string; scrapedAt: string };
   agencySlug: string;
+  /** How the scraper confirmed the agency: "id", "slug", or "unverified" (older files have none). */
+  agencyCheck?: string;
   detail: {
+    analytics?: { agencyId?: string | null } | null; sourceAgencyId?: string | null; agencySlug?: string | null;
     title: string | null; priceText: string | null; priceNote: string | null; breadcrumb: string[]; propertyTypeText: string | null; offerText: string | null;
     locationText: string | null; facts: Record<string, string>; factList: { label: string; value: string }[]; description: string | null;
     amenities: Record<string, string[]>; point: { lat: number; lng: number } | null; pointIsApproximate: boolean;

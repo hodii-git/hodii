@@ -54,55 +54,56 @@ def crawl_agencies(f: Fetcher, out: Path, limit: int | None = None, refresh: boo
     return done
 
 
-def listing_urls(f: Fetcher, agency: dict, refresh: bool = False, log=print) -> tuple[list[dict], int | None]:
-    """Every listing card of one agency, page by page. Returns (cards, total the site announces)."""
-    slug = agency["profile"].get("searchSlug") or agency["profile"].get("slug") or agency["card"]["slug"]
-    cards, total, page = [], None, 1
-    while True:
-        url = f"{BASE}/search?agencySlug={slug}" + (f"&page={page}" if page > 1 else "")
-        res = parse_search(f.html(url, refresh))
-        total = res["total"] if total is None else total
-        cards += res["cards"]
-        if not res["cards"] or page >= res["max_page"] or (total is not None and len(cards) >= total):
-            break
-        page += 1
-    uniq = {c["url"]: c for c in cards}
-    return list(uniq.values()), total
-
-
 def crawl_listings(f: Fetcher, out: Path, agency: dict, limit: int | None = None, refresh: bool = False, photos: bool = True, log=print) -> dict:
-    name = agency["profile"].get("name") or agency["card"]["name"]
-    cards, total = listing_urls(f, agency, refresh, log)
-    expected = agency["profile"].get("listingCount") or agency["card"].get("listingCount")
-    log(f"{name}: {len(cards)} listing cards, site says {total} (profile {expected})")
-    saved = skipped = failed = 0
+    """One agency, one listing at a time (the many-worker version is engine.run_listings). Same checks: a listing is saved only if its page names this agency."""
+    from .engine import collect_listing, discover, existing_keys
+    from .identity import Breaker, agency_context
+    ag = agency_context(agency)
+    found = discover(f, ag, refresh)
+    cards, total = found["cards"], found["total"]
+    log(f"{ag['name']}: {len(cards)} listing cards, site says {total} (profile {ag['expected']})")
+    counts = {"saved": 0, "had": 0, "failed": 0, "mismatch": 0, "unverified": 0, "dup": 0, "gone": 0}
+    problem, br = found["problem"], Breaker()
+    if problem:
+        log(f"  !! {problem}")
+        cards = []
+    elsewhere = existing_keys(out) if not refresh else {}
     for i, c in enumerate(cards[:limit], 1):
-        key = c["listingNumber"] or c["sourcePropertyId"]
-        target = out / "listings" / agency["card"]["slug"] / f"{key}.json"
-        if target.exists() and not refresh:
-            skipped += 1
+        key = str(c["listingNumber"] or c["sourcePropertyId"])
+        if elsewhere.get(key, ag["slug"]) != ag["slug"]:
+            counts["dup"] += 1                                                   # saved under another agency already
             continue
         try:
-            d = parse_listing(f.html(c["url"], refresh), c["url"])
-            imgs = []
-            for im in d["images"]:
-                m = measure(f, im["url"]) if photos else None
-                if m or not photos:
-                    imgs.append({**im, **(m or {})})
-            rec = {"source": {"kind": "scraper", "site": "buyrentkenya.com", "externalId": key, "url": c["url"], "scrapedAt": now()},
-                   "agencySlug": agency["card"]["slug"], "card": {k: v for k, v in c.items() if k != "images"}, "cardImages": c["images"], "detail": {**d, "images": imgs}}
-            write_json(target, rec)
-            saved += 1
+            res = collect_listing(f, out, ag, c, refresh, photos)
         except FileNotFoundError:
-            failed += 1
-            log(f"  gone: {c['url']}")
+            res = {"status": "gone", "url": c["url"]}
         except Exception as e:                                                   # one bad page must not stop the agency
-            failed += 1
             log(f"  failed: {c['url']}: {e}")
+            res = {"status": "failed"}
+        st = res["status"]
+        if st == "mismatch":
+            counts["mismatch"] += 1
+            with (out / "rejected.jsonl").open("a", encoding="utf-8") as fh:
+                fh.write(json.dumps({"agency": ag["slug"], "key": res.get("key"), "url": res.get("url"), "seen": res.get("seen"), "at": now()}, ensure_ascii=False) + "\n")
+            if br.add(True):
+                problem = "its listing pages keep naming other agencies; stopped so nothing else is mixed in"
+                log(f"  !! {problem}")
+                break
+        elif st in ("saved", "unverified"):
+            counts["saved"] += 1
+            counts["unverified"] += st == "unverified"
+            br.add(False)
+        elif st == "had":
+            counts["had"] += 1
+            br.add(False)
+        else:
+            counts["failed" if st == "failed" else "gone"] += 1
         if i % 10 == 0:
             log(f"  {i}/{len(cards)}")
-    report = {"agency": agency["card"]["slug"], "name": name, "siteTotal": total, "profileTotal": expected, "cards": len(cards), "saved": saved, "alreadyHad": skipped, "failed": failed, "complete": failed == 0 and (total is None or len(cards) >= total), "at": now()}
-    write_json(out / "reports" / f"{agency['card']['slug']}.json", report)
+    report = {"agency": ag["slug"], "name": ag["name"], "siteTotal": total, "profileTotal": ag["expected"], "cards": len(cards), "saved": counts["saved"], "alreadyHad": counts["had"], "failed": counts["failed"],
+              "mismatched": counts["mismatch"], "unverified": counts["unverified"], "duplicatesElsewhere": counts["dup"], "problem": problem, "aborted": bool(problem),
+              "complete": not problem and counts["failed"] == 0 and counts["mismatch"] == 0 and (total is None or len(cards) >= total), "at": now()}
+    write_json(out / "reports" / f"{ag['slug']}.json", report)
     return report
 
 

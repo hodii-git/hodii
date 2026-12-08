@@ -10,7 +10,7 @@ Two parts, so Hodii's schema stays the single source of truth:
 cd scraper && pip install -r requirements.txt
 python -m brk.cli agencies                 # directory pages, then every agency profile -> out/agencies/
 python -m brk.cli listings <slug>          # one agency: search pages, then every listing page and photo size -> out/listings/<slug>/
-python -m brk.cli listings --all           # every agency
+python -m brk.cli listings --all           # every agency, 10 workers at once (--workers N, --rate R)
 python -m brk.cli developments             # the /projects list, then every development page -> out/developments/
 python -m brk.cli status                   # what has been collected
 ```
@@ -31,6 +31,26 @@ python -m brk.cli --cdp http://127.0.0.1:9222 listings --all
 If a "verify you are human" page appears, you clear it in the window and the run continues by itself; the profile keeps that session. The scraper never solves or bypasses a check, and `--headless` stops instead of waiting. Politeness rules, caching and resume are unchanged.
 
 Runs resume where they stopped (pages are cached under `out/cache`; saved records are skipped unless `--refresh`). Each agency writes `out/reports/<slug>.json`, comparing the number of listings found with the number the site announces.
+
+## Many workers, without mixing anything up
+`listings --all` runs **10 workers** by default (`--workers N`; `--workers 1` goes one at a time). `--rate R` caps requests per second across *all* workers together (default 2), so ten workers are not ten times as impolite; each worker also keeps its own `--delay`.
+- **One coordinator hands out the work.** Workers never choose what to fetch, so two workers cannot take the same listing. A listing key is handed out once per run, whichever agency's search it shows up in.
+- **The unit of work is one listing page, not one agency**, and the biggest agencies start first, so a 1,400-listing agency is shared by every worker instead of holding one worker for hours.
+- **A listing is saved under an agency only if its own page names that agency.** The page's agency id is compared with the agency profile's id (second check: the agency slug the page links to). A page that names another agency is rejected (written to `out/rejected.jsonl`, never saved); a few of those in a row stop that agency. A page that names nobody is saved flagged `agencyCheck: "unverified"`.
+- **A search that announces far more listings than the profile says is refused** before any listing page is fetched (this is what happens when the site ignores the agency filter and returns everyone's listings), and an agency with no search slug is never searched without a filter.
+- Files are written atomically and a re-run skips what exists, so Ctrl-C or a crash at any moment loses nothing and duplicates nothing. Only one run at a time (`out/run.lock`).
+- **Browser mode:** `--cdp` workers share your one cleared Chrome (one tab each). `--browser` gives each worker its own profile (`browser-profile-w1…`), started as a copy of the cleared one; the first time, you may have to clear the human check in a window.
+- Each agency writes `out/reports/<slug>.json` with `saved`, `alreadyHad`, `mismatched`, `duplicatesElsewhere`, `problem`, and `complete`.
+
+### Repairing listings an earlier run filed under the wrong agency
+```bash
+python -m brk.cli audit            # counts listings whose page names a different agency than their folder (changes nothing)
+python -m brk.cli audit --fix      # moves them to the agency they belong to, or to out/quarantine/ when that agency was not collected
+python -m brk.cli listings --all   # fill in what is still missing
+bun scripts/import-scraped.ts listings --dry-run
+bun scripts/import-scraped.ts listings --remove-misfiled   # also deletes copies that were wrongly attached to the folder's agency
+```
+The importer applies the same rule on its own: a listing goes to the agency its page names (another imported agency gets it, an unknown one is skipped), and a listing whose page names nobody is skipped unless `--allow-unverified`.
 
 ## Rules built in
 - Identifies itself (`HodiiImporter/1.0`), obeys robots.txt, waits 1.5s+ between requests, backs off on 429/5xx.

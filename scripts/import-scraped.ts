@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { MongoClient } from "mongodb";
 import { buildAgency, type ScrapedAgency } from "../src/lib/import/agency-map";
 import { buildListing, type ScrapedListing } from "../src/lib/import/listing-map";
-import { claimListing } from "../src/lib/import/dedupe";
+import { checkOwner, claimListing } from "../src/lib/import/dedupe";
 import { buildDevelopment, type ScrapedDevelopment } from "../src/lib/import/development-map";
 
 /**
@@ -11,7 +11,9 @@ import { buildDevelopment, type ScrapedDevelopment } from "../src/lib/import/dev
  * schema the site uses. A document that fails is reported and skipped; nothing invalid is ever written.
  *
  *   bun scripts/import-scraped.ts agencies     [--dir scraper/out] [--dry-run]
- *   bun scripts/import-scraped.ts listings     [--dir scraper/out] [--dry-run] [--agency <slug>]
+ *   bun scripts/import-scraped.ts listings     [--dir scraper/out] [--dry-run] [--agency <slug>] [--allow-unverified] [--remove-misfiled]
+ *     A listing goes to the agency its own page names (not the folder it sits in): another imported agency gets it, an unknown one is skipped,
+ *     and a listing whose page names nobody is skipped unless --allow-unverified. --remove-misfiled also deletes copies an earlier run wrongly attached to the folder's agency.
  *   bun scripts/import-scraped.ts developments [--dir scraper/out] [--dry-run]
  * Run them in that order: listings and developments are attached to the agency imported first.
  * A listing or development that is missing something a published one needs (a bathroom count, a county, a photo) is saved as a draft and listed in the report; it is never guessed.
@@ -27,10 +29,12 @@ const dryRun = flag("--dry-run");
 const dir = arg("--dir", "scraper/out");
 const onlyAgency = arg("--agency", "");
 const explain = flag("--explain");
+const allowUnverified = flag("--allow-unverified");
+const removeMisfiled = flag("--remove-misfiled");
 const contact = { phone: process.env["HODII_IMPORT_PHONE"] ?? "+254700000000", email: process.env["HODII_IMPORT_EMAIL"] ?? "info@hodii.co.ke" };
 const createdBy = process.env["HODII_IMPORT_USER_ID"] ?? "00000000-0000-4000-8000-000000000000";
 
-const USAGE = "Usage: bun scripts/import-scraped.ts agencies|listings|developments [--dir scraper/out] [--dry-run] [--agency <slug>] [--explain]";
+const USAGE = "Usage: bun scripts/import-scraped.ts agencies|listings|developments [--dir scraper/out] [--dry-run] [--agency <slug>] [--explain] [--allow-unverified] [--remove-misfiled]";
 if (!["agencies", "listings", "developments"].includes(cmd ?? "")) { console.log(USAGE); process.exit(cmd ? 1 : 0); }
 if (!dryRun && !process.env["MONGODB_URI"]) throw new Error("Set MONGODB_URI (it is in your .env; run from the project folder so bun loads it)");
 
@@ -54,7 +58,7 @@ async function agencyIndex() {
   if (!db) return { bySlug, bySourceId };
   for await (const r of db.collection("importSources").find({ kind: "agency" }, { projection: { _id: 1, agencyId: 1, sourceId: 1 } })) {
     bySlug.set(String(r._id).split(":agency:")[1] ?? "", String(r["agencyId"]));
-    if (r["sourceId"]) bySourceId.set(String(r["sourceId"]), String(r["agencyId"]));
+    if (r["sourceId"]) bySourceId.set(String(r["sourceId"]).toLowerCase(), String(r["agencyId"]));
   }
   return { bySlug, bySourceId };
 }
@@ -86,11 +90,13 @@ async function importListings() {
   const known = new Map<string, string>(); // importKey -> property id
   if (db) for await (const r of db.collection("importSources").find({ kind: "listing" }, { projection: { propertyId: 1 } })) known.set(String(r._id), String(r["propertyId"]));
   // Every scraper property already saved, by its source listing id, so a re-run (or a run after a crash) finds and updates them instead of inserting copies.
-  const byExt = new Map<string, { id: string; referenceCode: string; slug: string; publishedAt: Date | null }>();
-  if (db) for await (const r of db.collection("properties").find({ "source.kind": "scraper" }, { projection: { referenceCode: 1, slug: 1, publishedAt: 1, "source.externalId": 1 } })) {
+  const byExt = new Map<string, { id: string; referenceCode: string; slug: string; publishedAt: Date | null; agencyId: string }>();
+  if (db) for await (const r of db.collection("properties").find({ "source.kind": "scraper" }, { projection: { referenceCode: 1, slug: 1, publishedAt: 1, agencyId: 1, "source.externalId": 1 } })) {
     const ext = (r as { source?: { externalId?: unknown } }).source?.externalId;
-    if (ext !== undefined && ext !== null) byExt.set(String(ext), { id: String(r._id), referenceCode: String(r["referenceCode"]), slug: String(r["slug"]), publishedAt: (r["publishedAt"] as Date | null) ?? null });
+    if (ext !== undefined && ext !== null) byExt.set(String(ext), { id: String(r._id), referenceCode: String(r["referenceCode"]), slug: String(r["slug"]), publishedAt: (r["publishedAt"] as Date | null) ?? null, agencyId: String(r["agencyId"] ?? "") });
   }
+  const sourceOf = new Map<string, string>(); for (const [sid, aid] of idx.bySourceId) sourceOf.set(aid, sid); // our agency id -> the site's
+  let rerouted = 0, misfiled = 0, unverified = 0, removed = 0;
   const seen = new Map<string, string>(); let dupes = 0; // source listing id -> the agency folder that has it in this run
   const folders = (await readdir(join(dir, "listings")).catch(() => [])).filter((f) => !onlyAgency || f === onlyAgency).sort();
   if (!folders.length) throw new Error(`No listings in ${dir}/listings. Run:  python -m brk.cli listings --all`);
@@ -107,13 +113,22 @@ async function importListings() {
       const rec = await readJson<ScrapedListing>(join(dir, "listings", folder, f));
       const key = `${rec.source.site}:listing:${rec.source.externalId}`;
       const ext = String(rec.source.externalId);
-      const claimedBy = claimListing(seen, ext, folder);
+      const who = checkOwner({ folderAgencyId: agencyId, folderSourceId: sourceOf.get(agencyId) ?? null, folderSlug: folder, bySourceId: idx.bySourceId }, rec, allowUnverified);
+      if (who.verdict === "misfiled" || who.verdict === "unverified") {
+        who.verdict === "misfiled" ? misfiled++ : unverified++;
+        const wrong = byExt.get(ext);
+        if (who.verdict === "misfiled" && removeMisfiled && db && wrong && wrong.agencyId === agencyId) { await db.collection("properties").deleteOne({ _id: wrong.id as never }); await db.collection("importSources").deleteOne({ _id: key as never }); byExt.delete(ext); removed++; }
+        if (misfiled + unverified <= 20) console.log(`SKIP ${folder}/${f}: ${who.verdict === "misfiled" ? `its page names another agency (${who.seenId ?? rec.detail.agencySlug}), not ${folder}` : "its page names no agency, so it cannot be checked (use --allow-unverified to import it anyway)"}`);
+        continue;
+      }
+      const owner = who.agencyId; if (who.verdict === "reroute") rerouted++;
+      const claimedBy = claimListing(seen, ext, owner);
       if (claimedBy) { dupes++; console.log(`SKIP ${folder}/${f}: listing ${ext} is already imported under ${claimedBy}`); continue; }
       const prev = byExt.get(ext);
       const pid = prev?.id ?? known.get(key);
       const old = prev ?? (pid && db ? await db.collection("properties").findOne({ _id: pid as never }, { projection: { referenceCode: 1, slug: 1, publishedAt: 1 } }) : null);
       let b: ReturnType<typeof buildListing>;
-      try { b = buildListing(rec, { agencyId, createdBy, ...(old ? { existing: { id: pid!, referenceCode: String(old["referenceCode"]), slug: String(old["slug"]), publishedAt: (old["publishedAt"] as Date | null) ?? null } } : {}) }); } catch (e) { bad++; console.log(`SKIP ${folder}/${f}: ${(e as Error).message}`); continue; }
+      try { b = buildListing(rec, { agencyId: owner, createdBy, ...(old ? { existing: { id: pid!, referenceCode: String(old["referenceCode"]), slug: String(old["slug"]), publishedAt: (old["publishedAt"] as Date | null) ?? null } } : {}) }); } catch (e) { bad++; console.log(`SKIP ${folder}/${f}: ${(e as Error).message}`); continue; }
       if (!b.doc) { bad++; console.log(`SKIP ${folder}/${f}: ${b.problems.join("; ")}`); continue; }
       if (b.incomplete.length && explain) console.log(`DRAFT ${folder}/${f}: ${b.incomplete.join("; ")} | type=${rec.detail.propertyTypeText} | facts=${JSON.stringify(rec.detail.facts ?? {})} | photos=${(rec.detail.images ?? []).length} (sizes ${[...new Set((rec.detail.images ?? []).map((i) => `${i.width}x${i.height}`))].join(",")}) | price=${rec.detail.priceText} | title=${rec.detail.title}`);
       if (b.incomplete.length) { drafts++; for (const r of b.incomplete) reasons.set(r, (reasons.get(r) ?? 0) + 1); }
@@ -129,6 +144,7 @@ async function importListings() {
     console.log(`${folder}: ${ops.length} of ${files.length}`);
   }
   console.log(`${dryRun ? "[dry run] " : ""}listings: ${created} new, ${updated} updated (${drafts} saved as drafts), skipped ${bad}, duplicates ${dupes}, no agency ${noAgency}; of ${total}`);
+  if (rerouted || misfiled || unverified) console.log(`Ownership check: ${rerouted} attached to the agency their page names (not their folder's), ${misfiled} skipped as another agency's${removeMisfiled ? ` (${removed} wrong copies removed)` : ""}, ${unverified} skipped as unverifiable.`);
   if (reasons.size) console.log("Drafts because:\n" + [...reasons].sort((a, b) => b[1] - a[1]).map(([r, n]) => `  ${n}  ${r}`).join("\n"));
   return bad || noAgency ? 2 : 0;
 }

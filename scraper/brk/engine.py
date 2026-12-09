@@ -100,7 +100,7 @@ class Throttle:
 def build_fetcher(spec: dict, throttle, n: int) -> Fetcher:
     cache = Path(spec["out"]) / "cache"
     if not (spec.get("browser") or spec.get("cdp")):
-        f = Fetcher(cache, delay=spec["delay"])
+        f = Fetcher(cache, delay=spec["delay"], proxy=spec.get("proxy"))
     else:
         from .browser import BrowserFetcher
         profile = spec["profile"]
@@ -109,7 +109,7 @@ def build_fetcher(spec: dict, throttle, n: int) -> Fetcher:
             if not mine.exists() and Path(profile).exists():
                 shutil.copytree(profile, mine, ignore=PROFILE_SKIP, dirs_exist_ok=True)
             profile = str(mine)
-        f = BrowserFetcher(cache, delay=spec["delay"], profile=profile, cdp=spec.get("cdp"), headless=spec.get("headless", False))
+        f = BrowserFetcher(cache, delay=spec["delay"], profile=profile, cdp=spec.get("cdp"), headless=spec.get("headless", False), proxy=spec.get("proxy"))
     f.throttle = throttle
     return f
 

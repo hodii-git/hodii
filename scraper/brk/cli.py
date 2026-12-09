@@ -9,6 +9,7 @@ import json
 from pathlib import Path
 
 from .http import AccessDenied, Fetcher
+from .proxy import ProxyUnavailable, egress_ip, redact, resolve as resolve_proxy
 from .browser import BrowserFetcher
 from .engine import RunLock, audit, run_listings
 from .pipeline import crawl_agencies, crawl_development, crawl_developments, crawl_listings
@@ -20,6 +21,9 @@ def main(argv: list[str] | None = None) -> int:
     except AccessDenied as e:
         print(f"\nStopped: {e}")
         return 3
+    except ProxyUnavailable as e:
+        print(f"\nStopped: {e}.\nThe proxy was asked for, so nothing was sent from this machine's own address.")
+        return 4
 
 
 def _main(argv: list[str] | None = None) -> int:
@@ -31,6 +35,7 @@ def _main(argv: list[str] | None = None) -> int:
     p.add_argument("--headless", action="store_true", help="browser mode without a window (only works when no human check appears)")
     p.add_argument("--profile", default=None, help="browser profile folder (default: <out>/browser-profile)")
     p.add_argument("--refresh", action="store_true", help="fetch again even if saved")
+    p.add_argument("--proxy", metavar="URL", default=None, help="send everything out through our own proxy, e.g. http://127.0.0.1:3128 (or set HODII_PROXY). Fixed, never rotated; if it cannot be used the run stops")
     sub = p.add_subparsers(dest="cmd", required=True)
     a = sub.add_parser("agencies"); a.add_argument("--limit", type=int)
     l = sub.add_parser("listings"); l.add_argument("slug", nargs="?"); l.add_argument("--all", action="store_true"); l.add_argument("--limit", type=int); l.add_argument("--no-photos", action="store_true", help="skip measuring photos"); l.add_argument("--workers", type=int, default=None, help="how many at once (default 10 with --all, otherwise 1)"); l.add_argument("--rate", type=float, default=2.0, help="most requests per second across ALL workers together (default 2)")
@@ -38,14 +43,21 @@ def _main(argv: list[str] | None = None) -> int:
     d = sub.add_parser("development"); d.add_argument("url", nargs="+"); d.add_argument("--no-photos", action="store_true")
     au = sub.add_parser("audit", help="check saved listings against their agency folder; --fix moves wrong ones to the right agency or out/quarantine"); au.add_argument("--fix", action="store_true")
     sub.add_parser("status")
+    sub.add_parser("check-ip", help="show the address the site would see, with and without the proxy")
     args = p.parse_args(argv)
     out = Path(args.out)
+    proxy = resolve_proxy(args.proxy)
+    args.proxy = proxy
+    if args.cmd == "check-ip":
+        return _check_ip(proxy)
+    if proxy:
+        print(f"Everything goes out through {redact(proxy)}")
     if args.cmd in ("audit", "status"):
         return _run(args, None, out)
     workers = (args.workers if args.workers is not None else (10 if args.cmd == "listings" and args.all else 1)) if args.cmd == "listings" else 1
     if args.cmd == "listings" and workers > 1 and (args.all or not args.slug):
         return _run_many(args, out, workers)
-    f = BrowserFetcher(out / "cache", delay=args.delay, profile=args.profile or str(out / "browser-profile"), cdp=args.cdp, headless=args.headless) if (args.browser or args.cdp) else Fetcher(out / "cache", delay=args.delay)
+    f = BrowserFetcher(out / "cache", delay=args.delay, profile=args.profile or str(out / "browser-profile"), cdp=args.cdp, headless=args.headless, proxy=proxy) if (args.browser or args.cdp) else Fetcher(out / "cache", delay=args.delay, proxy=proxy)
     try:
         return _run(args, f, out)
     finally:
@@ -53,12 +65,27 @@ def _main(argv: list[str] | None = None) -> int:
             f.close()
 
 
+def _check_ip(proxy: str | None) -> int:
+    """Shows who the site would see: this machine, and through the proxy. Succeeds only when they differ."""
+    if not proxy:
+        print("No proxy is set (use --proxy URL or HODII_PROXY). Without one, the site sees this machine's own address:")
+        print(f"  {egress_ip(None)}")
+        return 0
+    own, via = egress_ip(None), egress_ip(proxy)
+    print(f"This machine's own address:  {own}\nThrough {redact(proxy)}:  {via}")
+    if own == via:
+        print("These are the same, so the proxy is not being used. Check that it is running and the address is right.")
+        return 1
+    print("OK: the site would see the second address, not this machine's.")
+    return 0
+
+
 def _run_many(args, out: Path, workers: int) -> int:
     files = sorted((out / "agencies").glob("*.json"))
     if not files:
         raise SystemExit("No agencies yet. Run:  python -m brk.cli agencies")
     records = [json.loads(fp.read_text(encoding="utf-8")) for fp in files]
-    spec = {"out": str(out), "delay": args.delay, "browser": bool(args.browser or args.cdp), "cdp": args.cdp, "headless": args.headless, "profile": args.profile or str(out / "browser-profile")}
+    spec = {"out": str(out), "delay": args.delay, "browser": bool(args.browser or args.cdp), "cdp": args.cdp, "headless": args.headless, "profile": args.profile or str(out / "browser-profile"), "proxy": args.proxy}
     print(f"{len(records)} agencies, {workers} workers, at most {args.rate:g} requests a second altogether.")
     with RunLock(out):
         res = run_listings(out, records, spec, workers=workers, refresh=args.refresh, photos=not args.no_photos, rate=args.rate)

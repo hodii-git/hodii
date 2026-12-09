@@ -1,0 +1,11 @@
+# Run this on the server whose address the scraper should use:   docker compose up -d
+# Host networking is what lets the proxy see your SSH tunnel as 127.0.0.1 and send traffic out from the server's own address.
+services:
+  scraper-proxy:
+    image: ubuntu/squid:latest
+    container_name: hodii-scraper-proxy
+    network_mode: host
+    restart: unless-stopped
+    volumes:
+      - ./squid.conf:/etc/squid/squid.conf:ro
+      - ./logs:/var/log/squid

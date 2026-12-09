@@ -17,6 +17,7 @@ from types import SimpleNamespace
 from urllib.parse import urlparse
 
 from .http import AccessDenied, Blocked, Fetcher, save_page
+from .proxy import playwright_proxy
 
 CHALLENGE_TITLES = ("just a moment", "attention required", "verify you are human", "are you a robot", "access denied", "checking your browser")
 
@@ -35,6 +36,8 @@ def looks_like_challenge(title: str, html: str, status: int | None) -> bool:
 class BrowserFetcher(Fetcher):
     def __init__(self, *args, profile: str = "out/browser-profile", cdp: str | None = None, headless: bool = False, challenge_wait: float = 600, **kw):
         super().__init__(*args, **kw)
+        if cdp and self.proxy:
+            raise SystemExit("--proxy cannot change a Chrome that is already running. Start that Chrome with --proxy-server=URL, or drop --cdp and let the scraper open its own window.")
         self.profile, self.cdp, self.headless, self.challenge_wait = profile, cdp, headless, challenge_wait
         self._pw = self._browser = self._ctx = self._page = None
 
@@ -51,7 +54,7 @@ class BrowserFetcher(Fetcher):
             self._browser = self._pw.chromium.connect_over_cdp(self.cdp)
             self._ctx = self._browser.contexts[0] if self._browser.contexts else self._browser.new_context()
         else:
-            self._ctx = self._pw.chromium.launch_persistent_context(self.profile, headless=self.headless, locale="en-KE", viewport={"width": 1280, "height": 900})
+            self._ctx = self._pw.chromium.launch_persistent_context(self.profile, headless=self.headless, locale="en-KE", viewport={"width": 1280, "height": 900}, **({"proxy": playwright_proxy(self.proxy)} if self.proxy else {}))
         self._page = self._ctx.new_page() if self.cdp else (self._ctx.pages[0] if self._ctx.pages else self._ctx.new_page())
 
     def close(self) -> None:

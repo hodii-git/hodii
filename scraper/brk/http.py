@@ -11,6 +11,8 @@ from urllib.robotparser import RobotFileParser
 
 import requests
 
+from .proxy import ProxyUnavailable, requests_proxies
+
 USER_AGENT = "HodiiImporter/1.0 (+https://hodii.co.ke; info@hodii.co.ke)"
 
 
@@ -30,11 +32,15 @@ class Blocked(Exception):
 
 
 class Fetcher:
-    def __init__(self, cache_dir: str | Path = "out/cache", delay: float = 1.5, jitter: float = 0.8, timeout: float = 30, retries: int = 4, respect_robots: bool = True):
+    def __init__(self, cache_dir: str | Path = "out/cache", delay: float = 1.5, jitter: float = 0.8, timeout: float = 30, retries: int = 4, respect_robots: bool = True, proxy: str | None = None):
         self.cache = Path(cache_dir)
         self.cache.mkdir(parents=True, exist_ok=True)
         self.delay, self.jitter, self.timeout, self.retries, self.respect_robots = delay, jitter, timeout, retries, respect_robots
+        self.proxy = proxy
         self.s = requests.Session()
+        if proxy:
+            self.s.trust_env = False                    # only the proxy we were given, never one picked up from the environment
+            self.s.proxies.update(requests_proxies(proxy))
         self.s.headers.update({"User-Agent": USER_AGENT, "Accept": "text/html,application/xhtml+xml,image/webp,*/*;q=0.8", "Accept-Language": "en-KE,en;q=0.9"})
         self._robots: dict[str, RobotFileParser] = {}
         self._last = 0.0
@@ -50,6 +56,8 @@ class Fetcher:
             try:
                 r = self.s.get(host + "/robots.txt", timeout=self.timeout)
                 rp.parse(r.text.splitlines() if r.status_code == 200 else [])
+            except requests.exceptions.ProxyError as e:
+                raise ProxyUnavailable(f"the proxy refused or could not be reached while reading {host}/robots.txt: {e.__class__.__name__}") from e
             except requests.RequestException:
                 rp.parse([])
             self._robots[host] = rp
@@ -77,6 +85,9 @@ class Fetcher:
                     err = RuntimeError(f"{r.status_code} for {url}")
                     continue
                 return r
+            except requests.exceptions.ProxyError as e:
+                # Fail closed: a proxy was asked for, so we never go out from this machine's own address instead.
+                raise ProxyUnavailable(f"the proxy refused or could not be reached while fetching {url}: {e.__class__.__name__}") from e
             except requests.RequestException as e:
                 err = e
                 time.sleep(min(60, 3 * 2 ** attempt))

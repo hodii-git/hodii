@@ -1,5 +1,5 @@
 beautifulsoup4>=4.12
 lxml>=5
-requests>=2.31
+requests[socks]>=2.31
 pytest>=8
 playwright>=1.45

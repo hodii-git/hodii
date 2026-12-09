@@ -9,6 +9,7 @@ import json
 from pathlib import Path
 
 from .http import AccessDenied, Fetcher
+from . import envfile
 from .proxy import ProxyUnavailable, egress_ip, redact, resolve as resolve_proxy
 from .browser import BrowserFetcher
 from .engine import RunLock, audit, run_listings
@@ -27,6 +28,7 @@ def main(argv: list[str] | None = None) -> int:
 
 
 def _main(argv: list[str] | None = None) -> int:
+    envfile.load()
     p = argparse.ArgumentParser(prog="brk")
     p.add_argument("--out", default="out", help="folder for the collected data")
     p.add_argument("--delay", type=float, default=1.5, help="seconds between requests")
@@ -35,6 +37,7 @@ def _main(argv: list[str] | None = None) -> int:
     p.add_argument("--headless", action="store_true", help="browser mode without a window (only works when no human check appears)")
     p.add_argument("--profile", default=None, help="browser profile folder (default: <out>/browser-profile)")
     p.add_argument("--refresh", action="store_true", help="fetch again even if saved")
+    p.add_argument("--skip-ip-check", action="store_true", help="do not check, before fetching, that the proxy really changes the address the site sees")
     p.add_argument("--proxy", metavar="URL", default=None, help="send everything out through our own proxy, e.g. http://127.0.0.1:3128 (or set HODII_PROXY). Fixed, never rotated; if it cannot be used the run stops")
     sub = p.add_subparsers(dest="cmd", required=True)
     a = sub.add_parser("agencies"); a.add_argument("--limit", type=int)
@@ -52,6 +55,8 @@ def _main(argv: list[str] | None = None) -> int:
         return _check_ip(proxy)
     if proxy:
         print(f"Everything goes out through {redact(proxy)}")
+        if args.cmd not in ("audit", "status") and not args.skip_ip_check:
+            _guard(proxy)
     if args.cmd in ("audit", "status"):
         return _run(args, None, out)
     workers = (args.workers if args.workers is not None else (10 if args.cmd == "listings" and args.all else 1)) if args.cmd == "listings" else 1
@@ -63,6 +68,14 @@ def _main(argv: list[str] | None = None) -> int:
     finally:
         if hasattr(f, "close"):
             f.close()
+
+
+def _guard(proxy: str) -> None:
+    """Before anything is fetched: the site must see the proxy's address, not this machine's. Otherwise stop, so a proxy that is not really applied can never leak the real one."""
+    own, via = egress_ip(None), egress_ip(proxy)
+    if own == via:
+        raise ProxyUnavailable(f"the address seen through the proxy ({via}) is this machine's own address, so the proxy is not being applied")
+    print(f"Checked: the site will see {via}, not this machine's {own}.")
 
 
 def _check_ip(proxy: str | None) -> int:

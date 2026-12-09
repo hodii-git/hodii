@@ -32,8 +32,8 @@ If a "verify you are human" page appears, you clear it in the window and the run
 
 Runs resume where they stopped (pages are cached under `out/cache`; saved records are skipped unless `--refresh`). Each agency writes `out/reports/<slug>.json`, comparing the number of listings found with the number the site announces.
 
-## Running from a server's address (our own proxy)
-`--proxy URL` (or `HODII_PROXY`) sends everything out through a small proxy we run on a server, so the site sees the server's address instead of this machine's. One fixed proxy only: no rotation, an honest User-Agent, robots.txt and the shared pace as before, a 401/403 still stops the run, and if the proxy cannot be used the run stops instead of going out directly. `python -m brk.cli --proxy http://127.0.0.1:3128 check-ip` shows both addresses. Setup (a Squid in Docker plus an SSH tunnel) is in `scraper/proxy/README.md`.
+## A different address (proxy), set once
+`HODII_PROXY` in `scraper/.env` (or `--proxy URL`) sends everything out through one fixed proxy: a VPN app's local proxy, a proxy plan, or our own server. No server is required. One address only: no rotation, an honest User-Agent, robots.txt and the shared pace as before, a 401/403 still stops the run, the address the site will see is checked before anything is fetched, and if the proxy cannot be used the run stops instead of going out directly. `python -m brk.cli check-ip` shows both addresses. Details: `scraper/proxy/README.md`.
 
 ## Many workers, without mixing anything up
 `listings --all` runs **10 workers** by default (`--workers N`; `--workers 1` goes one at a time). `--rate R` caps requests per second across *all* workers together (default 2), so ten workers are not ten times as impolite; each worker also keeps its own `--delay`.

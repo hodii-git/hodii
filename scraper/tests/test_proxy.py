@@ -90,3 +90,34 @@ def test_a_dead_proxy_is_not_mistaken_for_no_robots_rules(tmp_path):
     with mock.patch.object(f.s, "get", side_effect=requests.exceptions.ProxyError("refused")):
         with pytest.raises(px.ProxyUnavailable):
             f.request("GET", "https://example.com/x")
+
+
+def test_the_proxy_can_be_set_once_in_a_file(tmp_path, monkeypatch):
+    from brk import envfile
+    f = tmp_path / ".env"
+    f.write_text('# comment\nHODII_PROXY="socks5h://127.0.0.1:40000"\nexport OTHER=1\n\nbroken line\n', encoding="utf-8")
+    monkeypatch.delenv("HODII_PROXY", raising=False); monkeypatch.delenv("OTHER", raising=False)
+    assert envfile.load([f]) == [f]
+    assert px.resolve(None) == "socks5h://127.0.0.1:40000"
+    monkeypatch.setenv("HODII_PROXY", "http://127.0.0.1:3128")      # a value already set wins over the file
+    envfile.load([f])
+    assert px.resolve(None) == "http://127.0.0.1:3128"
+
+
+def test_a_proxy_that_does_not_change_the_address_stops_the_run_before_anything_is_fetched():
+    from brk import cli
+    with mock.patch.object(cli, "egress_ip", side_effect=["41.1.1.1", "41.1.1.1"]):
+        with pytest.raises(px.ProxyUnavailable):
+            cli._guard("socks5h://127.0.0.1:40000")
+    with mock.patch.object(cli, "egress_ip", side_effect=["41.1.1.1", "203.0.113.9"]):
+        cli._guard("socks5h://127.0.0.1:40000")
+
+
+def test_the_guard_runs_for_fetching_commands_and_can_be_skipped(tmp_path):
+    from brk import cli
+    with mock.patch.object(cli, "_guard") as g, mock.patch.object(cli, "crawl_agencies"), mock.patch.object(cli, "Fetcher"):
+        cli.main(["--proxy", "http://127.0.0.1:3128", "--out", str(tmp_path), "agencies"])
+        assert g.called
+        g.reset_mock()
+        cli.main(["--proxy", "http://127.0.0.1:3128", "--skip-ip-check", "--out", str(tmp_path), "agencies"])
+        assert not g.called

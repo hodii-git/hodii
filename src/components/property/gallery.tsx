@@ -115,7 +115,7 @@ export function Gallery({
       </div>
       {mobileHero ? (
         <div className="lg:hidden">
-          <div className="hero-strip group/hero relative overflow-hidden rounded-t-[1.6rem] bg-black md:rounded-t-[2rem]">
+          <div className="hero-strip group/hero relative overflow-hidden rounded-t-[1.6rem] bg-[var(--t-bg)] md:rounded-t-[2rem]">
             {actions && <div className="absolute left-3 top-3 z-10 flex items-center gap-1.5">{actions}</div>}
             <span className="pointer-events-none absolute right-3 top-3 z-10 ld-font rounded-full bg-black/75 px-4 py-1 text-[12px] font-medium tabular-nums text-[#f3ead7] backdrop-blur-md">{i + 1} / {n}</span>
             <div ref={hero} onScroll={onHeroScroll} className="flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
@@ -125,9 +125,9 @@ export function Gallery({
                 </button>
               ))}
             </div>
-            {isPlan(i) && <div className="pointer-events-none absolute inset-x-0 top-0 z-[1] h-[22%]" style={{ background: "linear-gradient(to top, rgb(0 0 0 / 0) 0%, rgb(0 0 0 / 0.18) 28%, rgb(0 0 0 / 0.62) 62%, rgb(0 0 0 / 0.92) 88%, #000 100%)" }} aria-hidden />}
+            {isPlan(i) && <div className="pointer-events-none absolute inset-x-0 top-0 z-[1] h-[22%]" style={{ background: "linear-gradient(to top, transparent 0%, color-mix(in srgb, var(--t-bg) 18%, transparent) 28%, color-mix(in srgb, var(--t-bg) 62%, transparent) 62%, color-mix(in srgb, var(--t-bg) 92%, transparent) 88%, var(--t-bg) 100%)" }} aria-hidden />}
             {/* The photo melts into the page: black is complete at the bottom edge, which lines up with the end of the title's second line below. */}
-            <div className={`pointer-events-none absolute inset-x-0 bottom-0 z-[1] ${isPlan(i) ? "h-[22%]" : "h-[58%]"}`} style={{ background: "linear-gradient(to bottom, rgb(0 0 0 / 0) 0%, rgb(0 0 0 / 0.18) 28%, rgb(0 0 0 / 0.62) 62%, rgb(0 0 0 / 0.92) 88%, #000 100%)" }} aria-hidden />
+            <div className={`pointer-events-none absolute inset-x-0 bottom-0 z-[1] ${isPlan(i) ? "h-[22%]" : "h-[58%]"}`} style={{ background: "linear-gradient(to bottom, transparent 0%, color-mix(in srgb, var(--t-bg) 18%, transparent) 28%, color-mix(in srgb, var(--t-bg) 62%, transparent) 62%, color-mix(in srgb, var(--t-bg) 92%, transparent) 88%, var(--t-bg) 100%)" }} aria-hidden />
             {isPlan(i) && <span className="absolute bottom-[3.6rem] left-3 z-10 rounded-full bg-black/75 px-3 py-1 text-xs font-bold text-white backdrop-blur-sm">Floor plan</span>}
             {!isPlan(i) && cur.caption && <p className="absolute bottom-[3.6rem] left-3 z-10 max-w-[70%] truncate rounded-full bg-black/70 px-3 py-1 text-xs text-white backdrop-blur-sm">{cur.caption}</p>}
             {n > 1 && <>

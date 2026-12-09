@@ -14,6 +14,7 @@ import { magnet, unmagnet } from "@/components/wb/ui";
 import { useAuth } from "@/hooks/use-auth";
 import { moreCategories, primaryCategories } from "@/data/categories";
 import { BRAND } from "@/lib/brand";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { categorySearch } from "@/lib/search-url";
 import { isSearchPage, setSheet, toggleSheet, useSheetOpen } from "@/lib/search-sheet";
 
@@ -142,7 +143,7 @@ export function SiteHeader() {
   /** Second phone row: the filters icon, the search bar, and the round AI button. */
   const phoneRow = (
     <div className="flex items-center gap-2.5">
-      <button type="button" data-tour="filters" aria-label="Filters" aria-haspopup="dialog" onClick={() => popup("filters")} className="ph-filter relative grid size-12 shrink-0 place-items-center rounded-full text-white active:scale-95">
+      <button type="button" data-tour="filters" aria-label="Filters" aria-haspopup="dialog" onClick={() => popup("filters")} className="ph-filter relative grid size-12 shrink-0 place-items-center rounded-full text-[var(--t-text-hi)] active:scale-95">
         <svg viewBox="0 0 28 28" className="size-[26px]" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" aria-hidden><path d="M3 8h11M22 8h3M3 20h3M14 20h11" /><circle cx="18" cy="8" r="3.4" /><circle cx="10" cy="20" r="3.4" /></svg>
         <svg viewBox="0 0 28 28" className="size-[26px] ph-filter-grad" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" aria-hidden><path d="M3 8h11M22 8h3M3 20h3M14 20h11" /><circle cx="18" cy="8" r="3.4" /><circle cx="10" cy="20" r="3.4" /></svg>
         <FilterBadge n={filterN} />
@@ -210,11 +211,11 @@ export function SiteHeader() {
             <Link to="/" className="logo flex shrink-0 items-center gap-2 pr-1 text-foreground" aria-label={`${BRAND.name} home`}><HodiiLogo outline size="h-9 w-9" /></Link>
             <div className="flex min-w-0 flex-1 items-center gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" style={{ WebkitMaskImage: "linear-gradient(to right, transparent 0, #000 10px, #000 calc(100% - 14px), transparent 100%)", maskImage: "linear-gradient(to right, transparent 0, #000 10px, #000 calc(100% - 14px), transparent 100%)" }} data-tour="type-pills">
               {NAV.map((n) => { const c = `${PILL} ${n.on(path, searchStr) ? "ld-pill-on" : ""}`; return n.to !== "/" ? <Link key={n.label} to={n.to} className={c}>{n.label}</Link> : <Link key={n.label} to="/" search={n.search} className={c}>{n.label}</Link>; })}
-              <span className="h-5 w-px shrink-0 bg-white/20" aria-hidden />
+              <span className="h-5 w-px shrink-0 bg-[rgb(var(--t-ov)/0.2)]" aria-hidden />
               <MobileTypePills pill={PILL} />
             </div>
           </div></div>
-          <button type="button" className={`ph-menu md:hidden grid place-items-center text-white active:scale-95 ${open ? "invisible" : ""}`} aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} aria-controls="site-menu" onClick={() => setOpen((o) => !o)}>
+          <button type="button" className={`ph-menu md:hidden grid place-items-center text-[var(--t-text-hi)] active:scale-95 ${open ? "invisible" : ""}`} aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} aria-controls="site-menu" onClick={() => setOpen((o) => !o)}>
               <svg viewBox="0 0 24 24" aria-hidden="true" className="size-[26px]" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round"><path d="M4 6.5h16M10 12h10M14 17.5h6" /></svg>
               {compareCount > 0 && <span className="brand-dot absolute right-1 top-1 size-2 rounded-full" style={{ background: "var(--brand-gradient)" }} aria-hidden />}
             </button>
@@ -225,7 +226,7 @@ export function SiteHeader() {
             <button type="button" data-tour="search-pill" onClick={openSearch} aria-expanded={sheet} aria-label="Search properties" className="flex h-12 min-w-0 flex-1 items-center gap-2.5 rounded-full bg-foreground/[0.06] px-4 text-left text-[0.95rem] font-medium text-muted-foreground">
               <Search className="size-[1.15rem] shrink-0 text-foreground" aria-hidden /><span className="truncate">Search homes, places…</span>
             </button>
-            <button type="button" className={`relative grid size-10 shrink-0 place-items-center text-white active:scale-95 ${open ? "invisible" : ""}`} aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} aria-controls="site-menu" onClick={() => setOpen((o) => !o)}>
+            <button type="button" className={`relative grid size-10 shrink-0 place-items-center text-[var(--t-text-hi)] active:scale-95 ${open ? "invisible" : ""}`} aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} aria-controls="site-menu" onClick={() => setOpen((o) => !o)}>
               <svg viewBox="0 0 24 24" aria-hidden="true" className="size-[26px]" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round"><path d="M4 6.5h16M10 12h10M14 17.5h6" /></svg>
               {compareCount > 0 && <span className="brand-dot absolute right-1 top-1 size-2 rounded-full" style={{ background: "var(--brand-gradient)" }} aria-hidden />}
             </button>
@@ -295,6 +296,7 @@ export function SiteHeader() {
             <Link to="/tools" className={row} onClick={close}>{Tile(Calculator)}<span className="mr-auto">Calculators</span>{Chev}</Link>
             {!compareCount && compareLink}
             <Link to="/feedback" className={row} onClick={close}>{Tile(MessageSquareText)}<span className="mr-auto">Feedback</span>{Chev}</Link>
+            <div className="px-1 pb-1 pt-2"><ThemeToggle /></div>
           </div>
         </div>
         {/* Pinned under the scrolling list, so Compare (when something is picked) and List a property never need a scroll to reach. */}

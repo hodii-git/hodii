@@ -193,3 +193,73 @@
   .nav-tab-ico { display: block; width: 1.9rem; height: 1.9rem; flex: none; filter: saturate(.85); opacity: .85; transition: transform .18s, opacity .18s, filter .18s; }
   .nav-tab:hover .nav-tab-ico, .nav-tab.is-current .nav-tab-ico { opacity: 1; filter: none; transform: translateY(-1px) scale(1.06); }
 }
+
+/* ======== Theme palette tokens (used by styles.css). Dark values here are the app's original look. ======== */
+:root {
+  --t-bg: #000000;      /* page */
+  --t-bg2: #0b0b0c;
+  --t-s1: #141416;      /* cards, panels, fields */
+  --t-s1b: #1a1a1d;
+  --t-s2: #1c1c1f;
+  --t-s3: #26262a;
+  --t-inv: #f4f4f5;     /* filled "inverse" buttons and pills */
+  --t-on-inv: #09090b;  /* text on --t-inv */
+  --t-text: #f4f4f5;
+  --t-text-2: #d4d4d8;
+  --t-text-3: #e4e4e7;
+  --t-placeholder: #8b8b93;
+  --t-text-hi: #ffffff;
+  --t-muted: #a1a1aa;
+  --t-muted-2: #71717a;
+  --t-d1:#1c1c1e; --t-d2:#232327; --t-d3:#2f2f34; --t-d4:#202024; --t-d5:#0f0f11; --t-d6:#0a0a0c; --t-d7:#2c2c31; --t-d8:#2b2b30;
+  --t-nav: 20 20 22;
+  --t-ov: 255 255 255;  /* channel of the overlay used for hairlines and hover fills */
+}
+
+/* ======== Light theme ======== */
+html[data-theme="light"] {
+  color-scheme: light;
+  --t-bg: #f5f5f7; --t-bg2: #eeeef1; --t-s1: #ffffff; --t-s1b: #ffffff; --t-s2: #f1f1f4; --t-s3: #e6e6ea;
+  --t-inv: #18181b; --t-on-inv: #ffffff;
+  --t-text: #18181b; --t-text-2: #3f3f46; --t-text-3: #2f2f35; --t-placeholder: #6b6b74; --t-text-hi: #09090b; --t-muted: #5b5b64; --t-muted-2: #6b6b74;
+  --t-ov: 24 24 27;
+  --t-nav: 255 255 255;
+  --t-d1:#f1f1f4; --t-d2:#ececf0; --t-d3:#e6e6ea; --t-d4:#f7f7f9; --t-d5:#ffffff; --t-d6:#f5f5f7; --t-d7:#e6e6ea; --t-d8:#e6e6ea;
+  --background: #f5f5f7; --foreground: #18181b;
+  --card: #ffffff; --card-foreground: #18181b; --popover: #ffffff; --popover-foreground: #18181b;
+  --primary: #18181b; --primary-foreground: #ffffff;
+  --secondary: #f1f1f4; --secondary-foreground: #18181b; --muted: #f1f1f4; --muted-foreground: #5b5b64;
+  --accent: #e6e6ea; --accent-foreground: #18181b;
+  --destructive: #d92d20; --success: #12805c; --warning: #b45309;
+  --border: rgb(24 24 27 / 0.12); --input: rgb(24 24 27 / 0.16); --ring: rgb(24 24 27 / 0.4);
+  --sidebar: #ffffff; --sidebar-foreground: #18181b; --sidebar-primary: #18181b; --sidebar-primary-foreground: #ffffff; --sidebar-accent: #f1f1f4; --sidebar-accent-foreground: #18181b; --sidebar-border: rgb(24 24 27 / 0.12); --sidebar-ring: rgb(24 24 27 / 0.4);
+  --glass: #ffffff; --glass-strong: #ffffff; --live: #18181b; --navigation-highlight: #f1f1f4; --navigation-border: rgb(24 24 27 / 0.12);
+  --report: #18181b; --pill-glass-from: #ffffff; --pill-glass-to: #f1f1f4;
+  --field: #ffffff; --field-hover: #f1f1f4; --field-border: rgb(24 24 27 / 0.16); --field-focus-border: rgb(24 24 27 / 0.45); --field-focus-ring: rgb(24 24 27 / 0.1);
+  --field-calm-focus: 0 0 0 1px rgb(24 24 27 / 0.25);
+  --switch-off: #c9c9d0; --switch-off-border: #a9a9b2;
+  --like: #18181b;
+  --ld-bg: #f5f5f7; --ld-surface: #ffffff; --ld-surface-2: #f1f1f4; --ld-border: rgb(24 24 27 / 0.12); --ld-pink: #18181b; --ld-theme: #18181b;
+  --ld-price: #0f8a3c; --ld-yellow: #b45309; --ld-blue: #1d6fd8;
+  --scrollbar-track: #eeeef1; --scrollbar-thumb-from: #c4c4cc; --scrollbar-thumb-to: #c4c4cc; --scrollbar-thumb-hover-from: #a4a4ae; --scrollbar-thumb-hover-to: #a4a4ae;
+  --page-wash: #f5f5f7;
+  --surface-shadow: 0 1px 2px rgb(24 24 27 / 6%), 0 8px 24px -12px rgb(24 24 27 / 14%);
+  --glass-bg: #ffffff; --glass-border: rgb(24 24 27 / 0.1);
+  --glass-white-bg: #ffffff; --glass-white-border: rgb(24 24 27 / .12);
+  --menu-glass: #ffffff; --menu-glass-border: rgb(24 24 27 / .12);
+  --menu-glass-shadow: 0 2px 6px rgb(24 24 27 / .08), 0 28px 56px -22px rgb(24 24 27 / .3);
+  --input-glass: #ffffff;
+  --header-hover: #f1f1f4; --header-circle: #ececf0; --header-circle-border: rgb(24 24 27 / .1); --chevron-glass: #f1f1f4;
+  --skeleton: #ececf0; --skeleton-shine: #f7f7f9;
+  --menu-tile-bg: #f1f1f4; --menu-tile-fg: #52525b; --menu-item-hover: #f1f1f4;
+  --tone-a: #5b5b64; --tone-b: #a1a1aa; --strip: #f1f1f4; --strip-fg: #18181b; --strip-hover: rgb(24 24 27 / 0.05);
+  --surface: #ffffff; --surface-hover: #f1f1f4;
+  --popup-bg: #ffffff; --popup-scrim: rgb(24 24 27 / 40%);
+  --ink: #18181b; --cream: #f5f5f7;
+}
+html[data-theme="light"] .wb {
+  --ink: #18181b; --cream: #f5f5f7;
+  --surface: #f5f5f7; --surface-deep: #eeeef1; --mist: #eeeef1; --mist-deep: #ffffff; --paper: #ffffff; --lilac-soft: #f1f1f4;
+  --lilac: #e6e6ea; --peach: #f1f1f4; --mint: #f1f1f4; --mint-ink: #18181b; --foreground: #18181b;
+}
+html[data-theme="light"] .wb :is(.page-hero, .home-hero, .home-style-hero):not(.legal-hero) { --cream: #18181b; --ink: #f5f5f7; }

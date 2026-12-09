@@ -15,8 +15,8 @@ export const Route = createFileRoute("/info/pricing")({
 const kes = (n: number) => `KES ${Number(n).toLocaleString("en-KE")}`;
 const Card = ({ title, price, note, children, badge, featured, icon: Icon }: { title: string; price: string; note?: string; children: React.ReactNode; badge?: string; featured?: boolean; icon: LucideIcon }) => (
   <section className={`reveal price-card relative flex flex-col overflow-hidden rounded-[1.75rem] p-6 sm:p-7 ${featured ? "premium-hero" : "bg-card"}`} style={featured ? undefined : { boxShadow: "0 0 0 1px var(--border)" }}>
-    {badge && <span className="absolute right-4 top-4 rounded-full bg-white/10 px-3 py-1 text-xs font-bold text-foreground ring-1 ring-white/15">{badge}</span>}
-    <span className={`grid size-11 place-items-center rounded-xl ${featured ? "ph-tile" : "bg-white/10 text-foreground ring-1 ring-white/10"}`}><Icon className="size-5" aria-hidden /></span>
+    {badge && <span className="absolute right-4 top-4 rounded-full bg-[rgb(var(--t-ov)/0.10)] px-3 py-1 text-xs font-bold text-foreground ring-1 ring-[rgb(var(--t-ov)/0.15)]">{badge}</span>}
+    <span className={`grid size-11 place-items-center rounded-xl ${featured ? "ph-tile" : "bg-[rgb(var(--t-ov)/0.10)] text-foreground ring-1 ring-[rgb(var(--t-ov)/0.10)]"}`}><Icon className="size-5" aria-hidden /></span>
     <h2 className="mt-4 font-display text-lg font-bold">{title}</h2>
     <p className="mt-2 font-display text-3xl font-extrabold">{price}</p>
     {note && <p className="mt-1 text-sm font-medium text-muted-foreground">{note}</p>}

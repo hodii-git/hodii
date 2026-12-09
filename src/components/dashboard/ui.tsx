@@ -1,10 +1,10 @@
 import type { ReactNode } from "react";
 import { AttentionSlot } from "@/components/dashboard/attention";
 
-export const inputCls = "field-outlined h-11 w-full rounded-xl border border-white/20 bg-secondary px-3 text-sm outline-hidden focus-visible:ring-2 focus-visible:ring-ring";
+export const inputCls = "field-outlined h-11 w-full rounded-xl border border-[rgb(var(--t-ov)/0.20)] bg-secondary px-3 text-sm outline-hidden focus-visible:ring-2 focus-visible:ring-ring";
 export const areaCls = "w-full rounded-xl border border-input bg-background px-3 py-2.5 text-sm outline-hidden focus-visible:ring-2 focus-visible:ring-ring";
 export const btnPrimary = "inline-flex h-11 shrink-0 whitespace-nowrap items-center justify-center gap-2 rounded-xl bg-primary px-5 text-sm font-bold text-primary-foreground disabled:opacity-60";
-export const btnGhost = "inline-flex h-11 shrink-0 whitespace-nowrap items-center justify-center gap-2 rounded-xl border border-white/20 bg-secondary px-5 text-sm font-bold disabled:opacity-60";
+export const btnGhost = "inline-flex h-11 shrink-0 whitespace-nowrap items-center justify-center gap-2 rounded-xl border border-[rgb(var(--t-ov)/0.20)] bg-secondary px-5 text-sm font-bold disabled:opacity-60";
 
 /** The title block every dashboard page starts with: one colour (the theme text colour) on the plain page background, the same on every page. */
 export function PageTitle({ title, right }: { title: ReactNode; sub?: ReactNode; right?: ReactNode }) {

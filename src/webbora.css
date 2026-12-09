@@ -7,8 +7,8 @@
 .wb {
   --radius: 0.625rem;
   /* Nostalgic, warm, muted palette */
-  --surface: #1c1c1f;
-  --surface-deep: #1c1c1f;
+  --surface: var(--t-s2);
+  --surface-deep: var(--t-s2);
   --ink: oklch(0.205 0.007 70);
   --cream: oklch(0.975 0.008 85);
   --taupe: oklch(0.58 0.022 72);
@@ -40,11 +40,11 @@
   --cocoa-grad-90: linear-gradient(90deg, color-mix(in oklab, var(--cream) 45%, var(--cocoa-3)) 0%, var(--cocoa-2) 55%, var(--cocoa-1) 100%);
   --iris: linear-gradient(90deg, var(--iris-5), var(--iris-1), var(--iris-2), var(--iris-3), var(--iris-4), var(--iris-5));
   /* Shared frosted-glass surface used by the header and the cards */
-  --glass-bg: color-mix(in oklab, #141416 90%, transparent);
-  --glass-bg-strong: color-mix(in oklab, #141416 96%, transparent);
+  --glass-bg: color-mix(in oklab, var(--t-s1) 90%, transparent);
+  --glass-bg-strong: color-mix(in oklab, var(--t-s1) 96%, transparent);
   --glass-blur: blur(24px) saturate(140%);
-  --glass-shadow: inset 0 1px 0 #141416, 0 1px 2px oklch(0.3 0.02 70 / 0.05), 0 14px 40px -14px oklch(0.35 0.03 70 / 0.22);
-  --glass-shadow-hover: inset 0 1px 0 #141416, 0 2px 4px oklch(0.3 0.02 70 / 0.06), 0 30px 60px -22px oklch(0.3 0.03 70 / 0.34);
+  --glass-shadow: inset 0 1px 0 var(--t-s1), 0 1px 2px oklch(0.3 0.02 70 / 0.05), 0 14px 40px -14px oklch(0.35 0.03 70 / 0.22);
+  --glass-shadow-hover: inset 0 1px 0 var(--t-s1), 0 2px 4px oklch(0.3 0.02 70 / 0.06), 0 30px 60px -22px oklch(0.3 0.03 70 / 0.34);
   --grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 1 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
   /* Semantic colours (--background, --card, --border, ...) come from theme.css; Webbora no longer carries its own palette. */
 }
@@ -193,7 +193,7 @@
 .wb .btn-dark { background: var(--brand-gradient); color: #fff; box-shadow: 0 0.75rem 1.875rem -12px rgb(0 0 0 / 60%); }
 .wb .btn-light { background: var(--cream); color: var(--ink); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.100), 0 0.75rem 2rem -12px color-mix(in oklab, var(--ink) 60%, transparent); }
 .wb .btn-dark::before, .wb .btn-light::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(110deg, transparent 30%, color-mix(in oklab, var(--cream) 30%, transparent) 50%, transparent 70%); transform: translateX(-120%); transition: transform .8s cubic-bezier(.2,.8,.2,1); }
-.wb .btn-light::before { background: linear-gradient(110deg, transparent 30%, #141416 50%, transparent 70%); }
+.wb .btn-light::before { background: linear-gradient(110deg, transparent 30%, var(--t-s1) 50%, transparent 70%); }
 .wb .btn-dark .btn-arrow, .wb .btn-light .btn-arrow { width: 0; opacity: 0; transform: translateX(-6px); transition: width .4s cubic-bezier(.2,.8,.2,1), opacity .3s, transform .4s; }
 .wb .btn-dark:hover { box-shadow: 0 1.25rem 2.75rem -14px color-mix(in oklab, var(--ink) 85%, transparent); }
 .wb .btn-light:hover { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.100), 0 1.5rem 3rem -14px color-mix(in oklab, var(--ink) 80%, transparent); }
@@ -808,7 +808,7 @@
   box-shadow: inset 0 1px 0 color-mix(in oklab, var(--cream) 35%, transparent), 0 0 0 1px color-mix(in oklab, var(--ink) 6%, transparent), 0 1.5rem 3rem -1.5rem color-mix(in oklab, var(--ink) 25%, transparent); }
 .wb .review-stars { display: flex; gap: .2rem; color: oklch(0.8 0.16 80); }
 .wb .review-stars svg { fill: currentColor; }
-.wb .review-win { display: inline-flex; align-items: center; gap: .3rem; padding: .3rem .7rem; border-radius: 999px; font-size: .8rem; font-weight: 500; color: oklch(0.42 0.12 155); background: color-mix(in oklab, #1c1c1f 45%, transparent); backdrop-filter: blur(8px); box-shadow: inset 0 0 0 1px color-mix(in oklab, oklch(0.6 0.12 155) 25%, transparent); }
+.wb .review-win { display: inline-flex; align-items: center; gap: .3rem; padding: .3rem .7rem; border-radius: 999px; font-size: .8rem; font-weight: 500; color: oklch(0.42 0.12 155); background: color-mix(in oklab, var(--t-s2) 45%, transparent); backdrop-filter: blur(8px); box-shadow: inset 0 0 0 1px color-mix(in oklab, oklch(0.6 0.12 155) 25%, transparent); }
 .wb .review-q { margin-top: .9rem; font-size: .98rem; line-height: 1.5; }
 .wb .review-foot { display: flex; align-items: center; gap: .75rem; margin-top: 1rem; padding-top: .9rem; border-top: 1px solid color-mix(in oklab, var(--ink) 10%, transparent); }
 .wb .review-avatar { display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: 999px; font-weight: 600; font-size: .8rem; color: var(--cream); background: linear-gradient(135deg, var(--ink), color-mix(in oklab, var(--ink) 55%, oklch(0.6 0.12 250))); }

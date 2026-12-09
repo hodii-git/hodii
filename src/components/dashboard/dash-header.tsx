@@ -24,7 +24,7 @@ const ROLE_TONE: Record<string, string> = { owner: "bg-amber-500/15 text-amber-7
 
 const Pill = ({ children, cls = "" }: { children: ReactNode; cls?: string }) => <span className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-bold ${cls}`}>{children}</span>;
 const Action = ({ to, params, search, icon: I, children, primary, dark }: { to: string; params?: Record<string, string>; search?: Record<string, string>; icon: ComponentType<{ className?: string }>; children: ReactNode; primary?: boolean; dark?: boolean }) => (
-  <L to={to} {...(params ? { params } : {})} {...(search ? { search } : {})} className={`${dark ? "border border-white/15 bg-black text-white hover:border-white/40" : primary ? "cta" : "border border-border bg-background/70 hover:bg-muted"} hidden h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-4 text-sm font-semibold md:inline-flex`}>
+  <L to={to} {...(params ? { params } : {})} {...(search ? { search } : {})} className={`${dark ? "border border-[rgb(var(--t-ov)/0.15)] bg-[var(--t-bg)] text-[var(--t-text-hi)] hover:border-[rgb(var(--t-ov)/0.4)]" : primary ? "cta" : "border border-border bg-background/70 hover:bg-muted"} hidden h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-4 text-sm font-semibold md:inline-flex`}>
     <I className="size-4" />{children}
   </L>
 );

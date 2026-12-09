@@ -4,15 +4,15 @@ import { cn } from "@/lib/utils";
 
 type ToasterProps = React.ComponentProps<typeof Sonner>;
 
-/** Follows the site's light/dark switch (the `dark` class on <html>) so toasts never stay light in dark mode. */
+/** Follows the site's light/dark switch (the `data-theme` attribute on <html>) so toasts never stay light in dark mode. */
 function useDocumentTheme(): "light" | "dark" {
-  const [theme, setTheme] = useState<"light" | "dark">("light");
+  const [theme, setTheme] = useState<"light" | "dark">("dark");
   useEffect(() => {
     const root = document.documentElement;
-    const read = () => setTheme(root.classList.contains("dark") ? "dark" : "light");
+    const read = () => setTheme(root.getAttribute("data-theme") === "light" ? "light" : "dark");
     read();
     const obs = new MutationObserver(read);
-    obs.observe(root, { attributes: true, attributeFilter: ["class"] });
+    obs.observe(root, { attributes: true, attributeFilter: ["data-theme"] });
     return () => obs.disconnect();
   }, []);
   return theme;

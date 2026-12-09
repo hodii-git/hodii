@@ -117,7 +117,7 @@ export function DashFrame({ brand, groups, bar, children, footer = "site", extra
     }
     if (it.cta) {
       return <L key={it.key} to={it.to} {...(it.params ? { params: it.params } : {})} title={it.label} data-tour={it.tour} onClick={() => mobile && setOpen(false)}
-        className={`flex h-11 items-center gap-3 rounded-xl border border-white/15 !bg-black px-3 text-sm font-bold !text-white transition hover:border-white/40 active:scale-[.98] ${wide ? "" : "justify-center px-0"}`}><it.icon className="size-[19px] shrink-0" aria-hidden />{wide && <span className="truncate">{it.label}</span>}{!wide && <span className="sr-only">{it.label}</span>}</L>;
+        className={`flex h-11 items-center gap-3 rounded-xl border border-[rgb(var(--t-ov)/0.15)] !bg-black px-3 text-sm font-bold !text-white transition hover:border-[rgb(var(--t-ov)/0.40)] active:scale-[.98] ${wide ? "" : "justify-center px-0"}`}><it.icon className="size-[19px] shrink-0" aria-hidden />{wide && <span className="truncate">{it.label}</span>}{!wide && <span className="sr-only">{it.label}</span>}</L>;
     }
     const shape = it.pill ? "rounded-full bg-foreground/[0.06] active:scale-[.98]" : "rounded-xl";
     const base = `relative flex h-11 items-center gap-3 ${shape} px-3 text-sm font-semibold transition ${wide ? "" : "justify-center px-0"} ${it.danger ? "text-red-600 hover:bg-red-50" : it.pill ? "text-muted-foreground hover:bg-foreground/10 hover:text-foreground" : "text-muted-foreground hover:bg-foreground/5 hover:text-foreground"}`;
@@ -183,7 +183,7 @@ export function DashFrame({ brand, groups, bar, children, footer = "site", extra
           : <footer className="px-4 pb-6 text-center text-xs text-muted-foreground md:px-8">© {new Date().getFullYear()} {BRAND.legalName}</footer>}
       </div>
       {mobile && (
-        <nav ref={bar_} aria-label={`${label} quick links`} data-floating className="dash-bottombar mobile-tabbar mobile-tabbar-dark fixed inset-x-0 bottom-0 z-[45] flex items-center justify-around border-t border-white/10 bg-black px-1 pb-[env(safe-area-inset-bottom)]">
+        <nav ref={bar_} aria-label={`${label} quick links`} data-floating className="dash-bottombar mobile-tabbar mobile-tabbar-dark fixed inset-x-0 bottom-0 z-[45] flex items-center justify-around border-t border-[rgb(var(--t-ov)/0.1)] bg-[var(--t-bg)] px-1 pb-[env(safe-area-inset-bottom)]">
           <button type="button" onClick={() => setOpen(true)} aria-expanded={open} aria-label="Open menu" data-tour="tab-menu" className={open ? barOn : barOff}><Menu {...ico(open)} />Menu</button>
           {barItems.map((it) => {
             const inner = (active: boolean) => (<><span className="relative"><it.icon {...ico(active)} />{!!it.badge && it.badge > 0 && <span className="absolute -right-3 -top-2 grid min-w-[1.15rem] place-items-center rounded-full bg-[#fbbf24] px-1 text-[0.6rem] font-extrabold leading-[1.1rem] text-black" aria-label={`${it.badge > 99 ? "More than 99" : it.badge} new`}>{it.badge > 99 ? "99+" : it.badge}</span>}</span><span className="max-w-full truncate px-1">{it.label}</span></>);

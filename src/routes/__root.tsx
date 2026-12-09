@@ -166,7 +166,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang={BRAND.locale} data-listing-dark="1" style={{ backgroundColor: THEME.background, colorScheme: "dark" }} suppressHydrationWarning>
+    <html lang={BRAND.locale} data-listing-dark="1" data-theme="dark" style={{ backgroundColor: THEME.background, colorScheme: "dark" }} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeBootScript }} />
         <script dangerouslySetInnerHTML={{ __html: `try{var h=localStorage.getItem("hodii.hh:"+location.pathname+":"+(innerWidth<900?"p":"l"));if(h){document.documentElement.style.setProperty("--head-h",h+"px");document.documentElement.style.setProperty("--head-full",h+"px")}}catch(e){}` }} />

@@ -168,7 +168,7 @@ function ChatPanel({ msgs, pending, result, remaining, onNew, onClose }: { msgs:
       </div>
       <div className="ai-log max-h-[clamp(13rem,40dvh,28rem)] space-y-3 py-1 overflow-y-auto overscroll-contain pr-1" role="log" aria-live="polite">
         {msgs.map((m) => m.role === "user" ? (
-          <div key={m.id} className="flex justify-end"><p className="max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-br-md bg-white/15 px-3.5 py-2 text-sm text-foreground">{m.text}</p></div>
+          <div key={m.id} className="flex justify-end"><p className="max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-br-md bg-[rgb(var(--t-ov)/0.15)] px-3.5 py-2 text-sm text-foreground">{m.text}</p></div>
         ) : (
           <div key={m.id} className="rounded-2xl rounded-bl-md bg-muted p-3.5 text-sm">
             <p className="flex items-start gap-2"><Sparkles className="ai-star ml-1.5 mt-0.5 size-4 shrink-0" aria-hidden /><span>{m.text}</span></p>

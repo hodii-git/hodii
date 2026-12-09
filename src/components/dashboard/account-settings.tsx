@@ -1,3 +1,4 @@
+import { ThemeToggle } from "@/components/theme-toggle";
 import { CARD } from "@/components/dashboard/user-shell";
 import { Loader } from "@/components/loader";
 import { useEffect, useState, type FormEvent } from "react";
@@ -52,6 +53,11 @@ export function AccountSettings({ username, email, onSignOut }: { username: stri
         <RecoverySettings />
         <DownloadData />
       </div>
+      <section className={CARD}>
+        <h2 className="text-xl font-extrabold">Appearance</h2>
+        <p className="mt-1 text-sm text-muted-foreground">Choose dark or light. This is saved on this device.</p>
+        <ThemeToggle className="mt-3 max-w-xs" />
+      </section>
       <section className={CARD}>
         <h2 className="flex items-center gap-2 text-xl font-extrabold"><ShieldCheck className="h-5 w-5" /> Account & sessions</h2>
         <p className="mt-2 text-sm text-muted-foreground">Signed in as <strong className="text-foreground">{email}</strong>. You stay signed in on this device until you sign out, or after {LIMITS.sessionIdleDays} days without a visit.</p>

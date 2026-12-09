@@ -1,5 +1,6 @@
 import { getCookie, setCookie, deleteCookie, getRequestHeader } from "@tanstack/react-start/server";
 import { EMAIL_DOMAIN } from "@/lib/site";
+import { staffHasSection } from "./access";
 import type { Db } from "mongodb";
 import { withDb } from "./community.server";
 import { hashPassword, randomToken, sha256, verifyPassword } from "./password.server";
@@ -9,7 +10,7 @@ export const ADMIN_COOKIE = "mn_admin";
 const SESSION_HOURS = 12;
 
 export type AdminRole = "admin" | "editor";
-export const EDITOR_SECTIONS = ["overview", "analytics", "moderation", "listings", "comments", "reviews", "feedback"] as const;
+export const EDITOR_SECTIONS = ["overview", "analytics", "moderation", "listings", "comments", "reviews", "feedback", "support"] as const;
 export type AdminAccount = { id: string; username: string; email: string; role: AdminRole; sections?: string[] | null };
 export type AdminAccountDoc = {
   _id: string; username: string; usernameLower: string; email: string; passwordHash: string;
@@ -119,7 +120,7 @@ export async function requireAdmin(role: AdminRole = "admin", opts: { allowWitho
   if (twoFactorRequired() && !me.twoFactor && !opts.allowWithout2fa) throw new Error("Set up two-step sign-in in My account before using the admin area");
   if (role === "admin" && me.role !== "admin") throw new Error("Only full admins can do this");
   // Editors limited to some sections can only use those; full admins and editors with no limit can use all.
-  if (opts.section && me.role !== "admin" && me.sections && !me.sections.includes(opts.section)) throw new Error("You do not have access to this section");
+  if (opts.section && !staffHasSection(me, opts.section)) throw new Error("You do not have access to this section");
   return me;
 }
 

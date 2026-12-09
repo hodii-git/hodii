@@ -101,6 +101,14 @@ export const propertyCollectionIndexes: Record<string, CollectionIndex[]> = {
     { name: "by_kind_time", key: { kind: 1, createdAt: -1 } },
     { name: "by_ip_time", key: { ipHash: 1, createdAt: -1 } },
   ],
+  supportConversations: [
+    { name: "inbox", key: { status: 1, awaiting: -1, lastMessageAt: -1 } },
+    { name: "by_time", key: { lastMessageAt: -1 } },
+  ],
+  supportMessages: [
+    { name: "thread", key: { conversationId: 1, createdAt: 1 } },
+    { name: "author_rate", key: { conversationId: 1, author: 1, createdAt: -1 } },
+  ],
   errorEvents: [
     { name: "by_fingerprint", key: { fingerprint: 1 }, unique: true },
     { name: "recent", key: { lastSeen: -1 } },

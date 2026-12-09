@@ -120,3 +120,14 @@ export function dashboardsFor(accountType: "user" | "agency" | undefined, agenci
 /** A person may own a handful of agencies (their own business, a family one) but not an unbounded number. */
 export const MAX_OWNED_AGENCIES = 5;
 export const canCreateAgency = (ownedCount: number) => ownedCount < MAX_OWNED_AGENCIES;
+
+/**
+ * Hodii staff sign in separately and see only the admin sections they were given. "support" is the section that opens the support inbox,
+ * so a site helper is an editor account with just that section ticked. Full admins see every section; an editor with no list sees them all.
+ */
+export const STAFF_SECTIONS = ["overview", "analytics", "moderation", "listings", "comments", "reviews", "feedback", "support"] as const;
+export type StaffSection = (typeof STAFF_SECTIONS)[number];
+export const SUPPORT_SECTION: StaffSection = "support";
+export function staffHasSection(staff: { role: "admin" | "editor"; sections?: readonly string[] | null | undefined }, section: string) {
+  return staff.role === "admin" || !staff.sections || staff.sections.includes(section);
+}

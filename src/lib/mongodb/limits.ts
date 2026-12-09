@@ -76,6 +76,17 @@ export const ENQUIRY_LIMITS = {
   repliesPerHour: 20,
 } as const;
 
+/** The support line: a direct chat between a signed-in person and Hodii staff. */
+export const SUPPORT_LIMITS = {
+  bodyMax: 2000,
+  perHour: 30,
+  perMinute: 5,
+  historyMax: 200,
+  /** Messages in a row from the person with no staff reply: past this they wait for an answer instead of piling more on. */
+  unansweredMax: 15,
+  inboxPage: 25,
+} as const;
+
 export const SAVED_LIMITS = {
   propertiesPerUser: 500,
   searchesPerUser: 20,

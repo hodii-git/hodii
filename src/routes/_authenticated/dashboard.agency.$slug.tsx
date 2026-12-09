@@ -1,9 +1,10 @@
 import { createFileRoute, Link, Outlet, useParams } from "@tanstack/react-router";
-import { AlertTriangle, BarChart3, BadgeCheck, Building2, Clock, ShieldAlert, ClipboardList, Crown, Receipt, Inbox, LayoutGrid, LayoutDashboard, PanelLeftClose, PanelLeftOpen, Plus, Settings, Users } from "lucide-react";
+import { AlertTriangle, BarChart3, BadgeCheck, Building2, Clock, ShieldAlert, ClipboardList, Crown, Receipt, Inbox, LayoutGrid, LifeBuoy, LayoutDashboard, PanelLeftClose, PanelLeftOpen, Plus, Settings, Users } from "lucide-react";
 import { getAgencyOverview } from "@/lib/dashboard.functions";
 import { can, roleOf } from "@/lib/access";
 import { DashFrame } from "@/components/dashboard/dash-frame";
 import { DashHeader } from "@/components/dashboard/dash-header";
+import { useSupportUnread } from "@/components/support/use-support-unread";
 import { AttentionProvider, type Attention } from "@/components/dashboard/attention";
 
 export const Route = createFileRoute("/_authenticated/dashboard/agency/$slug")({
@@ -25,6 +26,7 @@ function AgencyLayout() {
   const data = Route.useLoaderData();
   const { slug } = useParams({ from: "/_authenticated/dashboard/agency/$slug" });
   const r = data.agency.access;
+  const supportUnread = useSupportUnread();
   const groups = [
     { title: "Workspace", items: [
       { to: "/dashboard/agency/$slug", label: "Overview", icon: LayoutDashboard, exact: true, show: true },
@@ -41,6 +43,7 @@ function AgencyLayout() {
     { title: "Manage", items: [
       { to: "/dashboard/agency/$slug/team", label: "Team", icon: Users, exact: false, show: can(r, "team.view") },
       { to: "/dashboard/agency/$slug/settings", label: "Agency", icon: Settings, exact: false, show: true },
+      { to: "/dashboard/agency/$slug/support", label: "Support", icon: LifeBuoy, exact: false, show: true },
     ] },
   ] as const;
   const attention: Attention[] = [];
@@ -53,7 +56,7 @@ function AgencyLayout() {
   if (frozen > 0) attention.push({ id: "frozen", level: "warn", title: `${frozen} listing${frozen === 1 ? " is" : "s are"} frozen`, text: "You are over your free space. Free some room, or buy a boost or a Silver or Gold package, to bring them back.", to: "/dashboard/agency/$slug/space", params: { slug }, cta: "See space" });
   const rejected = Number((data.statuses as Record<string, number>)?.["rejected"] ?? 0);
   if (rejected > 0) attention.push({ id: "rej", level: "urgent", title: `${rejected} listing${rejected === 1 ? " was" : "s were"} rejected`, text: "Open the listing to see what to fix, then submit it again.", to: "/dashboard/agency/$slug/listings", params: { slug }, cta: "Review" });
-  const sideGroups = groups.map((g) => ({ title: g.title, items: g.items.filter((t) => t.show).map((t) => ({ key: t.to, to: t.to, params: { slug }, label: t.label, icon: t.icon, exact: t.exact, tour: `tab-${t.label.toLowerCase().replace(/\s+/g, "-")}`, badge: t.label === "Enquiries" ? data.newLeads : 0, ...(t.label === "Listings" ? { avoid: "/listings/new" } : {}) })) }));
+  const sideGroups = groups.map((g) => ({ title: g.title, items: g.items.filter((t) => t.show).map((t) => ({ key: t.to, to: t.to, params: { slug }, label: t.label, icon: t.icon, exact: t.exact, tour: `tab-${t.label.toLowerCase().replace(/\s+/g, "-")}`, badge: t.label === "Enquiries" ? data.newLeads : t.label === "Support" ? supportUnread : 0, ...(t.label === "Listings" ? { avoid: "/listings/new" } : {}) })) }));
   return (
     <DashFrame
       label="Dashboard sections"

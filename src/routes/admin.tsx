@@ -9,7 +9,7 @@ import { toast } from "sonner";
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import {
   Activity as Activity_, FileCheck2, Flag, MessageSquareWarning, Home, Eye, Inbox, Phone, Heart, Globe, MousePointerClick, Sun, BarChart3, Check, PanelLeftClose, PanelLeftOpen, Briefcase, Building2, LayoutDashboard, LogOut, Menu, MessageSquare, Minus,
-  Search, ShieldAlert, ShieldCheck, SlidersHorizontal, Star, Trash2, UserCog, Users, UsersRound, X,
+  LifeBuoy, Search, ShieldAlert, ShieldCheck, SlidersHorizontal, Star, Trash2, UserCog, Users, UsersRound, X,
 } from "lucide-react";
 import { AdminBar } from "@/components/dashboard/dash-header";
 import { setAdminHeader } from "@/lib/dash-header-store";
@@ -19,6 +19,7 @@ import { Moderation } from "@/components/admin/moderation";
 import { Payments } from "@/components/admin/payments";
 import { Errors } from "@/components/admin/errors";
 import { Feedback } from "@/components/admin/feedback";
+import { Support } from "@/components/admin/support";
 import { AppSettings } from "@/components/admin/app-settings";
 import { useGreeting } from "@/components/use-greeting";
 import { Reviews } from "@/components/admin/reviews";
@@ -125,6 +126,7 @@ const TABS = [
   { id: "site", label: "Site & security", icon: ShieldCheck, role: "admin" },
   { id: "settings", label: "Settings", icon: SlidersHorizontal, role: "admin" },
   { id: "feedback", label: "Feedback", icon: MessageSquare, role: "editor" },
+  { id: "support", label: "Support", icon: LifeBuoy, role: "editor" },
   { id: "errors", label: "Errors", icon: ShieldAlert, role: "admin" },
   { id: "activity", label: "Activity", icon: Activity_, role: "admin" },
   { id: "team", label: "Team", icon: UsersRound, role: "admin" },
@@ -147,7 +149,8 @@ function Dashboard({ me }: { me: Me }) {
 
   const pending = useQuery({ queryKey: ["admin", "pending"], queryFn: () => adminPendingCounts(), refetchInterval: 30_000, refetchOnWindowFocus: true });
   const waiting = pending.data ? pending.data.listings + pending.data.agencies + pending.data.reports : 0;
-  useEffect(() => { document.title = waiting ? `(${waiting}) Admin — Hodii` : "Admin — Hodii"; }, [waiting]);
+  const supportWaiting = pending.data?.support ?? 0;
+  useEffect(() => { const n = waiting + supportWaiting; document.title = n ? `(${n}) Admin — Hodii` : "Admin — Hodii"; }, [waiting, supportWaiting]);
   useEffect(() => { setAdminHeader({ title: current?.label ?? "", waiting, role: me.role, name: me.username }); }, [current?.label, waiting, me.role, me.username]);
   useEffect(() => () => setAdminHeader(null), []);
   const attention: Attention[] = [];
@@ -155,7 +158,7 @@ function Dashboard({ me }: { me: Me }) {
   if (pending.data && pending.data.reports > 0) attention.push({ id: "reports", level: "urgent", title: `${pending.data.reports} report${pending.data.reports === 1 ? "" : "s"} to review`, text: "People flagged these. Fakes and scams should come down quickly." });
   if (pending.data && pending.data.listings > 0) attention.push({ id: "pl", level: "warn", title: `${pending.data.listings} listing${pending.data.listings === 1 ? "" : "s"} waiting for approval`, text: "Check photos, price and location, then approve or reject." });
   if (pending.data && pending.data.agencies > 0) attention.push({ id: "pa", level: "warn", title: `${pending.data.agencies} agenc${pending.data.agencies === 1 ? "y" : "ies"} waiting to be verified`, text: "Look at the registration details they sent." });
-  const sideGroups = [{ items: tabs.map((t) => ({ key: t.id, label: t.label, icon: t.icon, active: tab === t.id, onClick: () => go(t.id), badge: t.id === "moderation" ? waiting : 0 })) },
+  const sideGroups = [{ items: tabs.map((t) => ({ key: t.id, label: t.label, icon: t.icon, active: tab === t.id, onClick: () => go(t.id), badge: t.id === "moderation" ? waiting : t.id === "support" ? supportWaiting : 0 })) },
     { items: [{ key: "out", label: "Sign out", icon: LogOut, danger: true, onClick: signOut }] }];
   return (
     <Shell bar={false}>
@@ -175,6 +178,7 @@ function Dashboard({ me }: { me: Me }) {
         {tab === "agencies" && <Agencies />}
         {tab === "payments" && <><H sub="Revenue, receipts, refunds and stuck payments.">Payments</H><Payments /></>}
         {tab === "errors" && <><H sub="Problems the site has run into, newest first.">Errors</H><Errors /></>}
+        {tab === "support" && <><H sub="Messages from agents and users to the Hodii team. Replies reach them in their notifications.">Support</H><Support /></>}
         {tab === "feedback" && <><H sub="What visitors told us from the feedback button.">Feedback</H><Feedback /></>}
         {tab === "settings" && <><H sub="Prices, limits, AI quotas and ranking. Changes reach the site within about 30 seconds.">Settings</H><AppSettings /></>}
         {tab === "users" && <Users_ />}
@@ -821,7 +825,7 @@ function Activity() {
 }
 
 
-const SECTION_LABELS: Record<string, string> = { overview: "Overview", analytics: "Analytics", moderation: "Moderation", listings: "Listings", comments: "Comments", reviews: "Reviews", feedback: "Feedback" };
+const SECTION_LABELS: Record<string, string> = { overview: "Overview", analytics: "Analytics", moderation: "Moderation", listings: "Listings", comments: "Comments", reviews: "Reviews", feedback: "Feedback", support: "Support" };
 const ALL_SECTIONS = Object.keys(SECTION_LABELS);
 /** Tick exactly the sections a team member may open. Presets fill the ticks; every box stays editable. */
 function SectionPicker({ value, onChange }: { value: string[]; onChange: (v: string[]) => void }) {
@@ -829,7 +833,7 @@ function SectionPicker({ value, onChange }: { value: string[]; onChange: (v: str
   return (
     <fieldset className="md:col-span-full">
       <legend className="mb-2 text-sm font-semibold">What they can open</legend>
-      <div className="mb-2 flex flex-wrap gap-2">{preset(ALL_SECTIONS)}{preset(["overview", "moderation", "listings", "comments", "reviews"])}{preset([])}</div>
+      <div className="mb-2 flex flex-wrap gap-2">{preset(ALL_SECTIONS)}{preset(["overview", "moderation", "listings", "comments", "reviews"])}{preset([])}<button type="button" className="admin-btn" onClick={() => onChange(["support"])}>Site helper (Support only)</button></div>
       <div className="flex flex-wrap gap-2">
         {ALL_SECTIONS.map((k) => { const on = value.includes(k); return <label key={k} className="admin-btn cursor-pointer gap-2" data-tone={on ? "primary" : undefined}><input type="checkbox" className="sr-only" checked={on} onChange={() => onChange(on ? value.filter((x) => x !== k) : [...value, k])} />{on ? "✓ " : ""}{SECTION_LABELS[k]}</label>; })}
       </div>

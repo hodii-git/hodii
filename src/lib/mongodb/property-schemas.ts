@@ -259,7 +259,7 @@ export const savedPropertySchema = z.object({
   priceAtSave: z.number().int().min(1).nullable(), createdAt: date,
 }).strict();
 
-export const NOTIFICATION_KINDS = ["invitation", "enquiry", "listing_decision", "agency_decision", "saved_search", "price_drop", "comment_reply", "comment_on_listing", "comment_like", "listing_expiry", "agency_review", "promotion"] as const;
+export const NOTIFICATION_KINDS = ["invitation", "enquiry", "listing_decision", "agency_decision", "saved_search", "price_drop", "comment_reply", "comment_on_listing", "comment_like", "listing_expiry", "agency_review", "promotion", "support"] as const;
 /** A message shown in a person's bell. In-site only: nothing is emailed. */
 export const notificationSchema = z.object({
   ...document, userId: id, kind: z.enum(NOTIFICATION_KINDS), title: z.string().min(1).max(120), body: z.string().max(300),
@@ -469,6 +469,20 @@ export const feedbackSchema = z.object({
   status: z.enum(FEEDBACK_STATUSES), adminNote: z.string().max(1000).nullable(), createdAt: date, updatedAt: date,
 }).strict();
 
+export const SUPPORT_STATUSES = ["open", "resolved"] as const;
+/** One support conversation per signed-in person (its _id is the person's id): their direct line to Hodii staff. */
+export const supportConversationSchema = z.object({
+  ...document, userId: id, userName: z.string().max(80), userNameLower: z.string().max(80), userEmail: z.string().max(254), userEmailLower: z.string().max(254),
+  status: z.enum(SUPPORT_STATUSES), lastMessageAt: date, lastMessageFrom: z.enum(["user", "staff"]), lastPreview: z.string().max(200),
+  /** Staff messages the person has not read, and the person's messages staff have not read. */
+  userUnread: count, staffUnread: count, awaiting: z.boolean(), resolvedAt: date.nullable(), resolvedBy: z.string().max(80).nullable(), createdAt: date, updatedAt: date,
+}).strict();
+/** One message in a support conversation. Staff messages carry the staff member's name for the admin view only; the person sees "Hodii Support". */
+export const supportMessageSchema = z.object({
+  ...document, conversationId: id, author: z.enum(["user", "staff"]), staffId: id.nullable(), staffName: z.string().max(80).nullable(),
+  body: z.string().min(1).max(2000), createdAt: date, readAt: date.nullable(),
+}).strict();
+
 /** Where a signed-in person is in the onboarding tour, so it follows them to any device. One row per person and tour. */
 export const tourProgressSchema = z.object({
   ...document, userId: id, tour: z.string().regex(/^[a-z-]{2,30}$/), status: z.enum(["new", "running", "paused", "snoozed", "dismissed", "done"]), step: z.number().int().min(0).max(50), until: z.number().int().min(0), snoozes: z.number().int().min(0).max(10), updatedAt: date,
@@ -561,6 +575,8 @@ export const propertyCollectionSchemas = {
   enquiryMessages: enquiryMessageSchema,
   errorEvents: errorEventSchema,
   feedback: feedbackSchema,
+  supportConversations: supportConversationSchema,
+  supportMessages: supportMessageSchema,
   tourProgress: tourProgressSchema,
   searchTerms: searchTermSchema,
   aiUsage: aiUsageSchema,

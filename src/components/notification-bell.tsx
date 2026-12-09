@@ -2,14 +2,14 @@ import { LoaderBlock } from "@/components/loader";
 import { useEffect, useState } from "react";
 import { Link, useRouter } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Bell, Building2, CheckCheck, Heart, MessageSquare, Search, ShieldCheck, TrendingDown, Users, X } from "lucide-react";
+import { Bell, Building2, CheckCheck, Heart, LifeBuoy, MessageSquare, Search, ShieldCheck, TrendingDown, Users, X } from "lucide-react";
 import { toast } from "sonner";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useAuth } from "@/hooks/use-auth";
 import { deleteNotification, getMyNotifications, getUnreadCount, markNotificationsRead, respondToInvite } from "@/lib/notifications.functions";
 import { timeAgo } from "@/lib/format";
 
-const ICONS: Record<string, typeof Bell> = { invitation: Users, enquiry: MessageSquare, listing_decision: Building2, agency_decision: ShieldCheck, saved_search: Search, price_drop: TrendingDown, comment_reply: MessageSquare, comment_on_listing: MessageSquare, comment_like: Heart, listing_expiry: Building2 };
+const ICONS: Record<string, typeof Bell> = { invitation: Users, enquiry: MessageSquare, listing_decision: Building2, agency_decision: ShieldCheck, saved_search: Search, price_drop: TrendingDown, comment_reply: MessageSquare, comment_on_listing: MessageSquare, comment_like: Heart, listing_expiry: Building2, support: LifeBuoy };
 export const unreadKey = ["me", "notifications", "unread"] as const;
 export const listKey = ["me", "notifications", "list"] as const;
 const POLL_MS = 30_000;

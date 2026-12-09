@@ -25,6 +25,7 @@ import { Route as AuthenticatedNotificationsRouteImport } from './routes/_authen
 import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticated/profile'
 import { Route as AuthenticatedSavedRouteImport } from './routes/_authenticated/saved'
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
+import { Route as AuthenticatedSupportRouteImport } from './routes/_authenticated/support'
 import { Route as AgencySlugRouteImport } from './routes/agency.$slug'
 import { Route as DevelopmentSlugRouteImport } from './routes/development.$slug'
 import { Route as HelpIndexRouteImport } from './routes/help.index'
@@ -55,6 +56,7 @@ import { Route as AuthenticatedDashboardAgencySlugImportRouteImport } from './ro
 import { Route as AuthenticatedDashboardAgencySlugPremiumRouteImport } from './routes/_authenticated/dashboard.agency.$slug.premium'
 import { Route as AuthenticatedDashboardAgencySlugSettingsRouteImport } from './routes/_authenticated/dashboard.agency.$slug.settings'
 import { Route as AuthenticatedDashboardAgencySlugSpaceRouteImport } from './routes/_authenticated/dashboard.agency.$slug.space'
+import { Route as AuthenticatedDashboardAgencySlugSupportRouteImport } from './routes/_authenticated/dashboard.agency.$slug.support'
 import { Route as AuthenticatedDashboardAgencySlugTeamRouteImport } from './routes/_authenticated/dashboard.agency.$slug.team'
 import { Route as AuthenticatedDashboardAgencySlugListingsIndexRouteImport } from './routes/_authenticated/dashboard.agency.$slug.listings.index'
 import { Route as AuthenticatedDashboardAgencySlugListingsIdRouteImport } from './routes/_authenticated/dashboard.agency.$slug.listings.$id'
@@ -138,6 +140,11 @@ const AuthenticatedSavedRoute = AuthenticatedSavedRouteImport.update({
 const AuthenticatedSettingsRoute = AuthenticatedSettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedSupportRoute = AuthenticatedSupportRouteImport.update({
+  id: '/support',
+  path: '/support',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AgencySlugRoute = AgencySlugRouteImport.update({
@@ -303,6 +310,12 @@ const AuthenticatedDashboardAgencySlugSpaceRoute =
     path: '/space',
     getParentRoute: () => AuthenticatedDashboardAgencySlugRoute,
   } as any)
+const AuthenticatedDashboardAgencySlugSupportRoute =
+  AuthenticatedDashboardAgencySlugSupportRouteImport.update({
+    id: '/support',
+    path: '/support',
+    getParentRoute: () => AuthenticatedDashboardAgencySlugRoute,
+  } as any)
 const AuthenticatedDashboardAgencySlugTeamRoute =
   AuthenticatedDashboardAgencySlugTeamRouteImport.update({
     id: '/team',
@@ -344,6 +357,7 @@ export interface FileRoutesByFullPath {
   '/profile': typeof AuthenticatedProfileRoute
   '/saved': typeof AuthenticatedSavedRoute
   '/settings': typeof AuthenticatedSettingsRoute
+  '/support': typeof AuthenticatedSupportRoute
   '/agency/$slug': typeof AgencySlugRoute
   '/development/$slug': typeof DevelopmentSlugRoute
   '/help/$id': typeof HelpIdRoute
@@ -373,6 +387,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/agency/$slug/premium': typeof AuthenticatedDashboardAgencySlugPremiumRoute
   '/dashboard/agency/$slug/settings': typeof AuthenticatedDashboardAgencySlugSettingsRoute
   '/dashboard/agency/$slug/space': typeof AuthenticatedDashboardAgencySlugSpaceRoute
+  '/dashboard/agency/$slug/support': typeof AuthenticatedDashboardAgencySlugSupportRoute
   '/dashboard/agency/$slug/team': typeof AuthenticatedDashboardAgencySlugTeamRoute
   '/dashboard/agency/$slug/': typeof AuthenticatedDashboardAgencySlugIndexRoute
   '/dashboard/agency/$slug/listings/$id': typeof AuthenticatedDashboardAgencySlugListingsIdRoute
@@ -395,6 +410,7 @@ export interface FileRoutesByTo {
   '/profile': typeof AuthenticatedProfileRoute
   '/saved': typeof AuthenticatedSavedRoute
   '/settings': typeof AuthenticatedSettingsRoute
+  '/support': typeof AuthenticatedSupportRoute
   '/agency/$slug': typeof AgencySlugRoute
   '/development/$slug': typeof DevelopmentSlugRoute
   '/help/$id': typeof HelpIdRoute
@@ -423,6 +439,7 @@ export interface FileRoutesByTo {
   '/dashboard/agency/$slug/premium': typeof AuthenticatedDashboardAgencySlugPremiumRoute
   '/dashboard/agency/$slug/settings': typeof AuthenticatedDashboardAgencySlugSettingsRoute
   '/dashboard/agency/$slug/space': typeof AuthenticatedDashboardAgencySlugSpaceRoute
+  '/dashboard/agency/$slug/support': typeof AuthenticatedDashboardAgencySlugSupportRoute
   '/dashboard/agency/$slug/team': typeof AuthenticatedDashboardAgencySlugTeamRoute
   '/dashboard/agency/$slug': typeof AuthenticatedDashboardAgencySlugIndexRoute
   '/dashboard/agency/$slug/listings/$id': typeof AuthenticatedDashboardAgencySlugListingsIdRoute
@@ -447,6 +464,7 @@ export interface FileRoutesById {
   '/_authenticated/profile': typeof AuthenticatedProfileRoute
   '/_authenticated/saved': typeof AuthenticatedSavedRoute
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
+  '/_authenticated/support': typeof AuthenticatedSupportRoute
   '/agency/$slug': typeof AgencySlugRoute
   '/development/$slug': typeof DevelopmentSlugRoute
   '/help/$id': typeof HelpIdRoute
@@ -476,6 +494,7 @@ export interface FileRoutesById {
   '/_authenticated/dashboard/agency/$slug/premium': typeof AuthenticatedDashboardAgencySlugPremiumRoute
   '/_authenticated/dashboard/agency/$slug/settings': typeof AuthenticatedDashboardAgencySlugSettingsRoute
   '/_authenticated/dashboard/agency/$slug/space': typeof AuthenticatedDashboardAgencySlugSpaceRoute
+  '/_authenticated/dashboard/agency/$slug/support': typeof AuthenticatedDashboardAgencySlugSupportRoute
   '/_authenticated/dashboard/agency/$slug/team': typeof AuthenticatedDashboardAgencySlugTeamRoute
   '/_authenticated/dashboard/agency/$slug/': typeof AuthenticatedDashboardAgencySlugIndexRoute
   '/_authenticated/dashboard/agency/$slug/listings/$id': typeof AuthenticatedDashboardAgencySlugListingsIdRoute
@@ -500,6 +519,7 @@ export interface FileRouteTypes {
     | '/profile'
     | '/saved'
     | '/settings'
+    | '/support'
     | '/agency/$slug'
     | '/development/$slug'
     | '/help/$id'
@@ -529,6 +549,7 @@ export interface FileRouteTypes {
     | '/dashboard/agency/$slug/premium'
     | '/dashboard/agency/$slug/settings'
     | '/dashboard/agency/$slug/space'
+    | '/dashboard/agency/$slug/support'
     | '/dashboard/agency/$slug/team'
     | '/dashboard/agency/$slug/'
     | '/dashboard/agency/$slug/listings/$id'
@@ -551,6 +572,7 @@ export interface FileRouteTypes {
     | '/profile'
     | '/saved'
     | '/settings'
+    | '/support'
     | '/agency/$slug'
     | '/development/$slug'
     | '/help/$id'
@@ -579,6 +601,7 @@ export interface FileRouteTypes {
     | '/dashboard/agency/$slug/premium'
     | '/dashboard/agency/$slug/settings'
     | '/dashboard/agency/$slug/space'
+    | '/dashboard/agency/$slug/support'
     | '/dashboard/agency/$slug/team'
     | '/dashboard/agency/$slug'
     | '/dashboard/agency/$slug/listings/$id'
@@ -602,6 +625,7 @@ export interface FileRouteTypes {
     | '/_authenticated/profile'
     | '/_authenticated/saved'
     | '/_authenticated/settings'
+    | '/_authenticated/support'
     | '/agency/$slug'
     | '/development/$slug'
     | '/help/$id'
@@ -631,6 +655,7 @@ export interface FileRouteTypes {
     | '/_authenticated/dashboard/agency/$slug/premium'
     | '/_authenticated/dashboard/agency/$slug/settings'
     | '/_authenticated/dashboard/agency/$slug/space'
+    | '/_authenticated/dashboard/agency/$slug/support'
     | '/_authenticated/dashboard/agency/$slug/team'
     | '/_authenticated/dashboard/agency/$slug/'
     | '/_authenticated/dashboard/agency/$slug/listings/$id'
@@ -783,6 +808,13 @@ declare module '@tanstack/react-router' {
       path: '/settings'
       fullPath: '/settings'
       preLoaderRoute: typeof AuthenticatedSettingsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/support': {
+      id: '/_authenticated/support'
+      path: '/support'
+      fullPath: '/support'
+      preLoaderRoute: typeof AuthenticatedSupportRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/agency/$slug': {
@@ -995,6 +1027,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDashboardAgencySlugSpaceRouteImport
       parentRoute: typeof AuthenticatedDashboardAgencySlugRoute
     }
+    '/_authenticated/dashboard/agency/$slug/support': {
+      id: '/_authenticated/dashboard/agency/$slug/support'
+      path: '/support'
+      fullPath: '/dashboard/agency/$slug/support'
+      preLoaderRoute: typeof AuthenticatedDashboardAgencySlugSupportRouteImport
+      parentRoute: typeof AuthenticatedDashboardAgencySlugRoute
+    }
     '/_authenticated/dashboard/agency/$slug/team': {
       id: '/_authenticated/dashboard/agency/$slug/team'
       path: '/team'
@@ -1035,6 +1074,7 @@ interface AuthenticatedDashboardAgencySlugRouteChildren {
   AuthenticatedDashboardAgencySlugPremiumRoute: typeof AuthenticatedDashboardAgencySlugPremiumRoute
   AuthenticatedDashboardAgencySlugSettingsRoute: typeof AuthenticatedDashboardAgencySlugSettingsRoute
   AuthenticatedDashboardAgencySlugSpaceRoute: typeof AuthenticatedDashboardAgencySlugSpaceRoute
+  AuthenticatedDashboardAgencySlugSupportRoute: typeof AuthenticatedDashboardAgencySlugSupportRoute
   AuthenticatedDashboardAgencySlugTeamRoute: typeof AuthenticatedDashboardAgencySlugTeamRoute
   AuthenticatedDashboardAgencySlugIndexRoute: typeof AuthenticatedDashboardAgencySlugIndexRoute
   AuthenticatedDashboardAgencySlugListingsIdRoute: typeof AuthenticatedDashboardAgencySlugListingsIdRoute
@@ -1060,6 +1100,8 @@ const AuthenticatedDashboardAgencySlugRouteChildren: AuthenticatedDashboardAgenc
       AuthenticatedDashboardAgencySlugSettingsRoute,
     AuthenticatedDashboardAgencySlugSpaceRoute:
       AuthenticatedDashboardAgencySlugSpaceRoute,
+    AuthenticatedDashboardAgencySlugSupportRoute:
+      AuthenticatedDashboardAgencySlugSupportRoute,
     AuthenticatedDashboardAgencySlugTeamRoute:
       AuthenticatedDashboardAgencySlugTeamRoute,
     AuthenticatedDashboardAgencySlugIndexRoute:
@@ -1082,6 +1124,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedProfileRoute: typeof AuthenticatedProfileRoute
   AuthenticatedSavedRoute: typeof AuthenticatedSavedRoute
   AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
+  AuthenticatedSupportRoute: typeof AuthenticatedSupportRoute
   AuthenticatedDashboardIndexRoute: typeof AuthenticatedDashboardIndexRoute
   AuthenticatedDashboardAgencySlugRoute: typeof AuthenticatedDashboardAgencySlugRouteWithChildren
   AuthenticatedDashboardAgencyNewRoute: typeof AuthenticatedDashboardAgencyNewRoute
@@ -1092,6 +1135,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedProfileRoute: AuthenticatedProfileRoute,
   AuthenticatedSavedRoute: AuthenticatedSavedRoute,
   AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,
+  AuthenticatedSupportRoute: AuthenticatedSupportRoute,
   AuthenticatedDashboardIndexRoute: AuthenticatedDashboardIndexRoute,
   AuthenticatedDashboardAgencySlugRoute:
     AuthenticatedDashboardAgencySlugRouteWithChildren,

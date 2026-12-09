@@ -7,7 +7,7 @@ import type { NotificationKind } from "./notifications.server";
 
 /** What a person can switch on or off. Every notification kind belongs to exactly one group. */
 export const PUSH_GROUPS = {
-  messages: { label: "Messages and enquiries", text: "Replies from agents and comments on your listings.", kinds: ["enquiry", "comment_reply", "comment_on_listing", "comment_like", "agency_review"] },
+  messages: { label: "Messages and enquiries", text: "Replies from agents and comments on your listings.", kinds: ["enquiry", "comment_reply", "comment_on_listing", "comment_like", "agency_review", "support"] },
   matches: { label: "New matches and price drops", text: "Homes that match your saved searches, and price drops on saved homes.", kinds: ["saved_search", "price_drop"] },
   account: { label: "Your listings and team", text: "Decisions on listings and agencies, expiry reminders, promotions and team invitations.", kinds: ["listing_decision", "agency_decision", "listing_expiry", "promotion", "invitation"] },
 } as const;

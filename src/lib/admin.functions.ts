@@ -283,7 +283,7 @@ export const adminListTeam = createServerFn({ method: "GET" }).handler(async () 
 const pw = z.string().min(8, "Use at least 8 characters").max(200);
 
 export const adminCreateEditor = createServerFn({ method: "POST" })
-  .inputValidator((d) => z.object({ username: z.string().trim().min(3).max(40).regex(/^[A-Za-z0-9_.-]+$/), email: z.string().trim().email().max(254), password: pw, sections: z.array(z.enum(["overview","analytics","moderation","listings","comments","reviews","feedback"])).max(7).optional() }).parse(d))
+  .inputValidator((d) => z.object({ username: z.string().trim().min(3).max(40).regex(/^[A-Za-z0-9_.-]+$/), email: z.string().trim().email().max(254), password: pw, sections: z.array(z.enum(["overview","analytics","moderation","listings","comments","reviews","feedback","support"])).max(8).optional() }).parse(d))
   .handler(async ({ data }) => {
     const { requireAdmin, adminDb, accounts, hashPassword, audit } = await srv();
     const me = await requireAdmin("admin");
@@ -298,7 +298,7 @@ export const adminCreateEditor = createServerFn({ method: "POST" })
   });
 
 export const adminUpdateTeamMember = createServerFn({ method: "POST" })
-  .inputValidator((d) => z.object({ id: z.string().uuid(), disabled: z.boolean().optional(), remove: z.boolean().optional(), password: pw.optional(), sections: z.array(z.enum(["overview","analytics","moderation","listings","comments","reviews","feedback"])).max(7).optional() }).parse(d))
+  .inputValidator((d) => z.object({ id: z.string().uuid(), disabled: z.boolean().optional(), remove: z.boolean().optional(), password: pw.optional(), sections: z.array(z.enum(["overview","analytics","moderation","listings","comments","reviews","feedback","support"])).max(8).optional() }).parse(d))
   .handler(async ({ data }) => {
     const { requireAdmin, adminDb, accounts, sessions, hashPassword, audit } = await srv();
     const me = await requireAdmin("admin");
@@ -372,9 +372,15 @@ const mod = () => import("./moderation.server");
 /** Just the numbers waiting for staff: listings to review, agencies to verify, open reports. Light enough to ask every 30 seconds. */
 export const adminPendingCounts = createServerFn({ method: "GET" }).handler(async () => {
   const { requireAdmin, adminDb } = await srv();
-  await requireAdmin("editor");
+  const me = await requireAdmin("editor");
+  const { staffHasSection } = await import("./access");
   const m = await mod();
-  return adminDb((db) => m.moderationCounts(db));
+  const sup = await import("./support.server");
+  // Each count only goes to staff who can open that section (a site helper with just Support sees no moderation numbers).
+  return adminDb(async (db) => {
+    const mc = staffHasSection(me, "moderation") ? await m.moderationCounts(db) : { listings: 0, agencies: 0, reports: 0, overdue: 0 };
+    return { ...mc, support: staffHasSection(me, "support") ? await sup.awaitingCount(db) : 0 };
+  });
 });
 
 export const adminModerationOverview = createServerFn({ method: "GET" })
@@ -743,5 +749,46 @@ export const adminModerateNeighbourhoodItem = createServerFn({ method: "POST" })
     const { moderateItem } = await import("./neighbourhoods.server");
     const out = await adminDb((db) => moderateItem(db, data.kind, data.id, data.action));
     await audit(me, data.action === "remove" ? "neighbourhood_item_removed" : "neighbourhood_item_restored", { kind: data.kind, id: data.id });
+    return out;
+  });
+
+/* ---------- Support line ---------- */
+
+const sup = () => import("./support.server");
+const supportErr = async (e: unknown) => { const s = await sup(); if (e instanceof s.SupportError) throw new Error(e.message); throw e; };
+
+export const adminSupportInbox = createServerFn({ method: "GET" })
+  .inputValidator(async (d) => (await sup()).inboxInput.parse(d ?? {}))
+  .handler(async ({ data }) => {
+    const { requireAdmin, adminDb } = await srv();
+    await requireAdmin("editor", { section: "support" });
+    return adminDb(async (db) => (await sup()).staffInbox(db, data));
+  });
+
+export const adminSupportThread = createServerFn({ method: "GET" })
+  .inputValidator(async (d) => (await sup()).threadIdInput.parse(d))
+  .handler(async ({ data }) => {
+    const { requireAdmin, adminDb } = await srv();
+    await requireAdmin("editor", { section: "support" });
+    return adminDb(async (db) => (await sup()).staffThread(db, data.id)).catch(supportErr);
+  });
+
+export const adminSupportReply = createServerFn({ method: "POST" })
+  .inputValidator(async (d) => (await sup()).staffSendInput.parse(d))
+  .handler(async ({ data }) => {
+    const { requireAdmin, adminDb, audit } = await srv();
+    const me = await requireAdmin("editor", { section: "support" });
+    const out = await adminDb(async (db) => (await sup()).staffReply(db, me, data)).catch(supportErr);
+    await audit(me, "support_reply", { conversation: data.id });
+    return out;
+  });
+
+export const adminSupportStatus = createServerFn({ method: "POST" })
+  .inputValidator(async (d) => (await sup()).statusInput.parse(d))
+  .handler(async ({ data }) => {
+    const { requireAdmin, adminDb, audit } = await srv();
+    const me = await requireAdmin("editor", { section: "support" });
+    const out = await adminDb(async (db) => (await sup()).staffSetStatus(db, me, data)).catch(supportErr);
+    await audit(me, data.status === "resolved" ? "support_resolved" : "support_reopened", { conversation: data.id });
     return out;
   });

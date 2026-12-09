@@ -1,10 +1,11 @@
 import { PageTitle } from "@/components/dashboard/ui";
 import type { ComponentType, ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
-import { Bell, Building2, Heart, Inbox, MessageSquareText, Plus, Settings as SettingsIcon, UserRound } from "lucide-react";
+import { Bell, Building2, Heart, Inbox, LifeBuoy, MessageSquareText, Plus, Settings as SettingsIcon, UserRound } from "lucide-react";
 import { UserAvatar } from "@/components/account-button";
 import { useAuth } from "@/hooks/use-auth";
 import { useUnread } from "@/components/notification-bell";
+import { useSupportUnread } from "@/components/support/use-support-unread";
 import { DashFrame } from "@/components/dashboard/dash-frame";
 import { DashHeader } from "@/components/dashboard/dash-header";
 import { AttentionCard, type Attention } from "@/components/dashboard/attention";
@@ -15,9 +16,11 @@ const L = Link as unknown as ComponentType<Record<string, unknown>>;
 export function UserShell({ title, sub, children, aside, attention = [] }: { title: string; sub?: string; children: ReactNode; aside?: ReactNode; attention?: Attention[] }) {
   const { user } = useAuth();
   const unread = useUnread();
+  const supportUnread = useSupportUnread();
   const name = user?.username ?? "You";
   const items: Attention[] = [...attention];
   if (unread > 0) items.push({ id: "unread", level: "info", title: `${unread} unread notification${unread === 1 ? "" : "s"}`, text: "New matches, replies and price drops are waiting.", to: "/notifications", cta: "Open" });
+  if (supportUnread > 0) items.push({ id: "support", level: "info", title: `Hodii Support replied`, text: "You have a new message from the Hodii team.", to: "/support", cta: "Read" });
   if (user && !user.avatarUrl) items.push({ id: "photo", level: "info", title: "Add a profile photo", text: "Agents reply faster to people they can put a face to.", to: "/profile", cta: "Open profile" });
   return (
     <DashFrame
@@ -30,6 +33,7 @@ export function UserShell({ title, sub, children, aside, attention = [] }: { tit
         { key: "enq", to: "/dashboard", label: "Enquiries", icon: Inbox, exact: true },
         { key: "saved", to: "/saved", label: "Saved", icon: Heart },
         { key: "notes", to: "/notifications", label: "Notifications", icon: Bell, badge: unread },
+        { key: "support", to: "/support", label: "Support", icon: LifeBuoy, badge: supportUnread },
         { key: "feedback", to: "/feedback", label: "Feedback", icon: MessageSquareText },
         { key: "settings", to: "/settings", label: "Settings", icon: SettingsIcon },
         ...(user && user.agencies.length > 0 ? [{ key: "agencies", label: "Agencies", icon: Building2, sub: user.agencies.map((g) => ({ key: g.id, label: g.name, to: "/dashboard/agency/$slug", params: { slug: g.slug } })) }] : []),

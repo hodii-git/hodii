@@ -142,6 +142,29 @@ def worker_main(make, throttle, n: int, tasks, results, stop) -> None:
 
 # ───────────────────────────── the coordinator ─────────────────────────────
 def pid_alive(pid: int) -> bool:
+    """Is a Python process with this id still running? A lock left by a crash or a power cut points at a dead id, or at one Windows has since given to another program."""
+    if pid <= 0:
+        return False
+    if os.name == "nt":
+        # os.kill(pid, 0) must not be used here: on Windows it ends the process instead of testing it.
+        import ctypes
+        from ctypes import wintypes
+        k = ctypes.WinDLL("kernel32", use_last_error=True)
+        k.OpenProcess.restype = wintypes.HANDLE
+        h = k.OpenProcess(0x1000, False, pid)                               # PROCESS_QUERY_LIMITED_INFORMATION
+        if not h:
+            return ctypes.get_last_error() == 5                             # access denied: it exists, we just cannot look inside
+        try:
+            code = wintypes.DWORD()
+            if not k.GetExitCodeProcess(h, ctypes.byref(code)) or code.value != 259:   # 259 = still running
+                return False
+            size = wintypes.DWORD(520)
+            buf = ctypes.create_unicode_buffer(size.value)
+            if k.QueryFullProcessImageNameW(h, 0, buf, ctypes.byref(size)):
+                return "python" in buf.value.lower()                        # a reused id that now belongs to another program is not our run
+            return True
+        finally:
+            k.CloseHandle(h)
     try:
         os.kill(pid, 0)
         return True
@@ -149,6 +172,8 @@ def pid_alive(pid: int) -> bool:
         return False
     except PermissionError:
         return True
+    except OSError:
+        return False
 
 
 class RunLock:

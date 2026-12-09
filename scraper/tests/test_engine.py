@@ -137,3 +137,22 @@ def test_run_lock_refuses_a_second_run(tmp_path):
     with engine.RunLock(tmp_path):
         assert (tmp_path / "run.lock").read_text() == str(os.getpid())
     assert not (tmp_path / "run.lock").exists()
+
+
+def test_pid_alive_knows_itself_and_a_dead_process():
+    import os, subprocess, sys
+    assert engine.pid_alive(os.getpid())
+    p = subprocess.Popen([sys.executable, "-c", "pass"])
+    p.wait()
+    assert not engine.pid_alive(p.pid)
+    assert not engine.pid_alive(0)
+
+
+def test_run_lock_takes_over_from_a_dead_run(tmp_path):
+    """A power cut leaves run.lock behind. The next run must carry on instead of refusing or crashing."""
+    import os, subprocess, sys
+    p = subprocess.Popen([sys.executable, "-c", "pass"])
+    p.wait()
+    (tmp_path / "run.lock").write_text(str(p.pid))
+    with engine.RunLock(tmp_path):
+        assert (tmp_path / "run.lock").read_text() == str(os.getpid())

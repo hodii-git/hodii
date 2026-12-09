@@ -351,7 +351,7 @@ def parse_listing(text: str, url: str | None = None) -> dict:
 # ───────────────────────────── development (project) detail ─────────────────────────────
 
 def parse_development(text: str, url: str | None = None) -> dict:
-    """/projects/<slug>  ->  a new development with its unit types, photos and location."""
+    """/project/<slug>  ->  a new development with its unit types, photos and location."""
     s = soup(text)
     raw = _html.unescape(text)
     out: dict = {"url": url}
@@ -397,10 +397,10 @@ def parse_development(text: str, url: str | None = None) -> dict:
 
 
 def parse_project_links(text: str) -> list[str]:
-    """Every /projects/<slug> link on a /projects list page, in page order, without repeats."""
+    """Every development link on a /projects list page, in page order, without repeats. The site's own address for one is /project/<slug> (singular); /projects/<slug> is read too."""
     seen: dict[str, None] = {}
     for a in soup(text).find_all("a", href=True):
-        m = re.match(r"^(?:https?://(?:www\.)?buyrentkenya\.com)?/projects/([a-z0-9][a-z0-9-]*)/?(?:[?#].*)?$", a["href"].strip(), re.I)
-        if m:
-            seen.setdefault(f"{BASE}/projects/{m.group(1)}", None)
+        m = re.match(r"^(?:https?://(?:www\.)?buyrentkenya\.com)?/projects?/([a-z0-9][a-z0-9-]*)/?(?:[?#].*)?$", a["href"].strip(), re.I)
+        if m and m.group(1).lower() not in {"page"}:
+            seen.setdefault(f"{BASE}/project/{m.group(1).lower()}", None)
     return list(seen)

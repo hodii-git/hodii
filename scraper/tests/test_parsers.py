@@ -95,5 +95,5 @@ def test_development_page():
 
 def test_project_links_are_found_once_and_in_order():
     from brk.parse import parse_project_links
-    html = '<a href="/projects/a-one">A</a><a href="https://www.buyrentkenya.com/projects/b-two/">B</a><a href="/projects/a-one?x=1">A again</a><a href="/projects">all</a><a href="/listings/x">no</a>'
-    assert parse_project_links(html) == ["https://www.buyrentkenya.com/projects/a-one", "https://www.buyrentkenya.com/projects/b-two"]
+    html = '<a href="/projects/a-one">A</a><a href="https://www.buyrentkenya.com/project/b-two/">B</a><a href="/project/a-one?x=1">A again</a><a href="/projects">list</a><a href="/projects?page=2">next</a><a href="/project/c-three#units">C</a>'
+    assert parse_project_links(html) == ["https://www.buyrentkenya.com/project/a-one", "https://www.buyrentkenya.com/project/b-two", "https://www.buyrentkenya.com/project/c-three"]

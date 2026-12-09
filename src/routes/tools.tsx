@@ -158,7 +158,7 @@ function Tools() {
       <section className="mt-6 rounded-[2rem] border border-border bg-card p-6 shadow-sm md:p-8" aria-live="polite">
         <div className="mb-5 flex items-center justify-between gap-3">
           <p className="text-sm text-muted-foreground">Change any number, or use the + and − buttons. Your results update as you type.</p>
-          <button type="button" onClick={reset} className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-white/[0.07] px-3 py-1.5 text-sm font-bold text-foreground hover:bg-white/[0.12]"><RotateCcw className="size-4" aria-hidden />Reset</button>
+          <button type="button" onClick={reset} className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-foreground/[0.07] px-3 py-1.5 text-sm font-bold text-foreground hover:bg-foreground/[0.12]"><RotateCcw className="size-4" aria-hidden />Reset</button>
         </div>
         {/* Phones: the main answer stays in view while you edit the boxes below it. */}
         <div className="sticky top-[calc(var(--head-h,5.75rem)+0.5rem)] z-20 mb-5 lg:hidden">

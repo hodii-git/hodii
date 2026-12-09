@@ -78,7 +78,7 @@ export function DashFrame({ brand, groups, bar, children, footer = "site", extra
   // Exactly the look of the main phone tab bar on the other pages.
   const barBtn = "flex flex-1 flex-col items-center justify-center gap-1 pt-2 pb-1.5 text-[0.7rem] font-medium transition-colors";
   const barOn = `${barBtn} text-primary`;
-  const barOff = `${barBtn} text-zinc-400 hover:text-zinc-200`;
+  const barOff = `${barBtn} text-muted-foreground hover:text-foreground`;
   const ico = (active: boolean) => ({ className: `size-[22px] ${active ? "text-primary" : ""}`, strokeWidth: active ? 2.2 : 1.8, "aria-hidden": true as const });
   const bar_ = useRef<HTMLElement>(null);
   // The real height of the bar goes into --tab-h so the tour pill, compare strip and feedback button float above it and the footer leaves room for it.
@@ -117,7 +117,7 @@ export function DashFrame({ brand, groups, bar, children, footer = "site", extra
     }
     if (it.cta) {
       return <L key={it.key} to={it.to} {...(it.params ? { params: it.params } : {})} title={it.label} data-tour={it.tour} onClick={() => mobile && setOpen(false)}
-        className={`flex h-11 items-center gap-3 rounded-xl border border-[rgb(var(--t-ov)/0.15)] !bg-black px-3 text-sm font-bold !text-white transition hover:border-[rgb(var(--t-ov)/0.40)] active:scale-[.98] ${wide ? "" : "justify-center px-0"}`}><it.icon className="size-[19px] shrink-0" aria-hidden />{wide && <span className="truncate">{it.label}</span>}{!wide && <span className="sr-only">{it.label}</span>}</L>;
+        className={`flex h-11 items-center gap-3 rounded-xl border border-[rgb(var(--t-ov)/0.15)] !bg-[var(--t-bg)] px-3 text-sm font-bold !text-[var(--t-text-hi)] transition hover:border-[rgb(var(--t-ov)/0.40)] active:scale-[.98] ${wide ? "" : "justify-center px-0"}`}><it.icon className="size-[19px] shrink-0" aria-hidden />{wide && <span className="truncate">{it.label}</span>}{!wide && <span className="sr-only">{it.label}</span>}</L>;
     }
     const shape = it.pill ? "rounded-full bg-foreground/[0.06] active:scale-[.98]" : "rounded-xl";
     const base = `relative flex h-11 items-center gap-3 ${shape} px-3 text-sm font-semibold transition ${wide ? "" : "justify-center px-0"} ${it.danger ? "text-red-600 hover:bg-red-50" : it.pill ? "text-muted-foreground hover:bg-foreground/10 hover:text-foreground" : "text-muted-foreground hover:bg-foreground/5 hover:text-foreground"}`;

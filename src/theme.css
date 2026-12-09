@@ -74,7 +74,7 @@
   --ld-surface: #141416;
   --ld-surface-2: #1c1c1f;
   --ld-border: rgb(255 255 255 / 0.12);
-  --ld-price: #2ee86c;
+  --ld-price: #2ee86c; --price-text: #52e36b;
   --ld-bolt: #b44cff;
   --ld-pink: #f4f4f5;
   --ld-yellow: #facc15;
@@ -174,11 +174,11 @@
 /* Active segmented tabs: a subtle glass fill with a gradient edge, like the guide card. (The round pills, .ld-pill, have their own plain look in styles.css.) */
 @layer base {
   html:root .seg-on {
-    color: #fff !important;
+    color: var(--t-text-hi) !important;
     border: 1px solid transparent !important;
     background:
       linear-gradient(135deg, rgb(253 38 122 / .20), rgb(255 96 54 / .12)) padding-box,
-      linear-gradient(#0a0a0c, #0a0a0c) padding-box,
+      linear-gradient(var(--t-d6), var(--t-d6)) padding-box,
       var(--brand-gradient) border-box !important;
   }
 }
@@ -240,7 +240,7 @@ html[data-theme="light"] {
   --switch-off: #c9c9d0; --switch-off-border: #a9a9b2;
   --like: #18181b;
   --ld-bg: #f5f5f7; --ld-surface: #ffffff; --ld-surface-2: #f1f1f4; --ld-border: rgb(24 24 27 / 0.12); --ld-pink: #18181b; --ld-theme: #18181b;
-  --ld-price: #0f8a3c; --ld-yellow: #b45309; --ld-blue: #1d6fd8;
+  --ld-price: #0f8a3c; --price-text: #0f8a3c; --ld-yellow: #b45309; --ld-blue: #1d6fd8;
   --scrollbar-track: #eeeef1; --scrollbar-thumb-from: #c4c4cc; --scrollbar-thumb-to: #c4c4cc; --scrollbar-thumb-hover-from: #a4a4ae; --scrollbar-thumb-hover-to: #a4a4ae;
   --page-wash: #f5f5f7;
   --surface-shadow: 0 1px 2px rgb(24 24 27 / 6%), 0 8px 24px -12px rgb(24 24 27 / 14%);

@@ -180,7 +180,7 @@ export function MobileListingHeroBody({
         {desc && <p className="mt-2 line-clamp-3 text-[0.88rem] md:mt-3 md:line-clamp-4 md:text-[1.1rem] font-normal leading-[1.38] text-[var(--t-text-2)]">{desc}</p>}
 
         <div className="mt-6 flex min-w-0 flex-nowrap items-center gap-5 whitespace-nowrap md:hidden">
-          <p className="min-w-0 shrink truncate text-[clamp(0.9rem,4.8vw,1.14rem)] md:text-[1.6rem] font-bold leading-tight text-[var(--ld-price)]">{formatPrice(p.price)}</p>
+          <p className="min-w-0 shrink truncate text-[clamp(0.9rem,4.8vw,1.14rem)] md:text-[1.6rem] font-bold leading-tight text-[var(--price-text)]">{formatPrice(p.price)}</p>
           {locText && (
             <>
               <span className="h-[22px] w-[1.5px] shrink-0 bg-[var(--t-muted-2)]" aria-hidden />

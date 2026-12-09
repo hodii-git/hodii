@@ -48,7 +48,7 @@ export function MobileTabBar() {
     inquiries: !isPropertyPage && path.startsWith("/notifications"),
     profile: !isPropertyPage && (path.startsWith("/profile") || path.startsWith("/auth")),
   };
-  const item = (active: boolean) => `flex flex-1 flex-col items-center justify-center gap-1 pt-2 pb-1.5 text-[0.7rem] font-medium transition-colors ${active ? "text-primary" : "text-zinc-400 hover:text-zinc-200"}`;
+  const item = (active: boolean) => `flex flex-1 flex-col items-center justify-center gap-1 pt-2 pb-1.5 text-[0.7rem] font-medium transition-colors ${active ? "text-primary" : "text-muted-foreground hover:text-foreground"}`;
   const ico = (active: boolean) => ({ className: `size-[22px] ${active ? "text-primary" : ""}`, strokeWidth: active ? 2.2 : 1.8, "aria-hidden": true as const });
   const current = (active: boolean) => (active ? ("page" as const) : undefined);
   const inquiryInner = (

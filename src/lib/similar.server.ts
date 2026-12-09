@@ -7,6 +7,16 @@ import type { PropertyCard } from "./property-dto";
 
 // Server-only: "you might also like" under a listing.
 
+/**
+ * What makes two adverts the same advert: the same agency posting the same title, price, bedrooms and area. Portals often carry one
+ * property several times over (reposted, or listed once per agent), and those would otherwise fill "you might also like" with copies.
+ */
+export function listingFingerprint(d: Document): string {
+  const text = (v: unknown) => String(v ?? "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  const det = (d["details"] ?? {}) as Document; const loc = (d["location"] ?? {}) as Document; const price = (d["price"] ?? {}) as Document;
+  return [text(d["title"]), price["amountKes"] ?? "", d["agencyId"] ?? "", det["bedrooms"] ?? "", text(loc["areaName"] ?? loc["areaSlug"])].join("|");
+}
+
 export const SIMILAR_COUNT = 8;
 export const AGENCY_COUNT = 4;
 
@@ -34,18 +44,24 @@ export async function loadSimilar(db: Db, d: Document): Promise<{ similar: Prope
     ...(region ? [tier("same category, same region", { ...cat, "location.countyCode": { $in: [...region.counties] } })] : []),
     tier("same category", { ...cat }),
   ];
+  // Copies of the listing being viewed, or of one already shown, are skipped, so the row never repeats the same advert.
+  const seen = new Set<string>([listingFingerprint(d)]);
   const { items } = await fillByLevels<PropertyCard>(tiers, SIMILAR_COUNT, async (filter, exclude, limit) => {
     const docs = await col.aggregate([
       { $match: { ...base, ...filter, _id: { $nin: [String(d["_id"]), ...exclude] } } },
       { $addFields: { priceGap: { $abs: { $subtract: ["$price.amountKes", price] } } } },
-      { $sort: { priceGap: 1, publishedAt: -1, _id: 1 } }, { $limit: limit }, { $project: { ...CARD_PROJECTION } },
+      { $sort: { priceGap: 1, publishedAt: -1, _id: 1 } }, { $limit: limit * 6 }, { $project: { ...CARD_PROJECTION } },
     ]).toArray();
-    return cardsFor(db, docs);
+    const fresh: Document[] = [];
+    for (const doc of docs) { if (fresh.length >= limit) break; const f = listingFingerprint(doc); if (seen.has(f)) continue; seen.add(f); fresh.push(doc); }
+    return cardsFor(db, fresh);
   });
   const taken = [String(d["_id"]), ...items.map((i) => i.id)];
   const more = await col.aggregate([
     { $match: { ...liveFilter(now), agencyId: d["agencyId"], _id: { $nin: taken } } },
-    { $sort: { publishedAt: -1, _id: 1 } }, { $limit: AGENCY_COUNT }, { $project: { ...CARD_PROJECTION } },
+    { $sort: { publishedAt: -1, _id: 1 } }, { $limit: AGENCY_COUNT * 6 }, { $project: { ...CARD_PROJECTION } },
   ]).toArray();
-  return { similar: items, moreFromAgency: await cardsFor(db, more) };
+  const moreFresh: Document[] = [];
+  for (const doc of more) { if (moreFresh.length >= AGENCY_COUNT) break; const f = listingFingerprint(doc); if (seen.has(f)) continue; seen.add(f); moreFresh.push(doc); }
+  return { similar: items, moreFromAgency: await cardsFor(db, moreFresh) };
 }

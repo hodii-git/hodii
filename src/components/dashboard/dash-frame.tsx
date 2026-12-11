@@ -141,7 +141,7 @@ export function DashFrame({ brand, groups, bar, children, footer = "site", extra
 
   return (
     <div className="dash-frame flex min-h-dvh w-full">
-      {overlay && <button type="button" aria-label="Close menu" className="fixed inset-0 z-[55] bg-black/30" onClick={() => setOpen(false)} />}
+      {overlay && <button type="button" aria-label="Close menu" className="fixed inset-0 z-[55] bg-[var(--scrim)]" onClick={() => setOpen(false)} />}
       {/* The spacer keeps the page from jumping when the menu opens over it on a phone. */}
       <div className={`relative shrink-0 transition-[width] duration-300 ${hiddenAll ? "w-0 overflow-hidden" : mobile ? "w-[4.25rem]" : open ? "w-[16.5rem]" : "w-[4.5rem]"}`}>
         <aside aria-label={label} className={`${mobile && !open ? "hidden " : ""}dash-side flex flex-col border-r border-border bg-card/95 backdrop-blur-xl transition-[width] duration-300 ${overlay ? "fixed inset-y-0 left-0 z-[60] w-[17rem] !bg-card shadow-2xl" : "sticky top-0 h-dvh w-full"}`}>

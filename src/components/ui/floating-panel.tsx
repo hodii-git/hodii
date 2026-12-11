@@ -57,7 +57,7 @@ export function FloatingPanel({ anchor, open, onClose, children, minWidth = 192,
   const cls = `flex flex-col overflow-hidden overscroll-contain glass-menu p-1.5 text-popover-foreground animate-in fade-in-0 duration-150 ${sheet ? "pointer-events-auto zoom-in-95 rounded-3xl" : "rounded-2xl"} ${className}`;
   return createPortal(
     <>
-      <div aria-hidden className={`fixed inset-0 z-[99] touch-none ${sheet ? "animate-in fade-in-0 bg-black/50 duration-150" : ""}`} onClick={(e) => { e.preventDefault(); e.stopPropagation(); onClose(); }} />
+      <div aria-hidden className={`fixed inset-0 z-[99] touch-none ${sheet ? "animate-in fade-in-0 bg-[var(--scrim)] duration-150" : ""}`} onClick={(e) => { e.preventDefault(); e.stopPropagation(); onClose(); }} />
       {sheet ? (
         <div style={{ position: "fixed", zIndex: 100, left: box.left, width: box.width, top: box.top, height: box.height, transition: "top 200ms cubic-bezier(.2,.8,.2,1), height 200ms cubic-bezier(.2,.8,.2,1)" }} className="pointer-events-none flex items-center justify-center">
           <div data-floating data-floating-panel data-sheet style={{ width: "100%", maxHeight: box.maxHeight }} className={cls}>{children}</div>

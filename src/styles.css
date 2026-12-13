@@ -1207,7 +1207,7 @@ input.bg-transparent:focus, textarea.bg-transparent:focus { box-shadow: none !im
     --field-focus: 0 0 0 1px rgb(var(--t-ov) / 0.35), 0 0 0 4px rgb(var(--t-ov) / 0.08);
     --navigation-highlight: var(--t-s3);
     --navigation-border: rgb(var(--t-ov) / 0.14);
-    color-scheme: dark;
+    color-scheme: var(--cs);
   }
   html[data-listing-dark="1"],
   html[data-listing-dark="1"] body,
@@ -1457,7 +1457,7 @@ html[data-listing-dark="1"] .wb.wb-site header[data-tour="search"] {
   --foreground: var(--t-text); --muted-foreground: var(--t-muted); --background: var(--t-bg); --card: var(--t-s1); --card-foreground: var(--t-text);
   --primary: #ffffff; --primary-foreground: var(--t-bg); --border: rgb(var(--t-ov) / .14); --secondary: var(--t-s2); --muted: var(--t-s2); --accent: var(--t-s3); --accent-foreground: var(--t-text);
   --glass: var(--t-s1); --glass-strong: var(--t-s1); --surface: var(--t-s2); --header-circle: var(--t-s3); --header-circle-border: rgb(var(--t-ov) / .12); --header-hover: var(--t-d3);
-  color: var(--t-text); color-scheme: dark;
+  color: var(--t-text); color-scheme: var(--cs);
 }
 html[data-listing-dark="1"] .wb.wb-site header.glass-nav[data-tour="search"],
 html[data-listing-dark="1"] .wb.wb-site header.glass-nav[data-tour="search"].is-scrolled {
@@ -1501,7 +1501,7 @@ html[data-listing-dark="1"] .wb.wb-site .site-menu-panel > :last-child { padding
    Lives in @layer base because the light rules it replaces are !important in that layer. */
 @layer base {
 @media screen {
-  html[data-listing-dark="1"] :is(.ls-card, .m-sheet, .popup-frame) { --foreground: var(--t-text); --muted-foreground: var(--t-muted); --border: rgb(var(--t-ov) / .14); --input: rgb(var(--t-ov) / .16); --primary: #ffffff; --primary-foreground: var(--t-bg); --muted: var(--t-s3); --menu-item-hover: var(--t-s3); color: var(--t-text); color-scheme: dark; }
+  html[data-listing-dark="1"] :is(.ls-card, .m-sheet, .popup-frame) { --foreground: var(--t-text); --muted-foreground: var(--t-muted); --border: rgb(var(--t-ov) / .14); --input: rgb(var(--t-ov) / .16); --primary: #ffffff; --primary-foreground: var(--t-bg); --muted: var(--t-s3); --menu-item-hover: var(--t-s3); color: var(--t-text); color-scheme: var(--cs); }
   html[data-listing-dark="1"] .popup-frame { background: var(--t-s1) !important; background-image: none !important; border: 1px solid rgb(var(--t-ov) / .14) !important; box-shadow: 0 30px 80px -20px rgb(var(--shadow-c) / calc(.9 * var(--shadow-k))) !important; backdrop-filter: none !important; }
   html[data-listing-dark="1"] .popup-frame [data-slot="dialog-close"], html[data-listing-dark="1"] .popup-frame > button:last-child { color: var(--t-text-hi); }
   html[data-listing-dark="1"] .popup-scrim { background: var(--scrim) !important; }
@@ -1541,7 +1541,7 @@ html[data-listing-dark="1"] .wb.wb-site .site-menu-panel > :last-child { padding
   html[data-listing-dark="1"] :is(.ls-card, .m-sheet, .popup-frame) .popup-note { background: var(--t-s2) !important; border: 1px solid rgb(var(--t-ov) / .12) !important; color: var(--t-muted) !important; }
 
   /* dropdown lists (drawn on the page, outside the card) */
-  html[data-listing-dark="1"] [data-floating-panel] { --foreground: var(--t-text); --muted-foreground: var(--t-muted); --border: rgb(var(--t-ov) / .14); --input: rgb(var(--t-ov) / .16); --primary: #ffffff; --muted: var(--t-s3); --background: var(--t-s2); background: var(--t-s1) !important; background-image: none !important; backdrop-filter: none !important; border: 1px solid rgb(var(--t-ov) / .14) !important; box-shadow: 0 18px 48px -12px rgb(var(--shadow-c) / calc(.9 * var(--shadow-k))) !important; color: var(--t-text) !important; color-scheme: dark; }
+  html[data-listing-dark="1"] [data-floating-panel] { --foreground: var(--t-text); --muted-foreground: var(--t-muted); --border: rgb(var(--t-ov) / .14); --input: rgb(var(--t-ov) / .16); --primary: #ffffff; --muted: var(--t-s3); --background: var(--t-s2); background: var(--t-s1) !important; background-image: none !important; backdrop-filter: none !important; border: 1px solid rgb(var(--t-ov) / .14) !important; box-shadow: 0 18px 48px -12px rgb(var(--shadow-c) / calc(.9 * var(--shadow-k))) !important; color: var(--t-text) !important; color-scheme: var(--cs); }
   html[data-listing-dark="1"] [data-floating-panel] :is(button, li, p, span, label) { color: inherit; }
   html[data-listing-dark="1"] [data-floating-panel] [role="option"]:hover, html[data-listing-dark="1"] [data-floating-panel] [role="option"]:focus-visible, html[data-listing-dark="1"] [data-floating-panel] button:hover { background-color: var(--t-s3) !important; }
   html[data-listing-dark="1"] [data-floating-panel] [role="option"][aria-selected="true"] { color: var(--t-text-hi); font-weight: 700; }
@@ -1596,7 +1596,7 @@ html[data-listing-dark="1"] input::placeholder, html[data-listing-dark="1"] text
  * ===================================================================================== */
 
 /* Dark canvas everywhere, including the PWA safe areas under the tab bar and behind overscroll. */
-html, body { background-color: var(--t-bg); color-scheme: dark; }
+html, body { background-color: var(--t-bg); color-scheme: var(--cs); }
 html { min-height: 100%; }
 body { min-height: 100dvh; }
 

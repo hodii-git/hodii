@@ -79,7 +79,7 @@ export function DashHeader({ framed = false }: { framed?: boolean } = {}) {
     left = (
       <div className="flex min-w-0 items-center gap-3">
         <span className="brand-word hidden text-xl font-extrabold sm:inline">{BRAND.name}</span>
-        <Pill cls="bg-foreground/[0.06] text-foreground"><ShieldCheck className="size-3.5" />Admin console</Pill>
+        <Pill cls="bg-foreground/[0.06] text-foreground"><ShieldCheck className="size-3.5" aria-hidden /><span className="max-sm:sr-only">Admin console</span></Pill>
         {admin?.title && <span className="truncate text-sm font-semibold opacity-80">/ {admin.title}</span>}
       </div>
     );
@@ -172,7 +172,7 @@ export function AdminBar({ framed = false }: { framed?: boolean } = {}) {
           </>
         )}
         <div className="flex min-w-0 flex-1 items-center gap-3">
-          <Pill cls="bg-foreground/[0.06] text-foreground"><ShieldCheck className="size-3.5" />Admin console</Pill>
+          <Pill cls="bg-foreground/[0.06] text-foreground"><ShieldCheck className="size-3.5" aria-hidden /><span className="max-sm:sr-only">Admin console</span></Pill>
           {admin?.title && <span className="truncate text-sm font-semibold opacity-80">/ {admin.title}</span>}
         </div>
         <div className="ml-auto flex shrink-0 items-center gap-2">

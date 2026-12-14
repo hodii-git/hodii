@@ -2435,3 +2435,6 @@ html[data-theme="light"] :is(.popup-scrim, .m-sheet-scrim, .menu-scrim) { -webki
   html[data-theme="light"][data-listing-dark="1"] .wb-footer .footer-panel { background: transparent !important; box-shadow: none !important; border-color: rgb(24 24 27 / .1) !important; }
   html[data-theme="light"][data-listing-dark="1"] :is([class*="rounded-xl"], [class*="rounded-2xl"], [class*="rounded-3xl"], [class*="rounded-[1"], [class*="rounded-[2"]).bg-muted:not([class*="rounded-full"]):not(.calc-field) { background-color: var(--t-s1) !important; box-shadow: var(--lift-shadow) !important; }
 }
+
+.premium-row { background-color: rgb(var(--t-ov) / 0.05); }
+html[data-theme="light"] .premium-row { background-color: var(--t-s1); }

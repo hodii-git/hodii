@@ -15,8 +15,17 @@ const SHOTS: Record<number, Shot[]> = {
     { file: S + "home-mobile", alt: "The same listings on a phone." },
   ],
   4: [{ file: S + "search", alt: "A plain-English search turned into filters: bedrooms, place and budget." }],
-  6: [{ file: S + "pricing", alt: "The pricing page: Basic, Silver and Gold." }],
-  8: [{ file: S + "sign-in", alt: "Signing in or creating an account." }],
+  5: [{ file: S + "agency-listings", alt: "An agency's listings: status, photo, price, views and enquiries, with search, filters and CSV import." }],
+  6: [
+    { file: S + "pricing", alt: "The pricing page: Basic, Silver and Gold." },
+    { file: S + "agency-premium", alt: "Premium packages inside the agency dashboard." },
+  ],
+  8: [
+    { file: S + "sign-in", alt: "Signing in or creating an account." },
+    { file: S + "agency-overview", alt: "The agency dashboard: live listings, views, enquiries and what needs attention." },
+    { file: S + "agency-team", alt: "Team members, roles and the permissions each role has." },
+  ],
+  14: [{ file: S + "agency-analytics", alt: "Analytics for an agency: views, unique viewers, saves, contact clicks and enquiries over a date range." }],
 };
 
 const GROUPS: { title: string; from: number; to: number }[] = [

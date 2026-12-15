@@ -2438,3 +2438,13 @@ html[data-theme="light"] :is(.popup-scrim, .m-sheet-scrim, .menu-scrim) { -webki
 
 .premium-row { background-color: rgb(var(--t-ov) / 0.05); }
 html[data-theme="light"] .premium-row { background-color: var(--t-s1); }
+
+/* Light mode: grey-tinted notes and callout boxes become white with a hairline too, so no grey card fill is left. Pills, buttons and links keep their tint. */
+@media screen {
+  html[data-theme="light"][data-listing-dark="1"] :is([class*="rounded-xl"], [class*="rounded-2xl"], [class*="rounded-3xl"]):is([class*="bg-foreground/"], [class*="bg-muted/"], [class*="bg-secondary/"]):not([class*="rounded-full"]):not(button):not(a):not(input):not(select):not(textarea):not(.leaflet-container *) { background-color: var(--t-s1) !important; box-shadow: 0 0 0 1px rgb(24 24 27 / .1) !important; }
+}
+
+/* Light mode: directory cards and empty-state cards are white with a hairline, never grey-filled. */
+@media screen {
+  html[data-theme="light"][data-listing-dark="1"] :is(.agent-card, .empty-card):not(.cta):not(.cta-ink):not(.x1):not(.x2) { background: var(--t-s1) !important; box-shadow: var(--lift-shadow) !important; }
+}

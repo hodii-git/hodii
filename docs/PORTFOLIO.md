@@ -2,7 +2,7 @@
 
 *A complete case study and system walkthrough: what the product does, why each part works the way it does, and how it is built.*
 
-*Last reviewed December 2026. Prices and limits quoted here are the defaults; the live values are on the [Pricing page](/info/pricing).*
+*Last reviewed 15 December 2026. Prices and limits quoted here are the defaults; the live values are on the [Pricing page](/info/pricing).*
 
 ---
 

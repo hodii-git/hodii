@@ -203,6 +203,8 @@ function RootComponent() {
     );
   }
   const paused = !!site?.maintenance_mode;
+  // The documentation page has its own plain frame (header, contents list), so the site header, footer and tab bar stay out of it.
+  const framed = isFramedPath(pathname) || pathname === "/docs";
 
   return (
     <QueryClientProvider client={queryClient}>
@@ -214,7 +216,7 @@ function RootComponent() {
           <a href="#main" className="sr-only z-[100] rounded-full bg-primary px-4 py-2 font-bold text-primary-foreground focus:not-sr-only focus:fixed focus:left-4 focus:top-4" onClick={(e) => { e.preventDefault(); const m = document.querySelector("main"); if (m) { m.setAttribute("tabindex", "-1"); m.focus(); m.scrollIntoView(); } }}>Skip to main content</a>
           <ColorGlow />
           <LiveUpdates />
-          {isFramedPath(pathname) ? null : isDashboardPath(pathname) ? <DashHeader /> : <SiteHeader />}
+          {framed ? null : isDashboardPath(pathname) ? <DashHeader /> : <SiteHeader />}
           {paused ? (
             <main className="flex flex-1 items-center justify-center px-4 pt-[calc(var(--head-full,var(--head-h,9.75rem))+2rem)] pb-24">
               <div className="empty-card max-w-lg p-8 text-center">
@@ -223,14 +225,14 @@ function RootComponent() {
               </div>
             </main>
           ) : <Outlet />}
-          {!isFramedPath(pathname) && <WbFooter />}
+          {!framed && <WbFooter />}
           <CompareTray />
           <FeedbackButton />
-          {!isDashboardPath(pathname) && !pathname.startsWith("/info/") && !pathname.startsWith("/auth") && !pathname.startsWith("/list-property") && <MobileTabBar />}
+          {!isDashboardPath(pathname) && !pathname.startsWith("/info/") && !pathname.startsWith("/auth") && !pathname.startsWith("/list-property") && pathname !== "/docs" && <MobileTabBar />}
           <InputGuards />
           <TourRunner />
           <FloatLift /><FloatDismiss /><ScrollOnNavigate />
-          {!isFramedPath(pathname) && !isDashboardPath(pathname) && <InstallPrompt />}
+          {!framed && !isDashboardPath(pathname) && <InstallPrompt />}
         </div>
         <Toaster position="top-center" className="toaster-center" />
         <VercelAnalytics />

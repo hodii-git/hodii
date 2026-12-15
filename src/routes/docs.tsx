@@ -1,6 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Markdown } from "@/components/docs/markdown";
-import doc from "../../docs/PORTFOLIO.md?raw";
+import { DocsPage } from "@/components/docs/docs-page";
 import { absUrl } from "@/lib/site";
 
 export const Route = createFileRoute("/docs")({
@@ -13,13 +12,5 @@ export const Route = createFileRoute("/docs")({
     ],
     links: [{ rel: "canonical", href: absUrl("/docs") }],
   }),
-  component: Docs,
+  component: DocsPage,
 });
-
-function Docs() {
-  return (
-    <main id="main" className="mx-auto w-full max-w-3xl px-4 pb-24 pt-32 lg:pt-44">
-      <article className="text-[1.02rem]"><Markdown source={doc} /></article>
-    </main>
-  );
-}

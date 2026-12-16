@@ -1,4 +1,5 @@
 import { compactCount } from "@/lib/format-count";
+import { useToolHint } from "@/components/tool-hint";
 import { PROPERTY_TYPES } from "@/lib/mongodb/taxonomy";
 import { PropertyGridSkeleton } from "@/components/property/property-card";
 import { CLEAR_ALL } from "@/lib/criteria-chips";
@@ -73,6 +74,7 @@ export function SearchPage({ search, go, seed }: { search: SearchUrl; seed?: num
   const placeLabel = params.circle ? (params.circle.label ?? "you") : params.polygon ? "your drawn area" : areaName ?? countyName ?? null;
   // The location pill is the first button in the row. It stays a pill (pin + place name) and turns into a round pin only when the row has no room left for it.
   const toolRow = useRef<HTMLDivElement>(null);
+  const sortHint = useToolHint("Sort results");
   const [iconOnly, setIconOnly] = useState(false);
   const pillWide = useRef(0);
   useLayoutEffect(() => { setIconOnly(false); }, [placeLabel]);
@@ -115,7 +117,7 @@ export function SearchPage({ search, go, seed }: { search: SearchUrl; seed?: num
           <FiltersAiButtons value={params} />
           <span className="inline-flex"><SaveSearchButton params={params} /></span>
           <span className="inline-flex"><ShareButton title={heading.title} /></span>
-          <div className="shrink-0"><Pick label="Sort by" iconOnly={<RefreshCw />} value={params.sort} onChange={(v) => change({ sort: v as SearchParams["sort"], page: 1 })} options={SORTS.map(([k, l]) => ({ value: k, label: l }))} className="tool-btn !h-10 !w-10 !justify-center !rounded-full !border-0 !p-0" /></div>
+          <div className="shrink-0" data-tour="sort" onClick={sortHint.hide} {...sortHint.handlers}>{sortHint.bubble}<Pick label="Sort by" iconOnly={<RefreshCw />} value={params.sort} onChange={(v) => change({ sort: v as SearchParams["sort"], page: 1 })} options={SORTS.map(([k, l]) => ({ value: k, label: l }))} className="tool-btn !h-10 !w-10 !justify-center !rounded-full !border-0 !p-0" /></div>
         </div>
       </div>
       {!map && (params.circle || params.polygon) && (

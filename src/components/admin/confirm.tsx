@@ -1,4 +1,7 @@
 import * as Dialog from "@radix-ui/react-dialog";
+import { withBackClose } from "@/hooks/use-back-close";
+
+const DialogRoot = withBackClose(Dialog.Root);
 import { AlertTriangle, ShieldAlert, Check } from "lucide-react";
 import { createContext, useCallback, useContext, useRef, useState, type ReactNode } from "react";
 
@@ -43,7 +46,7 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
   return (
     <Ctx.Provider value={ask}>
       {children}
-      <Dialog.Root open={!!opts} onOpenChange={(o) => { if (!o) finish(false); }}>
+      <DialogRoot open={!!opts} onOpenChange={(o) => { if (!o) finish(false); }}>
         <Dialog.Portal>
           <Dialog.Overlay className="admin-dialog-overlay" />
           <Dialog.Content key={step} className="admin-dialog glass-strong shadow-float" aria-describedby={undefined}>
@@ -59,7 +62,7 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
             </div>
           </Dialog.Content>
         </Dialog.Portal>
-      </Dialog.Root>
+      </DialogRoot>
     </Ctx.Provider>
   );
 }

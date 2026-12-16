@@ -2088,7 +2088,7 @@ html:root .wb .cta-band { box-shadow: inset 0 0 0 1px rgb(255 255 255 / .08); }
 html:root .wb .cta-band::before { background: rgb(8 8 10 / .78); }
 
 /* The menu is always the top layer: one dark overlay over the whole screen (header, page, tab bar, floating buttons), with the panel above it. */
-.wb-site .menu-scrim { position: fixed; inset: 0; z-index: 10; background: var(--scrim); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); opacity: 0; visibility: hidden; transition: opacity .25s ease, visibility 0s linear .25s; }
+.wb-site .menu-scrim { position: fixed; inset: 0; z-index: 10; background: var(--scrim); -webkit-backdrop-filter: blur(1.5px); backdrop-filter: blur(1.5px); opacity: 0; visibility: hidden; transition: opacity .25s ease, visibility 0s linear .25s; }
 .wb-site .menu-scrim[data-open="true"] { opacity: 1; visibility: visible; transition: opacity .25s ease, visibility 0s; }
 .wb-site [data-floating] > header { position: relative; z-index: 0; }
 .wb-site [data-floating] .site-menu-panel { position: relative; z-index: 20; }
@@ -2405,7 +2405,7 @@ html[data-theme="light"]:root .wb .hero-dark .hero-fade { background: linear-gra
 
 
 /* Light mode: dialogs, sheets and menus put a light frosted layer over the page, not a dark one. */
-html[data-theme="light"] :is(.popup-scrim, .m-sheet-scrim, .menu-scrim) { -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+html[data-theme="light"] :is(.popup-scrim, .m-sheet-scrim, .menu-scrim) { -webkit-backdrop-filter: blur(1.5px); backdrop-filter: blur(1.5px); }
 
 
 /* Light mode cards: white, with a hairline and a soft shadow (no dark-mode smudge, no grey fill). */
@@ -2442,6 +2442,7 @@ html[data-theme="light"] .premium-row { background-color: var(--t-s1); }
 html:root .tool-btn:not(.cta):not(.cta-ink) { background: var(--ld-surface) !important; border: 1px solid var(--ld-border) !important; width: 2.5rem; padding: 0 !important; }
 html:root .tool-btn:not(.cta):not(.cta-ink):hover { background: var(--ld-surface) !important; }
 html:root .tool-btn.tool-btn-wide:not(.cta):not(.cta-ink) { width: auto; padding: 0 1rem !important; }
+@media (max-width: 1023.98px) { html:root .tool-btn.tool-btn-wide[data-tour="filters"], html:root .tool-btn.tool-btn-wide[data-tour="ask-ai"] { display: none !important; } }
 
 /* Property listing pages (header shown from 1024px): the small collapsed search sits in the header centre instead of the centre links. The homepage header is not touched. */
 .hdr-search-compact { --sp: 1; }

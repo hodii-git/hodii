@@ -171,9 +171,9 @@ export function Gallery({
       )}
       {full && (
         <div role="dialog" aria-modal="true" aria-label={`${title} photos`} className="fixed inset-0 z-[100] bg-black/85">
-          <div ref={strip} onScroll={onStripScroll} className="flex h-full w-full snap-x snap-mandatory overflow-x-auto overscroll-contain [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <div ref={strip} onScroll={onStripScroll} onClick={(e) => { if (e.target === e.currentTarget) closeFull(); }} className="flex h-full w-full snap-x snap-mandatory overflow-x-auto overscroll-contain [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {images.map((im, k) => (
-              <div key={im.url} className="grid h-full w-full shrink-0 snap-center place-items-center px-2 sm:px-16">
+              <div key={im.url} onClick={(e) => { if (e.target === e.currentTarget) closeFull(); }} className="grid h-full w-full shrink-0 snap-center place-items-center px-2 sm:px-16">
                 <img src={im.url} alt={im.alt || (isPlan(k) ? `${title}, floor plan` : `${title}, photo ${k + 1}`)} loading={Math.abs(k - i) <= 1 ? "eager" : "lazy"} draggable={false} className="max-h-[88vh] max-w-full select-none object-contain" />
               </div>
             ))}

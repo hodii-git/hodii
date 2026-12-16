@@ -5,8 +5,9 @@ import * as SelectPrimitive from "@radix-ui/react-select";
 import { Check, ChevronDown, ChevronUp } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { withBackClose } from "@/hooks/use-back-close";
 
-const Select = SelectPrimitive.Root;
+const Select = withBackClose(SelectPrimitive.Root);
 
 const SelectGroup = SelectPrimitive.Group;
 

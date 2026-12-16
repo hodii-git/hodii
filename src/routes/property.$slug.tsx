@@ -14,7 +14,7 @@ import { Gallery } from "@/components/property/gallery";
 import { IconHint, ScrollFade } from "@/components/property/icon-hint";
 import { MobileListingHeroBody, MobileListingTopBar } from "@/components/property/mobile-listing-hero";
 import { PropertyGrid } from "@/components/property/property-card";
-import { FeatureIcon, NEARBY_ICON } from "@/components/property/feature-icon";
+import { FeatureIcon, GROUP_ICON, GROUP_TONE, NEARBY_ICON } from "@/components/property/feature-icon";
 import { formatDistance } from "@/components/dashboard/nearby-editor";
 import { NEARBY_CATEGORIES } from "@/lib/mongodb/taxonomy";
 import { CompareButton } from "@/components/property/compare-button";
@@ -210,11 +210,17 @@ function PropertyPage() {
           <section aria-labelledby="facts" className="scroll-mt-16 rounded-3xl bg-card/85 backdrop-blur-md p-6 shadow-sm"><h2 id="facts" className="mb-4 text-xl font-extrabold">Property details</h2>
             <dl className="grid gap-x-8 sm:grid-cols-2">{facts.map((f) => <div key={f.k} className="flex justify-between gap-4 border-b border-border py-2 text-sm"><dt className="text-muted-foreground">{f.k}</dt><dd className="text-right font-semibold">{f.v}</dd></div>)}</dl></section>
           {(grouped.length > 0 || p.customFeatures.length > 0) && (
-            <section aria-labelledby="feat" className="scroll-mt-16 rounded-2xl bg-card/85 backdrop-blur-md p-5 shadow-sm"><h2 id="feat" className="mb-4 text-lg font-extrabold">Features</h2>
-              <div className="space-y-5">
-                {grouped.map(({ g, items }) => <div key={g.key}><h3 className="mb-2 text-xs font-bold uppercase text-muted-foreground">{g.label}</h3>
-                  <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-3">{items.map((k) => <li key={k} className="flex items-center gap-2.5 rounded-xl border border-border bg-background px-3 py-2 text-sm"><span className={`grid size-7 shrink-0 place-items-center rounded-lg bg-muted text-foreground`}><FeatureIcon k={k} group={g.key} className="size-4" /></span><span className="min-w-0 truncate">{featureLabels.get(k) ?? k}</span></li>)}</ul></div>)}
-                {p.customFeatures.length > 0 && <div><h3 className="mb-2 text-xs font-bold uppercase text-muted-foreground">Also</h3><ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-3">{p.customFeatures.map((k) => <li key={k} className="flex items-center gap-2.5 rounded-xl border border-border bg-background px-3 py-2 text-sm"><span className={`grid size-7 shrink-0 place-items-center rounded-lg bg-muted text-foreground`}><Check className="size-4" aria-hidden /></span><span className="min-w-0 truncate">{k}</span></li>)}</ul></div>}
+            <section aria-labelledby="feat" className="min-w-0 scroll-mt-16 rounded-2xl bg-card/85 backdrop-blur-md p-5 shadow-sm"><h2 id="feat" className="mb-4 text-lg font-extrabold">Features</h2>
+              <div className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2">
+                {grouped.map(({ g, items }) => { const GI = GROUP_ICON[g.key] ?? GROUP_ICON["security"]!; return (
+                  <div key={g.key} className="min-w-0 rounded-xl border border-border bg-background p-3">
+                    <h3 className="mb-2 flex items-center gap-2 text-sm font-bold"><span className={`grid size-7 place-items-center rounded-lg ${GROUP_TONE[g.key] ?? GROUP_TONE["other"]}`}><GI className="size-4" aria-hidden /></span>{g.label}</h3>
+                    <ul className="space-y-1.5">{items.map((k) => <li key={k} className="flex items-start gap-2 text-sm"><span className="grid h-5 w-7 shrink-0 place-items-center" aria-hidden><i className="size-2 rounded-full bg-muted-foreground/60" /></span><span className="min-w-0 flex-1 truncate leading-5">{featureLabels.get(k) ?? k}</span><span className="grid h-5 shrink-0 place-items-center rounded-full bg-muted px-2 text-muted-foreground" aria-hidden><FeatureIcon k={k} group={g.key} className="size-3" /></span></li>)}</ul></div>); })}
+                {p.customFeatures.length > 0 && (
+                  <div className="min-w-0 rounded-xl border border-border bg-background p-3">
+                    <h3 className="mb-2 flex items-center gap-2 text-sm font-bold"><span className={`grid size-7 place-items-center rounded-lg ${GROUP_TONE["other"]}`}><Check className="size-4" aria-hidden /></span>Also</h3>
+                    <ul className="space-y-1.5">{p.customFeatures.map((k) => <li key={k} className="flex items-start gap-2 text-sm"><span className="grid h-5 w-7 shrink-0 place-items-center" aria-hidden><i className="size-2 rounded-full bg-muted-foreground/60" /></span><span className="min-w-0 flex-1 truncate leading-5">{k}</span><span className="grid h-5 shrink-0 place-items-center rounded-full bg-muted px-2 text-muted-foreground" aria-hidden><Check className="size-3" /></span></li>)}</ul></div>
+                )}
               </div></section>
           )}
           {p.nearby.length > 0 && (

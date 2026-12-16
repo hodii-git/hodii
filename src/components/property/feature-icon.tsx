@@ -11,7 +11,7 @@ const BY_KEY: Record<string, LucideIcon> = {
   loading_bay: Container, three_phase_power: Zap, reception_area: Sofa, conference_room: Presentation, fire_safety: FireExtinguisher,
   road_frontage: Route, fenced: Fence, electricity_nearby: Plug, water_on_site: Droplets, serviced_plot: Building2, flat_terrain: Mountain, ready_for_development: Hammer,
 };
-const BY_GROUP: Record<string, LucideIcon> = { security: ShieldCheck, utilities: Zap, interior: Sofa, outdoor: Trees, building: Building2, lifestyle: Dumbbell, commercial: BriefcaseBusiness, land: Leaf };
+export const GROUP_ICON: Record<string, LucideIcon> = { security: ShieldCheck, utilities: Zap, interior: Sofa, outdoor: Trees, building: Building2, lifestyle: Dumbbell, commercial: BriefcaseBusiness, land: Leaf };
 
 /** A colour for each group, in light and dark, shared by the listing page and the create form. */
 export const GROUP_TONE: Record<string, string> = {
@@ -27,7 +27,7 @@ export const GROUP_TONE: Record<string, string> = {
 };
 
 export function FeatureIcon({ k, group = "other", className = "size-4" }: { k?: string; group?: string; className?: string }) {
-  const Icon = (k && BY_KEY[k]) || BY_GROUP[group] || ShieldCheck;
+  const Icon = (k && BY_KEY[k]) || GROUP_ICON[group] || ShieldCheck;
   return <Icon className={className} aria-hidden />;
 }
 

@@ -2,6 +2,9 @@ import * as Dialog from "@radix-ui/react-dialog";
 import { AlertTriangle } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { phraseMatches } from "@/lib/bulk-rules";
+import { withBackClose } from "@/hooks/use-back-close";
+
+const DialogRoot = withBackClose(Dialog.Root);
 
 /**
  * For things that cannot be undone. Step 1 says what will happen; step 2 asks the person to type a phrase
@@ -17,7 +20,7 @@ export function TypedConfirm({ open, title, body, phrase, needPassword = false, 
   useEffect(() => { if (open) { setStep(1); setText(""); setPassword(""); } }, [open]);
   const ready = phraseMatches(text, phrase) && (!needPassword || password.length > 0);
   return (
-    <Dialog.Root open={open} onOpenChange={(o) => { if (!o && !busy) onClose(); }}>
+    <DialogRoot open={open} onOpenChange={(o) => { if (!o && !busy) onClose(); }}>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-[90] bg-transparent" />
         <Dialog.Content className="fixed left-1/2 top-1/2 z-[91] w-[calc(100vw-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-3xl border border-border bg-background p-6 shadow-xl">
@@ -49,6 +52,6 @@ export function TypedConfirm({ open, title, body, phrase, needPassword = false, 
           )}
         </Dialog.Content>
       </Dialog.Portal>
-    </Dialog.Root>
+    </DialogRoot>
   );
 }

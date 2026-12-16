@@ -26,7 +26,7 @@ export function SiteFooter() {
       <div className="w-full px-4 py-10 md:px-6 md:py-12 xl:px-8">
         <div className="grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[1fr_1.8fr] lg:gap-14">
           <div>
-            <Link to="/" className="flex items-center gap-2 text-2xl font-extrabold text-primary">
+            <Link to="/" className="flex items-center gap-2 text-[1.05rem] font-extrabold text-primary">
               <HodiiLogo outline size="h-8 w-8" />
               <span className="brand-word">{BRAND.wordmark}</span>
             </Link>

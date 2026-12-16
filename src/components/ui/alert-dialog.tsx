@@ -1,9 +1,10 @@
 import * as React from "react";
+import { withBackClose } from "@/hooks/use-back-close";
 import * as AlertDialogPrimitive from "@radix-ui/react-alert-dialog";
 
 import { cn } from "@/lib/utils";
 
-const AlertDialog = AlertDialogPrimitive.Root;
+const AlertDialog = withBackClose(AlertDialogPrimitive.Root);
 
 const AlertDialogTrigger = AlertDialogPrimitive.Trigger;
 

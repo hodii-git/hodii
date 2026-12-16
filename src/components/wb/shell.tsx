@@ -1,4 +1,5 @@
 import "@/webbora.css";
+import { useBackClose } from "@/hooks/use-back-close";
 import { VoiceButton } from "@/components/property/voice-button";
 import { primaryCategories, moreCategories } from "@/data/categories";
 import "@/webbora-extra.css";
@@ -16,7 +17,7 @@ const LogoMark = () => <HodiiLogo outline size="h-8 w-8" />;
 const Logo = () => (
   <Link to="/" className="logo flex min-w-0 items-center gap-2.5 text-foreground" aria-label={`${BRAND.name} home`}>
     <LogoMark />
-    <span className="brand-word hidden truncate sm:inline font-display text-[1.2rem] font-semibold leading-none">{BRAND.name}</span>
+    <span className="brand-word hidden truncate sm:inline font-display text-[1.05rem] font-semibold leading-none">{BRAND.name}</span>
   </Link>
 );
 
@@ -28,6 +29,7 @@ const MenuIcon = ({ open }: { open: boolean }) => open ? <X className="h-5 w-5" 
 export function WbHeader({ cfg, slug }: { cfg: HeaderCfg; slug: string }) {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  useBackClose(open, () => setOpen(false));
   const [q, setQ] = useState("");
   const ref = useRef<HTMLDivElement>(null);
   const nav = useNavigate();

@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useBackClose } from "@/hooks/use-back-close";
 import { createPortal } from "react-dom";
 import { useScrollLock } from "@/hooks/use-scroll-lock";
 
@@ -18,6 +19,7 @@ const same = (a: Box | null, b: Box) => !!a && a.mode === b.mode && a.height ===
 export function FloatingPanel({ anchor, open, onClose, children, minWidth = 192, className = "" }: { anchor: React.RefObject<HTMLElement | null>; open: boolean; onClose: () => void; children: ReactNode; minWidth?: number; className?: string }) {
   const [box, setBox] = useState<Box | null>(null);
   useScrollLock(open);
+  useBackClose(open, onClose);
 
   const place = () => {
     const a = anchor.current; if (!a) return;

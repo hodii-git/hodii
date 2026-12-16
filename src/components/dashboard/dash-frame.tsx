@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ComponentType, type ReactNode } from "react";
+import { useBackClose } from "@/hooks/use-back-close";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { ChevronDown, Menu, X, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { HodiiLogo } from "@/components/brand-logo";
@@ -54,6 +55,7 @@ export function DashFrame({ brand, groups, bar, children, footer = "site", extra
   }, []);
   const toggle = () => setOpen((o) => { if (!mobile) { try { localStorage.setItem("hodii.side", o ? "1" : "0"); } catch { /* private mode */ } } return !o; });
   const overlay = mobile && open;
+  useBackClose(overlay, () => setOpen(false));
   const hiddenAll = mobile;
   const wide = open;
   // The profile card and the logo at the top of the menu: going to the dashboard home closes the phone menu; when you are already
@@ -147,7 +149,7 @@ export function DashFrame({ brand, groups, bar, children, footer = "site", extra
         <aside aria-label={label} className={`${mobile && !open ? "hidden " : ""}dash-side flex flex-col border-r border-border bg-card/95 backdrop-blur-xl transition-[width] duration-300 ${overlay ? "fixed inset-y-0 left-0 z-[60] w-[17rem] !bg-card shadow-2xl" : "sticky top-0 h-dvh w-full"}`}>
           {!wide && logo && (
           <div className="flex h-16 shrink-0 items-center justify-center border-b border-border">
-            <L {...(homeTo ? { to: homeTo.to, ...(homeTo.params ? { params: homeTo.params } : {}) } : { to: "/" })} aria-label="Dashboard home" onClick={onHomeTap} className="flex items-center gap-2 font-extrabold"><HodiiLogo outline size="h-9 w-9" />{wide && <span className="brand-word text-xl">{BRAND.name}</span>}</L>
+            <L {...(homeTo ? { to: homeTo.to, ...(homeTo.params ? { params: homeTo.params } : {}) } : { to: "/" })} aria-label="Dashboard home" onClick={onHomeTap} className="flex items-center gap-2 font-extrabold"><HodiiLogo outline size="h-8 w-8" />{wide && <span className="brand-word text-[1.05rem]">{BRAND.name}</span>}</L>
           </div>
           )}
           {wide && <div className="shrink-0 px-3 pb-1 pt-4" onClickCapture={(e) => { if ((e.target as HTMLElement).closest("a")) onHomeTap(e); }}>{brand}</div>}

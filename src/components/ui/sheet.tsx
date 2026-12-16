@@ -1,13 +1,14 @@
 "use client";
 
 import * as React from "react";
+import { withBackClose } from "@/hooks/use-back-close";
 import * as SheetPrimitive from "@radix-ui/react-dialog";
 import { cva, type VariantProps } from "class-variance-authority";
 import { X } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
-const Sheet = SheetPrimitive.Root;
+const Sheet = withBackClose(SheetPrimitive.Root);
 
 const SheetTrigger = SheetPrimitive.Trigger;
 

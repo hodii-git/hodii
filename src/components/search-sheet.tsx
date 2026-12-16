@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useBackClose } from "@/hooks/use-back-close";
 import { createPortal } from "react-dom";
 import { RotateCcw, Sparkles, X } from "lucide-react";
 import { setSheet, useSheetOpen } from "@/lib/search-sheet";
@@ -10,6 +11,7 @@ import { setSheet, useSheetOpen } from "@/lib/search-sheet";
  */
 export function SearchSheet({ children, ai = false, keepHeight = false, onNew }: { children: ReactNode; ai?: boolean; /** Starts a fresh AI search. Shown beside the close button while the AI chat is open. */ onNew?: () => void; /** There is an active chat or filters that have not been reset: the sheet then reopens at the height the person left it. */ keepHeight?: boolean }) {
   const open = useSheetOpen();
+  useBackClose(open, () => setSheet(false));
   const box = useRef<HTMLDivElement>(null);
   const anchor = useRef<HTMLDivElement>(null);
   const [h, setH] = useState<number | null>(null);

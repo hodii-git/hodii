@@ -1,12 +1,13 @@
 "use client";
 
 import * as React from "react";
+import { withBackClose } from "@/hooks/use-back-close";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
-const Dialog = DialogPrimitive.Root;
+const Dialog = withBackClose(DialogPrimitive.Root);
 
 /** The shared popup card look (feedback, filters): glass, rounded, a small gap from the screen sides on phones, bottom padding kept. */
 export const POPUP_CARD = "glass-menu popup-clean popup-frame w-[calc(100vw-1.5rem)] max-h-[88dvh] rounded-3xl";

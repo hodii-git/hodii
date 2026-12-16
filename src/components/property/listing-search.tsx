@@ -1,4 +1,5 @@
 import { useNavigate } from "@tanstack/react-router";
+import { useBackClose } from "@/hooks/use-back-close";
 import { X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { HomeSearch } from "@/components/home/home-search";
@@ -16,6 +17,7 @@ export const OPEN_LISTING_SEARCH = "hodii:open-search";
 export function ListingSearch() {
   const navigate = useNavigate();
   const [deskOpen, setDeskOpen] = useState(false);
+  useBackClose(deskOpen, () => setDeskOpen(false));
   const change = (next: Partial<SearchParams>) => {
     setDeskOpen(false);
     setSheet(false);

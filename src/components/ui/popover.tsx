@@ -1,9 +1,10 @@
 import * as React from "react";
+import { withBackClose } from "@/hooks/use-back-close";
 import * as PopoverPrimitive from "@radix-ui/react-popover";
 
 import { cn } from "@/lib/utils";
 
-const Popover = PopoverPrimitive.Root;
+const Popover = withBackClose(PopoverPrimitive.Root);
 
 const PopoverTrigger = PopoverPrimitive.Trigger;
 

@@ -1,12 +1,13 @@
 "use client";
 
 import * as React from "react";
+import { withBackClose } from "@/hooks/use-back-close";
 import * as DropdownMenuPrimitive from "@radix-ui/react-dropdown-menu";
 import { Check, ChevronRight, Circle } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
-const DropdownMenu = DropdownMenuPrimitive.Root;
+const DropdownMenu = withBackClose(DropdownMenuPrimitive.Root);
 
 const DropdownMenuTrigger = DropdownMenuPrimitive.Trigger;
 

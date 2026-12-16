@@ -1,4 +1,5 @@
 import { HeaderPills, HeaderSearch, MobileTypePills } from "@/components/header-search";
+import { useBackClose } from "@/hooks/use-back-close";
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { installApp, updateApp, usePwa } from "@/lib/pwa";
 import { FilterBadge, countFilters } from "@/components/ui/filters-icon";
@@ -130,6 +131,7 @@ export function SiteHeader() {
   const signedIn = !!useAuth().user;
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  useBackClose(open, () => setOpen(false));
   const pwa = usePwa();
   const navigate = useNavigate();
   const sheet = useSheetOpen();
@@ -208,7 +210,7 @@ export function SiteHeader() {
       <div ref={ref} className={solid ? "solid-head glass-nav pointer-events-auto fixed inset-x-0 top-0 z-50" : `pointer-events-none fixed inset-x-0 z-50 mx-auto w-[var(--site-w)] ${isPropertyPage ? "top-12 md:top-4 lg:top-5" : "top-3 sm:top-4 lg:top-5"}`} data-floating style={open ? { zIndex: 2147483000 } : undefined}>
         {explore && solid && (<>
           <div className="ph-r1 md:hidden"><div className="ph-r1-in flex items-center gap-2 pl-3 pr-14">
-            <Link to="/" className="logo flex shrink-0 items-center gap-2 pr-1 text-foreground" aria-label={`${BRAND.name} home`}><HodiiLogo outline size="h-9 w-9" /></Link>
+            <Link to="/" className="logo flex shrink-0 items-center gap-2 pr-1 text-foreground" aria-label={`${BRAND.name} home`}><HodiiLogo outline size="h-8 w-8" /></Link>
             <div className="flex min-w-0 flex-1 items-center gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" style={{ WebkitMaskImage: "linear-gradient(to right, transparent 0, #000 10px, #000 calc(100% - 14px), transparent 100%)", maskImage: "linear-gradient(to right, transparent 0, #000 10px, #000 calc(100% - 14px), transparent 100%)" }} data-tour="type-pills">
               {NAV.map((n) => { const c = `${PILL} ${n.on(path, searchStr) ? "ld-pill-on" : ""}`; return n.to !== "/" ? <Link key={n.label} to={n.to} className={c}>{n.label}</Link> : <Link key={n.label} to="/" search={n.search} className={c}>{n.label}</Link>; })}
               <span className="h-5 w-px shrink-0 bg-[rgb(var(--t-ov)/0.2)]" aria-hidden />
@@ -222,7 +224,7 @@ export function SiteHeader() {
         </>)}
         {explore && !solid && (
           <div className={solid ? "flex items-center gap-2.5 px-3.5 pb-1 pt-3.5 md:hidden" : "pointer-events-auto glass-nav hk-co flex items-center gap-2.5 !px-3 !py-3 md:hidden"}>
-            <Link to="/" className="logo grid size-12 shrink-0 place-items-center" aria-label={`${BRAND.name} home`}><HodiiLogo outline size="h-10 w-10" /></Link>
+            <Link to="/" className="logo grid size-12 shrink-0 place-items-center" aria-label={`${BRAND.name} home`}><HodiiLogo outline size="h-8 w-8" /></Link>
             <button type="button" data-tour="search-pill" onClick={openSearch} aria-expanded={sheet} aria-label="Search properties" className="flex h-12 min-w-0 flex-1 items-center gap-2.5 rounded-full bg-foreground/[0.06] px-4 text-left text-[0.95rem] font-medium text-muted-foreground">
               <Search className="size-[1.15rem] shrink-0 text-foreground" aria-hidden /><span className="truncate">Search homes, places…</span>
             </button>
@@ -234,8 +236,8 @@ export function SiteHeader() {
         )}
         <header data-tour="search" className={`${solid ? "" : "pointer-events-auto glass-nav hk-co"} ${isPropertyPage ? "max-lg:hidden" : explore ? "max-md:hidden" : ""} grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 py-4 ${solid ? "px-4 lg:min-h-[var(--hdr-row)]" : "pl-5 pr-2.5"} ${solid ? "lg:grid-cols-[1fr_auto_1fr]" : "lg:grid-cols-[auto_1fr_auto]"} lg:px-6 ${!solid && on ? "is-scrolled" : ""}`}>
           <Link to="/" className="logo flex min-w-0 items-center gap-2.5 text-foreground" aria-label={`${BRAND.name} home`}>
-            <HodiiLogo outline size="h-9 w-9 lg:h-10 lg:w-10" />
-            <span className="brand-word max-sm:hidden truncate font-display text-[1.2rem] font-semibold leading-none">{BRAND.name}</span>
+            <HodiiLogo outline size="h-8 w-8" />
+            <span className="brand-word max-sm:hidden truncate font-display text-[1.05rem] font-semibold leading-none">{BRAND.name}</span>
           </Link>
           <nav aria-label="Main" className={`hdr-nav hidden lg:flex items-center justify-center gap-7 text-[0.875rem] font-medium text-foreground/80`}>
             {ctxFor && !isPropertyPage && !explore ? ctxFor.links.map((l) => ctxLink(l, "nav-link")) : NAV.map((n) => {

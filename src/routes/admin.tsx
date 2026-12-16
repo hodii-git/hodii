@@ -1,4 +1,5 @@
 import { WaveHand } from "@/components/wave-hand";
+import { useBackClose } from "@/hooks/use-back-close";
 import { VoiceButton } from "@/components/property/voice-button";
 import { PageTitle } from "@/components/dashboard/ui";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -139,6 +140,7 @@ function Dashboard({ me }: { me: Me }) {
   const confirm = useConfirm();
   const [tab, setTab] = useState<Tab>(me.twoFactorRequired && !me.twoFactor ? "account" : "overview");
   const [drawer, setDrawer] = useState(false);
+  useBackClose(drawer, () => setDrawer(false));
   const logout = useMutation({ mutationFn: () => adminLogout(), onSuccess: () => { qc.clear(); location.reload(); } });
   const mustSetUp2fa = me.twoFactorRequired && !me.twoFactor;
   const tabs = TABS.filter((t) => (t.role === "editor" || me.role === "admin") && (me.role === "admin" || !me.sections || t.id === "account" || me.sections.includes(t.id)) && (!mustSetUp2fa || t.id === "account"));

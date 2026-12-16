@@ -2463,3 +2463,7 @@ html:root:root main .home-search .home-tool * { font-weight: 400; }
 /* Light mode: the page search fields are plain white with the same thin border as the dropdown fields, not a grey fill with a dark outline. */
 html[data-theme="light"]:root:root main :is(.ls-card .home-search .input-glass, .home-search .input-glass):has(textarea, input[type="text"], input[type="search"]) { background: #ffffff !important; border: 1px solid rgb(24 24 27 / .14) !important; }
 html[data-theme="light"]:root:root main :is(.ls-card .home-search .input-glass, .home-search .input-glass):has(textarea, input[type="text"], input[type="search"]):focus-within { border-color: rgb(24 24 27 / .4) !important; }
+
+/* Logo + name: the top of the H lines up with where the house's vertical walls begin (it sat about 2px higher, level with the roof slope). The icon moves up 1px and the name down 1px so they meet. */
+:is(a, div, span):has(> .brand-word) > .logo-mark { translate: 0 -1px; }
+.brand-word { translate: 0 1px; }

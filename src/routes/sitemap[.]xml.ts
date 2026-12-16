@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { listingSitemapNames, sitemapIndex } from "@/lib/sitemap";
 
-const headers = { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": "public, max-age=900" };
+const headers = { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": "public, max-age=900, s-maxage=3600, stale-while-revalidate=86400, stale-if-error=86400" };
 
 export const Route = createFileRoute("/sitemap.xml")({
   server: {

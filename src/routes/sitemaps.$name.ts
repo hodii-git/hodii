@@ -4,8 +4,9 @@ import { CATEGORY_SEARCHES } from "@/lib/search-url";
 import { infoPages } from "@/data/site-content";
 import { SITEMAP_CHUNK, parseListingPart, urlset, type Entry } from "@/lib/sitemap";
 
-const headers = { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": "public, max-age=900" };
-const xml = (entries: Entry[]) => new Response(urlset(entries), { headers });
+const headers = { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": "public, max-age=900, s-maxage=3600, stale-while-revalidate=86400, stale-if-error=86400" };
+/** A sitemap file with no <url> is an error in Search Console, so an empty one lists its index page instead. */
+const xml = (entries: Entry[], fallback = "/") => new Response(urlset(entries.length ? entries : [{ loc: fallback, changefreq: "daily", priority: "0.5" }]), { headers });
 
 export const Route = createFileRoute("/sitemaps/$name")({
   server: {
@@ -43,12 +44,12 @@ export const Route = createFileRoute("/sitemaps/$name")({
           if (name === "developments.xml") {
             const live = (await withDb((db) => db.collection("agencies").find({ status: "active" }, { projection: { _id: 1 } }).toArray())).map((a) => String(a["_id"]));
             const rows = await withDb((db) => db.collection("developments").find({ publishStatus: "published", agencyId: { $in: live } }, { projection: { slug: 1, updatedAt: 1 } }).limit(SITEMAP_CHUNK).toArray());
-            return xml(rows.map((d) => ({ loc: `/development/${String(d["slug"])}`, lastmod: d["updatedAt"] as Date, changefreq: "weekly", priority: "0.7" })));
+            return xml(rows.map((d) => ({ loc: `/development/${String(d["slug"])}`, lastmod: d["updatedAt"] as Date, changefreq: "weekly", priority: "0.7" })), "/developments");
           }
           const part = parseListingPart(name);
           if (part !== null && part >= 1) {
             const rows = await withDb((db) => db.collection("properties").find(liveFilter(new Date()), { projection: { slug: 1, updatedAt: 1 } }).sort({ publishedAt: -1, _id: 1 }).skip((part - 1) * SITEMAP_CHUNK).limit(SITEMAP_CHUNK).toArray());
-            return xml(rows.map((d) => ({ loc: `/property/${String(d["slug"])}`, lastmod: d["updatedAt"] as Date, changefreq: "weekly", priority: "0.8" })));
+            return xml(rows.map((d) => ({ loc: `/property/${String(d["slug"])}`, lastmod: d["updatedAt"] as Date, changefreq: "weekly", priority: "0.8" })), "/");
           }
         } catch (e) { console.error("sitemap part failed", name, e); return new Response("Temporarily unavailable", { status: 503, headers: { "Retry-After": "300" } }); }
         return new Response("Not found", { status: 404 });

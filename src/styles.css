@@ -2443,9 +2443,9 @@ html:root .tool-btn:not(.cta):not(.cta-ink) { background: var(--ld-surface) !imp
 html:root .tool-btn:not(.cta):not(.cta-ink):hover { background: var(--ld-surface) !important; }
 html:root .tool-btn.tool-btn-wide:not(.cta):not(.cta-ink) { width: auto; padding: 0 1rem !important; }
 
-/* Listings page header (900px and up): the search sits in the header row, in its small collapsed size, instead of the row of text tabs and the big bar under the header. */
+/* Property listing pages (header shown from 1024px): the small collapsed search sits in the header centre instead of the centre links. The homepage header is not touched. */
 .hdr-search-compact { --sp: 1; }
-.hdr-center-search { width: min(30rem, 100%); margin-inline: auto; }
+.hdr-center-search { --bar0: 2.75rem; --bar1: 2.75rem; width: min(30rem, 100%); margin-inline: auto; }
 
 /* Every other page's centre links (Calculators, Compare, ... or the page's own links) are pills: outlined, with the current one filled. */
 @media (min-width: 900px) {

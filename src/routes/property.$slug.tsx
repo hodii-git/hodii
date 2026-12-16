@@ -151,7 +151,8 @@ function PropertyPage() {
         </div>
       </header>
       <div className="grid gap-5 md:gap-8 lg:grid-cols-[minmax(0,1fr)_24rem] lg:px-4">
-        <div className="min-w-0 space-y-0 md:space-y-6">
+        {/* Title and photos run the full width on large screens, so the contact panel starts below them. The negative margin cancels the grid gap where the layout is a single column. */}
+        <div className="min-w-0 space-y-0 -mb-5 md:space-y-6 md:-mb-2 lg:col-span-2 lg:mb-0">
           <div className="hidden px-6 pb-1 md:block md:pt-6 lg:px-0">
             <h1 className="line-clamp-2 text-[1.4rem] font-bold leading-[1.2] text-foreground lg:text-[1.5rem]">{p.title}</h1>
           </div>
@@ -162,7 +163,10 @@ function PropertyPage() {
               <IconHint label="Share"><button type="button" data-tour="share" onClick={share} aria-label="Share" className="inline-flex size-8 items-center justify-center rounded-full bg-black/35 text-white backdrop-blur-sm transition hover:scale-105"><Share2 className="h-[17px] w-5" preserveAspectRatio="none" strokeWidth={2.2} aria-hidden /></button></IconHint>
             </ScrollFade>} />
           </div>
-          <MobileListingHeroBody p={p} isSaved={isSaved} onSavedChange={setIsSaved} shown={shownContact} busy={busyContact} onReveal={revealContact} shortcuts={mobileShortcuts} />
+          {/* Phones only: on tablets and desktops the description, the contact icons and the jump pills repeat what is further down the page. */}
+          <div className="md:hidden"><MobileListingHeroBody p={p} isSaved={isSaved} onSavedChange={setIsSaved} shown={shownContact} busy={busyContact} onReveal={revealContact} shortcuts={mobileShortcuts} /></div>
+        </div>
+        <div className="min-w-0">
           <div className="space-y-4 px-3 pt-2 md:space-y-6 md:px-6 md:pt-4 lg:px-0">
           {allMedia.length > 1 && (
             <section aria-label="Photo thumbnails" className="rounded-2xl bg-card/85 p-3.5 lg:hidden">

@@ -1399,7 +1399,7 @@ html[data-sheet] .listing-dock { display: none; }
 .ls-head { display: none; }
 @media (min-width: 900px) {
   .ls-wrap { display: none; }
-  .ls-wrap[data-open="true"] { display: flex; position: fixed; inset: 0; z-index: 95; align-items: flex-start; justify-content: center; padding: 6rem 1rem 1rem; background: rgb(0 0 0 / .72); overflow-y: auto; }
+  .ls-wrap[data-open="true"] { display: flex; position: fixed; inset: 0; z-index: 95; align-items: flex-start; justify-content: center; padding: 6rem 1rem 1rem; background: var(--scrim); overflow-y: auto; }
   .ls-card { position: relative; width: min(46rem, 100%); border-radius: 1.6rem; border: 1px solid rgb(var(--t-ov) / .12); background: var(--t-s1); color: var(--t-text); padding: 1rem 1.1rem 1.2rem; box-shadow: 0 30px 80px -20px rgb(var(--shadow-c) / calc(.9 * var(--shadow-k))); }
   .ls-head { display: flex; align-items: center; justify-content: space-between; padding: .25rem .25rem .75rem; }
   .ls-card .home-search { margin-top: 0 !important; }

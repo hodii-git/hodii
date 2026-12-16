@@ -10,6 +10,7 @@ export function SaleIcon({ className = "" }: { className?: string }) {
         <linearGradient id="ni-s-side" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#f3d9ad" /><stop offset="1" stopColor="#c99a5e" /></linearGradient>
         <linearGradient id="ni-s-lawn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#7fd35a" /><stop offset="1" stopColor="#3f9d3a" /></linearGradient>
       </defs>
+      <ellipse cx="24" cy="43.5" rx="20" ry="2.8" fill="#000" opacity=".25" />
       <rect x="3" y="39" width="42" height="4" rx="2" fill="url(#ni-s-lawn)" />
       {/* side wing with balcony */}
       <rect x="4" y="22" width="14" height="17" rx="1.5" fill="url(#ni-s-side)" />
@@ -36,6 +37,7 @@ export function RentIcon({ className = "" }: { className?: string }) {
         <linearGradient id="ni-r-key" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#ffe27a" /><stop offset="1" stopColor="#f0a020" /></linearGradient>
         <linearGradient id="ni-r-door" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#7c8cff" /><stop offset="1" stopColor="#4a3fd1" /></linearGradient>
       </defs>
+      <ellipse cx="24" cy="43" rx="16" ry="2.6" fill="#000" opacity=".25" />
       <rect x="10" y="6" width="26" height="36" rx="3" fill="url(#ni-r-door)" />
       <rect x="15" y="12" width="16" height="12" rx="2" fill="#fff" opacity=".22" />
       <circle cx="31" cy="30" r="1.8" fill="#ffe27a" />
@@ -56,6 +58,7 @@ export function StayIcon({ className = "" }: { className?: string }) {
         <linearGradient id="ni-b-head" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#9b7bff" /><stop offset="1" stopColor="#5b3fd1" /></linearGradient>
         <linearGradient id="ni-b-sun" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#ffe27a" /><stop offset="1" stopColor="#ff9a3c" /></linearGradient>
       </defs>
+      <ellipse cx="24" cy="43" rx="18" ry="2.6" fill="#000" opacity=".25" />
       <circle cx="37" cy="12" r="6" fill="url(#ni-b-sun)" />
       <rect x="5" y="14" width="6" height="26" rx="2.5" fill="url(#ni-b-head)" />
       <rect x="5" y="30" width="38" height="10" rx="3" fill="url(#ni-b-head)" />
@@ -73,6 +76,7 @@ export function DevelopmentIcon({ className = "" }: { className?: string }) {
         <linearGradient id="ni-d-tower" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#7ad0ff" /><stop offset="1" stopColor="#3a86e8" /></linearGradient>
         <linearGradient id="ni-d-low" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#ffc16b" /><stop offset="1" stopColor="#f0802a" /></linearGradient>
       </defs>
+      <ellipse cx="24" cy="43" rx="18" ry="2.6" fill="#000" opacity=".25" />
       <rect x="22" y="10" width="14" height="32" rx="2" fill="url(#ni-d-low)" />
       <rect x="9" y="4" width="16" height="38" rx="2" fill="url(#ni-d-tower)" />
       {[10, 17, 24, 31].map((y) => <g key={y}><rect x="12" y={y} width="4" height="4" rx=".8" fill="#fff" opacity=".85" /><rect x="18" y={y} width="4" height="4" rx=".8" fill="#fff" opacity=".85" /></g>)}
@@ -89,6 +93,7 @@ export function AreaIcon({ className = "" }: { className?: string }) {
         <linearGradient id="ni-a-map" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#9be33a" /><stop offset="1" stopColor="#2bb55a" /></linearGradient>
         <linearGradient id="ni-a-pin" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#ff6b57" /><stop offset="1" stopColor="#d6254a" /></linearGradient>
       </defs>
+      <ellipse cx="24" cy="43" rx="18" ry="2.6" fill="#000" opacity=".25" />
       <path d="M4 16 16 11l16 5 12-5v26l-12 5-16-5-12 5z" fill="url(#ni-a-map)" />
       <path d="M16 11v26M32 16v26" stroke="#fff" strokeOpacity=".4" strokeWidth="1.2" />
       <path d="M24 3a9 9 0 0 0-9 9c0 7 9 17 9 17s9-10 9-17a9 9 0 0 0-9-9z" fill="url(#ni-a-pin)" />

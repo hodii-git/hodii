@@ -2264,9 +2264,10 @@ html .wb.wb-site .menu-title-row .menu-close:active { background: var(--brand-gr
 
 /* Header nav (For sale ... Neighbourhoods) and List a property: a little smaller text and icons, more space between them. */
 @media (min-width: 900px) {
-  .solid-head header[data-tour="search"] .hdr-nav { gap: 3.5rem; }
-  .solid-head header[data-tour="search"] .nav-tab { font-size: .8125rem; gap: .3rem; }
-  .solid-head header[data-tour="search"] .nav-tab .nav-tab-ico { width: 2rem; height: 2rem; }
+  .solid-head header[data-tour="search"] .hdr-nav { gap: .75rem; }
+  /* Every tab takes the same width, so the spacing is even whether its label is short or long. */
+  .solid-head header[data-tour="search"] .nav-tab { font-size: .75rem; width: 6.75rem; justify-content: flex-start; text-align: center; white-space: nowrap; }
+  .solid-head header[data-tour="search"] .nav-tab .nav-tab-ico { width: 1.65rem; height: 1.65rem; }
   .solid-head header[data-tour="search"] .btn-compact { height: 1.85rem; font-size: .68rem; padding-inline: 1.35rem; }
 }
 

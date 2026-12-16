@@ -1,6 +1,6 @@
 import { Loader } from "@/components/loader";
 import { BadgeCheck, Flag, Mail } from "lucide-react";
-import { BLUE_GRADIENT_H, PhoneMark, SendMark, WhatsAppGlyph } from "@/components/property/dock-icons";
+import { PhoneMark, SendMark, WhatsAppGlyph } from "@/components/property/dock-icons";
 import { Sel } from "@/components/ui/sel";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
@@ -110,7 +110,7 @@ function EnquiryForm({ p, defaultName, defaultEmail }: { p: PropertyDetail; defa
       <input name="website" tabIndex={-1} autoComplete="off" aria-hidden className="hidden" />
       <label className="flex items-start gap-2 text-xs text-muted-foreground"><input type="checkbox" name="consent" required className="mt-0.5 h-4 w-4" /><span>I agree that Hodii shares these details with {p.agencyProfile?.name ?? "the agent"} so they can reply. See our <Link to="/info/$slug" params={{ slug: "privacy-policy" }} className="underline">privacy policy</Link>.</span></label>
       {err && <p role="alert" className="text-sm font-semibold text-destructive">{err}</p>}
-      <button disabled={busy} style={{ background: BLUE_GRADIENT_H }} className="flex h-11 w-full items-center justify-center gap-2 rounded-xl text-sm font-bold text-white shadow-[0_8px_22px_-8px_rgb(10_171_252/0.7)] transition active:scale-[0.98] disabled:opacity-60">{busy ? <Loader size="xs" label="Sending" /> : <>Send enquiry<SendMark className="size-[18px] shrink-0" /></>}</button>
+      <button disabled={busy} style={{ background: "var(--brand-gradient)" }} className="flex h-11 w-full items-center justify-center gap-2 rounded-xl text-sm font-bold text-white shadow-[0_8px_22px_-8px_rgb(253_38_122/0.55)] transition active:scale-[0.98] disabled:opacity-60">{busy ? <Loader size="xs" label="Sending" /> : <>Send enquiry<SendMark className="size-[18px] shrink-0" /></>}</button>
     </form>
   );
 }

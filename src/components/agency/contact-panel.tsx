@@ -1,6 +1,6 @@
 import { Loader } from "@/components/loader";
 import { Mail } from "lucide-react";
-import { BLUE_GRADIENT_H, PhoneGlyph, SendMark, WhatsAppGlyph } from "@/components/property/dock-icons";
+import { PhoneGlyph, SendMark, WhatsAppGlyph } from "@/components/property/dock-icons";
 import { useState } from "react";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/use-auth";
@@ -93,7 +93,7 @@ function EnquiryForm({ slug, name, defaultName, defaultEmail }: { slug: string; 
       <input name="website" tabIndex={-1} autoComplete="off" aria-hidden className="hidden" />
       <label className="flex items-start gap-2 text-xs text-muted-foreground"><input type="checkbox" name="consent" required className="mt-0.5 h-4 w-4" /><span>I agree that Hodii shares these details with {name} so they can reply.</span></label>
       {err && <p role="alert" className="text-sm font-semibold text-destructive">{err}</p>}
-      <button disabled={busy} style={{ background: BLUE_GRADIENT_H }} className="flex h-11 w-full items-center justify-center gap-2 rounded-xl text-sm font-bold text-white shadow-[0_8px_22px_-8px_rgb(10_171_252/0.7)] transition active:scale-[0.99] disabled:opacity-60">{busy ? <Loader size="xs" label="Sending" /> : <><SendMark className="size-5" />Send enquiry</>}</button>
+      <button disabled={busy} style={{ background: "var(--brand-gradient)" }} className="flex h-11 w-full items-center justify-center gap-2 rounded-xl text-sm font-bold text-white shadow-[0_8px_22px_-8px_rgb(253_38_122/0.55)] transition active:scale-[0.99] disabled:opacity-60">{busy ? <Loader size="xs" label="Sending" /> : <><SendMark className="size-5" />Send enquiry</>}</button>
     </form>
   );
 }

@@ -202,16 +202,16 @@ export function HomeSearch({ value, onChange, result, deferred = false, popup, o
         </div>
         {!ai.open && placeWords(text).length >= 3 && <PlaceSuggest text={text} onPick={pickPlace} />}
         <div className={`flex min-w-0 flex-row flex-nowrap items-center gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:justify-between sm:gap-3 ${typing || sheetLike ? "w-full" : "2xl:shrink-0"}`}>
-        <div ref={moreRef} className={`input-glass flex w-auto shrink-0 items-center rounded-full px-4 ${typing || sheetLike ? "" : "2xl:h-14 2xl:px-5"}`}>
+        <div ref={moreRef} className={`home-tool flex w-auto shrink-0 items-center rounded-full border border-border bg-card px-4 ${typing || sheetLike ? "" : "2xl:h-14 2xl:px-5"}`}>
           <Button variant="ghost" type="button" aria-expanded={moreOpen} onClick={() => setMoreOpen((o) => !o)} className={`flex h-10 w-full justify-start gap-2 ${sheetLike ? "" : "2xl:h-full"} bg-transparent p-0 text-left text-sm hover:bg-transparent`}>
             <span className="relative grid shrink-0"><FiltersIcon className="size-[1.15rem] text-foreground" strokeWidth={2.4} /><FilterBadge n={active} /></span>
-            <span className="shrink-0 whitespace-nowrap pr-1 font-semibold text-foreground">More filters</span>
+            <span className="shrink-0 whitespace-nowrap pr-1 font-normal text-foreground">More filters</span>
           </Button>
           {!isPopup && filtersDialog}
         </div>
         <div className="ml-auto flex shrink-0 items-center justify-end gap-1">
           {(hasFilters(value) || text.length > 0 || ai.open) && <button type="button" data-tour="clear-all" onClick={clearAll} className={`inline-flex h-10 items-center gap-1 whitespace-nowrap rounded-full ${sheetLike ? "" : "2xl:h-14"} px-3.5 text-sm font-bold text-foreground shadow-sm transition hover:bg-muted`}><X className="size-3.5" aria-hidden />Clear all</button>}
-          <Button type="button" data-tour="ask-ai" disabled={ai.pending} onClick={submitAi} title={ai.open ? "Send your message to the AI" : "Let AI read what you typed"} className={`ask-ai-btn inline-flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded-full px-4 ${sheetLike ? "" : "2xl:h-14 2xl:px-6"} text-sm font-bold ${ai.open ? "hidden" : ""} transition hover:opacity-90 disabled:opacity-85`}>
+          <Button type="button" data-tour="ask-ai" disabled={ai.pending} onClick={submitAi} title={ai.open ? "Send your message to the AI" : "Let AI read what you typed"} className={`ask-ai-btn home-tool inline-flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded-full px-4 ${sheetLike ? "" : "2xl:h-14 2xl:px-6"} text-sm font-normal ${ai.open ? "hidden" : ""} transition hover:opacity-90 disabled:opacity-85`}>
             {ai.pending ? <Loader size="xs" /> : <Sparkles className="h-4 w-4" aria-hidden />}{ai.open ? "Refine" : "Ask AI"}
           </Button>
         </div>

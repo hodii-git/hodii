@@ -16,7 +16,7 @@ const field = "w-full rounded-xl border border-input bg-background px-3 py-2.5 t
 const waLink = (num: string, ref: string, title: string) => `https://wa.me/${num.replace(/\D/g, "")}?text=${encodeURIComponent(`Hello, I am interested in ${title} (ref ${ref}) on Hodii.`)}`;
 
 /** Agent card, call/WhatsApp buttons (numbers fetched on click), enquiry form and the report link. */
-export function ContactPanel({ p, shown: extShown, busy: extBusy, onReveal }: { p: PropertyDetail; shown?: { phone: string; whatsapp: string } | null; busy?: "phone" | "whatsapp" | null; onReveal?: (via: "phone" | "whatsapp") => Promise<void> | void }) {
+export function ContactPanel({ p, shown: extShown, busy: extBusy, onReveal, split = false }: { p: PropertyDetail; /** Large screens: the agent details and the enquiry form are two cards, so the form card can stay pinned while the details scroll away. Smaller screens keep one card. */ split?: boolean; shown?: { phone: string; whatsapp: string } | null; busy?: "phone" | "whatsapp" | null; onReveal?: (via: "phone" | "whatsapp") => Promise<void> | void }) {
   const { user } = useAuth();
   const [localShown, setLocalShown] = useState<{ phone: string; whatsapp: string } | null>(null);
   const [localBusy, setLocalBusy] = useState<"phone" | "whatsapp" | null>(null);
@@ -47,8 +47,8 @@ export function ContactPanel({ p, shown: extShown, busy: extBusy, onReveal }: { 
     finally { setEmailBusy(false); }
   };
 
-  return (
-    <aside id="contact" aria-label="Contact" data-tour="contact" className="glass scroll-mt-20 space-y-5 rounded-3xl p-5">
+  const head = (
+    <>
       {p.agencyProfile && (
         <div className="flex items-center gap-3">
           <Link to="/agency/$slug" params={{ slug: p.agencyProfile.slug }} aria-label={`${p.agencyProfile.name} profile`} className="shrink-0">{p.agencyProfile.logo ? <img src={p.agencyProfile.logo} alt="" loading="lazy" decoding="async" width={48} height={48} className="h-12 w-12 rounded-xl bg-white object-contain p-1" /> : <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-muted text-lg font-extrabold">{p.agencyProfile.name[0]}</div>}</Link>
@@ -70,13 +70,30 @@ export function ContactPanel({ p, shown: extShown, busy: extBusy, onReveal }: { 
           : email ? <a href={`mailto:${email}?subject=${encodeURIComponent(`${p.title} (ref ${p.referenceCode})`)}`} className="flex h-11 items-center justify-center gap-2 rounded-xl border border-input bg-background px-3 text-sm font-bold"><Mail className="size-5 shrink-0" aria-hidden /><span className="truncate">{email}</span></a> : <p className="flex h-11 items-center justify-center rounded-xl border border-dashed border-input text-sm text-muted-foreground">No email listed</p>}
       </div>
       <p className="text-xs text-muted-foreground">Mention reference <strong className="font-bold">{p.referenceCode}</strong> when you call. Never pay a deposit before you have viewed the property.</p>
+    </>
+  );
+
+  if (split) {
+    return (
+      <div className="space-y-4">
+        <aside id="contact" aria-label="Contact" data-tour="contact" className="glass scroll-mt-20 space-y-5 rounded-3xl p-5">{head}</aside>
+        <div data-pin className="glass space-y-5 rounded-3xl p-5">
+          <EnquiryForm p={p} defaultName={user?.username ?? ""} defaultEmail={user?.email ?? ""} bare />
+          <ReportButton propertyId={p.id} />
+        </div>
+      </div>
+    );
+  }
+  return (
+    <aside id="contact" aria-label="Contact" data-tour="contact" className="glass scroll-mt-20 space-y-5 rounded-3xl p-5">
+      {head}
       <EnquiryForm p={p} defaultName={user?.username ?? ""} defaultEmail={user?.email ?? ""} />
       <ReportButton propertyId={p.id} />
     </aside>
   );
 }
 
-function EnquiryForm({ p, defaultName, defaultEmail }: { p: PropertyDetail; defaultName: string; defaultEmail: string }) {
+function EnquiryForm({ p, defaultName, defaultEmail, bare = false }: { p: PropertyDetail; defaultName: string; defaultEmail: string; /** Sits in a card of its own, so no divider above it. */ bare?: boolean }) {
   const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
@@ -100,7 +117,7 @@ function EnquiryForm({ p, defaultName, defaultEmail }: { p: PropertyDetail; defa
   };
 
   return (
-    <form id="enquiry-form" onSubmit={submit} className="scroll-mt-20 space-y-3 border-t border-border pt-5" aria-label="Send an enquiry">
+    <form id="enquiry-form" onSubmit={submit} className={`scroll-mt-20 space-y-3 ${bare ? "" : "border-t border-border pt-5"}`} aria-label="Send an enquiry">
       <h2 className="text-base font-extrabold">Send an enquiry</h2>
       <div><label htmlFor="eq-name" className="sr-only">Your name</label><input id="eq-name" name="name" required minLength={ENQUIRY_LIMITS.nameMin} maxLength={ENQUIRY_LIMITS.nameMax} defaultValue={defaultName} placeholder="Your name" autoComplete="name" className={field} /></div>
       <div><label htmlFor="eq-email" className="sr-only">Email</label><input id="eq-email" name="email" type="email" required defaultValue={defaultEmail} placeholder="Email" autoComplete="email" className={field} /></div>

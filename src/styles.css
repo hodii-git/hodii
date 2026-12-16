@@ -2464,6 +2464,6 @@ html:root:root main .home-search .home-tool * { font-weight: 400; }
 html[data-theme="light"]:root:root main :is(.ls-card .home-search .input-glass, .home-search .input-glass):has(textarea, input[type="text"], input[type="search"]) { background: #ffffff !important; border: 1px solid rgb(24 24 27 / .14) !important; }
 html[data-theme="light"]:root:root main :is(.ls-card .home-search .input-glass, .home-search .input-glass):has(textarea, input[type="text"], input[type="search"]):focus-within { border-color: rgb(24 24 27 / .4) !important; }
 
-/* Logo + name: the top of the H lines up with where the house's vertical walls begin (it sat about 2px higher, level with the roof slope). The icon moves up 1px and the name down 1px so they meet. */
-:is(a, div, span):has(> .brand-word) > .logo-mark { translate: 0 -1px; }
-.brand-word { translate: 0 1px; }
+/* Logo + name: the top of the H lines up with where the house's vertical walls begin (measured on the rendered pixels: at 32px / 1.05rem the icon goes up 1px and the name down 3px). Both shifts are relative, so they hold when the header's logo shrinks on scroll. The name only moves when an icon sits right before it. */
+:is(a, div, span):has(> .brand-word) > .logo-mark { translate: 0 -3.125%; }
+.logo-mark + .brand-word { translate: 0 .1786em; }

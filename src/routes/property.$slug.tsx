@@ -235,7 +235,7 @@ function PropertyPage() {
           {isLg && <ListingComments propertyId={p.id} slug={p.slug} />}
           </div>
         </div>
-        <div className="px-3 md:px-6 lg:px-0"><StickySide offset={96}><ContactPanel p={p} shown={shownContact} busy={busyContact} onReveal={revealContact} /></StickySide></div>
+        <div className="px-3 md:px-6 lg:px-0"><StickySide offset={96} pin={isLg ? "[data-pin]" : undefined}><ContactPanel split={isLg} p={p} shown={shownContact} busy={busyContact} onReveal={revealContact} /></StickySide></div>
         {!isLg && <div className="px-1.5 md:px-6"><ListingComments propertyId={p.id} slug={p.slug} /></div>}
       </div>
       {similar.length > 0 && <section className="plain-sec mt-10 px-3 md:mt-14 md:px-6 lg:px-4" aria-labelledby="sim"><h2 id="sim" className="text-lg font-bold md:text-2xl md:font-extrabold">You might also like</h2><p className="mb-5 mt-1 text-sm text-muted-foreground">Properties like this one, starting with the closest in kind, place and price.</p><PropertyGrid items={similar} saved={saved} /></section>}

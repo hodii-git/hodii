@@ -3,7 +3,7 @@ import { PROPERTY_TYPES } from "@/lib/mongodb/taxonomy";
 import { PropertyGridSkeleton } from "@/components/property/property-card";
 import { CLEAR_ALL } from "@/lib/criteria-chips";
 import { LoaderBlock } from "@/components/loader";
-import { X } from "lucide-react";
+import { X, ArrowUpDown } from "lucide-react";
 import { RadiusEditor } from "@/components/property/radius-editor";
 import { ShareButton } from "@/components/share-button";
 import { ViewPill } from "@/components/property/view-pill";
@@ -14,7 +14,7 @@ import { LocationBar } from "@/components/property/near-you";
 import { COUNTY_LIST } from "@/lib/mongodb/kenya";
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { HomeSearch } from "@/components/home/home-search";
-import { ExploreBar } from "@/components/property/explore-bar";
+import { ExploreBar, FiltersAiButtons } from "@/components/property/explore-bar";
 import { SaveSearchButton } from "@/components/property/save-search";
 import { InfiniteResults } from "@/components/property/infinite-results";
 import { LayoutPill } from "@/components/property/layout-pill";
@@ -82,7 +82,7 @@ export function SearchPage({ search, go, seed }: { search: SearchUrl; seed?: num
       // On a phone the tools wrap onto two lines, so the location pill always has room for its words.
       if (window.matchMedia("(max-width: 639px)").matches) { if (iconOnly) setIconOnly(false); return; }
       const pill = row.querySelector<HTMLElement>("[data-loc-pill]"); if (!pill) return;
-      const kids = Array.from(row.children) as HTMLElement[];
+      const kids = (Array.from(row.children) as HTMLElement[]).filter((k) => k.offsetWidth > 0);
       const gap = parseFloat(getComputedStyle(row).columnGap) || 0;
       const used = kids.reduce((n, k) => n + k.offsetWidth, 0) + gap * (kids.length - 1);
       if (!iconOnly) { pillWide.current = pill.offsetWidth; if (used > row.clientWidth + 1) setIconOnly(true); }
@@ -112,9 +112,10 @@ export function SearchPage({ search, go, seed }: { search: SearchUrl; seed?: num
         <div ref={toolRow} className={`flex items-center gap-1.5 pb-1 pt-3 flex-nowrap sm:gap-2 sm:justify-between sm:overflow-x-auto sm:gap-3 ${map ? "2xl:shrink-0 2xl:justify-end 2xl:pt-0" : "md:shrink-0 md:justify-end md:pt-0"} [scrollbar-width:none] [&::-webkit-scrollbar]:hidden`}>
           <LocationBar className="max-sm:min-w-0 max-sm:!flex-[3_1_auto] sm:flex-1 sm:justify-end" withLayout={false} compact={iconOnly} label={placeLabel} onChange={() => undefined} onFilters={(f) => change({ ...f, page: 1 })} />
           <span data-tour="layout" className="inline-flex"><LayoutPill /></span>
+          <FiltersAiButtons value={params} />
           <span className="inline-flex"><SaveSearchButton params={params} /></span>
           <span className="inline-flex"><ShareButton title={heading.title} /></span>
-          <div className="w-[4.9rem] shrink-0 max-sm:min-w-[4.9rem] max-sm:flex-1 max-sm:basis-[4.9rem] sm:w-auto"><Pick label="Sort by" pillText="Sort" value={params.sort} onChange={(v) => change({ sort: v as SearchParams["sort"], page: 1 })} options={SORTS.map(([k, l]) => ({ value: k, label: l }))} className="glass-menu pill-lift !h-10 !rounded-full !text-sm !pl-3.5 !pr-3" /></div>
+          <div className="shrink-0"><Pick label="Sort by" iconOnly={<ArrowUpDown />} value={params.sort} onChange={(v) => change({ sort: v as SearchParams["sort"], page: 1 })} options={SORTS.map(([k, l]) => ({ value: k, label: l }))} className="tool-btn !h-10 !w-10 !justify-center !rounded-full !border-0 !p-0" /></div>
         </div>
       </div>
       {!map && (params.circle || params.polygon) && (

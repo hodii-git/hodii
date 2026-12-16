@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
 import { Moon, Sun } from "lucide-react";
 
-/** Dark is the default. A person's choice is kept in this browser under "hodii-theme" ("light" or "dark"). */
+/** Light is the default. A person's choice is kept in this browser under "hodii-theme" ("light" or "dark"). */
 export const THEME_KEY = "hodii-theme";
 export type ThemeChoice = "light" | "dark";
 
 /** Runs before first paint, so the page never flashes the wrong theme. Keep the colours in sync with src/lib/theme.ts. */
-export const themeBootScript = `try{var t=localStorage.getItem("${THEME_KEY}");var l=t==="light";var d=document.documentElement;if(l){d.setAttribute("data-theme","light");d.style.colorScheme="light";d.style.backgroundColor="#f5f5f7";var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content","#f5f5f7")}else{d.setAttribute("data-theme","dark")}}catch(e){}`;
+export const themeBootScript = `try{var t=localStorage.getItem("${THEME_KEY}");var l=t!=="dark";var d=document.documentElement;if(l){d.setAttribute("data-theme","light");d.style.colorScheme="light";d.style.backgroundColor="#f5f5f7";var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content","#f5f5f7")}else{d.setAttribute("data-theme","dark");d.style.colorScheme="dark";d.style.backgroundColor="#000000";var m2=document.querySelector('meta[name="theme-color"]');if(m2)m2.setAttribute("content","#000000")}}catch(e){}`;
 
 export function applyTheme(choice: ThemeChoice) {
   const d = document.documentElement;
@@ -18,10 +18,10 @@ export function applyTheme(choice: ThemeChoice) {
 }
 
 export function useTheme(): [ThemeChoice, (c: ThemeChoice) => void] {
-  const [theme, setTheme] = useState<ThemeChoice>("dark");
+  const [theme, setTheme] = useState<ThemeChoice>("light");
   useEffect(() => {
     const root = document.documentElement;
-    const read = () => setTheme(root.getAttribute("data-theme") === "light" ? "light" : "dark");
+    const read = () => setTheme(root.getAttribute("data-theme") === "dark" ? "dark" : "light");
     read();
     const obs = new MutationObserver(read);
     obs.observe(root, { attributes: true, attributeFilter: ["data-theme"] });

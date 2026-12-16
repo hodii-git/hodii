@@ -26,7 +26,7 @@ type Props = {
 /** Phones and tablets: do not pop the keyboard up on their own, it covers the list. */
 const typesOnOpen = () => typeof window === "undefined" || !window.matchMedia("(pointer: coarse)").matches;
 
-export function Pick({ value, onChange, options, label, clearLabel, searchable, className = "", id, disabled, panelClassName = "", custom, leading, pillText, inline = false }: Props & { pillText?: string }) {
+export function Pick({ value, onChange, options, label, clearLabel, searchable, className = "", id, disabled, panelClassName = "", custom, leading, pillText, iconOnly, inline = false }: Props & { pillText?: string; /** Show just this icon on the button (the name stays for screen readers). */ iconOnly?: React.ReactNode }) {
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState("");
   const [openGroups, setOpenGroups] = useState<Set<string>>(new Set());
@@ -116,8 +116,10 @@ export function Pick({ value, onChange, options, label, clearLabel, searchable, 
     <div ref={root} className="relative min-w-0">
       <button type="button" id={id} disabled={disabled} aria-haspopup="listbox" aria-expanded={open} aria-controls={`${uid}-list`} aria-label={`${label}: ${chosen?.label ?? clearLabel ?? "none chosen"}`} onClick={() => setOpen((o) => !o)}
         className={`flex h-9 w-full items-center justify-between gap-1.5 rounded-lg border border-input bg-background px-2.5 text-left text-[0.8125rem] outline-hidden focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60 ${className}`}>
-        <span className={`truncate ${chosen ? "" : "text-muted-foreground"}`}>{pillText ?? chosen?.label ?? clearLabel ?? label}</span>
-        <ChevronDown className={`h-4 w-4 shrink-0 text-muted-foreground transition ${open ? "rotate-180" : ""}`} aria-hidden />
+        {iconOnly ? <span className="grid place-items-center [&>svg]:size-4" aria-hidden>{iconOnly}</span> : (<>
+          <span className={`truncate ${chosen ? "" : "text-muted-foreground"}`}>{pillText ?? chosen?.label ?? clearLabel ?? label}</span>
+          <ChevronDown className={`h-4 w-4 shrink-0 text-muted-foreground transition ${open ? "rotate-180" : ""}`} aria-hidden />
+        </>)}
       </button>
       <FloatingPanel anchor={root} open={open} onClose={() => setOpen(false)} className={panelClassName}>
         {body}

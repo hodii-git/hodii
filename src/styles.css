@@ -2437,3 +2437,8 @@ html[data-theme="light"] .premium-row { background-color: var(--t-s1); }
 @media screen {
   html[data-theme="light"][data-listing-dark="1"] :is(.agent-card, .empty-card):not(.cta):not(.cta-ink):not(.x1):not(.x2) { background: var(--t-s1) !important; box-shadow: var(--lift-shadow) !important; }
 }
+
+/* The toolbar buttons (Save search, Share, Sort) share one surface and border with Kenya and Filters, in both themes. */
+html:root .tool-btn:not(.cta):not(.cta-ink) { background: var(--ld-surface) !important; border: 1px solid var(--ld-border) !important; width: 2.5rem; padding: 0 !important; }
+html:root .tool-btn:not(.cta):not(.cta-ink):hover { background: var(--ld-surface) !important; }
+html:root .tool-btn.tool-btn-wide:not(.cta):not(.cta-ink) { width: auto; padding: 0 1rem !important; }

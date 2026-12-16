@@ -6,10 +6,10 @@ type ToasterProps = React.ComponentProps<typeof Sonner>;
 
 /** Follows the site's light/dark switch (the `data-theme` attribute on <html>) so toasts never stay light in dark mode. */
 function useDocumentTheme(): "light" | "dark" {
-  const [theme, setTheme] = useState<"light" | "dark">("dark");
+  const [theme, setTheme] = useState<"light" | "dark">("light");
   useEffect(() => {
     const root = document.documentElement;
-    const read = () => setTheme(root.getAttribute("data-theme") === "light" ? "light" : "dark");
+    const read = () => setTheme(root.getAttribute("data-theme") === "dark" ? "dark" : "light");
     read();
     const obs = new MutationObserver(read);
     obs.observe(root, { attributes: true, attributeFilter: ["data-theme"] });

@@ -56,7 +56,6 @@ function ExtraRows({ search, phoneRow, pills = true }: { search: boolean; phoneR
   return (
     <>
       <div className="md:hidden"><div className="pills-row"><div className="pills-in">{phoneRow}</div></div></div>
-      {pills && <div className="max-md:hidden lg:hidden"><div className="pills-row"><div className="pills-in"><HeaderPills /></div></div></div>}
       {search && <div className="search-dock max-lg:hidden"><div className="search-dock-in"><HeaderSearch /></div></div>}
     </>
   );

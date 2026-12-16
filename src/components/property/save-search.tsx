@@ -48,7 +48,7 @@ export function SaveSearchButton({ params }: { params: Partial<SearchParams> }) 
   const toggle = () => { hint.hide(); if (!open) setName(nameSearch(params)); setOpen((o) => !o); };
   return (
     <>
-      <span ref={anchor} className="inline-flex">{hint.bubble}<button type="button" data-tour="save-search" aria-label="Save search" aria-expanded={open} aria-haspopup="dialog" onClick={toggle} {...hint.handlers} className="tool-btn"><BellPlus className="h-4 w-4" aria-hidden /><span className="hidden sm:inline">Save search</span></button></span>
+      <span ref={anchor} className="inline-flex">{hint.bubble}<button type="button" data-tour="save-search" aria-label="Save search" aria-expanded={open} aria-haspopup="dialog" onClick={toggle} {...hint.handlers} className="tool-btn"><BellPlus className="h-4 w-4" aria-hidden /><span className="sr-only">Save search</span></button></span>
       <FloatingPanel anchor={anchor} open={open} onClose={() => setOpen(false)} minWidth={320} className="!rounded-3xl !p-4">
         {!user ? (
           <p className="text-sm"><Link to="/auth" search={{ redirect: "/" }} onClick={() => setOpen(false)} className="font-bold text-primary underline">Sign in</Link> to save this search and get told when new properties match it.</p>

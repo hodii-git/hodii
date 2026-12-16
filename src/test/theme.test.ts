@@ -11,9 +11,15 @@ beforeEach(() => {
 const run = () => new Function(themeBootScript)();
 
 describe("theme boot script", () => {
-  it("defaults to dark when nothing is saved", () => {
+  it("defaults to light when nothing is saved", () => {
+    run();
+    expect(document.documentElement.getAttribute("data-theme")).toBe("light");
+  });
+  it("applies a saved dark choice", () => {
+    localStorage.setItem(THEME_KEY, "dark");
     run();
     expect(document.documentElement.getAttribute("data-theme")).toBe("dark");
+    expect(document.documentElement.style.colorScheme).toBe("dark");
   });
   it("applies a saved light choice before paint and updates the browser colour", () => {
     localStorage.setItem(THEME_KEY, "light");
@@ -26,7 +32,7 @@ describe("theme boot script", () => {
   it("ignores junk in storage", () => {
     localStorage.setItem(THEME_KEY, "<script>");
     run();
-    expect(document.documentElement.getAttribute("data-theme")).toBe("dark");
+    expect(document.documentElement.getAttribute("data-theme")).toBe("light");
   });
   it("applyTheme saves the choice and flips back to dark", () => {
     applyTheme("light");

@@ -42,7 +42,7 @@ export const searchMapPins = createServerFn({ method: "POST" })
   });
 export const mapPinsQuery = (p: SearchParams) => queryOptions({ queryKey: ["map-pins", { ...p, page: 1, sort: "newest" }], queryFn: () => searchMapPins({ data: { ...p, page: 1, sort: "newest" } }), staleTime: 60_000 });
 
-export const searchQuery = (p: SearchParams) => queryOptions({ queryKey: ["listings", p], queryFn: () => searchListings({ data: p }), staleTime: 60_000 });
+export const searchQuery = (p: SearchParams) => queryOptions({ queryKey: ["listings", p], queryFn: () => searchListings({ data: p }), staleTime: 5 * 60_000 });
 
 /** The listings on the compare page. Public and cached briefly: the same pick gives the same answer. */
 export const getCompare = createServerFn({ method: "GET" })

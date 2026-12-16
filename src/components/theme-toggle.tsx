@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
 import { Moon, Sun } from "lucide-react";
 
-/** Light is the default. A person's choice is kept in this browser under "hodii-theme" ("light" or "dark"). */
+/** Light is the default on desktop, dark on phones and tablets (under 1024px) until a person chooses. A person's choice is kept in this browser under "hodii-theme" ("light" or "dark"). */
 export const THEME_KEY = "hodii-theme";
 export type ThemeChoice = "light" | "dark";
 
 /** Runs before first paint, so the page never flashes the wrong theme. Keep the colours in sync with src/lib/theme.ts. */
-export const themeBootScript = `try{var t=localStorage.getItem("${THEME_KEY}");var l=t!=="dark";var d=document.documentElement;if(l){d.setAttribute("data-theme","light");d.style.colorScheme="light";d.style.backgroundColor="#f5f5f7";var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content","#f5f5f7")}else{d.setAttribute("data-theme","dark");d.style.colorScheme="dark";d.style.backgroundColor="#000000";var m2=document.querySelector('meta[name="theme-color"]');if(m2)m2.setAttribute("content","#000000")}}catch(e){}`;
+export const themeBootScript = `try{var t=localStorage.getItem("${THEME_KEY}");var s=t==="dark"||t==="light"?t:(window.matchMedia&&window.matchMedia("(max-width:1023.98px)").matches?"dark":"light");var l=s!=="dark";var d=document.documentElement;if(l){d.setAttribute("data-theme","light");d.style.colorScheme="light";d.style.backgroundColor="#f5f5f7";var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content","#f5f5f7")}else{d.setAttribute("data-theme","dark");d.style.colorScheme="dark";d.style.backgroundColor="#000000";var m2=document.querySelector('meta[name="theme-color"]');if(m2)m2.setAttribute("content","#000000")}}catch(e){}`;
 
 export function applyTheme(choice: ThemeChoice) {
   const d = document.documentElement;

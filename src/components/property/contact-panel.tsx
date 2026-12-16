@@ -51,15 +51,7 @@ export function ContactPanel({ p, shown: extShown, busy: extBusy, onReveal }: { 
     <aside id="contact" aria-label="Contact" data-tour="contact" className="glass scroll-mt-20 space-y-5 rounded-3xl p-5">
       {/* Everything above the form folds away once the card is pinned (StickySide sets data-collapsed), leaving the enquiry form as the card. */}
       <div data-collapse className="space-y-5 group-data-[collapsed]:hidden">
-      {p.agencyProfile && (
-        <div className="flex items-center gap-3">
-          <Link to="/agency/$slug" params={{ slug: p.agencyProfile.slug }} aria-label={`${p.agencyProfile.name} profile`} className="shrink-0">{p.agencyProfile.logo ? <img src={p.agencyProfile.logo} alt="" loading="lazy" decoding="async" width={48} height={48} className="h-12 w-12 rounded-xl bg-white object-contain p-1" /> : <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-muted text-lg font-extrabold">{p.agencyProfile.name[0]}</div>}</Link>
-          <div className="min-w-0">
-            <Link to="/agency/$slug" params={{ slug: p.agencyProfile.slug }} className="flex items-center gap-1 font-bold hover:underline"><span className="truncate">{p.agencyProfile.name}</span>{p.agencyProfile.verified && <BadgeCheck className="h-4 w-4 shrink-0 text-primary" aria-label="Verified agency" />}</Link>
-            {p.agent && <p className="truncate text-sm text-muted-foreground">{p.agent.name}{p.agent.title ? `, ${p.agent.title}` : ""}</p>}
-          </div>
-        </div>
-      )}
+      <ListedBy p={p} />
       <div className="grid gap-2">
         {shown ? (
           <a href={`tel:${shown.phone}`} className="flex h-11 items-center justify-center gap-2 rounded-xl bg-primary text-sm font-bold text-primary-foreground"><PhoneMark className="size-5 shrink-0" />{shown.phone}</a>
@@ -76,6 +68,38 @@ export function ContactPanel({ p, shown: extShown, busy: extBusy, onReveal }: { 
       <EnquiryForm p={p} defaultName={user?.username ?? ""} defaultEmail={user?.email ?? ""} />
       <ReportButton propertyId={p.id} />
     </aside>
+  );
+}
+
+/** Who the listing belongs to: the agent first (photo, name, title), with the agency they work under beneath, each linking where it can. */
+function ListedBy({ p }: { p: PropertyDetail }) {
+  const a = p.agent, ag = p.agencyProfile;
+  if (!a && !ag) return null;
+  const initial = (a?.name ?? ag?.name ?? "?").trim()[0]?.toUpperCase() ?? "?";
+  const agencyMark = ag && (ag.logo
+    ? <img src={ag.logo} alt="" loading="lazy" decoding="async" width={40} height={40} className="size-full rounded-full bg-white object-contain p-0.5" />
+    : <span className="grid size-full place-items-center rounded-full bg-muted text-xs font-extrabold">{ag.name[0]}</span>);
+  const agencyName = ag && (
+    <Link to="/agency/$slug" params={{ slug: ag.slug }} className="inline-flex min-w-0 items-center gap-1 font-bold hover:underline"><span className="truncate">{ag.name}</span>{ag.verified && <BadgeCheck className="size-4 shrink-0 text-primary" aria-label="Verified agency" />}</Link>
+  );
+  return (
+    <section aria-label="Listed by" className="rounded-2xl border border-border bg-background p-3.5">
+      <p className="mb-2.5 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">{a ? "Listed by" : "Listed by agency"}</p>
+      <div className="flex items-center gap-3">
+        <span className="relative shrink-0">
+          {a ? (a.photoUrl
+            ? <img src={a.photoUrl} alt={a.name} loading="lazy" decoding="async" width={56} height={56} className="size-14 rounded-full object-cover" />
+            : <span className="grid size-14 place-items-center rounded-full bg-muted text-xl font-extrabold" aria-hidden>{initial}</span>)
+            : <span className="block size-14 overflow-hidden rounded-full">{agencyMark}</span>}
+          {a && ag && <span className="absolute -bottom-1 -right-1 block size-6 overflow-hidden rounded-full ring-2 ring-background">{agencyMark}</span>}
+        </span>
+        <div className="min-w-0 flex-1">
+          {a ? <><p className="truncate text-base font-extrabold leading-tight">{a.name}</p>{a.title && <p className="truncate text-sm text-muted-foreground">{a.title}</p>}</> : agencyName}
+          {a && ag && <div className="mt-1 flex items-center gap-1 text-sm text-muted-foreground"><span className="shrink-0">at</span>{agencyName}</div>}
+        </div>
+      </div>
+      {ag && <Link to="/agency/$slug" params={{ slug: ag.slug }} className="mt-3 flex h-9 items-center justify-center rounded-xl bg-muted text-sm font-bold hover:bg-accent">View {a ? "agency" : "profile"} and all listings</Link>}
+    </section>
   );
 }
 

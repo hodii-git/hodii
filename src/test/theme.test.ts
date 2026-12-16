@@ -15,6 +15,17 @@ describe("theme boot script", () => {
     run();
     expect(document.documentElement.getAttribute("data-theme")).toBe("light");
   });
+  it("defaults to dark on phones and tablets when nothing is saved", () => {
+    const orig = window.matchMedia;
+    window.matchMedia = ((q: string) => ({ matches: q.includes("1023"), media: q }) as MediaQueryList) as typeof window.matchMedia;
+    try { run(); expect(document.documentElement.getAttribute("data-theme")).toBe("dark"); } finally { window.matchMedia = orig; }
+  });
+  it("a saved light choice beats the small-screen dark default", () => {
+    const orig = window.matchMedia;
+    window.matchMedia = ((q: string) => ({ matches: true, media: q }) as MediaQueryList) as typeof window.matchMedia;
+    localStorage.setItem(THEME_KEY, "light");
+    try { run(); expect(document.documentElement.getAttribute("data-theme")).toBe("light"); } finally { window.matchMedia = orig; }
+  });
   it("applies a saved dark choice", () => {
     localStorage.setItem(THEME_KEY, "dark");
     run();

@@ -50,7 +50,9 @@ export function useBackClose(open: boolean, close: () => void) {
       if (stillOurs) active.splice(i, 1);
       closers.delete(id);
       // Closed some other way while our step is still the current one: take it back out so Back stays normal.
-      if (stillOurs && mark()?.hodiiBack === id) window.history.back();
+      // Wait a moment first: a link inside the overlay closes it and navigates in the same tap, and the navigation lands just after this cleanup.
+      // Only if the page has not moved on do we take our step back out; otherwise the leftover step is skipped when Back reaches it.
+      if (stillOurs) setTimeout(() => { if (mark()?.hodiiBack === id && !active.includes(id)) window.history.back(); }, 80);
     };
   }, [open]);
 }

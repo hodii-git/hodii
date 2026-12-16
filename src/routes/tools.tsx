@@ -143,10 +143,10 @@ function Tools() {
 
   return (
     <main className="calm-fields mx-auto w-full max-w-6xl flex-1 px-4 pt-32 lg:pt-40 pb-24">
-      <h1 className="font-display text-2xl font-extrabold leading-[1.1] sm:text-4xl md:text-5xl">Plan your move, in numbers.</h1>
-      <p className="mt-3 max-w-2xl text-base text-muted-foreground md:mt-4 md:text-lg">What renting really costs, what a home loan costs each month and in total, and how much you can borrow. Rates change and lenders decide, so treat these as a guide.</p>
+      <h1 className="text-center font-display text-2xl font-extrabold leading-[1.1] sm:text-4xl md:text-5xl">Plan your move, in numbers.</h1>
+      <p className="mx-auto mt-3 max-w-2xl text-center text-base text-muted-foreground md:mt-4 md:text-lg">What renting really costs, what a home loan costs each month and in total, and how much you can borrow. Rates change and lenders decide, so treat these as a guide.</p>
 
-      <div role="tablist" aria-label="Calculators" className="mt-8 grid w-full grid-cols-3 gap-1 rounded-2xl border border-border bg-card p-1 sm:inline-grid sm:w-auto sm:rounded-full">
+      <div role="tablist" aria-label="Calculators" className="mt-8 grid w-full grid-cols-3 gap-1 rounded-2xl border border-border bg-card p-1 sm:mx-auto sm:grid sm:w-fit sm:rounded-full">
         {TABS.map(({ id, label, short, icon: Icon }) => (
           <button key={id} role="tab" aria-selected={tab === id} aria-label={label} onClick={() => setTab(id)}
             className={`flex min-w-0 flex-col items-center justify-center gap-1.5 rounded-xl px-2 py-3 text-center text-[0.78rem] font-bold leading-none transition sm:flex-row sm:gap-2 sm:rounded-full sm:px-5 sm:py-2.5 sm:text-sm ${tab === id ? "seg-on" : "text-muted-foreground hover:text-foreground"}`}>

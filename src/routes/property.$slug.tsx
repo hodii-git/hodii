@@ -150,7 +150,8 @@ function PropertyPage() {
           <p className="flex items-center gap-1.5 text-muted-foreground"><MapPin className="h-4 w-4" aria-hidden />{[p.location.address, p.areaName, p.county].filter(Boolean).join(", ")}{p.location.approximate && <span className="text-xs">(exact location shared on request)</span>}</p>
         </div>
       </header>
-      <div className="grid gap-5 md:gap-8 lg:grid-cols-[minmax(0,1fr)_24rem] lg:px-4">
+      {/* items-stretch: the global "no stretching" rule would make the contact column only as tall as the card, and a sticky card can only travel inside its parent. */}
+      <div className="grid gap-5 md:gap-8 lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-stretch lg:px-4">
         {/* Title and photos run the full width on large screens, so the contact panel starts below them. The negative margin cancels the grid gap where the layout is a single column. */}
         <div className="min-w-0 space-y-0 -mb-5 md:space-y-6 md:-mb-2 lg:col-span-2 lg:mb-0">
           <div className="hidden px-6 pb-1 md:block md:max-w-[80%] md:pt-6 lg:px-0">
@@ -235,7 +236,7 @@ function PropertyPage() {
           {isLg && <ListingComments propertyId={p.id} slug={p.slug} />}
           </div>
         </div>
-        <div className="px-3 md:px-6 lg:px-0"><StickySide offset={96} pin={isLg ? "[data-pin]" : undefined}><ContactPanel split={isLg} p={p} shown={shownContact} busy={busyContact} onReveal={revealContact} /></StickySide></div>
+        <div className="px-3 md:px-6 lg:px-0"><StickySide collapse="[data-collapse]"><ContactPanel p={p} shown={shownContact} busy={busyContact} onReveal={revealContact} /></StickySide></div>
         {!isLg && <div className="px-1.5 md:px-6"><ListingComments propertyId={p.id} slug={p.slug} /></div>}
       </div>
       {similar.length > 0 && <section className="plain-sec mt-10 px-3 md:mt-14 md:px-6 lg:px-4" aria-labelledby="sim"><h2 id="sim" className="text-lg font-bold md:text-2xl md:font-extrabold">You might also like</h2><p className="mb-5 mt-1 text-sm text-muted-foreground">Properties like this one, starting with the closest in kind, place and price.</p><PropertyGrid items={similar} saved={saved} /></section>}

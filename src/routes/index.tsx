@@ -4,6 +4,7 @@ import { searchQuery } from "@/lib/properties.functions";
 import { absUrl } from "@/lib/site";
 import { paramsFromUrl, type SearchUrl } from "@/lib/search-url";
 import { searchHeading } from "@/lib/search-title";
+import { adoptVisitSeed, visitSeed } from "@/lib/visit-seed";
 
 const KEYS = ["q", "for", "cat", "type", "county", "area", "min", "max", "beds", "baths", "sqmMin", "sqmMax", "features", "furnishing", "cond", "verified", "sort", "page", "lat", "lng", "r", "poly", "view"] as const;
 
@@ -35,7 +36,8 @@ export const Route = createFileRoute("/")({
   loader: ({ deps, context }) => {
     // The first page of results is ready before the page is sent (server) or fetched in the background (browser).
     // Every visit (and refresh) draws its own gentle reshuffle of the default order, so the same listings are not first for everybody.
-    const seed = Math.floor(Math.random() * 12);
+    // One draw per visit, not per load: filters, paging and Back must not change the order of the same search.
+    const seed = visitSeed();
     const q = searchQuery({ ...paramsFromUrl(deps.search), seed });
     // A slow or failed lookup must not take the whole page down: the page draws its own loading and error states.
     if (typeof window === "undefined") return context.queryClient.ensureQueryData(q).then(() => ({ seed }), () => ({ seed }));
@@ -49,5 +51,6 @@ function HomePage() {
   const navigate = useNavigate({ from: "/" });
   const search = Route.useSearch();
   const { seed } = Route.useLoaderData();
+  adoptVisitSeed(seed);
   return <SearchPage seed={seed} search={search} go={(s, o) => void navigate({ to: "/", search: s, ...(o?.resetScroll === false ? { resetScroll: false } : {}) })} />;
 }

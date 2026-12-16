@@ -98,7 +98,7 @@ function ListedBy({ p }: { p: PropertyDetail }) {
           {a && ag && <div className="mt-1 flex items-center gap-1 text-sm text-muted-foreground"><span className="shrink-0">at</span>{agencyName}</div>}
         </div>
       </div>
-      {ag && <Link to="/agency/$slug" params={{ slug: ag.slug }} className="mt-3 flex h-9 items-center justify-center rounded-xl bg-muted text-sm font-bold hover:bg-accent">View {a ? "agency" : "profile"} and all listings</Link>}
+      {ag && <Link to="/agency/$slug" params={{ slug: ag.slug }} className="mt-3 flex h-9 items-center justify-center rounded-xl border border-border bg-muted text-sm font-bold hover:bg-accent">View {a ? "agency" : "profile"} and all listings</Link>}
     </section>
   );
 }

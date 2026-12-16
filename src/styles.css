@@ -2264,10 +2264,15 @@ html .wb.wb-site .menu-title-row .menu-close:active { background: var(--brand-gr
 
 /* Header nav (For sale ... Neighbourhoods) and List a property: a little smaller text and icons, more space between them. */
 @media (min-width: 900px) {
-  .solid-head header[data-tour="search"] .hdr-nav { gap: .75rem; }
-  /* Every tab takes the same width, so the spacing is even whether its label is short or long. */
-  .solid-head header[data-tour="search"] .nav-tab { font-size: .75rem; width: 6.75rem; justify-content: flex-start; text-align: center; white-space: nowrap; }
-  .solid-head header[data-tour="search"] .nav-tab .nav-tab-ico { width: 1.65rem; height: 1.65rem; }
+  .solid-head header[data-tour="search"] .hdr-nav { gap: .5rem; }
+  /* Every tab takes the same width (just wide enough for the longest label), so the spacing is even whether its label is short or long. */
+  .solid-head header[data-tour="search"] .nav-tab { position: relative; font-size: .75rem; width: 5.75rem; justify-content: flex-start; text-align: center; white-space: nowrap; }
+  .solid-head header[data-tour="search"] .nav-tab .nav-tab-ico { position: relative; z-index: 1; width: 1.65rem; height: 1.65rem; }
+  /* A large, soft 3D oval that each icon stands on. */
+  .solid-head header[data-tour="search"] .nav-tab::before { content: ""; position: absolute; left: 50%; top: .78rem; width: 3.7rem; height: 1.35rem; transform: translateX(-50%); border-radius: 50%; pointer-events: none;
+    background: radial-gradient(ellipse at 50% 25%, rgb(var(--t-ov) / .26), rgb(var(--t-ov) / .08) 72%);
+    box-shadow: inset 0 2px 3px rgb(var(--t-ov) / .28), inset 0 -5px 8px rgb(0 0 0 / .35), 0 7px 10px -5px rgb(0 0 0 / .55); transition: background .18s, box-shadow .18s; }
+  .solid-head header[data-tour="search"] .nav-tab:hover::before, .solid-head header[data-tour="search"] .nav-tab.is-current::before { background: radial-gradient(ellipse at 50% 25%, rgb(var(--t-ov) / .4), rgb(var(--t-ov) / .14) 72%); }
   .solid-head header[data-tour="search"] .btn-compact { height: 1.85rem; font-size: .68rem; padding-inline: 1.35rem; }
 }
 

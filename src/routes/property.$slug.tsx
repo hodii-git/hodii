@@ -153,7 +153,7 @@ function PropertyPage() {
       <div className="grid gap-5 md:gap-8 lg:grid-cols-[minmax(0,1fr)_24rem] lg:px-4">
         <div className="min-w-0 space-y-0 md:space-y-6">
           <div className="hidden px-6 pb-1 md:block lg:px-0">
-            <h1 className="line-clamp-2 text-[1.75rem] font-bold leading-[1.2] text-foreground lg:text-[2rem]">{p.title}</h1>
+            <h1 className="line-clamp-2 text-[1.4rem] font-bold leading-[1.2] text-foreground lg:text-[1.5rem]">{p.title}</h1>
           </div>
           <div className="px-1.5 md:px-0">
             <Gallery mobileHero activeIndex={photoIdx} onIndexChange={setPhotoIdx} images={p.images} plans={p.floorPlans} title={p.title} actions={<ScrollFade className="flex items-center gap-1">

@@ -153,7 +153,7 @@ function PropertyPage() {
       <div className="grid gap-5 md:gap-8 lg:grid-cols-[minmax(0,1fr)_24rem] lg:px-4">
         {/* Title and photos run the full width on large screens, so the contact panel starts below them. The negative margin cancels the grid gap where the layout is a single column. */}
         <div className="min-w-0 space-y-0 -mb-5 md:space-y-6 md:-mb-2 lg:col-span-2 lg:mb-0">
-          <div className="hidden px-6 pb-1 md:block md:pt-6 lg:px-0">
+          <div className="hidden px-6 pb-1 md:block md:max-w-[80%] md:pt-6 lg:px-0">
             <h1 className="line-clamp-2 text-[1.4rem] font-bold leading-[1.2] text-foreground lg:text-[1.5rem]">{p.title}</h1>
           </div>
           <div className="px-1.5 md:px-0">

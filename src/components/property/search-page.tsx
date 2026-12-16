@@ -3,7 +3,7 @@ import { PROPERTY_TYPES } from "@/lib/mongodb/taxonomy";
 import { PropertyGridSkeleton } from "@/components/property/property-card";
 import { CLEAR_ALL } from "@/lib/criteria-chips";
 import { LoaderBlock } from "@/components/loader";
-import { X, ArrowUpDown } from "lucide-react";
+import { X, RefreshCw } from "lucide-react";
 import { RadiusEditor } from "@/components/property/radius-editor";
 import { ShareButton } from "@/components/share-button";
 import { ViewPill } from "@/components/property/view-pill";
@@ -115,7 +115,7 @@ export function SearchPage({ search, go, seed }: { search: SearchUrl; seed?: num
           <FiltersAiButtons value={params} />
           <span className="inline-flex"><SaveSearchButton params={params} /></span>
           <span className="inline-flex"><ShareButton title={heading.title} /></span>
-          <div className="shrink-0"><Pick label="Sort by" iconOnly={<ArrowUpDown />} value={params.sort} onChange={(v) => change({ sort: v as SearchParams["sort"], page: 1 })} options={SORTS.map(([k, l]) => ({ value: k, label: l }))} className="tool-btn !h-10 !w-10 !justify-center !rounded-full !border-0 !p-0" /></div>
+          <div className="shrink-0"><Pick label="Sort by" iconOnly={<RefreshCw />} value={params.sort} onChange={(v) => change({ sort: v as SearchParams["sort"], page: 1 })} options={SORTS.map(([k, l]) => ({ value: k, label: l }))} className="tool-btn !h-10 !w-10 !justify-center !rounded-full !border-0 !p-0" /></div>
         </div>
       </div>
       {!map && (params.circle || params.polygon) && (

@@ -2442,19 +2442,3 @@ html[data-theme="light"] .premium-row { background-color: var(--t-s1); }
 html:root .tool-btn:not(.cta):not(.cta-ink) { background: var(--ld-surface) !important; border: 1px solid var(--ld-border) !important; width: 2.5rem; padding: 0 !important; }
 html:root .tool-btn:not(.cta):not(.cta-ink):hover { background: var(--ld-surface) !important; }
 html:root .tool-btn.tool-btn-wide:not(.cta):not(.cta-ink) { width: auto; padding: 0 1rem !important; }
-
-/* Listings page header (900px and up): the search sits in the header row, in its small collapsed size, instead of the row of text tabs and the big bar under the header. */
-.hdr-search-compact { --sp: 1; }
-.hdr-center-search { width: min(30rem, 100%); margin-inline: auto; }
-
-/* Every other page's centre links (Calculators, Compare, ... or the page's own links) are pills: outlined, with the current one filled. */
-@media (min-width: 900px) {
-  html:root .wb.wb-site header[data-tour="search"] .hdr-nav { gap: .5rem; }
-  html:root .wb.wb-site header[data-tour="search"] .hdr-nav .nav-link:not(.nav-tab) { padding: .55rem 1.1rem; border-radius: 9999px; border: 1px solid rgb(var(--t-ov) / .16); font-size: .8125rem; font-weight: 600; line-height: 1; text-decoration: none !important; transition: background-color .15s, color .15s, border-color .15s; }
-  html:root .wb.wb-site header[data-tour="search"] .hdr-nav .nav-link:not(.nav-tab):hover { background: rgb(var(--t-ov) / .06); }
-  html:root .wb.wb-site header[data-tour="search"] .hdr-nav .nav-link:not(.nav-tab):is(.is-current, [aria-current="page"]) { background: var(--t-text-hi); color: var(--background) !important; border-color: transparent; }
-}
-
-/* Light mode: search bars are white with a hairline and a soft shadow (the grey fill and the heavy dark shadow were too much). */
-html[data-theme="light"] :is(.hdr-search, .hk-search, .admin-search, .home-search .search-pill, .agency-search .input-glass, [data-tour="search-pill"]) { background: #fff !important; box-shadow: 0 0 0 1px rgb(0 0 0 / .09), 0 3px 12px -6px rgb(0 0 0 / .16) !important; border-color: transparent !important; }
-html[data-theme="light"] :is(.hdr-search, .hk-search, .admin-search, .home-search .search-pill, .agency-search .input-glass):focus-within { box-shadow: 0 0 0 1.5px rgb(0 0 0 / .4), 0 3px 12px -6px rgb(0 0 0 / .16) !important; }

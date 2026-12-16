@@ -136,7 +136,7 @@ export function SiteHeader() {
   const sheet = useSheetOpen();
   /** Phone layout on explore pages: logo and menu sit outside, the bar in the middle is the search. */
   const solid = path === "/"; // the explore page and the homepage: header and type pills form one solid, edge-to-edge block
-  const showHeaderSearch = false; // the listings page keeps its search in the header row (the compact one), not in a bar under it
+  const showHeaderSearch = solid;
   const explore = isSearchPage(path) || path === "/developments" || path === "/neighbourhoods" || path === "/agencies";
   const isPropertyPage = path.startsWith("/property/");
   const openSearch = () => { setOpen(false); if (path === "/") { if (sheet) setSheet(false); else popup("ai"); } else { void navigate({ to: "/" }); setSheet(true); } };
@@ -238,7 +238,7 @@ export function SiteHeader() {
             <HodiiLogo outline size="h-8 w-8" />
             <span className="brand-word max-sm:hidden truncate font-display text-[1.05rem] font-semibold leading-none">{BRAND.name}</span>
           </Link>
-          {solid ? <div className="hdr-center-search hidden lg:flex items-center justify-center"><HeaderSearch compact /></div> : <nav aria-label="Main" className={`hdr-nav hidden lg:flex items-center justify-center gap-7 text-[0.875rem] font-medium text-foreground/80`}>
+          <nav aria-label="Main" className={`hdr-nav hidden lg:flex items-center justify-center gap-7 text-[0.875rem] font-medium text-foreground/80`}>
             {ctxFor && !isPropertyPage && !explore ? ctxFor.links.map((l) => ctxLink(l, "nav-link")) : NAV.map((n) => {
               const cur = n.on(path, searchStr);
               // The illustrated icons belong to the homepage only; every other page gets plain text links.
@@ -249,7 +249,7 @@ export function SiteHeader() {
                 ? <Link key={n.label} to={n.to} aria-current={cur ? "page" : undefined} className={cls}>{inner}</Link>
                 : <Link key={n.label} to="/" search={n.search} aria-current={cur ? "page" : undefined} className={cls}>{inner}</Link>;
             })}
-          </nav>}
+          </nav>
           <div className="flex items-center justify-end gap-1.5">
             <span className="hidden lg:inline-flex"><Link to="/list-property" data-tour="list" className="btn-dark btn-compact whitespace-nowrap" onMouseMove={magnet} onMouseLeave={unmagnet}>List a property<ArrowRight className="btn-arrow h-4 w-4" /></Link></span>
             {signedIn && <span data-tour="bell" className="hidden md:inline-flex"><NotificationBell /></span>}

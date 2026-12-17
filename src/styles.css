@@ -2551,3 +2551,10 @@ html:root .mobile-tabbar { background: #fff !important; border-top: 1px solid #e
 html:root .mobile-tabbar a, html:root .mobile-tabbar button { color: #717171; font-size: .73rem; }
 html:root .mobile-tabbar .text-primary, html:root .mobile-tabbar .text-primary * { background: none !important; -webkit-text-fill-color: #e31c5f !important; color: #e31c5f !important; }
 html:root .mobile-tabbar svg.text-primary, html:root .mobile-tabbar .text-primary svg { stroke: #e31c5f !important; }
+
+/* Reference colours, light: pills get the darker rim the reference shows, the selected pill is the same warm grey (#ebeae8) with an inset shadow, search text is semibold #222. */
+html[data-theme="light"] .ap-pill { --ap-lift: 0 1px 1px rgb(0 0 0 / .1), 0 2px 5px rgb(0 0 0 / .16), 0 6px 10px -4px rgb(0 0 0 / .14), 0 0 0 1px rgb(0 0 0 / .05); }
+html[data-theme="light"] .ap-pill, html[data-theme="light"] .ap-search { --ap-bg-on: #ebeae8; --ap-press: inset 0 3px 7px rgb(0 0 0 / .17), inset 0 0 0 1px rgb(0 0 0 / .06), 0 1px 0 rgb(255 255 255 / .9); }
+html[data-theme="light"] .ap-search { font-weight: 600; }
+html[data-theme="light"] .ap-search { font-size: .95rem; }
+html[data-theme="light"] .ap-bar { box-shadow: 0 2px 4px rgb(0 0 0 / .06), 0 8px 22px -2px rgb(0 0 0 / .19), 0 0 0 1px rgb(0 0 0 / .035); }

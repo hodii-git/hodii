@@ -2488,14 +2488,14 @@ html[data-theme="light"]:root:root main :is(.ls-card .home-search .input-glass, 
 .ap-round, .ap-search, .ap-pill {
   --ap-bg: #fff; --ap-fg: #222226; --ap-sub: #6a6a72;
   --ap-lift: 0 1px 1px rgb(0 0 0 / .05), 0 3px 5px rgb(0 0 0 / .1), 0 8px 12px -4px rgb(0 0 0 / .16), 0 0 0 1px rgb(0 0 0 / .03);
-  --ap-bg-on: #e8e8eb; --ap-press: inset 0 2px 5px rgb(0 0 0 / .17), inset 0 0 0 1px rgb(0 0 0 / .05), 0 1px 0 rgb(255 255 255 / .85);
+  --ap-bg-on: #e8e8eb; --ap-press: inset 0 -2px 5px rgb(0 0 0 / .17), inset 0 0 0 1px rgb(0 0 0 / .05), 0 -1px 0 rgb(255 255 255 / .85);
   background: var(--ap-bg); color: var(--ap-fg); box-shadow: var(--ap-lift); border: 0;
   transition: transform .14s, background .18s, box-shadow .18s;
 }
 html:not([data-theme="light"]) .ap-round, html:not([data-theme="light"]) .ap-search, html:not([data-theme="light"]) .ap-pill {
   --ap-bg: #26262b; --ap-fg: #f3f3f6; --ap-sub: #a4a4ae;
   --ap-lift: 0 1px 2px rgb(0 0 0 / .55), 0 5px 12px -1px rgb(0 0 0 / .5), inset 0 1px 0 rgb(255 255 255 / .075), 0 0 0 1px rgb(255 255 255 / .05);
-  --ap-bg-on: #101013; --ap-press: inset 0 2px 6px rgb(0 0 0 / .75), inset 0 0 0 1px rgb(255 255 255 / .06), 0 1px 0 rgb(255 255 255 / .06);
+  --ap-bg-on: #101013; --ap-press: inset 0 -2px 6px rgb(0 0 0 / .75), inset 0 0 0 1px rgb(255 255 255 / .06), 0 -1px 0 rgb(255 255 255 / .06);
 }
 .ap-round { display: grid; place-items: center; flex: none; width: 3.25rem; height: 3.25rem; border-radius: 9999px; }
 .ap-search { display: flex; align-items: center; justify-content: center; gap: .55rem; height: 3.25rem; padding: 0 1rem; border-radius: 9999px; font-size: .97rem; font-weight: 500; letter-spacing: 0; box-shadow: 0 1px 2px rgb(0 0 0 / .06), 0 6px 18px -2px rgb(0 0 0 / .14), 0 0 0 1px rgb(0 0 0 / .035); }
@@ -2517,8 +2517,8 @@ html:not([data-theme="light"]) .ap-bar { background: #26262b; color: #f3f3f6; bo
 
 /* Light phones: the header fades from #ebeae8 into #f7f7f5 and the page below is white, as in the reference (the #x makes these win over the older header rules) */
 @media (max-width: 767px) {
-  html:root[data-theme="light"]:not(#x) .wb.wb-site .solid-head, html:root[data-theme="light"]:not(#x) .wb.wb-site .solid-head.glass-nav { background: linear-gradient(180deg, #ebeae8 0%, #f7f7f5 80%, #ffffff 100%) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; box-shadow: none !important; border: 0 !important; }
-  html:root[data-theme="light"]:not(#x):has(.solid-head) { --t-bg: #ffffff; --t-bg2: #ffffff; }
+  html:root[data-theme="light"]:not(#x) .wb.wb-site .solid-head, html:root[data-theme="light"]:not(#x) .wb.wb-site .solid-head.glass-nav { background: linear-gradient(180deg, #e6e5e3 0%, #ececef 100%) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; box-shadow: none !important; border: 0 !important; }
+  html:root[data-theme="light"]:not(#x):has(.solid-head) { --t-bg: #ececef; --t-bg2: #ececef; }
   html:root[data-theme="light"]:not(#x):has(.solid-head), html:root[data-theme="light"]:not(#x):has(.solid-head) :is(body, .wb.wb-site, .app-shell) { background: #fff !important; }
   html:root[data-theme="light"]:not(#x) .wb.wb-site .solid-head::after { background: transparent !important; box-shadow: none !important; }
   html:root[data-theme="light"]:not(#x) .wb.wb-site .solid-head::before { display: none !important; }
@@ -2554,7 +2554,7 @@ html:root .mobile-tabbar svg.text-primary, html:root .mobile-tabbar .text-primar
 
 /* Reference colours, light: pills get the darker rim the reference shows, the selected pill is the same warm grey (#ebeae8) with an inset shadow, search text is semibold #222. */
 html[data-theme="light"] .ap-pill { --ap-lift: 0 1px 1px rgb(0 0 0 / .1), 0 2px 5px rgb(0 0 0 / .16), 0 6px 10px -4px rgb(0 0 0 / .14), 0 0 0 1px rgb(0 0 0 / .05); }
-html[data-theme="light"] .ap-pill, html[data-theme="light"] .ap-search { --ap-bg-on: #ebeae8; --ap-press: inset 0 3px 7px rgb(0 0 0 / .17), inset 0 0 0 1px rgb(0 0 0 / .06), 0 1px 0 rgb(255 255 255 / .9); }
+html[data-theme="light"] .ap-pill, html[data-theme="light"] .ap-search { --ap-bg-on: #ebeae8; --ap-press: inset 0 -3px 7px rgb(0 0 0 / .17), inset 0 0 0 1px rgb(0 0 0 / .06), 0 -1px 0 rgb(255 255 255 / .9); }
 html[data-theme="light"] .ap-search { font-weight: 600; }
 html[data-theme="light"] .ap-search { font-size: .95rem; }
 html[data-theme="light"] .ap-bar { box-shadow: 0 2px 4px rgb(0 0 0 / .06), 0 8px 22px -2px rgb(0 0 0 / .19), 0 0 0 1px rgb(0 0 0 / .035); }
@@ -2568,7 +2568,7 @@ html[data-theme="light"] .ap-pill {
   --ap-lift: inset 0 1px 0 rgb(255 255 255 / .95), inset 0.07px -1px 3.5px rgb(0 0 0 / .04), inset 0.03px -1.06px 1px rgb(0 0 0 / .06), 0 0 0 1px rgb(0 0 0 / .06), 0 2.69px .44px 0 rgb(0 0 0 / .07), 0 3.94px 3px 0 rgb(0 0 0 / .08), 0 2px .5px .94px rgb(0 0 0 / .02);
   /* the selected pill keeps the colour and inner shadow it had before the last colour pass */
   --ap-bg-on: #ebeae8;
-  --ap-press: inset 0 3px 7px rgb(0 0 0 / .17), inset 0 0 0 1px rgb(0 0 0 / .06), 0 1px 0 rgb(255 255 255 / .9);
+  --ap-press: inset 0 -3px 7px rgb(0 0 0 / .17), inset 0 0 0 1px rgb(0 0 0 / .06), 0 -1px 0 rgb(255 255 255 / .9);
 }
 /* The search bar: a notch less bright, with a hairline edge so it reads as a surface instead of glowing against the header. */
 html[data-theme="light"] .ap-search {

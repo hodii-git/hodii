@@ -212,9 +212,9 @@ export function SiteHeader() {
         {explore && solid && (<>
           {phoneTop}
           <div className="ph-r1 md:hidden"><div className="ph-r1-in ap-pills-in" data-tour="type-pills">
-            {NAV.map((n) => { const cur = n.on(path, searchStr); const Ico = NAV_ICON[n.label] ?? SaleIcon; const inner = <><Ico className="ap-ico" /><span>{n.label}</span></>; const c = `ap-pill ${cur ? "ap-pill-on" : ""}`; return n.to !== "/" ? <Link key={n.label} to={n.to} aria-current={cur ? "page" : undefined} className={c}>{inner}</Link> : <Link key={n.label} to="/" search={n.search} aria-current={cur ? "page" : undefined} className={c}>{inner}</Link>; })}
-            <span className="ap-sep" aria-hidden />
             <MobileTypePills pill="ap-pill" activeClass="ap-pill-on" icons />
+            <span className="ap-sep" aria-hidden />
+            {NAV.map((n) => { const cur = n.on(path, searchStr); const Ico = NAV_ICON[n.label] ?? SaleIcon; const inner = <><Ico className="ap-ico" /><span>{n.label}</span></>; const c = `ap-pill ${cur ? "ap-pill-on" : ""}`; return n.to !== "/" ? <Link key={n.label} to={n.to} aria-current={cur ? "page" : undefined} className={c}>{inner}</Link> : <Link key={n.label} to="/" search={n.search} aria-current={cur ? "page" : undefined} className={c}>{inner}</Link>; })}
           </div></div>
         </>)}
         {explore && !solid && (

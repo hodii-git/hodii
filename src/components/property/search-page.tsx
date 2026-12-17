@@ -108,7 +108,7 @@ export function SearchPage({ search, go, seed }: { search: SearchUrl; seed?: num
       <div ref={bar} className="mb-4 max-sm:mb-2 lg:mb-5"><ExploreBar value={params} onChange={change} result={aiResult} /></div>
       <div className={`-mt-1 max-sm:-mt-2 mb-3 ${map ? "2xl:flex 2xl:items-end 2xl:justify-between 2xl:gap-4" : "md:flex md:items-end md:justify-between md:gap-4"}`}>
         <div className="min-w-0">
-          <h1 title={`${countBadge ? countBadge + " " : ""}${countTitle}`} className="flex items-center gap-2.5 font-display text-xl font-extrabold leading-tight md:text-base">{countBadge && <span className="count-chip" aria-label={`${countBadge} results`}>{countBadge}</span>}<span className="line-clamp-1 min-w-0">{countBadge ? countTitle : heading.title}</span></h1>
+          <h1 title={`${countBadge ? countBadge + " " : ""}${countTitle}`} className="listings-title flex items-center gap-2.5 font-display text-xl font-extrabold leading-tight md:text-base">{countBadge && <span className="count-chip ap-pill" aria-label={`${countBadge} results`}>{countBadge}</span>}<span className="line-clamp-1 min-w-0">{countBadge ? countTitle : heading.title}</span></h1>
         </div>
         <div ref={toolRow} className={`flex items-center gap-1.5 pb-1 pt-3 flex-nowrap sm:gap-2 sm:justify-between sm:overflow-x-auto sm:gap-3 ${map ? "2xl:shrink-0 2xl:justify-end 2xl:pt-0" : "md:shrink-0 md:justify-end md:pt-0"} [scrollbar-width:none] [&::-webkit-scrollbar]:hidden`}>
           <LocationBar className="max-sm:min-w-0 max-sm:!flex-[3_1_auto] sm:flex-1 sm:justify-end" withLayout={false} compact={iconOnly} label={placeLabel} onChange={() => undefined} onFilters={(f) => change({ ...f, page: 1 })} />

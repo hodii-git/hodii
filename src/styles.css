@@ -2579,3 +2579,17 @@ html[data-theme="light"] .ap-search {
   html:root[data-theme="light"]:not(#x) .wb.wb-site .solid-head, html:root[data-theme="light"]:not(#x) .wb.wb-site .solid-head.glass-nav { background: linear-gradient(180deg, #eae9e7 0px, #ecebe9 18.5px, #f8f8f6 73.5px, #fdfdfd 128.5px, #fefefe 148px) !important; }
 }
 html[data-theme="light"] .ap-pill, html[data-theme="light"] .ap-pill span { color: #222222 !important; -webkit-text-fill-color: #222222 !important; }
+
+/* ===== Reference colours for the search bar, the pills and the count pill (background fills only; borders, shadows and sizes are untouched) =====
+   The fills are the ones the phone header already uses, fitted to the reference screenshot: pills go from #f1f1f1 at the top to near white, the search bar from #f1f1f0 to #fbfbfa,
+   and the selected pill is #ebeae8. Tablet and laptop, light theme. */
+@media (min-width: 768px) {
+  html[data-theme="light"]:not(#x) :is(.tool-btn, .xbtn, .ask-ai-btn):not([aria-pressed="true"]):not([aria-current="page"]):not(.is-on) { background: linear-gradient(180deg, rgb(240.5 240.5 240.5) 0, rgb(252 252 252) 15.5px) !important; }
+  html[data-theme="light"]:not(#x) .hdr-nav .nav-link:not(.nav-tab):not(.is-current) { background: linear-gradient(180deg, rgb(240.5 240.5 240.5) 0, rgb(252 252 252) 15.5px) !important; }
+  html[data-theme="light"]:not(#x) :is(.hdr-search, .home-search .input-glass) { background: linear-gradient(180deg, #f1f1f0 0, #fbfbfa 18px) !important; }
+}
+/* The "2.4K" count pill is a property pill (same fill, rim and lift as the pills above); only its size follows the title. */
+.count-chip.ap-pill { height: 2.1rem; min-width: 0; padding: 0 .8rem; gap: 0; font-size: .9rem; font-weight: 600; line-height: 1; }
+/* "Properties in Kenya": smaller, and sitting the way the reference's section title does (left edge level with the content, close under the pills). */
+html[data-theme="light"] h1.listings-title { font-size: 1.15rem; font-weight: 700; line-height: 1.2; }
+@media (max-width: 767px) { .listings-title { margin-top: -.5rem; } }

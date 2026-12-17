@@ -2593,3 +2593,15 @@ html[data-theme="light"] .ap-pill, html[data-theme="light"] .ap-pill span { colo
 /* "Properties in Kenya": smaller, and sitting the way the reference's section title does (left edge level with the content, close under the pills). */
 html[data-theme="light"] h1.listings-title { font-size: 1.15rem; font-weight: 700; line-height: 1.2; }
 @media (max-width: 767px) { .listings-title { margin-top: -.5rem; } }
+
+/* Phones: the title line (count pill + "properties in Kenya") sits higher under the pills, with a smaller pill and smaller text. */
+@media (max-width: 767px) {
+  .listings-title, html[data-theme="light"] h1.listings-title { margin-top: -1rem; gap: .45rem; font-size: .9rem; font-weight: 700; }
+  .count-chip.ap-pill { height: 1.75rem; padding: 0 .65rem; font-size: .78rem; }
+}
+
+/* One premium look for the count pill, the toolbar buttons (location, layout, filters, Ask AI, save, share, sort) and every pop-up they open: the same fill, the same layered shadow. */
+html[data-theme="light"]:not(#x) .props-page :is(.tool-btn, .pill-lift):not(.cta):not(.cta-ink):not(.close-circle) { background: linear-gradient(180deg, rgb(240.5 240.5 240.5) 0, rgb(252 252 252) 15.5px) !important; color: #222 !important; border: 0 !important; box-shadow: inset 0 1px 0 rgb(255 255 255 / .95), inset 0.07px -1px 3.5px rgb(0 0 0 / .04), inset 0.03px -1.06px 1px rgb(0 0 0 / .06), 0 0 0 1px rgb(0 0 0 / .06), 0 2.69px .44px 0 rgb(0 0 0 / .07), 0 3.94px 3px 0 rgb(0 0 0 / .08), 0 2px .5px .94px rgb(0 0 0 / .02) !important; }
+html:not([data-theme="light"]):not(#x) .props-page :is(.tool-btn, .pill-lift):not(.cta):not(.cta-ink):not(.close-circle) { background: #26262b !important; color: #f3f3f6 !important; border: 0 !important; box-shadow: 0 1px 2px rgb(0 0 0 / .55), 0 5px 12px -1px rgb(0 0 0 / .5), inset 0 1px 0 rgb(255 255 255 / .075), 0 0 0 1px rgb(255 255 255 / .05) !important; }
+html[data-theme="light"]:not(#x) :is(.glass-menu, .popup-clean):not(.pill-lift):not(.site-menu-panel):not(.tour-prompt):not(.m-sheet) { background: #fcfcfc !important; border: 0 !important; backdrop-filter: none !important; box-shadow: inset 0 1px 0 rgb(255 255 255 / .95), 0 0 0 1px rgb(0 0 0 / .06), 0 2.69px .44px 0 rgb(0 0 0 / .07), 0 3.94px 3px 0 rgb(0 0 0 / .08), 0 18px 36px -12px rgb(0 0 0 / .22) !important; }
+html:not([data-theme="light"]):not(#x) :is(.glass-menu, .popup-clean):not(.pill-lift):not(.site-menu-panel):not(.tour-prompt):not(.m-sheet) { background: #26262b !important; border: 0 !important; box-shadow: 0 1px 2px rgb(0 0 0 / .55), 0 12px 28px -4px rgb(0 0 0 / .6), inset 0 1px 0 rgb(255 255 255 / .075), 0 0 0 1px rgb(255 255 255 / .05) !important; }

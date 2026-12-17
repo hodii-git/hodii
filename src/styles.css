@@ -2476,3 +2476,33 @@ html[data-theme="light"]:root:root main :is(.ls-card .home-search .input-glass, 
 /* Logo + name: the top of the H lines up with where the house's vertical walls begin (measured on the rendered pixels: at 32px / 1.05rem the icon goes up 1px and the name down 3px). Both shifts are relative, so they hold when the header's logo shrinks on scroll. The name only moves when an icon sits right before it. */
 :is(a, div, span):has(> .brand-word) > .logo-mark { translate: 0 -3.125%; }
 .logo-mark + .brand-word { translate: 0 .1786em; }
+
+/* ===== Phone header, Airbnb-style: filters | search | menu on one row, then icon pills ===== */
+.solid-head { --r1: 4.35rem; }
+@media (max-width: 767px) {
+  .ap-top { display: flex; align-items: center; gap: .6rem; padding: .7rem .8rem .35rem; }
+  .ap-pills-in { display: flex; align-items: flex-start; gap: .55rem; height: var(--r1); padding: .5rem .8rem .9rem; overflow-x: auto; scrollbar-width: none; scroll-padding-inline: .8rem; }
+  .ap-pills-in::-webkit-scrollbar { display: none; }
+  .ph-r1-in.ap-pills-in { height: var(--r1); }
+}
+.ap-round, .ap-search, .ap-pill {
+  --ap-bg: #fff; --ap-fg: #222226; --ap-sub: #6a6a72;
+  --ap-lift: 0 1px 2px rgb(0 0 0 / .07), 0 4px 10px -1px rgb(0 0 0 / .13), 0 0 0 1px rgb(0 0 0 / .035);
+  --ap-bg-on: #e8e8eb; --ap-press: inset 0 2px 5px rgb(0 0 0 / .17), inset 0 0 0 1px rgb(0 0 0 / .05), 0 1px 0 rgb(255 255 255 / .85);
+  background: var(--ap-bg); color: var(--ap-fg); box-shadow: var(--ap-lift); border: 0;
+  transition: transform .14s, background .18s, box-shadow .18s;
+}
+html:not([data-theme="light"]) .ap-round, html:not([data-theme="light"]) .ap-search, html:not([data-theme="light"]) .ap-pill {
+  --ap-bg: #26262b; --ap-fg: #f3f3f6; --ap-sub: #a4a4ae;
+  --ap-lift: 0 1px 2px rgb(0 0 0 / .55), 0 5px 12px -1px rgb(0 0 0 / .5), inset 0 1px 0 rgb(255 255 255 / .075), 0 0 0 1px rgb(255 255 255 / .05);
+  --ap-bg-on: #101013; --ap-press: inset 0 2px 6px rgb(0 0 0 / .75), inset 0 0 0 1px rgb(255 255 255 / .06), 0 1px 0 rgb(255 255 255 / .06);
+}
+.ap-round { display: grid; place-items: center; flex: none; width: 3.25rem; height: 3.25rem; border-radius: 9999px; }
+.ap-search { display: flex; align-items: center; justify-content: center; gap: .55rem; height: 3.25rem; padding: 0 1rem; border-radius: 9999px; font-size: 1rem; font-weight: 600; letter-spacing: -.005em; box-shadow: 0 1px 2px rgb(0 0 0 / .06), 0 6px 18px -2px rgb(0 0 0 / .14), 0 0 0 1px rgb(0 0 0 / .035); }
+html:not([data-theme="light"]) .ap-search { box-shadow: 0 1px 2px rgb(0 0 0 / .55), 0 8px 20px -2px rgb(0 0 0 / .55), inset 0 1px 0 rgb(255 255 255 / .075), 0 0 0 1px rgb(255 255 255 / .05); }
+.ap-pill { display: inline-flex; flex: none; align-items: center; gap: .4rem; height: 2.75rem; padding: 0 1.05rem 0 .7rem; border-radius: 9999px; font-size: .95rem; font-weight: 500; white-space: nowrap; }
+.ap-pill .ap-ico { width: 1.6rem; height: 1.6rem; flex: none; filter: drop-shadow(0 1px 1.5px rgb(0 0 0 / .22)); transition: transform .18s; }
+.ap-pill:active { transform: scale(.96); }
+.ap-pill-on, .ap-pill[aria-pressed="true"], .ap-pill[aria-current="page"] { background: var(--ap-bg-on); box-shadow: var(--ap-press); font-weight: 600; }
+.ap-pill-on .ap-ico, .ap-pill[aria-pressed="true"] .ap-ico, .ap-pill[aria-current="page"] .ap-ico { transform: scale(1.08); }
+.ap-sep { flex: none; align-self: center; width: 1px; height: 1.5rem; margin: 0 .15rem; background: rgb(var(--t-ov) / .16); }

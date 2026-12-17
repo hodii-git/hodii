@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { AllIcon, TYPE_ICON } from "@/components/pill-icons";
 import { useNavigate, useRouterState } from "@tanstack/react-router";
 import { ChevronLeft, ChevronRight, Send, X } from "lucide-react";
 import { TypePills } from "@/components/property/type-pills";
@@ -76,17 +77,20 @@ export function HeaderPills({ fade = "card" }: { fade?: "card" | "page" }) {
 }
 
 /** The same property types as the chips, as small pills for the phone header's scrolling row (they read and change the address themselves). */
-export function MobileTypePills({ pill }: { pill: string }) {
+export function MobileTypePills({ pill, activeClass = "ld-pill-on", icons = false }: { pill: string; activeClass?: string; icons?: boolean }) {
   const navigate = useNavigate();
   const search = useRouterState({ select: (s) => s.location.search }) as SearchUrl;
   const params = paramsFromUrl(search);
   const sel = params.propertyTypes;
+  const none = !sel?.length;
   const set = (v: string[] | undefined) => void navigate({ to: "/", search: { ...urlFromParams({ ...params, propertyTypes: v as typeof params.propertyTypes, page: 1 }), ...keepView(search) }, resetScroll: false });
   return (
     <>
+      {icons && <button type="button" aria-pressed={none} onClick={() => set(undefined)} className={`${pill} ${none ? activeClass : ""}`}><AllIcon className="ap-ico" /><span>All</span></button>}
       {PROPERTY_TYPES.map((t) => {
         const a = !!sel?.includes(t.key);
-        return <button key={t.key} type="button" aria-pressed={a} onClick={() => set(a ? undefined : [t.key])} className={`${pill} ${a ? "ld-pill-on" : ""}`}>{t.label.split(" or ")[0]}</button>;
+        const Ico = TYPE_ICON[t.key];
+        return <button key={t.key} type="button" aria-pressed={a} onClick={() => set(a ? undefined : [t.key])} className={`${pill} ${a ? activeClass : ""}`}>{icons ? <><Ico className="ap-ico" /><span>{t.label.split(" or ")[0]}</span></> : t.label.split(" or ")[0]}</button>;
       })}
     </>
   );

@@ -2565,9 +2565,15 @@ html[data-theme="light"] .ap-bar { box-shadow: 0 2px 4px rgb(0 0 0 / .06), 0 8px
 html[data-theme="light"] .ap-pill {
   --ap-fg: #222222;
   --ap-bg: linear-gradient(180deg, rgb(240.5 240.5 240.5) 0, rgb(252 252 252) 15.5px);
-  --ap-lift: inset 0.07px -1px 3.5px rgb(0 0 0 / .04), inset 0.03px -1.06px 1px rgb(0 0 0 / .06), 0 2.69px .44px 0 rgb(0 0 0 / .07), 0 3.94px 3px 0 rgb(0 0 0 / .08), 0 2px .5px .94px rgb(0 0 0 / .02);
-  --ap-bg-on: rgb(232.8 232 230);
-  --ap-press: inset .75px 3px 4.12px rgb(0 0 0 / .155), inset -3px 1.5px 12px rgb(0 0 0 / .082), inset 2.25px 1px 1px rgb(0 0 0 / .02);
+  --ap-lift: inset 0 1px 0 rgb(255 255 255 / .95), inset 0.07px -1px 3.5px rgb(0 0 0 / .04), inset 0.03px -1.06px 1px rgb(0 0 0 / .06), 0 0 0 1px rgb(0 0 0 / .06), 0 2.69px .44px 0 rgb(0 0 0 / .07), 0 3.94px 3px 0 rgb(0 0 0 / .08), 0 2px .5px .94px rgb(0 0 0 / .02);
+  /* the selected pill keeps the colour and inner shadow it had before the last colour pass */
+  --ap-bg-on: #ebeae8;
+  --ap-press: inset 0 3px 7px rgb(0 0 0 / .17), inset 0 0 0 1px rgb(0 0 0 / .06), 0 1px 0 rgb(255 255 255 / .9);
+}
+/* The search bar: a notch less bright, with a hairline edge so it reads as a surface instead of glowing against the header. */
+html[data-theme="light"] .ap-search {
+  --ap-bg: #fbfbfa;
+  --ap-lift: 0 0 0 1px rgb(0 0 0 / .06), 0 1px 1px rgb(0 0 0 / .05), 0 3px 5px rgb(0 0 0 / .1), 0 8px 12px -4px rgb(0 0 0 / .16);
 }
 @media (max-width: 767px) {
   html:root[data-theme="light"]:not(#x) .wb.wb-site .solid-head, html:root[data-theme="light"]:not(#x) .wb.wb-site .solid-head.glass-nav { background: linear-gradient(180deg, #eae9e7 0px, #ecebe9 18.5px, #f8f8f6 73.5px, #fdfdfd 128.5px, #fefefe 148px) !important; }

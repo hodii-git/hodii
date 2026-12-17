@@ -2558,3 +2558,18 @@ html[data-theme="light"] .ap-pill, html[data-theme="light"] .ap-search { --ap-bg
 html[data-theme="light"] .ap-search { font-weight: 600; }
 html[data-theme="light"] .ap-search { font-size: .95rem; }
 html[data-theme="light"] .ap-bar { box-shadow: 0 2px 4px rgb(0 0 0 / .06), 0 8px 22px -2px rgb(0 0 0 / .19), 0 0 0 1px rgb(0 0 0 / .035); }
+
+/* Phone pills and header, light: the colours below were fitted pixel by pixel to the reference screenshot (colour only; sizes are unchanged).
+   Inactive pill: #f1f1f1 at the top fading to near white, soft inner rim at the bottom, soft lift underneath.
+   Selected pill: #e9e8e6 with an inner shadow along the top and left. Header: #eae9e7 fading to white. */
+html[data-theme="light"] .ap-pill {
+  --ap-fg: #222222;
+  --ap-bg: linear-gradient(180deg, rgb(240.5 240.5 240.5) 0, rgb(252 252 252) 15.5px);
+  --ap-lift: inset 0.07px -1px 3.5px rgb(0 0 0 / .04), inset 0.03px -1.06px 1px rgb(0 0 0 / .06), 0 2.69px .44px 0 rgb(0 0 0 / .07), 0 3.94px 3px 0 rgb(0 0 0 / .08), 0 2px .5px .94px rgb(0 0 0 / .02);
+  --ap-bg-on: rgb(232.8 232 230);
+  --ap-press: inset .75px 3px 4.12px rgb(0 0 0 / .155), inset -3px 1.5px 12px rgb(0 0 0 / .082), inset 2.25px 1px 1px rgb(0 0 0 / .02);
+}
+@media (max-width: 767px) {
+  html:root[data-theme="light"]:not(#x) .wb.wb-site .solid-head, html:root[data-theme="light"]:not(#x) .wb.wb-site .solid-head.glass-nav { background: linear-gradient(180deg, #eae9e7 0px, #ecebe9 18.5px, #f8f8f6 73.5px, #fdfdfd 128.5px, #fefefe 148px) !important; }
+}
+html[data-theme="light"] .ap-pill, html[data-theme="light"] .ap-pill span { color: #222222 !important; -webkit-text-fill-color: #222222 !important; }

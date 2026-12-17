@@ -2506,3 +2506,21 @@ html:not([data-theme="light"]) .ap-search { box-shadow: 0 1px 2px rgb(0 0 0 / .5
 .ap-pill-on, .ap-pill[aria-pressed="true"], .ap-pill[aria-current="page"] { background: var(--ap-bg-on); box-shadow: var(--ap-press); font-weight: 600; }
 .ap-pill-on .ap-ico, .ap-pill[aria-pressed="true"] .ap-ico, .ap-pill[aria-current="page"] .ap-ico { transform: scale(1.08); }
 .ap-sep { flex: none; align-self: center; width: 1px; height: 1.5rem; margin: 0 .15rem; background: rgb(var(--t-ov) / .16); }
+
+/* One search bar holds the filters, the search and the menu */
+.ap-bar { flex: 1; min-width: 0; display: flex; align-items: center; height: 3.5rem; padding: 0 .4rem; border-radius: 9999px; background: #fff; color: #222226; box-shadow: 0 1px 2px rgb(0 0 0 / .06), 0 6px 18px -2px rgb(0 0 0 / .14), 0 0 0 1px rgb(0 0 0 / .035); }
+html:not([data-theme="light"]) .ap-bar { background: #26262b; color: #f3f3f6; box-shadow: 0 1px 2px rgb(0 0 0 / .55), 0 8px 20px -2px rgb(0 0 0 / .55), inset 0 1px 0 rgb(255 255 255 / .075), 0 0 0 1px rgb(255 255 255 / .05); }
+.ap-bar .ap-search { height: 100%; background: none !important; box-shadow: none !important; border-radius: 9999px; padding: 0 .25rem; }
+.ap-bar-btn { display: grid; place-items: center; flex: none; width: 2.8rem; height: 2.8rem; border-radius: 9999px; background: none; border: 0; color: inherit; transition: transform .14s, background .15s; }
+.ap-bar-btn:active { background: rgb(var(--t-ov) / .08); }
+.ap-bar .fbadge { right: .15rem; top: .15rem; }
+
+/* Light phones: the header fades from #ebeae8 into #f7f7f5 and the page below is white, as in the reference (the #x makes these win over the older header rules) */
+@media (max-width: 767px) {
+  html:root[data-theme="light"]:not(#x) .wb.wb-site .solid-head, html:root[data-theme="light"]:not(#x) .wb.wb-site .solid-head.glass-nav { background: linear-gradient(180deg, #ebeae8 0%, #f7f7f5 80%, #ffffff 100%) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; box-shadow: none !important; border: 0 !important; }
+  html:root[data-theme="light"]:not(#x):has(.solid-head) { --t-bg: #ffffff; --t-bg2: #ffffff; }
+  html:root[data-theme="light"]:not(#x):has(.solid-head), html:root[data-theme="light"]:not(#x):has(.solid-head) :is(body, .wb.wb-site, .app-shell) { background: #fff !important; }
+  html:root[data-theme="light"]:not(#x) .wb.wb-site .solid-head::after { background: transparent !important; box-shadow: none !important; }
+  html:root[data-theme="light"]:not(#x) .wb.wb-site .solid-head::before { display: none !important; }
+  html:root[data-theme="light"]:not(#x) .solid-head .head-rule { display: none; }
+}

@@ -144,17 +144,19 @@ export function SiteHeader() {
   /** Phone top row: filters on the left, the search in the middle, the menu on the right (the pills sit under it). */
   const phoneTop = (
     <div className="ap-top md:hidden">
-      <button type="button" data-tour="filters" aria-label="Filters" aria-haspopup="dialog" onClick={() => popup("filters")} className="ap-round relative active:scale-95">
-        <svg viewBox="0 0 28 28" className="size-[22px]" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" aria-hidden><path d="M3 8h11M22 8h3M3 20h3M14 20h11" /><circle cx="18" cy="8" r="3.4" /><circle cx="10" cy="20" r="3.4" /></svg>
-        <FilterBadge n={filterN} />
-      </button>
-      <button type="button" data-tour="search-pill" onClick={openSearch} aria-expanded={sheet} aria-label="Search properties" className="ap-search min-w-0 flex-1 active:scale-[.985]">
-        <Search className="size-[1.05rem] shrink-0" strokeWidth={2.4} aria-hidden /><span className="truncate">Search homes, places</span>
-      </button>
-      <button type="button" data-menu-trigger className={`ap-round relative active:scale-95 ${open ? "invisible" : ""}`} aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} aria-controls="site-menu" onClick={() => setOpen((o) => !o)}>
-        <svg viewBox="0 0 24 24" aria-hidden="true" className="size-[22px]" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round"><path d="M4 6.5h16M10 12h10M14 17.5h6" /></svg>
-        {compareCount > 0 && <span className="brand-dot absolute right-2 top-2 size-2 rounded-full" style={{ background: "var(--brand-gradient)" }} aria-hidden />}
-      </button>
+      <div className="ap-bar">
+        <button type="button" data-tour="filters" aria-label="Filters" aria-haspopup="dialog" onClick={() => popup("filters")} className="ap-bar-btn relative active:scale-90">
+          <svg viewBox="0 0 28 28" className="size-[21px]" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" aria-hidden><path d="M3 8h11M22 8h3M3 20h3M14 20h11" /><circle cx="18" cy="8" r="3.4" /><circle cx="10" cy="20" r="3.4" /></svg>
+          <FilterBadge n={filterN} />
+        </button>
+        <button type="button" data-tour="search-pill" onClick={openSearch} aria-expanded={sheet} aria-label="Search properties" className="ap-search min-w-0 flex-1 active:scale-[.985]">
+          <Search className="size-[1.05rem] shrink-0" strokeWidth={2.4} aria-hidden /><span className="truncate">Search homes, places</span>
+        </button>
+        <button type="button" data-menu-trigger className={`ap-bar-btn relative active:scale-90 ${open ? "invisible" : ""}`} aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} aria-controls="site-menu" onClick={() => setOpen((o) => !o)}>
+          <svg viewBox="0 0 24 24" aria-hidden="true" className="size-[21px]" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round"><path d="M4 6.5h16M10 12h10M14 17.5h6" /></svg>
+          {compareCount > 0 && <span className="brand-dot absolute right-2 top-2 size-2 rounded-full" style={{ background: "var(--brand-gradient)" }} aria-hidden />}
+        </button>
+      </div>
     </div>
   );
   const ref = useRef<HTMLDivElement>(null);

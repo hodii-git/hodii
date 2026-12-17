@@ -2528,3 +2528,6 @@ html:not([data-theme="light"]) .ap-bar { background: #26262b; color: #f3f3f6; bo
 .ap-round, .ap-search, .ap-pill, .ap-bar { font-family: "Figtree", var(--font-sans); }
 .ap-search { color: #3a3a3e; } html:not([data-theme="light"]) .ap-search { color: #f3f3f6; }
 @media (max-width: 767px) { .ap-top { padding: .75rem .75rem .45rem; } .ap-pills-in { padding: .4rem .75rem .9rem; } }
+
+/* Match the reference: the type badge on a photo is a solid white pill with dark text and a soft shadow (gold and silver keep their own colours). */
+.card-ph .ph-tags > span:first-child:not([title]) { background: #fff !important; color: #222 !important; box-shadow: 0 1px 4px rgb(0 0 0 / .18) !important; backdrop-filter: none !important; }

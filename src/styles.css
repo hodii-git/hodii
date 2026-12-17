@@ -2531,3 +2531,23 @@ html:not([data-theme="light"]) .ap-bar { background: #26262b; color: #f3f3f6; bo
 
 /* Match the reference: the type badge on a photo is a solid white pill with dark text and a soft shadow (gold and silver keep their own colours). */
 .card-ph .ph-tags > span:first-child:not([title]) { background: #fff !important; color: #222 !important; box-shadow: 0 1px 4px rgb(0 0 0 / .18) !important; backdrop-filter: none !important; }
+
+/* Phone home, cloned from the reference screenshot (sizes measured at 390px wide: search pill 60px tall with 9px side margins, category pills 43px tall with 9px gaps and 18px below the search pill, 22px bold page heading, #222 text, #6a6a6a secondary text, #e31c5f active tab on a white bar with a 1px #ebebeb top line). */
+@media (max-width: 767px) {
+  .solid-head { --r1: 4.7rem; }
+  .ap-top { padding: .75rem .58rem .45rem; }
+  .ap-bar { height: 3.97rem; }
+  .ap-search { font-size: 1.07rem; }
+  .ap-pills-in { gap: .62rem; padding: .75rem .58rem .9rem; scroll-padding-inline: .58rem; }
+  .ap-pill { height: 2.85rem; padding: 0 .85rem 0 .6rem; gap: .5rem; font-size: .97rem; }
+  .ap-pill .ap-ico { width: 1.4rem; height: 1.4rem; }
+  .card-ph .ph-tags > span { font-size: .8rem !important; padding: .32rem .8rem !important; }
+}
+html[data-theme="light"] .ap-bar, html[data-theme="light"] .ap-search { color: #222; }
+html[data-theme="light"] .ap-bar { box-shadow: 0 2px 4px rgb(0 0 0 / .05), 0 5px 14px -1px rgb(0 0 0 / .12), 0 0 0 1px rgb(0 0 0 / .03); }
+html[data-theme="light"] h1.font-display { color: #222; font-size: 1.45rem; font-weight: 700; letter-spacing: -.01em; }
+html[data-theme="light"] .card-art { --muted-foreground: #6a6a6a; color: #222; }
+html:root .mobile-tabbar { background: #fff !important; border-top: 1px solid #ebebeb !important; }
+html:root .mobile-tabbar a, html:root .mobile-tabbar button { color: #717171; font-size: .73rem; }
+html:root .mobile-tabbar .text-primary, html:root .mobile-tabbar .text-primary * { background: none !important; -webkit-text-fill-color: #e31c5f !important; color: #e31c5f !important; }
+html:root .mobile-tabbar svg.text-primary, html:root .mobile-tabbar .text-primary svg { stroke: #e31c5f !important; }

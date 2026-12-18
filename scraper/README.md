@@ -63,3 +63,20 @@ The importer applies the same rule on its own: a listing goes to the agency its 
 
 ## Tests
 `python -m pytest` runs the parsers against saved pages in `tests/fixtures/` (the site's map key is removed from them), plus the crawl end to end with a fake site. `npx vitest run src/test/agency-import.test.ts` covers the mapping.
+
+## Running it from an Android phone (auto-upload)
+
+The phone collects pages with plain HTTP, exactly like the desktop scraper (same politeness rules, same pace, stops if the site refuses), and uploads each agency to Hodii as soon as it is collected. It never connects to the database; it only talks to `POST /api/import`, which needs a secret token.
+
+1. On the site's server set `HODII_IMPORT_TOKEN` to a long random value (16+ characters). Without it the endpoint stays closed.
+2. Install **Termux** from F-Droid, open it, then: `pkg install git`, clone the repo, `cd hodii/scraper`, run `sh termux-setup.sh`.
+3. `nano .env` and set `HODII_SEND_URL=https://<your site>/api/import` and `HODII_SEND_TOKEN=<the same token>`.
+4. `termux-wake-lock` (keeps it running with the screen off), then `python -m brk.cli phone` (or `--limit 5`, `--only <agency-slug>`, `--no-photos` to use less data).
+
+Stopping or losing signal loses nothing: run it again and it skips saved pages and files already sent (`out/sent.jsonl`). `python -m brk.cli send` uploads whatever is already saved in `out/`.
+
+## No duplicate listings
+
+- One property per portal listing id (database unique index), whichever machine scraped it.
+- Before a new listing is saved, both the desktop importer and the phone upload compare it with the agency's existing properties: same agency, sale/rent, price and at least half the photos in common means it is the same property, so it is not added again. Such listings are remembered in `importSkips`.
+- Clean up copies that are already in the database: `bun scripts/dedupe-properties.ts` (report only, writes `dedupe-report.json`), then `bun scripts/dedupe-properties.ts --apply`. Removed copies are first saved in `duplicateBackups`, and their source ids go to `importSkips` so they never come back.

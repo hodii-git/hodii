@@ -13,6 +13,7 @@ from . import envfile
 from .proxy import ProxyUnavailable, egress_ip, redact, resolve as resolve_proxy
 from .browser import BrowserFetcher
 from .engine import RunLock, audit, run_listings
+from . import send as sender
 from .pipeline import crawl_agencies, crawl_development, crawl_developments, crawl_listings
 
 
@@ -45,6 +46,8 @@ def _main(argv: list[str] | None = None) -> int:
     ds = sub.add_parser("developments", help="find every development on /projects and collect each"); ds.add_argument("--limit", type=int); ds.add_argument("--no-photos", action="store_true")
     d = sub.add_parser("development"); d.add_argument("url", nargs="+"); d.add_argument("--no-photos", action="store_true")
     au = sub.add_parser("audit", help="check saved listings against their agency folder; --fix moves wrong ones to the right agency or out/quarantine"); au.add_argument("--fix", action="store_true")
+    sub.add_parser("send", help="upload what is saved to Hodii (needs HODII_SEND_URL and HODII_SEND_TOKEN)")
+    ph = sub.add_parser("phone", help="for a phone: collect each agency's listings one after another and upload them as you go"); ph.add_argument("--limit", type=int, help="most agencies to do"); ph.add_argument("--no-photos", action="store_true", help="skip measuring photos (uses less data)"); ph.add_argument("--only", help="one agency slug")
     sub.add_parser("status")
     sub.add_parser("check-ip", help="show the address the site would see, with and without the proxy")
     args = p.parse_args(argv)
@@ -59,7 +62,14 @@ def _main(argv: list[str] | None = None) -> int:
             _guard(proxy)
     if args.cmd in ("audit", "status"):
         return _run(args, None, out)
+    if args.cmd == "send":
+        url, token = sender.settings()
+        print("Agencies:", sender.summary(sender.send_agencies(out, url, token)))
+        print("Listings:", sender.summary(sender.send_listings(out, url, token)))
+        return 0
     workers = (args.workers if args.workers is not None else (10 if args.cmd == "listings" and args.all else 1)) if args.cmd == "listings" else 1
+    if args.cmd == "phone":
+        return _phone(args, out, proxy)
     if args.cmd == "listings" and workers > 1 and (args.all or not args.slug):
         return _run_many(args, out, workers)
     f = BrowserFetcher(out / "cache", delay=args.delay, profile=args.profile or str(out / "browser-profile"), cdp=args.cdp, headless=args.headless, proxy=proxy) if (args.browser or args.cdp) else Fetcher(out / "cache", delay=args.delay, proxy=proxy)
@@ -68,6 +78,25 @@ def _main(argv: list[str] | None = None) -> int:
     finally:
         if hasattr(f, "close"):
             f.close()
+
+
+def _phone(args, out: Path, proxy: str | None) -> int:
+    """Plain HTTP only, one request at a time at the usual pace. Each agency is uploaded as soon as it is collected, so a phone that
+    sleeps or loses signal loses nothing: run it again and it continues (saved pages are not fetched again, sent files are not resent)."""
+    url, token = sender.settings()
+    f = Fetcher(out / "cache", delay=args.delay, proxy=proxy)
+    with RunLock(out):
+        crawl_agencies(f, out, args.limit, args.refresh)
+        print("Agencies:", sender.summary(sender.send_agencies(out, url, token)))
+        files = sorted((out / "agencies").glob("*.json"))
+        for fp in files:
+            rec = json.loads(fp.read_text(encoding="utf-8"))
+            slug = rec["card"]["slug"]
+            if args.only and slug != args.only:
+                continue
+            crawl_listings(f, out, rec, None, args.refresh, not args.no_photos)
+            print(f"{slug}:", sender.summary(sender.send_listings(out, url, token, slug)))
+    return 0
 
 
 def _guard(proxy: str) -> None:

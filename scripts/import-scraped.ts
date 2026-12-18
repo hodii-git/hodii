@@ -4,6 +4,7 @@ import { MongoClient } from "mongodb";
 import { buildAgency, type ScrapedAgency } from "../src/lib/import/agency-map";
 import { buildListing, type ScrapedListing } from "../src/lib/import/listing-map";
 import { checkOwner, claimListing } from "../src/lib/import/dedupe";
+import { DedupeIndex, type FpDoc } from "../src/lib/import/fingerprint";
 import { buildDevelopment, type ScrapedDevelopment } from "../src/lib/import/development-map";
 
 /**
@@ -95,6 +96,12 @@ async function importListings() {
     const ext = (r as { source?: { externalId?: unknown } }).source?.externalId;
     if (ext !== undefined && ext !== null) byExt.set(String(ext), { id: String(r._id), referenceCode: String(r["referenceCode"]), slug: String(r["slug"]), publishedAt: (r["publishedAt"] as Date | null) ?? null, agencyId: String(r["agencyId"] ?? "") });
   }
+  // Listings that were removed as copies of another one (scripts/dedupe-properties.ts) or found to be copies here: never bring them back.
+  const skipped = new Set<string>(); const fp = new DedupeIndex(); let copies = 0;
+  if (db) {
+    for await (const r of db.collection("importSkips").find({}, { projection: { _id: 1 } })) skipped.add(String(r._id));
+    for await (const r of db.collection("properties").find({}, { projection: { agencyId: 1, listingType: 1, propertyType: 1, title: 1, price: 1, details: 1, location: 1, images: 1 } })) fp.add(r as unknown as FpDoc);
+  }
   const sourceOf = new Map<string, string>(); for (const [sid, aid] of idx.bySourceId) sourceOf.set(aid, sid); // our agency id -> the site's
   let rerouted = 0, misfiled = 0, unverified = 0, removed = 0;
   const seen = new Map<string, string>(); let dupes = 0; // source listing id -> the agency folder that has it in this run
@@ -124,6 +131,7 @@ async function importListings() {
       const owner = who.agencyId; if (who.verdict === "reroute") rerouted++;
       const claimedBy = claimListing(seen, ext, owner);
       if (claimedBy) { dupes++; console.log(`SKIP ${folder}/${f}: listing ${ext} is already imported under ${claimedBy}`); continue; }
+      if (skipped.has(key)) { copies++; continue; }
       const prev = byExt.get(ext);
       const pid = prev?.id ?? known.get(key);
       const old = prev ?? (pid && db ? await db.collection("properties").findOne({ _id: pid as never }, { projection: { referenceCode: 1, slug: 1, publishedAt: 1 } }) : null);
@@ -132,6 +140,15 @@ async function importListings() {
       if (!b.doc) { bad++; console.log(`SKIP ${folder}/${f}: ${b.problems.join("; ")}`); continue; }
       if (b.incomplete.length && explain) console.log(`DRAFT ${folder}/${f}: ${b.incomplete.join("; ")} | type=${rec.detail.propertyTypeText} | facts=${JSON.stringify(rec.detail.facts ?? {})} | photos=${(rec.detail.images ?? []).length} (sizes ${[...new Set((rec.detail.images ?? []).map((i) => `${i.width}x${i.height}`))].join(",")}) | price=${rec.detail.priceText} | title=${rec.detail.title}`);
       if (b.incomplete.length) { drafts++; for (const r of b.incomplete) reasons.set(r, (reasons.get(r) ?? 0) + 1); }
+      if (!old) { // a new id: make sure it is not the same property already listed (or listed earlier in this run) under another id
+        const twin = fp.find(b.doc as unknown as FpDoc);
+        if (twin) {
+          copies++; console.log(`SKIP ${folder}/${f}: same property as ${twin.doc._id} (same agency, price and photos)`);
+          if (db) await db.collection("importSkips").updateOne({ _id: key as never }, { $set: { duplicateOf: twin.doc._id, sourceUrl: rec.source.url, at: new Date() } }, { upsert: true });
+          skipped.add(key); continue;
+        }
+        fp.add(b.doc as unknown as FpDoc);
+      }
       old ? updated++ : created++;
       const { _id, createdAt, ...body } = b.doc as Record<string, unknown> & { _id: string; createdAt: Date };
       ops.push({ updateOne: { filter: { _id: _id as never }, update: { $set: { ...body, updatedAt: new Date() }, $setOnInsert: { createdAt } }, upsert: true } });
@@ -143,7 +160,7 @@ async function importListings() {
     }
     console.log(`${folder}: ${ops.length} of ${files.length}`);
   }
-  console.log(`${dryRun ? "[dry run] " : ""}listings: ${created} new, ${updated} updated (${drafts} saved as drafts), skipped ${bad}, duplicates ${dupes}, no agency ${noAgency}; of ${total}`);
+  console.log(`${dryRun ? "[dry run] " : ""}listings: ${created} new, ${updated} updated (${drafts} saved as drafts), skipped ${bad}, duplicates ${dupes + copies}, no agency ${noAgency}; of ${total}`);
   if (rerouted || misfiled || unverified) console.log(`Ownership check: ${rerouted} attached to the agency their page names (not their folder's), ${misfiled} skipped as another agency's${removeMisfiled ? ` (${removed} wrong copies removed)` : ""}, ${unverified} skipped as unverifiable.`);
   if (reasons.size) console.log("Drafts because:\n" + [...reasons].sort((a, b) => b[1] - a[1]).map(([r, n]) => `  ${n}  ${r}`).join("\n"));
   return bad || noAgency ? 2 : 0;

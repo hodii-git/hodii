@@ -2605,3 +2605,35 @@ html[data-theme="light"]:not(#x) .props-page :is(.tool-btn, .pill-lift):not(.cta
 html:not([data-theme="light"]):not(#x) .props-page :is(.tool-btn, .pill-lift):not(.cta):not(.cta-ink):not(.close-circle) { background: #26262b !important; color: #f3f3f6 !important; border: 0 !important; box-shadow: 0 1px 2px rgb(0 0 0 / .55), 0 5px 12px -1px rgb(0 0 0 / .5), inset 0 1px 0 rgb(255 255 255 / .075), 0 0 0 1px rgb(255 255 255 / .05) !important; }
 html[data-theme="light"]:not(#x) :is(.glass-menu, .popup-clean):not(.pill-lift):not(.site-menu-panel):not(.tour-prompt):not(.m-sheet) { background: #fcfcfc !important; border: 0 !important; backdrop-filter: none !important; box-shadow: inset 0 1px 0 rgb(255 255 255 / .95), 0 0 0 1px rgb(0 0 0 / .06), 0 2.69px .44px 0 rgb(0 0 0 / .07), 0 3.94px 3px 0 rgb(0 0 0 / .08), 0 18px 36px -12px rgb(0 0 0 / .22) !important; }
 html:not([data-theme="light"]):not(#x) :is(.glass-menu, .popup-clean):not(.pill-lift):not(.site-menu-panel):not(.tour-prompt):not(.m-sheet) { background: #26262b !important; border: 0 !important; box-shadow: 0 1px 2px rgb(0 0 0 / .55), 0 12px 28px -4px rgb(0 0 0 / .6), inset 0 1px 0 rgb(255 255 255 / .075), 0 0 0 1px rgb(255 255 255 / .05) !important; }
+
+
+/* =====================================================================================
+ * One premium surface for the pills, the location pill, the toolbar buttons, the layout pill, the count pill and every pop-up.
+ * White fill, no outline, the same layered lift as the property-type pills; pop-ups get the same rim with a deeper shadow.
+ * ===================================================================================== */
+@layer base {
+html[data-theme="light"] { --prem-bg: #fff; --prem-fg: #222226; --prem-lift: 0 1px 1px rgb(0 0 0 / .1), 0 2px 5px rgb(0 0 0 / .16), 0 6px 10px -4px rgb(0 0 0 / .14), 0 0 0 1px rgb(0 0 0 / .05); --prem-pop: 0 1px 1px rgb(0 0 0 / .1), 0 3px 8px rgb(0 0 0 / .14), 0 22px 44px -14px rgb(0 0 0 / .36), 0 0 0 1px rgb(0 0 0 / .05); --prem-on: #ebeae8; --prem-press: inset 0 -2px 5px rgb(0 0 0 / .17), inset 0 0 0 1px rgb(0 0 0 / .05), 0 -1px 0 rgb(255 255 255 / .85); --prem-field: #f2f2f4; --prem-hover: rgb(0 0 0 / .045); --tabbar-bg: #f5f5f7; --tabbar-line: rgb(0 0 0 / .09); }
+html:not([data-theme="light"]) { --prem-bg: #26262b; --prem-fg: #f3f3f6; --prem-lift: 0 1px 2px rgb(0 0 0 / .55), 0 5px 12px -1px rgb(0 0 0 / .5), inset 0 1px 0 rgb(255 255 255 / .075), 0 0 0 1px rgb(255 255 255 / .05); --prem-pop: 0 1px 2px rgb(0 0 0 / .6), 0 14px 30px -4px rgb(0 0 0 / .65), inset 0 1px 0 rgb(255 255 255 / .075), 0 0 0 1px rgb(255 255 255 / .06); --prem-on: #101013; --prem-press: inset 0 -2px 6px rgb(0 0 0 / .75), inset 0 0 0 1px rgb(255 255 255 / .06), 0 -1px 0 rgb(255 255 255 / .06); --prem-field: #1a1a1e; --prem-hover: rgb(255 255 255 / .06); --tabbar-bg: #000; --tabbar-line: rgb(255 255 255 / .1); }
+
+html:not(#x):not(#y) :is(.tool-btn, .pill-lift, [data-loc-pill], .count-chip, .seg-pill):not(.cta):not(.cta-ink):not(.close-circle) { background: var(--prem-bg) !important; background-image: none !important; color: var(--prem-fg) !important; border: 0 !important; box-shadow: var(--prem-lift) !important; }
+html:not(#x):not(#y) .seg-pill .seg[aria-pressed="true"], html:not(#x):not(#y) .seg-pill .seg[aria-current="page"], html:not(#x):not(#y) .seg-pill .seg.is-on { background: var(--t-inv) !important; color: var(--t-on-inv) !important; }
+
+/* Pop-ups: the location list, sort list, save-search card and the other floating panels. */
+html:not(#x):not(#y) :is([data-floating-panel], .glass-menu:not(.pill-lift), .popup-clean):not(.site-menu-panel):not(.tour-prompt):not(.m-sheet) { background: var(--prem-bg) !important; background-image: none !important; color: var(--prem-fg); border: 0 !important; backdrop-filter: none !important; box-shadow: var(--prem-pop) !important; }
+html:not(#x):not(#y) [data-floating-panel]:not(.sq-pop) { border-radius: 1.75rem; }
+html:not(#x):not(#y) [data-floating-panel].sq-pop { border-radius: 1.35rem !important; }
+/* Buttons inside a pop-up are pills; its search box is a recessed pill field; the chosen row is the pressed warm grey. */
+html:not(#x):not(#y) [data-floating-panel] button.rounded-full:not(.cta):not(.cta-ink) { background: var(--prem-bg) !important; color: var(--prem-fg) !important; border: 0 !important; box-shadow: var(--prem-lift) !important; }
+html:not(#x):not(#y) [data-floating-panel] input:not([type="checkbox"]):not([type="radio"]) { background: var(--prem-field) !important; border: 0 !important; border-radius: 9999px !important; box-shadow: inset 0 1px 3px rgb(0 0 0 / .16), 0 0 0 1px rgb(0 0 0 / .04) !important; }
+html:not(#x):not(#y) [data-floating-panel] [role="option"]:hover, html:not(#x):not(#y) [data-floating-panel] [role="menuitem"]:hover { background: var(--prem-hover) !important; }
+html:not(#x):not(#y) [data-floating-panel] [role="option"][aria-selected="true"], html:not(#x):not(#y) [data-floating-panel] [role="menuitemradio"][aria-checked="true"] { background: var(--prem-on) !important; background-image: none !important; box-shadow: var(--prem-press) !important; color: var(--prem-fg) !important; font-weight: 600; border-radius: 1rem; }
+html:not(#x):not(#y) [data-floating-panel] [role="option"][aria-selected="true"] svg { color: var(--prem-fg) !important; stroke: currentColor !important; }
+}
+
+/* The bottom tab bar is the same colour as the system bars (the theme colour), in both themes, so nothing at the bottom looks like a different colour. */
+html:root .mobile-tabbar { background: var(--tabbar-bg) !important; border-top: 1px solid var(--tabbar-line) !important; }
+
+/* Phones: the title line sits higher and a little bigger. */
+@media (max-width: 767px) {
+  .listings-title, html[data-theme="light"] h1.listings-title { margin-top: -1.75rem; gap: .5rem; font-size: 1.15rem; font-weight: 700; }
+}

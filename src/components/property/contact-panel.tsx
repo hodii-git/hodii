@@ -84,7 +84,7 @@ function ListedBy({ p }: { p: PropertyDetail }) {
   );
   return (
     <section aria-label="Listed by" className="rounded-2xl border border-border bg-background p-3.5">
-      <p className="mb-2.5 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">{a ? "Listed by" : "Listed by agency"}</p>
+      <p className="mb-2.5 text-xs font-semibold text-muted-foreground">{a ? "Listed by" : "Listed by agency"}</p>
       <div className="flex items-center gap-3">
         <span className="relative shrink-0">
           {a ? (a.photoUrl

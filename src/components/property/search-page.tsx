@@ -1,4 +1,5 @@
 import { compactCount } from "@/lib/format-count";
+import { useToolHint } from "@/components/tool-hint";
 import { PROPERTY_TYPES } from "@/lib/mongodb/taxonomy";
 import { PropertyGridSkeleton } from "@/components/property/property-card";
 import { CLEAR_ALL } from "@/lib/criteria-chips";
@@ -73,6 +74,7 @@ export function SearchPage({ search, go, seed }: { search: SearchUrl; seed?: num
   const placeLabel = params.circle ? (params.circle.label ?? "you") : params.polygon ? "your drawn area" : areaName ?? countyName ?? null;
   // The location pill is the first button in the row. It stays a pill (pin + place name) and turns into a round pin only when the row has no room left for it.
   const toolRow = useRef<HTMLDivElement>(null);
+  const sortHint = useToolHint("Sort results");
   const [iconOnly, setIconOnly] = useState(false);
   const pillWide = useRef(0);
   useLayoutEffect(() => { setIconOnly(false); }, [placeLabel]);
@@ -106,8 +108,7 @@ export function SearchPage({ search, go, seed }: { search: SearchUrl; seed?: num
       <div ref={bar} className="mb-4 max-sm:mb-2 lg:mb-5"><ExploreBar value={params} onChange={change} result={aiResult} /></div>
       <div className={`-mt-1 max-sm:-mt-2 mb-3 ${map ? "2xl:flex 2xl:items-end 2xl:justify-between 2xl:gap-4" : "md:flex md:items-end md:justify-between md:gap-4"}`}>
         <div className="min-w-0">
-          <h1 title={`${countBadge ? countBadge + " " : ""}${countTitle}`} className="flex items-center gap-2.5 font-display text-xl font-extrabold leading-tight md:text-base">{countBadge && <span className="count-chip" aria-label={`${countBadge} results`}>{countBadge}</span>}<span className="line-clamp-1 min-w-0">{countBadge ? countTitle : heading.title}</span></h1>
-          {heading.subtitle && <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{heading.subtitle}</p>}
+          <h1 title={`${countBadge ? countBadge + " " : ""}${countTitle}`} className="listings-title flex items-center gap-2.5 font-display text-xl font-extrabold leading-tight md:text-base">{countBadge && <span className="count-chip ap-pill" aria-label={`${countBadge} results`}>{countBadge}</span>}<span className="line-clamp-1 min-w-0">{countBadge ? countTitle : heading.title}</span></h1>
         </div>
         <div ref={toolRow} className={`flex items-center gap-1.5 pb-1 pt-3 flex-nowrap sm:gap-2 sm:justify-between sm:overflow-x-auto sm:gap-3 ${map ? "2xl:shrink-0 2xl:justify-end 2xl:pt-0" : "md:shrink-0 md:justify-end md:pt-0"} [scrollbar-width:none] [&::-webkit-scrollbar]:hidden`}>
           <LocationBar className="max-sm:min-w-0 max-sm:!flex-[3_1_auto] sm:flex-1 sm:justify-end" withLayout={false} compact={iconOnly} label={placeLabel} onChange={() => undefined} onFilters={(f) => change({ ...f, page: 1 })} />
@@ -115,7 +116,7 @@ export function SearchPage({ search, go, seed }: { search: SearchUrl; seed?: num
           <FiltersAiButtons value={params} />
           <span className="inline-flex"><SaveSearchButton params={params} /></span>
           <span className="inline-flex"><ShareButton title={heading.title} /></span>
-          <div className="shrink-0"><Pick label="Sort by" iconOnly={<RefreshCw />} value={params.sort} onChange={(v) => change({ sort: v as SearchParams["sort"], page: 1 })} options={SORTS.map(([k, l]) => ({ value: k, label: l }))} className="tool-btn !h-10 !w-10 !justify-center !rounded-full !border-0 !p-0" /></div>
+          <div className="shrink-0" data-tour="sort" onClick={sortHint.hide} {...sortHint.handlers}>{sortHint.bubble}<Pick label="Sort by" iconOnly={<RefreshCw />} value={params.sort} onChange={(v) => change({ sort: v as SearchParams["sort"], page: 1 })} options={SORTS.map(([k, l]) => ({ value: k, label: l }))} className="tool-btn !h-10 !w-10 !justify-center !rounded-full !border-0 !p-0" /></div>
         </div>
       </div>
       {!map && (params.circle || params.polygon) && (

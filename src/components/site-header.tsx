@@ -6,7 +6,7 @@ import { FilterBadge, countFilters } from "@/components/ui/filters-icon";
 import { paramsFromUrl, type SearchUrl } from "@/lib/search-url";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { SaleIcon, RentIcon, StayIcon, DevelopmentIcon, AreaIcon } from "@/components/nav-icons";
-import { BadgeDollarSign, BookOpen, Cookie, Flag, FileText, ListChecks, LifeBuoy, Mail, ShieldCheck, Bell, Download, RefreshCw, Tag, KeyRound, BedDouble, Construction, MapPinned, LandPlot, Landmark, HardHat, DoorOpen, Building, Building2, BedSingle, GraduationCap, ConciergeBell, Briefcase, Store, Warehouse, Tractor, Palmtree, ArrowRight, Calculator, ChevronRight, Home, PlusCircle, Scale, Search, Sparkles, UserRound, Users, X, MessageSquareText } from "lucide-react";
+import { BadgeDollarSign, BookOpen, Cookie, Flag, FileText, ListChecks, LifeBuoy, Mail, ShieldCheck, Bell, Download, RefreshCw, Tag, KeyRound, BedDouble, Construction, MapPinned, LandPlot, Landmark, HardHat, DoorOpen, Building, Building2, BedSingle, GraduationCap, ConciergeBell, Briefcase, Store, Warehouse, Tractor, Palmtree, ArrowRight, Calculator, ChevronRight, Home, PlusCircle, Scale, Search, UserRound, Users, X, MessageSquareText } from "lucide-react";
 import { useCompare } from "@/lib/compare";
 import { NotificationBell } from "@/components/notification-bell";
 import { AccountButton } from "@/components/account-button";
@@ -55,7 +55,7 @@ const slugPath = (slug: string) => `/info/${slug}`;
 function ExtraRows({ search, phoneRow, pills = true }: { search: boolean; phoneRow: ReactNode; pills?: boolean }) {
   return (
     <>
-      <div className="md:hidden"><div className="pills-row"><div className="pills-in">{phoneRow}</div></div></div>
+      {phoneRow && <div className="md:hidden"><div className="pills-row"><div className="pills-in">{phoneRow}</div></div></div>}
       {search && <div className="search-dock max-lg:hidden"><div className="search-dock-in"><HeaderSearch /></div></div>}
     </>
   );
@@ -141,20 +141,22 @@ export function SiteHeader() {
   const isPropertyPage = path.startsWith("/property/");
   const openSearch = () => { setOpen(false); if (path === "/") { if (sheet) setSheet(false); else popup("ai"); } else { void navigate({ to: "/" }); setSheet(true); } };
   const popup = (which: "filters" | "ai") => window.dispatchEvent(new CustomEvent("hodii:open-popup", { detail: which }));
-  /** Second phone row: the filters icon, the search bar, and the round AI button. */
-  const phoneRow = (
-    <div className="flex items-center gap-2.5">
-      <button type="button" data-tour="filters" aria-label="Filters" aria-haspopup="dialog" onClick={() => popup("filters")} className="ph-filter relative grid size-12 shrink-0 place-items-center rounded-full text-[var(--t-text-hi)] active:scale-95">
-        <svg viewBox="0 0 28 28" className="size-[26px]" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" aria-hidden><path d="M3 8h11M22 8h3M3 20h3M14 20h11" /><circle cx="18" cy="8" r="3.4" /><circle cx="10" cy="20" r="3.4" /></svg>
-        <svg viewBox="0 0 28 28" className="size-[26px] ph-filter-grad" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" aria-hidden><path d="M3 8h11M22 8h3M3 20h3M14 20h11" /><circle cx="18" cy="8" r="3.4" /><circle cx="10" cy="20" r="3.4" /></svg>
-        <FilterBadge n={filterN} />
-      </button>
-      <button type="button" data-tour="search-pill" onClick={openSearch} aria-expanded={sheet} aria-label="Search properties" className="flex h-12 min-w-0 flex-1 items-center gap-2.5 rounded-full bg-foreground/[0.06] px-4 text-left text-[0.95rem] font-medium text-muted-foreground">
-        <Search className="size-[1.1rem] shrink-0 text-foreground" aria-hidden /><span className="truncate">Search homes, places…</span>
-      </button>
-      <button type="button" data-tour="ask-ai" aria-label="Ask AI" aria-haspopup="dialog" onClick={() => popup("ai")} className="ph-ai grid size-10 shrink-0 place-items-center rounded-full text-white active:scale-95" style={{ background: "var(--brand-gradient)" }}>
-        <Sparkles className="size-[1.1rem]" aria-hidden />
-      </button>
+  /** Phone top row: filters on the left, the search in the middle, the menu on the right (the pills sit under it). */
+  const phoneTop = (
+    <div className="ap-top md:hidden">
+      <div className="ap-bar">
+        <button type="button" data-tour="filters" aria-label="Filters" aria-haspopup="dialog" onClick={() => popup("filters")} className="ap-bar-btn relative active:scale-90">
+          <svg viewBox="0 0 28 28" className="size-[21px]" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" aria-hidden><path d="M3 8h11M22 8h3M3 20h3M14 20h11" /><circle cx="18" cy="8" r="3.4" /><circle cx="10" cy="20" r="3.4" /></svg>
+          <FilterBadge n={filterN} />
+        </button>
+        <button type="button" data-tour="search-pill" onClick={openSearch} aria-expanded={sheet} aria-label="Search properties" className="ap-search min-w-0 flex-1 active:scale-[.985]">
+          <Search className="size-[1.05rem] shrink-0" strokeWidth={2.4} aria-hidden /><span className="truncate">Search homes, places</span>
+        </button>
+        <button type="button" data-menu-trigger className={`ap-bar-btn relative active:scale-90 ${open ? "invisible" : ""}`} aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} aria-controls="site-menu" onClick={() => setOpen((o) => !o)}>
+          <svg viewBox="0 0 24 24" aria-hidden="true" className="size-[21px]" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round"><path d="M4 6.5h16M10 12h10M14 17.5h6" /></svg>
+          {compareCount > 0 && <span className="brand-dot absolute right-2 top-2 size-2 rounded-full" style={{ background: "var(--brand-gradient)" }} aria-hidden />}
+        </button>
+      </div>
     </div>
   );
   const ref = useRef<HTMLDivElement>(null);
@@ -208,18 +210,12 @@ export function SiteHeader() {
       {!solid && <div aria-hidden="true" className={`nav-blur-zone ${isPropertyPage ? "max-lg:hidden" : ""} ${on ? "is-scrolled" : ""}`} />}
       <div ref={ref} className={solid ? "solid-head glass-nav pointer-events-auto fixed inset-x-0 top-0 z-50" : `pointer-events-none fixed inset-x-0 z-50 mx-auto w-[var(--site-w)] ${isPropertyPage ? "top-12 md:top-4 lg:top-5" : "top-3 sm:top-4 lg:top-5"}`} data-floating style={open ? { zIndex: 2147483000 } : undefined}>
         {explore && solid && (<>
-          <div className="ph-r1 md:hidden"><div className="ph-r1-in flex items-center gap-2 pl-3 pr-14">
-            <Link to="/" className="logo flex shrink-0 items-center gap-2 pr-1 text-foreground" aria-label={`${BRAND.name} home`}><HodiiLogo outline size="h-8 w-8" /></Link>
-            <div className="flex min-w-0 flex-1 items-center gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" style={{ WebkitMaskImage: "linear-gradient(to right, transparent 0, #000 10px, #000 calc(100% - 14px), transparent 100%)", maskImage: "linear-gradient(to right, transparent 0, #000 10px, #000 calc(100% - 14px), transparent 100%)" }} data-tour="type-pills">
-              {NAV.map((n) => { const c = `${PILL} ${n.on(path, searchStr) ? "ld-pill-on" : ""}`; return n.to !== "/" ? <Link key={n.label} to={n.to} className={c}>{n.label}</Link> : <Link key={n.label} to="/" search={n.search} className={c}>{n.label}</Link>; })}
-              <span className="h-5 w-px shrink-0 bg-[rgb(var(--t-ov)/0.2)]" aria-hidden />
-              <MobileTypePills pill={PILL} />
-            </div>
+          {phoneTop}
+          <div className="ph-r1 md:hidden"><div className="ph-r1-in ap-pills-in" data-tour="type-pills">
+            <MobileTypePills pill="ap-pill" activeClass="ap-pill-on" icons />
+            <span className="ap-sep" aria-hidden />
+            {NAV.map((n) => { const cur = n.on(path, searchStr); const Ico = NAV_ICON[n.label] ?? SaleIcon; const inner = <><Ico className="ap-ico" /><span>{n.label}</span></>; const c = `ap-pill ${cur ? "ap-pill-on" : ""}`; return n.to !== "/" ? <Link key={n.label} to={n.to} aria-current={cur ? "page" : undefined} className={c}>{inner}</Link> : <Link key={n.label} to="/" search={n.search} aria-current={cur ? "page" : undefined} className={c}>{inner}</Link>; })}
           </div></div>
-          <button type="button" className={`ph-menu md:hidden grid place-items-center text-[var(--t-text-hi)] active:scale-95 ${open ? "invisible" : ""}`} aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} aria-controls="site-menu" onClick={() => setOpen((o) => !o)}>
-              <svg viewBox="0 0 24 24" aria-hidden="true" className="size-[26px]" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round"><path d="M4 6.5h16M10 12h10M14 17.5h6" /></svg>
-              {compareCount > 0 && <span className="brand-dot absolute right-1 top-1 size-2 rounded-full" style={{ background: "var(--brand-gradient)" }} aria-hidden />}
-            </button>
         </>)}
         {explore && !solid && (
           <div className={solid ? "flex items-center gap-2.5 px-3.5 pb-1 pt-3.5 md:hidden" : "pointer-events-auto glass-nav hk-co flex items-center gap-2.5 !px-3 !py-3 md:hidden"}>
@@ -260,7 +256,7 @@ export function SiteHeader() {
             </button>
           </div>
         </header>
-        {solid && <ExtraRows search={showHeaderSearch} phoneRow={phoneRow} />}
+        {solid && <ExtraRows search={showHeaderSearch} phoneRow={null} />}
         {solid && <div className="head-rule" aria-hidden="true" />}
         <div className="menu-scrim pointer-events-auto" data-open={open} onClick={close} aria-hidden="true" />
         <div id="site-menu" data-open={open} className="menu-panel site-menu-panel glass-menu pointer-events-auto mt-3 rounded-[1.75rem] lg:ml-auto lg:w-[34rem]">

@@ -6,19 +6,36 @@ export const THEME_KEY = "hodii-theme";
 export type ThemeChoice = "light" | "dark";
 
 /** Runs before first paint, so the page never flashes the wrong theme. Keep the colours in sync with src/lib/theme.ts. */
-export const themeBootScript = `try{var t=localStorage.getItem("${THEME_KEY}");var s=t==="dark"||t==="light"?t:(window.matchMedia&&window.matchMedia("(max-width:1023.98px)").matches?"dark":"light");var d=document.documentElement;var paint=function(k){var c=k==="light"?"#f5f5f7":"#000000";d.setAttribute("data-theme",k);d.style.colorScheme=k;d.style.backgroundColor=c;var o=document.querySelector('meta[name="theme-color"]');var m=document.createElement("meta");m.name="theme-color";m.content=c;if(o)o.replaceWith(m);else document.head.appendChild(m)};paint(s);document.addEventListener("visibilitychange",function(){if(!document.hidden)paint(d.getAttribute("data-theme")==="light"?"light":"dark")})}catch(e){}`;
+export const themeBootScript = `try{var t=localStorage.getItem("${THEME_KEY}");var s=t==="dark"||t==="light"?t:(window.matchMedia&&window.matchMedia("(max-width:1023.98px)").matches?"dark":"light");var l=s!=="dark";var d=document.documentElement;if(l){d.setAttribute("data-theme","light");d.style.colorScheme="light";d.style.backgroundColor="#f5f5f7";var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content","#f5f5f7")}else{d.setAttribute("data-theme","dark");d.style.colorScheme="dark";d.style.backgroundColor="#000000";var m2=document.querySelector('meta[name="theme-color"]');if(m2)m2.setAttribute("content","#000000")}var c=d.getAttribute("data-theme")==="dark"?"#000000":"#f5f5f7";var fix=function(){var ms=document.querySelectorAll('meta[name="theme-color"]');if(!ms.length){var n=document.createElement("meta");n.name="theme-color";document.head.appendChild(n);ms=[n]}for(var i=0;i<ms.length;i++)if(ms[i].getAttribute("content")!==c)ms[i].setAttribute("content",c)};fix();document.addEventListener("DOMContentLoaded",fix)}catch(e){}`;
+
+/** The colour the phone paints its status and navigation bars with (browser and installed app). Follows the chosen theme. */
+export const themeColorFor = (choice: ThemeChoice) => (choice === "light" ? "#f5f5f7" : "#000000");
+
+/**
+ * Keeps every theme-color tag equal to the current theme. The page head is rebuilt on navigation, which would put the light default back,
+ * and the boot script runs before the tag exists on first load, so this watches both and puts the right colour back. Returns a cleanup.
+ */
+export function keepThemeColorInSync(): () => void {
+  const root = document.documentElement;
+  const sync = () => {
+    const c = themeColorFor(root.getAttribute("data-theme") === "dark" ? "dark" : "light");
+    const tags = document.querySelectorAll('meta[name="theme-color"]');
+    if (!tags.length) { const m = document.createElement("meta"); m.name = "theme-color"; m.content = c; document.head.appendChild(m); return; }
+    tags.forEach((m) => { if (m.getAttribute("content") !== c) m.setAttribute("content", c); });
+  };
+  sync();
+  const obs = new MutationObserver(sync);
+  obs.observe(root, { attributes: true, attributeFilter: ["data-theme"] });
+  obs.observe(document.head, { childList: true, subtree: true, attributes: true, attributeFilter: ["content"] });
+  return () => obs.disconnect();
+}
 
 export function applyTheme(choice: ThemeChoice) {
   const d = document.documentElement;
   d.setAttribute("data-theme", choice);
   d.style.colorScheme = choice;
   d.style.backgroundColor = choice === "light" ? "#f5f5f7" : "#000000";
-  // Replace the tag instead of editing it: an installed app (PWA) only repaints the phone's system bars when the element itself is new.
-  const colour = choice === "light" ? "#f5f5f7" : "#000000";
-  const old = document.querySelector('meta[name="theme-color"]');
-  const fresh = document.createElement("meta");
-  fresh.name = "theme-color"; fresh.content = colour;
-  if (old) old.replaceWith(fresh); else document.head.appendChild(fresh);
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", choice === "light" ? "#f5f5f7" : "#000000");
   try { localStorage.setItem(THEME_KEY, choice); } catch { /* private mode: the choice lasts until the page closes */ }
 }
 

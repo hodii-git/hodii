@@ -1,4 +1,4 @@
-import { themeBootScript } from "@/components/theme-toggle";
+import { themeBootScript, keepThemeColorInSync } from "@/components/theme-toggle";
 import { absUrl, CONTACT_EMAIL, SITE_NAME } from "@/lib/site";
 import { BRAND } from "@/lib/brand";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -187,6 +187,8 @@ function RootComponent() {
   useEffect(() => trackPageView(pathname), [pathname]);
   // Missing or broken photos are swapped for a colour gradient instead of the browser's broken-image mark.
   useEffect(() => installImageFallback(), []);
+  // The phone's status and navigation bar colour (also in the installed app) follows the theme, even after the head is rebuilt.
+  useEffect(() => keepThemeColorInSync(), []);
   // Installable app support: a small service worker (public/sw.js). Production only, and never a reason for the page to fail.
   useKeyboardSafeFocus();
   useEffect(() => { if (import.meta.env.PROD && "serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {}); }, []);

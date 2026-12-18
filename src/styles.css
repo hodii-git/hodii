@@ -2264,9 +2264,17 @@ html .wb.wb-site .menu-title-row .menu-close:active { background: var(--brand-gr
 
 /* Header nav (For sale ... Neighbourhoods) and List a property: a little smaller text and icons, more space between them. */
 @media (min-width: 900px) {
-  .solid-head header[data-tour="search"] .hdr-nav { gap: 2.5rem; }
-  .solid-head header[data-tour="search"] .nav-tab { font-size: .75rem; }
-  .solid-head header[data-tour="search"] .nav-tab .nav-tab-ico { width: 1.65rem; height: 1.65rem; }
+  .solid-head header[data-tour="search"] .hdr-nav { gap: 2rem; }
+  .solid-head header[data-tour="search"] .nav-tab { position: relative; font-size: .75rem; white-space: nowrap; }
+  .solid-head header[data-tour="search"] .nav-tab .nav-tab-ico { position: relative; z-index: 1; width: 1.65rem; height: 1.65rem; }
+  /* A soft 3D oval under each icon: the icon's bottom edge sits on the oval's centre line. */
+  .solid-head header[data-tour="search"] .nav-tab::before { content: ""; position: absolute; left: 50%; top: calc(1.65rem - .45rem); width: 2.9rem; height: .9rem; transform: translateX(-50%); border-radius: 50%; pointer-events: none;
+    background: radial-gradient(ellipse at 50% 25%, rgb(var(--t-ov) / .26), rgb(var(--t-ov) / .08) 72%);
+    box-shadow: inset 0 1px 2px rgb(var(--t-ov) / .28), inset 0 -3px 5px rgb(0 0 0 / .35), 0 5px 7px -4px rgb(0 0 0 / .55); transition: background .18s, box-shadow .18s; }
+  .solid-head header[data-tour="search"] .nav-tab:hover::before, .solid-head header[data-tour="search"] .nav-tab.is-current::before { background: radial-gradient(ellipse at 50% 25%, rgb(var(--t-ov) / .4), rgb(var(--t-ov) / .14) 72%); }
+  /* Light mode: a clean white platform with a faint shadow, not grey. */
+  html[data-theme="light"] .solid-head header[data-tour="search"] .nav-tab::before { background: radial-gradient(ellipse at 50% 25%, #fff, #f1f1f4 80%); box-shadow: inset 0 -2px 3px rgb(0 0 0 / .05), 0 3px 6px -3px rgb(0 0 0 / .22); }
+  html[data-theme="light"] .solid-head header[data-tour="search"] .nav-tab:hover::before, html[data-theme="light"] .solid-head header[data-tour="search"] .nav-tab.is-current::before { background: radial-gradient(ellipse at 50% 25%, #fff, #ebebef 80%); }
   .solid-head header[data-tour="search"] .btn-compact { height: 1.85rem; font-size: .68rem; padding-inline: 1.35rem; }
 }
 
@@ -2468,3 +2476,164 @@ html[data-theme="light"]:root:root main :is(.ls-card .home-search .input-glass, 
 /* Logo + name: the top of the H lines up with where the house's vertical walls begin (measured on the rendered pixels: at 32px / 1.05rem the icon goes up 1px and the name down 3px). Both shifts are relative, so they hold when the header's logo shrinks on scroll. The name only moves when an icon sits right before it. */
 :is(a, div, span):has(> .brand-word) > .logo-mark { translate: 0 -3.125%; }
 .logo-mark + .brand-word { translate: 0 .1786em; }
+
+/* ===== Phone header, Airbnb-style: filters | search | menu on one row, then icon pills ===== */
+.solid-head { --r1: 4.35rem; }
+@media (max-width: 767px) {
+  .ap-top { display: flex; align-items: center; gap: .6rem; padding: .7rem .8rem .35rem; }
+  .ap-pills-in { display: flex; align-items: flex-start; gap: .6rem; height: var(--r1); padding: .5rem .8rem .9rem; overflow-x: auto; scrollbar-width: none; scroll-padding-inline: .8rem; }
+  .ap-pills-in::-webkit-scrollbar { display: none; }
+  .ph-r1-in.ap-pills-in { height: var(--r1); }
+}
+.ap-round, .ap-search, .ap-pill {
+  --ap-bg: #fff; --ap-fg: #222226; --ap-sub: #6a6a72;
+  --ap-lift: 0 1px 1px rgb(0 0 0 / .05), 0 3px 5px rgb(0 0 0 / .1), 0 8px 12px -4px rgb(0 0 0 / .16), 0 0 0 1px rgb(0 0 0 / .03);
+  --ap-bg-on: #e8e8eb; --ap-press: inset 0 -2px 5px rgb(0 0 0 / .17), inset 0 0 0 1px rgb(0 0 0 / .05), 0 -1px 0 rgb(255 255 255 / .85);
+  background: var(--ap-bg); color: var(--ap-fg); box-shadow: var(--ap-lift); border: 0;
+  transition: transform .14s, background .18s, box-shadow .18s;
+}
+html:not([data-theme="light"]) .ap-round, html:not([data-theme="light"]) .ap-search, html:not([data-theme="light"]) .ap-pill {
+  --ap-bg: #26262b; --ap-fg: #f3f3f6; --ap-sub: #a4a4ae;
+  --ap-lift: 0 1px 2px rgb(0 0 0 / .55), 0 5px 12px -1px rgb(0 0 0 / .5), inset 0 1px 0 rgb(255 255 255 / .075), 0 0 0 1px rgb(255 255 255 / .05);
+  --ap-bg-on: #101013; --ap-press: inset 0 -2px 6px rgb(0 0 0 / .75), inset 0 0 0 1px rgb(255 255 255 / .06), 0 -1px 0 rgb(255 255 255 / .06);
+}
+.ap-round { display: grid; place-items: center; flex: none; width: 3.25rem; height: 3.25rem; border-radius: 9999px; }
+.ap-search { display: flex; align-items: center; justify-content: center; gap: .55rem; height: 3.25rem; padding: 0 1rem; border-radius: 9999px; font-size: .97rem; font-weight: 500; letter-spacing: 0; box-shadow: 0 1px 2px rgb(0 0 0 / .06), 0 6px 18px -2px rgb(0 0 0 / .14), 0 0 0 1px rgb(0 0 0 / .035); }
+html:not([data-theme="light"]) .ap-search { box-shadow: 0 1px 2px rgb(0 0 0 / .55), 0 8px 20px -2px rgb(0 0 0 / .55), inset 0 1px 0 rgb(255 255 255 / .075), 0 0 0 1px rgb(255 255 255 / .05); }
+.ap-pill { display: inline-flex; flex: none; align-items: center; gap: .45rem; height: 2.6rem; padding: 0 .9rem 0 .7rem; border-radius: 9999px; font-size: .9rem; font-weight: 500; letter-spacing: 0; white-space: nowrap; }
+.ap-pill .ap-ico { width: 1.5rem; height: 1.5rem; flex: none; filter: drop-shadow(0 1px 1.5px rgb(0 0 0 / .22)); transition: transform .18s; }
+.ap-pill:active { transform: scale(.96); }
+.ap-pill-on, .ap-pill[aria-pressed="true"], .ap-pill[aria-current="page"] { background: var(--ap-bg-on); box-shadow: var(--ap-press); font-weight: 600; }
+.ap-pill-on .ap-ico, .ap-pill[aria-pressed="true"] .ap-ico, .ap-pill[aria-current="page"] .ap-ico { transform: scale(1.08); }
+.ap-sep { flex: none; align-self: center; width: 1px; height: 1.5rem; margin: 0 .15rem; background: rgb(var(--t-ov) / .16); }
+
+/* One search bar holds the filters, the search and the menu */
+.ap-bar { flex: 1; min-width: 0; display: flex; align-items: center; height: 3.75rem; font-family: "Figtree", var(--font-sans); padding: 0 .4rem; border-radius: 9999px; background: #fff; color: #222226; box-shadow: 0 1px 2px rgb(0 0 0 / .06), 0 6px 18px -2px rgb(0 0 0 / .14), 0 0 0 1px rgb(0 0 0 / .035); }
+html:not([data-theme="light"]) .ap-bar { background: #26262b; color: #f3f3f6; box-shadow: 0 1px 2px rgb(0 0 0 / .55), 0 8px 20px -2px rgb(0 0 0 / .55), inset 0 1px 0 rgb(255 255 255 / .075), 0 0 0 1px rgb(255 255 255 / .05); }
+.ap-bar .ap-search { height: 100%; background: none !important; box-shadow: none !important; border-radius: 9999px; padding: 0 .25rem; }
+.ap-bar-btn { display: grid; place-items: center; flex: none; width: 3rem; height: 3rem; border-radius: 9999px; background: none; border: 0; color: inherit; transition: transform .14s, background .15s; }
+.ap-bar-btn:active { background: rgb(var(--t-ov) / .08); }
+.ap-bar .fbadge { right: .15rem; top: .15rem; }
+
+/* Light phones: the header fades from #ebeae8 into #f7f7f5 and the page below is white, as in the reference (the #x makes these win over the older header rules) */
+@media (max-width: 767px) {
+  html:root[data-theme="light"]:not(#x) .wb.wb-site .solid-head, html:root[data-theme="light"]:not(#x) .wb.wb-site .solid-head.glass-nav { background: linear-gradient(180deg, #e6e5e3 0%, #ececef 100%) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; box-shadow: none !important; border: 0 !important; }
+  html:root[data-theme="light"]:not(#x):has(.solid-head) { --t-bg: #ececef; --t-bg2: #ececef; }
+  html:root[data-theme="light"]:not(#x):has(.solid-head), html:root[data-theme="light"]:not(#x):has(.solid-head) :is(body, .wb.wb-site, .app-shell) { background: #fff !important; }
+  html:root[data-theme="light"]:not(#x) .wb.wb-site .solid-head::after { background: transparent !important; box-shadow: none !important; }
+  html:root[data-theme="light"]:not(#x) .wb.wb-site .solid-head::before { display: none !important; }
+  html:root[data-theme="light"]:not(#x) .solid-head .head-rule { display: none; }
+}
+
+.ap-round, .ap-search, .ap-pill, .ap-bar { font-family: "Figtree", var(--font-sans); }
+.ap-search { color: #3a3a3e; } html:not([data-theme="light"]) .ap-search { color: #f3f3f6; }
+@media (max-width: 767px) { .ap-top { padding: .75rem .75rem .45rem; } .ap-pills-in { padding: .4rem .75rem .9rem; } }
+
+/* Match the reference: the type badge on a photo is a solid white pill with dark text and a soft shadow (gold and silver keep their own colours). */
+.card-ph .ph-tags > span:first-child:not([title]) { background: #fff !important; color: #222 !important; box-shadow: 0 1px 4px rgb(0 0 0 / .18) !important; backdrop-filter: none !important; }
+
+/* Phone home, cloned from the reference screenshot (sizes measured at 390px wide: search pill 60px tall with 9px side margins, category pills 43px tall with 9px gaps and 18px below the search pill, 22px bold page heading, #222 text, #6a6a6a secondary text, #e31c5f active tab on a white bar with a 1px #ebebeb top line). */
+@media (max-width: 767px) {
+  .solid-head { --r1: 4.7rem; }
+  .ap-top { padding: .75rem .58rem .45rem; }
+  .ap-bar { height: 3.97rem; }
+  .ap-search { font-size: 1.07rem; }
+  .ap-pills-in { gap: .62rem; padding: .75rem .58rem .9rem; scroll-padding-inline: .58rem; }
+  .ap-pill { height: 2.85rem; padding: 0 .85rem 0 .6rem; gap: .5rem; font-size: .97rem; }
+  .ap-pill .ap-ico { width: 1.4rem; height: 1.4rem; }
+  .card-ph .ph-tags > span { font-size: .8rem !important; padding: .32rem .8rem !important; }
+}
+html[data-theme="light"] .ap-bar, html[data-theme="light"] .ap-search { color: #222; }
+html[data-theme="light"] .ap-bar { box-shadow: 0 2px 4px rgb(0 0 0 / .05), 0 5px 14px -1px rgb(0 0 0 / .12), 0 0 0 1px rgb(0 0 0 / .03); }
+html[data-theme="light"] h1.font-display { color: #222; font-size: 1.45rem; font-weight: 700; letter-spacing: -.01em; }
+html[data-theme="light"] .card-art { --muted-foreground: #6a6a6a; color: #222; }
+html:root .mobile-tabbar { background: #fff !important; border-top: 1px solid #ebebeb !important; }
+html:root .mobile-tabbar a, html:root .mobile-tabbar button { color: #717171; font-size: .73rem; }
+html:root .mobile-tabbar .text-primary, html:root .mobile-tabbar .text-primary * { background: none !important; -webkit-text-fill-color: #e31c5f !important; color: #e31c5f !important; }
+html:root .mobile-tabbar svg.text-primary, html:root .mobile-tabbar .text-primary svg { stroke: #e31c5f !important; }
+
+/* Reference colours, light: pills get the darker rim the reference shows, the selected pill is the same warm grey (#ebeae8) with an inset shadow, search text is semibold #222. */
+html[data-theme="light"] .ap-pill { --ap-lift: 0 1px 1px rgb(0 0 0 / .1), 0 2px 5px rgb(0 0 0 / .16), 0 6px 10px -4px rgb(0 0 0 / .14), 0 0 0 1px rgb(0 0 0 / .05); }
+html[data-theme="light"] .ap-pill, html[data-theme="light"] .ap-search { --ap-bg-on: #ebeae8; --ap-press: inset 0 -3px 7px rgb(0 0 0 / .17), inset 0 0 0 1px rgb(0 0 0 / .06), 0 -1px 0 rgb(255 255 255 / .9); }
+html[data-theme="light"] .ap-search { font-weight: 600; }
+html[data-theme="light"] .ap-search { font-size: .95rem; }
+html[data-theme="light"] .ap-bar { box-shadow: 0 2px 4px rgb(0 0 0 / .06), 0 8px 22px -2px rgb(0 0 0 / .19), 0 0 0 1px rgb(0 0 0 / .035); }
+
+/* Phone pills and header, light: the colours below were fitted pixel by pixel to the reference screenshot (colour only; sizes are unchanged).
+   Inactive pill: #f1f1f1 at the top fading to near white, soft inner rim at the bottom, soft lift underneath.
+   Selected pill: #e9e8e6 with an inner shadow along the top and left. Header: #eae9e7 fading to white. */
+html[data-theme="light"] .ap-pill {
+  --ap-fg: #222222;
+  --ap-bg: linear-gradient(180deg, rgb(240.5 240.5 240.5) 0, rgb(252 252 252) 15.5px);
+  --ap-lift: inset 0 1px 0 rgb(255 255 255 / .95), inset 0.07px -1px 3.5px rgb(0 0 0 / .04), inset 0.03px -1.06px 1px rgb(0 0 0 / .06), 0 0 0 1px rgb(0 0 0 / .06), 0 2.69px .44px 0 rgb(0 0 0 / .07), 0 3.94px 3px 0 rgb(0 0 0 / .08), 0 2px .5px .94px rgb(0 0 0 / .02);
+  /* the selected pill keeps the colour and inner shadow it had before the last colour pass */
+  --ap-bg-on: #ebeae8;
+  --ap-press: inset 0 -3px 7px rgb(0 0 0 / .17), inset 0 0 0 1px rgb(0 0 0 / .06), 0 -1px 0 rgb(255 255 255 / .9);
+}
+/* The search bar: a notch less bright, with a hairline edge so it reads as a surface instead of glowing against the header. */
+html[data-theme="light"] .ap-search {
+  --ap-bg: #fbfbfa;
+  --ap-lift: 0 0 0 1px rgb(0 0 0 / .06), 0 1px 1px rgb(0 0 0 / .05), 0 3px 5px rgb(0 0 0 / .1), 0 8px 12px -4px rgb(0 0 0 / .16);
+}
+@media (max-width: 767px) {
+  html:root[data-theme="light"]:not(#x) .wb.wb-site .solid-head, html:root[data-theme="light"]:not(#x) .wb.wb-site .solid-head.glass-nav { background: linear-gradient(180deg, #eae9e7 0px, #ecebe9 18.5px, #f8f8f6 73.5px, #fdfdfd 128.5px, #fefefe 148px) !important; }
+}
+html[data-theme="light"] .ap-pill, html[data-theme="light"] .ap-pill span { color: #222222 !important; -webkit-text-fill-color: #222222 !important; }
+
+/* ===== Reference colours for the search bar, the pills and the count pill (background fills only; borders, shadows and sizes are untouched) =====
+   The fills are the ones the phone header already uses, fitted to the reference screenshot: pills go from #f1f1f1 at the top to near white, the search bar from #f1f1f0 to #fbfbfa,
+   and the selected pill is #ebeae8. Tablet and laptop, light theme. */
+@media (min-width: 768px) {
+  html[data-theme="light"]:not(#x) :is(.tool-btn, .xbtn, .ask-ai-btn):not([aria-pressed="true"]):not([aria-current="page"]):not(.is-on) { background: linear-gradient(180deg, rgb(240.5 240.5 240.5) 0, rgb(252 252 252) 15.5px) !important; }
+  html[data-theme="light"]:not(#x) .hdr-nav .nav-link:not(.nav-tab):not(.is-current) { background: linear-gradient(180deg, rgb(240.5 240.5 240.5) 0, rgb(252 252 252) 15.5px) !important; }
+  html[data-theme="light"]:not(#x) :is(.hdr-search, .home-search .input-glass) { background: linear-gradient(180deg, #f1f1f0 0, #fbfbfa 18px) !important; }
+}
+/* The "2.4K" count pill is a property pill (same fill, rim and lift as the pills above); only its size follows the title. */
+.count-chip.ap-pill { height: 2.1rem; min-width: 0; padding: 0 .8rem; gap: 0; font-size: .9rem; font-weight: 600; line-height: 1; }
+/* "Properties in Kenya": smaller, and sitting the way the reference's section title does (left edge level with the content, close under the pills). */
+html[data-theme="light"] h1.listings-title { font-size: 1.15rem; font-weight: 700; line-height: 1.2; }
+@media (max-width: 767px) { .listings-title { margin-top: -.5rem; } }
+
+/* Phones: the title line (count pill + "properties in Kenya") sits higher under the pills, with a smaller pill and smaller text. */
+@media (max-width: 767px) {
+  .listings-title, html[data-theme="light"] h1.listings-title { margin-top: -1rem; gap: .45rem; font-size: .9rem; font-weight: 700; }
+  .count-chip.ap-pill { height: 1.75rem; padding: 0 .65rem; font-size: .78rem; }
+}
+
+/* One premium look for the count pill, the toolbar buttons (location, layout, filters, Ask AI, save, share, sort) and every pop-up they open: the same fill, the same layered shadow. */
+html[data-theme="light"]:not(#x) .props-page :is(.tool-btn, .pill-lift):not(.cta):not(.cta-ink):not(.close-circle) { background: linear-gradient(180deg, rgb(240.5 240.5 240.5) 0, rgb(252 252 252) 15.5px) !important; color: #222 !important; border: 0 !important; box-shadow: inset 0 1px 0 rgb(255 255 255 / .95), inset 0.07px -1px 3.5px rgb(0 0 0 / .04), inset 0.03px -1.06px 1px rgb(0 0 0 / .06), 0 0 0 1px rgb(0 0 0 / .06), 0 2.69px .44px 0 rgb(0 0 0 / .07), 0 3.94px 3px 0 rgb(0 0 0 / .08), 0 2px .5px .94px rgb(0 0 0 / .02) !important; }
+html:not([data-theme="light"]):not(#x) .props-page :is(.tool-btn, .pill-lift):not(.cta):not(.cta-ink):not(.close-circle) { background: #26262b !important; color: #f3f3f6 !important; border: 0 !important; box-shadow: 0 1px 2px rgb(0 0 0 / .55), 0 5px 12px -1px rgb(0 0 0 / .5), inset 0 1px 0 rgb(255 255 255 / .075), 0 0 0 1px rgb(255 255 255 / .05) !important; }
+html[data-theme="light"]:not(#x) :is(.glass-menu, .popup-clean):not(.pill-lift):not(.site-menu-panel):not(.tour-prompt):not(.m-sheet) { background: #fcfcfc !important; border: 0 !important; backdrop-filter: none !important; box-shadow: inset 0 1px 0 rgb(255 255 255 / .95), 0 0 0 1px rgb(0 0 0 / .06), 0 2.69px .44px 0 rgb(0 0 0 / .07), 0 3.94px 3px 0 rgb(0 0 0 / .08), 0 18px 36px -12px rgb(0 0 0 / .22) !important; }
+html:not([data-theme="light"]):not(#x) :is(.glass-menu, .popup-clean):not(.pill-lift):not(.site-menu-panel):not(.tour-prompt):not(.m-sheet) { background: #26262b !important; border: 0 !important; box-shadow: 0 1px 2px rgb(0 0 0 / .55), 0 12px 28px -4px rgb(0 0 0 / .6), inset 0 1px 0 rgb(255 255 255 / .075), 0 0 0 1px rgb(255 255 255 / .05) !important; }
+
+
+/* =====================================================================================
+ * One premium surface for the pills, the location pill, the toolbar buttons, the layout pill, the count pill and every pop-up.
+ * White fill, no outline, the same layered lift as the property-type pills; pop-ups get the same rim with a deeper shadow.
+ * ===================================================================================== */
+@layer base {
+html[data-theme="light"] { --prem-bg: #fff; --prem-fg: #222226; --prem-lift: 0 1px 1px rgb(0 0 0 / .1), 0 2px 5px rgb(0 0 0 / .16), 0 6px 10px -4px rgb(0 0 0 / .14), 0 0 0 1px rgb(0 0 0 / .05); --prem-pop: 0 1px 1px rgb(0 0 0 / .1), 0 3px 8px rgb(0 0 0 / .14), 0 22px 44px -14px rgb(0 0 0 / .36), 0 0 0 1px rgb(0 0 0 / .05); --prem-on: #ebeae8; --prem-press: inset 0 -2px 5px rgb(0 0 0 / .17), inset 0 0 0 1px rgb(0 0 0 / .05), 0 -1px 0 rgb(255 255 255 / .85); --prem-field: #f2f2f4; --prem-hover: rgb(0 0 0 / .045); --tabbar-bg: #f5f5f7; --tabbar-line: rgb(0 0 0 / .09); }
+html:not([data-theme="light"]) { --prem-bg: #26262b; --prem-fg: #f3f3f6; --prem-lift: 0 1px 2px rgb(0 0 0 / .55), 0 5px 12px -1px rgb(0 0 0 / .5), inset 0 1px 0 rgb(255 255 255 / .075), 0 0 0 1px rgb(255 255 255 / .05); --prem-pop: 0 1px 2px rgb(0 0 0 / .6), 0 14px 30px -4px rgb(0 0 0 / .65), inset 0 1px 0 rgb(255 255 255 / .075), 0 0 0 1px rgb(255 255 255 / .06); --prem-on: #101013; --prem-press: inset 0 -2px 6px rgb(0 0 0 / .75), inset 0 0 0 1px rgb(255 255 255 / .06), 0 -1px 0 rgb(255 255 255 / .06); --prem-field: #1a1a1e; --prem-hover: rgb(255 255 255 / .06); --tabbar-bg: #000; --tabbar-line: rgb(255 255 255 / .1); }
+
+html:not(#x):not(#y) :is(.tool-btn, .pill-lift, [data-loc-pill], .count-chip, .seg-pill):not(.cta):not(.cta-ink):not(.close-circle) { background: var(--prem-bg) !important; background-image: none !important; color: var(--prem-fg) !important; border: 0 !important; box-shadow: var(--prem-lift) !important; }
+html:not(#x):not(#y) .seg-pill .seg[aria-pressed="true"], html:not(#x):not(#y) .seg-pill .seg[aria-current="page"], html:not(#x):not(#y) .seg-pill .seg.is-on { background: var(--t-inv) !important; color: var(--t-on-inv) !important; }
+
+/* Pop-ups: the location list, sort list, save-search card and the other floating panels. */
+html:not(#x):not(#y) :is([data-floating-panel], .glass-menu:not(.pill-lift), .popup-clean):not(.site-menu-panel):not(.tour-prompt):not(.m-sheet) { background: var(--prem-bg) !important; background-image: none !important; color: var(--prem-fg); border: 0 !important; backdrop-filter: none !important; box-shadow: var(--prem-pop) !important; }
+html:not(#x):not(#y) [data-floating-panel]:not(.sq-pop) { border-radius: 1.75rem; }
+html:not(#x):not(#y) [data-floating-panel].sq-pop { border-radius: 1.35rem !important; }
+/* Buttons inside a pop-up are pills; its search box is a recessed pill field; the chosen row is the pressed warm grey. */
+html:not(#x):not(#y) [data-floating-panel] button.rounded-full:not(.cta):not(.cta-ink) { background: var(--prem-bg) !important; color: var(--prem-fg) !important; border: 0 !important; box-shadow: var(--prem-lift) !important; }
+html:not(#x):not(#y) [data-floating-panel] input:not([type="checkbox"]):not([type="radio"]) { background: var(--prem-field) !important; border: 0 !important; border-radius: 9999px !important; box-shadow: inset 0 1px 3px rgb(0 0 0 / .16), 0 0 0 1px rgb(0 0 0 / .04) !important; }
+html:not(#x):not(#y) [data-floating-panel] [role="option"]:hover, html:not(#x):not(#y) [data-floating-panel] [role="menuitem"]:hover { background: var(--prem-hover) !important; }
+html:not(#x):not(#y) [data-floating-panel] [role="option"][aria-selected="true"], html:not(#x):not(#y) [data-floating-panel] [role="menuitemradio"][aria-checked="true"] { background: var(--prem-on) !important; background-image: none !important; box-shadow: var(--prem-press) !important; color: var(--prem-fg) !important; font-weight: 600; border-radius: 1rem; }
+html:not(#x):not(#y) [data-floating-panel] [role="option"][aria-selected="true"] svg { color: var(--prem-fg) !important; stroke: currentColor !important; }
+}
+
+/* The bottom tab bar is the same colour as the system bars (the theme colour), in both themes, so nothing at the bottom looks like a different colour. */
+html:root .mobile-tabbar { background: var(--tabbar-bg) !important; border-top: 1px solid var(--tabbar-line) !important; }
+
+/* Phones: the title line sits higher and a little bigger. */
+@media (max-width: 767px) {
+  .listings-title, html[data-theme="light"] h1.listings-title { margin-top: -1.75rem; gap: .5rem; font-size: 1.15rem; font-weight: 700; }
+}

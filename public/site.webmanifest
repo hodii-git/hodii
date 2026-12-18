@@ -9,8 +9,8 @@
   "display_override": ["standalone", "minimal-ui"],
   "prefer_related_applications": false,
   "orientation": "portrait",
-  "theme_color": "#000000",
-  "background_color": "#000000",
+  "theme_color": "#f5f5f7",
+  "background_color": "#f5f5f7",
   "categories": [
     "lifestyle",
     "business"

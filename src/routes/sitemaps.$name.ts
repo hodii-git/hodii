@@ -5,14 +5,20 @@ import { infoPages } from "@/data/site-content";
 import { SITEMAP_CHUNK, parseListingPart, urlset, type Entry } from "@/lib/sitemap";
 
 const headers = { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": "public, max-age=900, s-maxage=3600, stale-while-revalidate=86400, stale-if-error=86400" };
-/** A sitemap file with no <url> is an error in Search Console, so an empty one lists its index page instead. */
-const xml = (entries: Entry[], fallback = "/") => new Response(urlset(entries.length ? entries : [{ loc: fallback, changefreq: "daily", priority: "0.5" }]), { headers });
+/** The last good copy of each file. If the database cannot answer, Google still gets the previous file (a 200) rather than a 503 it would report as "Couldn't fetch". */
+const LAST_GOOD = new Map<string, string>();
 
 export const Route = createFileRoute("/sitemaps/$name")({
   server: {
     handlers: {
       GET: async ({ params }) => {
         const name = params.name;
+        /** A sitemap file with no <url> is an error in Search Console, so an empty one lists its index page instead. */
+        const xml = (entries: Entry[], fallback = "/") => {
+          const body = urlset(entries.length ? entries : [{ loc: fallback, changefreq: "daily", priority: "0.5" }]);
+          LAST_GOOD.set(name, body);
+          return new Response(body, { headers });
+        };
         if (name === "pages.xml") {
           return xml([
             { loc: "/", changefreq: "hourly", priority: "1.0" }, { loc: "/agencies", changefreq: "daily", priority: "0.6" }, { loc: "/developments", changefreq: "daily", priority: "0.7" }, { loc: "/neighbourhoods", changefreq: "daily", priority: "0.7" },
@@ -48,10 +54,14 @@ export const Route = createFileRoute("/sitemaps/$name")({
           }
           const part = parseListingPart(name);
           if (part !== null && part >= 1) {
-            const rows = await withDb((db) => db.collection("properties").find(liveFilter(new Date()), { projection: { slug: 1, updatedAt: 1 } }).sort({ publishedAt: -1, _id: 1 }).skip((part - 1) * SITEMAP_CHUNK).limit(SITEMAP_CHUNK).toArray());
+            const rows = await withDb((db) => db.collection("properties").find(liveFilter(new Date()), { projection: { slug: 1, updatedAt: 1 } }).hint({ _id: 1 }).sort({ _id: 1 }).skip((part - 1) * SITEMAP_CHUNK).limit(SITEMAP_CHUNK).toArray());
             return xml(rows.map((d) => ({ loc: `/property/${String(d["slug"])}`, lastmod: d["updatedAt"] as Date, changefreq: "weekly", priority: "0.8" })), "/");
           }
-        } catch (e) { console.error("sitemap part failed", name, e); return new Response("Temporarily unavailable", { status: 503, headers: { "Retry-After": "300" } }); }
+        } catch (e) {
+          console.error("sitemap part failed", name, e);
+          const last = LAST_GOOD.get(name);
+          if (last) return new Response(last, { headers: { ...headers, "Cache-Control": "public, max-age=300" } });
+          return new Response("Temporarily unavailable", { status: 503, headers: { "Retry-After": "300" } }); }
         return new Response("Not found", { status: 404 });
       },
     },

@@ -20,7 +20,7 @@ bun scripts/import-scraped.ts agencies --dry-run     && bun scripts/import-scrap
 bun scripts/import-scraped.ts listings --dry-run     && bun scripts/import-scraped.ts listings
 bun scripts/import-scraped.ts developments --dry-run && bun scripts/import-scraped.ts developments
 ```
-**When the site answers 401/403 to scripts**, use a real browser instead of plain HTTP:
+**When the site answers 401/403 to scripts on a supported desktop**, use a real browser instead of plain HTTP:
 ```bash
 pip install -r requirements.txt && playwright install chromium
 python -m brk.cli --browser agencies       # opens Chromium with its own saved profile (out/browser-profile)
@@ -29,6 +29,7 @@ google-chrome --remote-debugging-port=9222 &      # open the site there once, cl
 python -m brk.cli --cdp http://127.0.0.1:9222 listings --all
 ```
 If a verification page appears, the browser run can wait in the open window; the profile keeps the session. Caching and resume are unchanged.
+This standalone Chromium setup is for supported desktop environments, not Android/Termux. On a phone, use HTTP mode; `--cdp URL` is only an option if a compatible Chromium browser exposes a reachable DevTools endpoint.
 
 Runs resume where they stopped (pages are cached under `out/cache`; saved records are skipped unless `--refresh`). Each agency writes `out/reports/<slug>.json`, comparing the number of listings found with the number the site announces.
 
@@ -66,12 +67,12 @@ The importer applies the same rule on its own: a listing goes to the agency its 
 
 ## Running it from an Android phone (auto-upload)
 
-The phone uploads each agency to Hodii as soon as it is collected. By default it uses plain HTTP and stops if the site refuses. To use the existing Chromium session flow instead, run `python -m brk.cli --browser phone`; sign in once in the opened browser, and its profile is kept in `out/browser-profile`. To attach to an already-running signed-in browser, use `python -m brk.cli --cdp http://127.0.0.1:9222 phone`. Phone mode always fetches sequentially (one worker) and uploads as it goes. Browser mode requires Playwright and a Chromium-compatible environment; the standard Termux setup installs HTTP-only dependencies. It never connects to the database; it only talks to `POST /api/import`, which needs a secret token.
+The phone uploads each agency to Hodii as soon as it is collected. Run `python -m brk.cli phone` (no `--browser`): it uses plain HTTP, fetches sequentially, and uploads as it goes. If the site refuses the HTTP request with 401/403, the scraper stops; it does not bypass that refusal. Browser mode requires a supported Chromium environment and is not supported on Android/Termux. It never connects to the database; it only talks to `POST /api/import`, which needs a secret token.
 
 1. On the site's server set `HODII_IMPORT_TOKEN` to a long random value (16+ characters). Without it the endpoint stays closed.
 2. Install **Termux** from F-Droid, open it, then: `pkg install git`, clone the repo, `cd hodii/scraper`, run `sh termux-setup.sh`.
 3. `nano .env` and set `HODII_SEND_URL=https://<your site>/api/import` and `HODII_SEND_TOKEN=<the same token>`.
-4. `termux-wake-lock` (keeps it running with the screen off), then `python -m brk.cli phone` (or `--limit 5`, `--only <agency-slug>`, `--no-photos` to use less data). Add the global `--browser` or `--cdp URL` option before `phone` to use Chromium where Playwright is supported.
+4. `termux-wake-lock` (keeps it running with the screen off), then `python -m brk.cli phone` (or `python -m brk.cli phone --limit 5`, `--only <agency-slug>`, `--no-photos` to use less data). Do not add `--browser` in Termux; Playwright's downloaded Chromium does not run there. If Node is on your path, Playwright can now find it automatically; that does not make Android Chromium supported.
 
 Stopping or losing signal loses nothing: run it again and it skips saved pages and files already sent (`out/sent.jsonl`). `python -m brk.cli send` uploads whatever is already saved in `out/`.
 

@@ -1,7 +1,30 @@
+import os
+
 import pytest
 
-from brk.browser import BrowserFetcher, looks_like_challenge
+from brk.browser import BrowserFetcher, _configure_playwright_node, _is_termux, looks_like_challenge
 from brk.http import AccessDenied
+
+
+def test_playwright_uses_node_from_path_when_not_configured(monkeypatch):
+    monkeypatch.delenv("PLAYWRIGHT_NODEJS_PATH", raising=False)
+    monkeypatch.setattr("brk.browser.shutil.which", lambda name: "/termux/bin/node")
+
+    _configure_playwright_node()
+
+    assert os.environ["PLAYWRIGHT_NODEJS_PATH"] == "/termux/bin/node"
+
+
+def test_termux_browser_launch_fails_with_phone_mode_guidance(tmp_path, monkeypatch):
+    monkeypatch.setenv("PREFIX", "/data/data/com.termux/files/usr")
+
+    with pytest.raises(SystemExit, match="without `--browser`"):
+        BrowserFetcher(tmp_path / "cache")._open()
+
+
+def test_termux_detection(monkeypatch):
+    monkeypatch.setenv("TERMUX_VERSION", "0.118")
+    assert _is_termux()
 
 
 def test_challenge_pages_are_recognised():

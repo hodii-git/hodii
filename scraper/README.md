@@ -66,12 +66,12 @@ The importer applies the same rule on its own: a listing goes to the agency its 
 
 ## Running it from an Android phone (auto-upload)
 
-The phone collects pages with plain HTTP, exactly like the desktop scraper (same politeness rules, same pace, stops if the site refuses), and uploads each agency to Hodii as soon as it is collected. It never connects to the database; it only talks to `POST /api/import`, which needs a secret token.
+The phone uploads each agency to Hodii as soon as it is collected. By default it uses plain HTTP and stops if the site refuses. To use the existing Chromium session flow instead, run `python -m brk.cli --browser phone`; sign in once in the opened browser, and its profile is kept in `out/browser-profile`. To attach to an already-running signed-in browser, use `python -m brk.cli --cdp http://127.0.0.1:9222 phone`. Phone mode always fetches sequentially (one worker) and uploads as it goes. Browser mode requires Playwright and a Chromium-compatible environment; the standard Termux setup installs HTTP-only dependencies. It never connects to the database; it only talks to `POST /api/import`, which needs a secret token.
 
 1. On the site's server set `HODII_IMPORT_TOKEN` to a long random value (16+ characters). Without it the endpoint stays closed.
 2. Install **Termux** from F-Droid, open it, then: `pkg install git`, clone the repo, `cd hodii/scraper`, run `sh termux-setup.sh`.
 3. `nano .env` and set `HODII_SEND_URL=https://<your site>/api/import` and `HODII_SEND_TOKEN=<the same token>`.
-4. `termux-wake-lock` (keeps it running with the screen off), then `python -m brk.cli phone` (or `--limit 5`, `--only <agency-slug>`, `--no-photos` to use less data).
+4. `termux-wake-lock` (keeps it running with the screen off), then `python -m brk.cli phone` (or `--limit 5`, `--only <agency-slug>`, `--no-photos` to use less data). Add the global `--browser` or `--cdp URL` option before `phone` to use Chromium where Playwright is supported.
 
 Stopping or losing signal loses nothing: run it again and it skips saved pages and files already sent (`out/sent.jsonl`). `python -m brk.cli send` uploads whatever is already saved in `out/`.
 

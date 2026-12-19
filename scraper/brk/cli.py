@@ -89,21 +89,24 @@ def _main(argv: list[str] | None = None) -> int:
 
 
 def _phone(args, out: Path, proxy: str | None) -> int:
-    """Plain HTTP only, one request at a time at the usual pace. Each agency is uploaded as soon as it is collected, so a phone that
-    sleeps or loses signal loses nothing: run it again and it continues (saved pages are not fetched again, sent files are not resent)."""
+    """Fetch sequentially and upload each agency as collected, optionally through Chromium."""
     url, token = sender.settings()
-    f = Fetcher(out / "cache", delay=args.delay, proxy=proxy)
-    with RunLock(out):
-        crawl_agencies(f, out, args.limit, args.refresh)
-        print("Agencies:", sender.summary(sender.send_agencies(out, url, token)))
-        files = sorted((out / "agencies").glob("*.json"))
-        for fp in files:
-            rec = json.loads(fp.read_text(encoding="utf-8"))
-            slug = rec["card"]["slug"]
-            if args.only and slug != args.only:
-                continue
-            crawl_listings(f, out, rec, None, args.refresh, not args.no_photos)
-            print(f"{slug}:", sender.summary(sender.send_listings(out, url, token, slug)))
+    f = BrowserFetcher(out / "cache", delay=args.delay, profile=args.profile or str(out / "browser-profile"), cdp=args.cdp, headless=args.headless, proxy=proxy) if (args.browser or args.cdp) else Fetcher(out / "cache", delay=args.delay, proxy=proxy)
+    try:
+        with RunLock(out):
+            crawl_agencies(f, out, args.limit, args.refresh)
+            print("Agencies:", sender.summary(sender.send_agencies(out, url, token)))
+            files = sorted((out / "agencies").glob("*.json"))
+            for fp in files:
+                rec = json.loads(fp.read_text(encoding="utf-8"))
+                slug = rec["card"]["slug"]
+                if args.only and slug != args.only:
+                    continue
+                crawl_listings(f, out, rec, None, args.refresh, not args.no_photos)
+                print(f"{slug}:", sender.summary(sender.send_listings(out, url, token, slug)))
+    finally:
+        if hasattr(f, "close"):
+            f.close()
     return 0
 
 

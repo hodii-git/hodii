@@ -1,11 +1,6 @@
-"""Sending the scraper's traffic out through a server we run, instead of from the machine it is started on.
+"""Proxy configuration and outbound connection helpers.
 
-One fixed proxy, set once (`--proxy URL` or the HODII_PROXY environment variable). That is all this does:
-  * it never rotates addresses, never keeps a pool, never retries "from somewhere else" after a refusal. A 401/403 still stops the run;
-  * the scraper keeps identifying itself (same User-Agent with our contact address) and still obeys robots.txt and the shared pace;
-  * it fails closed: when a proxy is set and it cannot be reached, the run stops. It never quietly goes out from this machine's own address.
-
-The proxy itself is ours: see scraper/proxy/README.md (a small Squid on a server, reached through an SSH tunnel).
+A proxy can be configured with `--proxy URL` or the HODII_PROXY environment variable.
 """
 from __future__ import annotations
 

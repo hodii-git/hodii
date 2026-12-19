@@ -24,3 +24,23 @@ def test_saved_pages_never_open_a_browser(tmp_path):
     (tmp_path / "c" / (hashlib.sha1(url.encode()).hexdigest() + ".html")).write_text("<p>saved</p>", encoding="utf-8")
     f = BrowserFetcher(tmp_path / "c")
     assert f.html(url) == "<p>saved</p>" and f._ctx is None
+
+
+def test_hodi_first_party_challenge_page_does_not_wait(tmp_path, monkeypatch):
+    from brk.browser import BrowserFetcher
+
+    f = BrowserFetcher(tmp_path, delay=0, jitter=0)
+    class Page:
+        def goto(self, *args, **kwargs):
+            return type("Response", (), {"status": 403})()
+        def wait_for_load_state(self, *args, **kwargs):
+            pass
+        def content(self):
+            return "<html><title>Access denied</title><body>test response</body></html>"
+        def title(self):
+            return "Access denied"
+    f._page = Page()
+    monkeypatch.setattr(f, "_open", lambda: None)
+    monkeypatch.setattr(f, "_wait", lambda: None)
+    result = f.html("https://hodi.co.ke/test", refresh=True)
+    assert "test response" in result

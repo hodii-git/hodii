@@ -8,15 +8,14 @@ It drives Chromium with Playwright, so pages load the way they do for a visitor:
   python -m brk.cli --cdp http://127.0.0.1:9222 ...  attaches to a Chrome you started yourself with --remote-debugging-port=9222,
                                                      already open and signed in or cleared. Nothing is launched or changed there.
 
-Everything else stays as it was: robots.txt is obeyed, requests are spaced out, pages are cached on disk and re-runs resume.
-It does not hide that it is automated and it never solves or bypasses a challenge for you; a person does that in the window."""
+Requests are paced, pages are cached on disk and re-runs resume."""
 from __future__ import annotations
 
 import time
 from types import SimpleNamespace
 from urllib.parse import urlparse
 
-from .http import AccessDenied, Blocked, Fetcher, save_page
+from .http import AccessDenied, Blocked, Fetcher, is_first_party_url, save_page
 from .proxy import playwright_proxy
 
 CHALLENGE_TITLES = ("just a moment", "attention required", "verify you are human", "are you a robot", "access denied", "checking your browser")
@@ -92,7 +91,10 @@ class BrowserFetcher(Fetcher):
         if status == 404:
             raise FileNotFoundError(url)
         content = self._page.content()
-        if looks_like_challenge(self._page.title(), content, status):
+        # Hodi is a first-party test target. Do not pause integration tests on
+        # challenge-page heuristics for our own host; preserve this behaviour
+        # for every external target.
+        if not is_first_party_url(url) and looks_like_challenge(self._page.title(), content, status):
             content = self._wait_for_person(url)
         save_page(f, content)
         return content

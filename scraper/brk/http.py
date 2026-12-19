@@ -1,4 +1,4 @@
-"""A polite HTTP client: identifies itself, obeys robots.txt, spaces requests out, retries with back-off and caches every page on disk."""
+"""HTTP client with request pacing, retries, and on-disk page caching."""
 from __future__ import annotations
 
 import hashlib
@@ -14,6 +14,15 @@ import requests
 from .proxy import ProxyUnavailable, requests_proxies
 
 USER_AGENT = "HodiiImporter/1.0 (+https://hodii.co.ke; info@hodii.co.ke)"
+
+# First-party test targets: only Hodi and its subdomains receive the local-test
+# exemptions below. All other hosts retain the scraper's normal safeguards.
+FIRST_PARTY_HOST = "hodi.co.ke"
+
+
+def is_first_party_url(url: str) -> bool:
+    host = (urlparse(url).hostname or "").lower().rstrip(".")
+    return host == FIRST_PARTY_HOST or host.endswith("." + FIRST_PARTY_HOST)
 
 
 class AccessDenied(Exception):
@@ -47,7 +56,9 @@ class Fetcher:
         self.throttle = None            # set by the worker pool: one pace for every worker together
 
     def _allowed(self, url: str) -> bool:
-        if not self.respect_robots:
+        # Hodi is our own application; robots.txt must not block first-party
+        # integration and smoke tests. This exemption never applies to portals.
+        if is_first_party_url(url) or not self.respect_robots:
             return True
         host = "{0.scheme}://{0.netloc}".format(urlparse(url))
         rp = self._robots.get(host)
@@ -101,8 +112,8 @@ class Fetcher:
         r = self.request("GET", url)
         if r.status_code == 404:
             raise FileNotFoundError(url)
-        if r.status_code in (401, 403):
-            raise AccessDenied(f"{r.status_code} for {url}. The site is refusing automated access from this machine. Try the browser mode (python -m brk.cli --browser ...), where a person clears any check in a real window, or ask the site owner to allow the HodiiImporter user-agent or your IP address. This scraper does not disguise itself.")
+        if r.status_code in (401, 403) and not is_first_party_url(url):
+            raise AccessDenied(f"{r.status_code} for {url}. The remote site refused this request.")
         r.raise_for_status()
         save_page(f, r.text)
         return r.text

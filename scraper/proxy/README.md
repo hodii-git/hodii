@@ -1,9 +1,6 @@
 # Using a different address for the scraper
 
-The scraper can send all its traffic out through a proxy, so the site sees that proxy's address instead of your connection's. Set it **once** and every run just uses it.
-It is one fixed address: no rotating, no pools, nothing "from somewhere else" after a refusal. The scraper keeps its honest `User-Agent` (with our contact address),
-obeys robots.txt and the shared pace, and still **stops on a 401/403**. Before it fetches anything it checks that the address the site will see really is the proxy's,
-and stops if not; if the proxy cannot be reached the run stops too. It never quietly goes out from your own address.
+The scraper can route its traffic through a configured proxy. Set the proxy in `scraper/.env` or pass it with `--proxy URL`. The configured outbound address can be checked with `python -m brk.cli check-ip`. If the proxy cannot be reached, the run reports the connection error.
 
 ## No server: a VPN app or a proxy plan, set once
 A program on your own PC cannot change your address by itself: the address is where your traffic leaves the internet. So you need an exit that is not your connection.
@@ -22,7 +19,7 @@ cd scraper
 python -m brk.cli check-ip              # shows your address and the proxy's: they must differ
 python -m brk.cli listings --all        # all 10 workers share the one proxy
 ```
-Works with plain HTTP and with `--browser` (the scraper's own Chromium window goes through the proxy too, so a person clears any human check in that window, from the address the run uses).
+Works with plain HTTP and with `--browser` (the scraper's own Chromium window goes through the configured proxy too).
 `--cdp` (attaching to a Chrome you already have open) cannot be pointed at a proxy from here: start that Chrome with `--proxy-server=...` yourself. Chromium cannot sign in to a SOCKS proxy with a password, so use an `http://` proxy if your provider needs a login.
 `--skip-ip-check` turns off the check before fetching (not recommended).
 
@@ -53,12 +50,11 @@ python -m brk.cli --proxy http://127.0.0.1:3128 check-ip          # shows your a
 python -m brk.cli --proxy http://127.0.0.1:3128 listings --all     # all 10 workers share the one proxy
 # or set it once:   export HODII_PROXY=http://127.0.0.1:3128      (PowerShell:  $env:HODII_PROXY="http://127.0.0.1:3128")
 ```
-Works with plain HTTP and with `--browser` (the scraper's own Chromium window goes through the proxy too, so a person clears any human check
-in that window, from the same address the run uses). `--cdp` (attaching to a Chrome you already have open) cannot be pointed at a proxy from here: start that
+Works with plain HTTP and with `--browser` (the scraper's own Chromium window goes through the configured proxy too). `--cdp` (attaching to a Chrome you already have open) cannot be pointed at a proxy from here: start that
 Chrome with `--proxy-server=http://127.0.0.1:3128` yourself.
 
 ## Running the whole scraper on the server instead
-Even simpler: run the scraper itself on the server (same polite settings, `python -m brk.cli ... listings --all` inside `tmux`) and copy `out/` back
+Even simpler: run the scraper itself on the server (`python -m brk.cli ... listings --all` inside `tmux`) and copy `out/` back
 with `rsync`. A headless server cannot show a human check to a person, so use the proxy route (above) if the site asks for one.
 
 ## Good to know

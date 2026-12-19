@@ -4,6 +4,7 @@ import { agencyPeople, notify } from "./notifications.server";
 import { PAID_NOW } from "./properties.server";
 import { getSettings } from "./settings.server";
 import { tierNow } from "./promotions";
+import { tracked, systemActor } from "./listing-history.server";
 
 // Server-only: how many Basic (free) listings an agency may have, what it has used, and what happens when it is over.
 
@@ -77,7 +78,7 @@ export async function enforceBasicLimits(db: Db, agencyId: string, now = new Dat
   if (u.used <= u.allowance) return { frozen: 0 };
   const ids = pickToFreeze(await rowsOf(db, agencyId), u.allowance, Number(v["basic.graceDays"]), now.getTime());
   if (!ids.length) return { frozen: 0 };
-  const r = await props(db).updateMany({ _id: { $in: ids as never }, agencyId, status: { $in: ["published", "pending_review"] } }, { $set: { status: "frozen", frozen: { reason: "over_limit", at: now }, updatedAt: now } });
+  const r = await tracked(db, { actor: systemActor("basic limit"), source: "basic-limit" }).updateMany({ _id: { $in: ids as never }, agencyId, status: { $in: ["published", "pending_review"] } }, { $set: { status: "frozen", frozen: { reason: "over_limit", at: now }, updatedAt: now } });
   if (!r.modifiedCount) return { frozen: 0 };
   const people = await agencyPeople(db, agencyId, ["owner", "admin"]);
   await notify(db, people, {

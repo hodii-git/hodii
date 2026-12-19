@@ -554,6 +554,39 @@ export const propertyEventSchema = z.object({
   occurredAt: date,
 }).strict();
 
+/** What kind of change a log entry records. */
+export const CHANGE_KINDS = ["created", "updated", "price", "status", "confirmed", "outcome", "promotion", "deleted", "baseline"] as const;
+
+/**
+ * The listing history: one row per change, added and never edited. Who changed what, when, and from what to what, so
+ * prices, status and the rest can be charted over time. A baseline row holds a listing's state when history began.
+ * Long texts and photo lists are stored as a length or count plus a fingerprint, not copied.
+ */
+export const listingChangeSchema = z.object({
+  ...document, propertyId: id, agencyId: id, at: date,
+  kind: z.enum(CHANGE_KINDS),
+  actor: z.object({ kind: z.enum(["member", "staff", "import", "system"]), userId: id.nullable(), label: z.string().max(120).nullable() }).strict(),
+  /** Which part of the site made the change, for example "editor", "bulk", "moderation", "boost-payment". */
+  source: z.string().min(1).max(40),
+  baseline: z.boolean().optional(),
+  changes: z.array(z.object({ field: z.string().min(1).max(120), from: z.unknown(), to: z.unknown() }).strict()).max(400),
+}).strict();
+
+/** One search, anonymised: what was asked for and how many listings answered. No text the person typed is kept. Raw rows expire after 24 months. */
+export const searchEventSchema = z.object({
+  ...document, occurredAt: date,
+  visitorHash: z.string().min(1),
+  listingType: z.enum(LISTING_TYPE_KEYS).nullable(), category: z.enum(PROPERTY_CATEGORY_KEYS).nullable(),
+  propertyTypes: z.array(z.enum(PROPERTY_TYPE_KEYS)).max(10),
+  countyCodes: z.array(z.number().int().min(1).max(47)).max(10), areaSlugs: z.array(slug).max(10),
+  priceMin: z.number().int().min(0).nullable(), priceMax: z.number().int().min(0).nullable(),
+  bedroomsMin: z.number().int().min(0).nullable(),
+  features: z.array(z.enum(FEATURE_KEYS)).max(10),
+  hasText: z.boolean(), hasMapShape: z.boolean(),
+  resultCount: z.number().int().min(0), zeroResults: z.boolean(),
+  device: z.enum(["mobile", "tablet", "desktop", "unknown"]),
+}).strict();
+
 export const propertyDailyStatSchema = z.object({
   ...document, propertyId: id, agencyId: id, date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   listingType: z.enum(LISTING_TYPE_KEYS), category: z.enum(PROPERTY_CATEGORY_KEYS), countyCode: z.number().int().min(1).max(47).nullable(),
@@ -594,6 +627,8 @@ export const propertyCollectionSchemas = {
   listingReports: listingReportSchema,
   propertyEvents: propertyEventSchema,
   propertyDailyStats: propertyDailyStatSchema,
+  listingChanges: listingChangeSchema,
+  searchEvents: searchEventSchema,
 };
 
 /**

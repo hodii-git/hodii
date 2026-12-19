@@ -7,6 +7,7 @@ import { COUNTY_LIST } from "./mongodb/kenya";
 import { liveFilter } from "./listing-search";
 import { AGENCY_SORTS, LISTING_SORTS, USER_SORTS, sortValues } from "./admin-sort";
 import { countOf, sortedDocs } from "./admin-sort.server";
+import { tracked, memberActor, staffActor, systemActor } from "./listing-history.server";
 
 // Server-only: the numbers behind the admin Overview, Market analytics, Listings, Agencies and Users tabs.
 const str = (v: unknown, d = "") => (typeof v === "string" ? v : d);
@@ -192,10 +193,10 @@ export async function actOnAgency(db: Db, input: z.infer<typeof agencyAction>) {
   const now = new Date();
   if (input.action === "suspend") {
     await db.collection("agencies").updateOne({ _id: input.id as never }, { $set: { status: "suspended", suspendedReason: input.reason ?? null, updatedAt: now } });
-    await db.collection("properties").updateMany({ agencyId: input.id, status: "published" }, { $set: { status: "paused", suspendedByAgency: true, updatedAt: now } });
+    await tracked(db, { actor: staffActor(null, "staff"), source: "agency-suspension" }).updateMany({ agencyId: input.id, status: "published" }, { $set: { status: "paused", suspendedByAgency: true, updatedAt: now } });
   } else {
     await db.collection("agencies").updateOne({ _id: input.id as never }, { $set: { status: "active", suspendedReason: null, updatedAt: now } });
-    await db.collection("properties").updateMany({ agencyId: input.id, suspendedByAgency: true, status: "paused" }, { $set: { status: "published", updatedAt: now }, $unset: { suspendedByAgency: "" } });
+    await tracked(db, { actor: staffActor(null, "staff"), source: "agency-suspension" }).updateMany({ agencyId: input.id, suspendedByAgency: true, status: "paused" }, { $set: { status: "published", updatedAt: now }, $unset: { suspendedByAgency: "" } });
   }
   try {
     const { notify, agencyPeople } = await import("./notifications.server");
@@ -270,6 +271,7 @@ export async function deleteAgencyData(db: Db, agencyId: string) {
   ]);
   await Promise.all([
     db.collection("properties").deleteMany({ agencyId }),
+    db.collection("listingChanges").deleteMany({ agencyId }),
     db.collection("developments").deleteMany({ agencyId }),
     db.collection("agencyReviews").deleteMany({ agencyId }),
     db.collection("enquiries").deleteMany({ agencyId }),
@@ -301,7 +303,7 @@ export async function adminBulkListings(db: Db, input: z.infer<typeof adminBulkI
   for (const id of ids) {
     try {
       if (input.action === "delete") {
-        const r = await db.collection("properties").deleteOne({ _id: id as never });
+        const r = await tracked(db, { actor: staffActor(null, "staff"), source: "admin-bulk" }).deleteOne({ _id: id as never });
         if (!r.deletedCount) throw new AdminDataError("Listing not found");
         await Promise.all([db.collection("savedProperties").deleteMany({ propertyId: id }), db.collection("propertyComments").updateMany({ propertyId: id }, { $set: { textEnc: null, deletedAt: new Date() } })]);
       } else await actOnListing(db, { id, action: input.action });

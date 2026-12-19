@@ -5,6 +5,7 @@ import { notify, agencyPeople } from "./notifications.server";
 import { classifyEnding, cannotJoin, packageState } from "./promotions";
 import { mpesaConfigured, packageQuote, refreshSummary } from "./payments.server";
 import { getSettings } from "./settings.server";
+import { tracked, memberActor, systemActor } from "./listing-history.server";
 
 // Server-only: Premium packages. A package is a number of listing slots for a fixed term. Listings join and leave instantly;
 // while a listing is in a running package it is Premium. When the package ends its listings quietly drop back to Basic.
@@ -59,7 +60,7 @@ export async function attachListings(db: Db, who: { agencyId: string }, packageI
     const claim = await pkgs(db).updateOne({ _id: pkg["_id"], $expr: { $lt: [{ $size: "$listingIds" }, "$slots"] } }, { $addToSet: { listingIds: id }, $set: { updatedAt: new Date() } });
     if (!claim.modifiedCount) { skipped.push({ id, reason: "This package is full." }); continue; }
     attached.add(id);
-    await props(db).updateOne({ _id: l._id }, { $set: { "promotion.premiumUntil": endsAt, "promotion.premiumLevel": pkg["level"] === "silver" ? "silver" : "gold", "promotion.packageId": String(pkg["_id"]), "promotion.packagePaymentId": String(pkg["paymentId"]), updatedAt: new Date() }, $max: { expiresAt: endsAt } });
+    await tracked(db, { actor: systemActor("package"), source: "package" }).updateOne({ _id: l._id }, { $set: { "promotion.premiumUntil": endsAt, "promotion.premiumLevel": pkg["level"] === "silver" ? "silver" : "gold", "promotion.packageId": String(pkg["_id"]), "promotion.packagePaymentId": String(pkg["paymentId"]), updatedAt: new Date() }, $max: { expiresAt: endsAt } });
     await refreshSummary(db, l._id);
     added.push(id);
   }
@@ -75,7 +76,7 @@ export async function detachListing(db: Db, m: Member, packageId: string, listin
   if (!billing(m)) return fail("Only the agency owner or an admin manages Premium packages");
   const done = await pkgs(db).updateOne({ _id: packageId as never, agencyId: m.agencyId, listingIds: listingId }, { $pull: { listingIds: listingId } as Document, $set: { updatedAt: new Date() } });
   if (!done.modifiedCount) return fail("That listing is not in this package");
-  await props(db).updateOne({ _id: listingId as never, agencyId: m.agencyId, "promotion.packageId": packageId }, { $set: { "promotion.premiumUntil": null, "promotion.premiumLevel": null, "promotion.packageId": null, "promotion.packagePaymentId": null, updatedAt: new Date() } });
+  await tracked(db, { actor: memberActor(m), source: "package" }).updateOne({ _id: listingId as never, agencyId: m.agencyId, "promotion.packageId": packageId }, { $set: { "promotion.premiumUntil": null, "promotion.premiumLevel": null, "promotion.packageId": null, "promotion.packagePaymentId": null, updatedAt: new Date() } });
   await refreshSummary(db, listingId);
   return { ok: true as const };
 }

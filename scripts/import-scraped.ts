@@ -5,6 +5,8 @@ import { buildAgency, type ScrapedAgency } from "../src/lib/import/agency-map";
 import { buildListing, type ScrapedListing } from "../src/lib/import/listing-map";
 import { checkOwner, claimListing } from "../src/lib/import/dedupe";
 import { buildDevelopment, type ScrapedDevelopment } from "../src/lib/import/development-map";
+import { trackedBulkWrite, trackedDeleteOne, type ChangeContext } from "../src/lib/listing-history.server";
+const IMPORT_CTX: ChangeContext = { actor: { kind: "import", label: "scraped import" }, source: "import" };
 
 /**
  * Puts what the Python scraper collected (scraper/out) into MongoDB, after checking every document against the same
@@ -117,7 +119,7 @@ async function importListings() {
       if (who.verdict === "misfiled" || who.verdict === "unverified") {
         who.verdict === "misfiled" ? misfiled++ : unverified++;
         const wrong = byExt.get(ext);
-        if (who.verdict === "misfiled" && removeMisfiled && db && wrong && wrong.agencyId === agencyId) { await db.collection("properties").deleteOne({ _id: wrong.id as never }); await db.collection("importSources").deleteOne({ _id: key as never }); byExt.delete(ext); removed++; }
+        if (who.verdict === "misfiled" && removeMisfiled && db && wrong && wrong.agencyId === agencyId) { await trackedDeleteOne(db, { _id: wrong.id as never }, IMPORT_CTX); await db.collection("importSources").deleteOne({ _id: key as never }); byExt.delete(ext); removed++; }
         if (misfiled + unverified <= 20) console.log(`SKIP ${folder}/${f}: ${who.verdict === "misfiled" ? `its page names another agency (${who.seenId ?? rec.detail.agencySlug}), not ${folder}` : "its page names no agency, so it cannot be checked (use --allow-unverified to import it anyway)"}`);
         continue;
       }
@@ -138,7 +140,7 @@ async function importListings() {
       sources.push({ updateOne: { filter: { _id: key as never }, update: { $set: { kind: "listing", propertyId: _id, agencySlug: folder, sourceUrl: rec.source.url, scrapedAt: new Date(rec.source.scrapedAt), importedAt: new Date() } }, upsert: true } });
     }
     if (db && ops.length) for (let i = 0; i < ops.length; i += 500) {
-      try { await db.collection("properties").bulkWrite(ops.slice(i, i + 500) as never, { ordered: false }); } catch (e) { throw bulkProblem(e, folder); }
+      try { await trackedBulkWrite(db, ops.slice(i, i + 500) as never, IMPORT_CTX, { ordered: false }); } catch (e) { throw bulkProblem(e, folder); }
       await db.collection("importSources").bulkWrite(sources.slice(i, i + 500) as never, { ordered: false });
     }
     console.log(`${folder}: ${ops.length} of ${files.length}`);

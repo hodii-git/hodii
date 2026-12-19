@@ -168,4 +168,16 @@ export const propertyCollectionIndexes: Record<string, CollectionIndex[]> = {
     { name: "agency_by_day", key: { agencyId: 1, date: -1 } },
     { name: "market_by_day", key: { date: -1, countyCode: 1, listingType: 1 } },
   ],
+  // The history of every listing: kept without an end date, because price and status over time are the point.
+  listingChanges: [
+    { name: "changes_of_property", key: { propertyId: 1, at: -1 } },
+    { name: "changes_of_agency", key: { agencyId: 1, at: -1 } },
+    { name: "changes_by_kind", key: { kind: 1, at: -1 } },
+  ],
+  searchEvents: [
+    { name: "searches_by_area", key: { countyCodes: 1, occurredAt: -1 } },
+    { name: "searches_with_no_result", key: { zeroResults: 1, occurredAt: -1 } },
+    // Privacy policy: usage data is kept for 24 months.
+    { name: "search_retention", key: { occurredAt: 1 }, expireAfterSeconds: 730 * DAY },
+  ],
 };

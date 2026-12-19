@@ -8,6 +8,7 @@ import { DashboardError, changeListingStatus, confirmListing, deleteListing, fai
 import { propertiesCol } from "./properties.server";
 import { toKes } from "./mongodb/limits";
 import { CLOSED_REASONS } from "./mongodb/taxonomy";
+import { tracked, memberActor, staffActor, systemActor } from "./listing-history.server";
 
 // Server-only: CSV import and actions on many listings at once. Each listing is checked on its own, so one that cannot be changed
 // is reported and skipped without stopping the rest.
@@ -71,14 +72,14 @@ export async function bulkAction(db: Db, m: Member, input: BulkInput, checkPassw
         case "renew": await confirmListing(db, m, id); break;
         case "close": await changeListingStatus(db, m, { id, to: "closed", reason: input.reason! }); break;
         case "delete": await deleteListing(db, m, id); break;
-        case "assign_agent": await propertiesCol(db).updateOne({ _id: p._id }, { $set: { agentId: input.agentId ?? null, updatedAt: new Date() } } as never); break;
+        case "assign_agent": await tracked(db, { actor: memberActor(m), source: "bulk" }).updateOne({ _id: p._id }, { $set: { agentId: input.agentId ?? null, updatedAt: new Date() } } as never); break;
         case "price_percent": {
           if (!p.price) throw new DashboardError("No price set");
           const amount = adjustAmount(p.price.amount, input.percent!);
           if (amount === null) throw new DashboardError("The new price is out of range");
           const now = new Date();
           const usd = Number(process.env["USD_TO_KES"]);
-          await propertiesCol(db).updateOne({ _id: p._id }, { $set: { "price.amount": amount, "price.amountKes": toKes(amount, p.price.currency, Number.isFinite(usd) && usd > 0 ? usd : undefined), updatedAt: now }, $push: { priceHistory: { $each: [{ amount: p.price.amount, changedAt: now }], $slice: -20 } } } as never);
+          await tracked(db, { actor: memberActor(m), source: "bulk" }).updateOne({ _id: p._id }, { $set: { "price.amount": amount, "price.amountKes": toKes(amount, p.price.currency, Number.isFinite(usd) && usd > 0 ? usd : undefined), updatedAt: now }, $push: { priceHistory: { $each: [{ amount: p.price.amount, changedAt: now }], $slice: -20 } } } as never);
           break;
         }
       }

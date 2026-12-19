@@ -7,6 +7,7 @@ import { publishIssues } from "./mongodb/property-rules";
 import type { PropertyDocument } from "./mongodb/property-schemas";
 import { getSettings } from "./settings.server";
 import { waiting } from "./sla";
+import { tracked, memberActor, staffActor, systemActor } from "./listing-history.server";
 
 // Server-only: the staff queue for listings, agency verification and listing reports. Callers have already passed requireAdmin().
 const str = (v: unknown, d = "") => (typeof v === "string" ? v : d);
@@ -57,13 +58,13 @@ export async function decideOnListing(db: Db, admin: { id: string }, input: z.in
   if (!p) return fail("This listing is no longer waiting for review");
   const now = new Date();
   if (input.decision === "reject") {
-    await propertiesCol(db).updateOne({ _id: p._id }, { $set: { status: "rejected", moderation: { reviewedBy: admin.id, reviewedAt: now, rejectionReason: input.reason ?? null }, updatedAt: now } });
+    await tracked(db, { actor: staffActor(admin), source: "moderation" }).updateOne({ _id: p._id }, { $set: { status: "rejected", moderation: { reviewedBy: admin.id, reviewedAt: now, rejectionReason: input.reason ?? null }, updatedAt: now } });
     await tellAgency(db, p, `Needs changes: ${String(p.title ?? "").slice(0, 80)}`, input.reason ? `Reason: ${input.reason}` : "Open the listing to see what to fix, then submit it again.");
     return { ok: true as const };
   }
   const issues = publishIssues(p);
   if (issues.length) return fail(`Not complete: ${issues[0]!.message}`);
-  await propertiesCol(db).updateOne({ _id: p._id }, { $set: {
+  await tracked(db, { actor: staffActor(admin), source: "moderation" }).updateOne({ _id: p._id }, { $set: {
     status: "published", publishedAt: p.publishedAt ?? now, expiresAt: new Date(now.getTime() + LISTING_LIMITS.listingLifetimeDays * 86_400_000), lastConfirmedAt: now,
     moderation: { reviewedBy: admin.id, reviewedAt: now, rejectionReason: null }, updatedAt: now,
   } });
@@ -87,7 +88,7 @@ export async function decideOnAgency(db: Db, admin: { id: string }, input: z.inf
   const verified = input.decision === "verify";
   await agenciesCol(db).updateOne({ _id: a._id }, { $set: { "verification.status": verified ? "verified" : "rejected", "verification.reviewedAt": now, "verification.reviewedBy": admin.id, "verification.rejectionReason": verified ? null : input.reason ?? null, updatedAt: now } });
   // The badge on each listing follows the agency, so searches can filter on it without a join.
-  await propertiesCol(db).updateMany({ agencyId: a._id }, { $set: { "verified.isVerified": verified, "verified.verifiedAt": verified ? now : null } });
+  await tracked(db, { actor: staffActor(admin), source: "moderation" }).updateMany({ agencyId: a._id }, { $set: { "verified.isVerified": verified, "verified.verifiedAt": verified ? now : null } });
   try {
     const { notify, agencyPeople } = await import("./notifications.server");
     await notify(db, await agencyPeople(db, a._id), { kind: "agency_decision", title: verified ? `${a.name} is now verified` : `${a.name} was not verified`, body: verified ? "Your listings now carry the verified badge and go live without waiting for review." : input.reason ? `Reason: ${input.reason}` : "Check your details in settings and submit again.", link: `/dashboard/agency/${a.slug}/settings` });
@@ -118,7 +119,7 @@ export async function decideOnReport(db: Db, admin: { id: string }, input: z.inf
   if (input.decision !== "dismiss") {
     // Pausing hides the listing but keeps it editable; removing marks it rejected so the agent sees the reason.
     const set: Document = input.decision === "pause_listing" ? { status: "paused", updatedAt: now } : { status: "rejected", moderation: { reviewedBy: admin.id, reviewedAt: now, rejectionReason: input.note || "Removed after a report" }, updatedAt: now };
-    await propertiesCol(db).updateOne({ _id: propertyId, status: { $in: ["published", "paused"] } } as Filter<PropertyDocument>, { $set: set } as never);
+    await tracked(db, { actor: staffActor(admin), source: "moderation" }).updateOne({ _id: propertyId, status: { $in: ["published", "paused"] } } as Filter<PropertyDocument>, { $set: set } as never);
   }
   const final = input.decision === "dismiss" ? "dismissed" : "actioned";
   // Every other open report on the same listing is settled the same way, so one problem is not handled twice.

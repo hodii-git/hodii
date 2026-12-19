@@ -6,6 +6,7 @@ import { applyBoost, packageEnds, packagePrice, summarise } from "./promotions";
 import { getSettings } from "./settings.server";
 import { notify } from "./notifications.server";
 import { ensureCollectionIndexes } from "./mongodb/ensure";
+import { tracked, memberActor, staffActor, systemActor } from "./listing-history.server";
 
 // Server-only: paying for a boost or a Premium package over M-Pesa (Safaricom Daraja STK push).
 // Nothing here blocks publishing: a listing is live whether or not anyone ever pays.
@@ -63,7 +64,7 @@ export async function refreshSummary(db: Db, propertyId: unknown) {
   const p = await db.collection("properties").findOne({ _id: propertyId as never }, { projection: { promotion: 1 } });
   if (!p) return;
   const s = summarise({ boostUntil: p["promotion"]?.boostUntil, premiumUntil: p["promotion"]?.premiumUntil, boostLevel: p["promotion"]?.boostLevel, premiumLevel: p["promotion"]?.premiumLevel });
-  await db.collection("properties").updateOne({ _id: propertyId as never }, { $set: { "promotion.tier": s.tier, "promotion.until": s.until } });
+  await tracked(db, { actor: systemActor("promotion"), source: "promotion" }).updateOne({ _id: propertyId as never }, { $set: { "promotion.tier": s.tier, "promotion.until": s.until } });
 }
 
 /** Applies a paid payment. Safe to call twice: only the call that flips pending→paid does the work. */
@@ -84,7 +85,7 @@ export async function settle(db: Db, payment: Document, fields: { receipt: strin
   const pr = { ...(p["promotion"] ?? {}), boostUntil: until, boostLevel: run.level, boostPaymentId: String(payment["_id"]) };
   const sum = summarise({ boostUntil: until, boostLevel: run.level, premiumUntil: pr.premiumUntil, premiumLevel: pr.premiumLevel });
   // A boost the agency paid for must not outlive the listing: the listing stays live at least until the boost ends.
-  await props.updateOne({ _id: p["_id"] }, { $set: { "promotion.boostUntil": until, "promotion.boostLevel": run.level, "promotion.boostPaymentId": String(payment["_id"]), "promotion.tier": sum.tier, "promotion.until": sum.until, updatedAt: now }, $max: { expiresAt: until } });
+  await tracked(db, { actor: systemActor("boost payment"), source: "boost-payment" }).updateOne({ _id: p["_id"] }, { $set: { "promotion.boostUntil": until, "promotion.boostLevel": run.level, "promotion.boostPaymentId": String(payment["_id"]), "promotion.tier": sum.tier, "promotion.until": sum.until, updatedAt: now }, $max: { expiresAt: until } });
   // A listing that was waiting for this payment (draft, frozen, expired) goes live now.
   const { publishPaid } = await import("./dashboard.server");
   await publishPaid(db, String(p["_id"]));

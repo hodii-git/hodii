@@ -2,6 +2,7 @@ import type { Db, Document } from "mongodb";
 import { z } from "zod";
 import { refreshSummary } from "./payments.server";
 import { stuckPending, summarise, type PaidRow } from "./revenue";
+import { tracked, memberActor, staffActor, systemActor } from "./listing-history.server";
 
 export const revenueInput = z.object({ days: z.number().int().min(7).max(366).default(30) });
 
@@ -34,13 +35,13 @@ export async function refundPayment(db: Db, input: z.infer<typeof refundInput>, 
     const prop = await db.collection("properties").findOne({ _id: p["propertyId"] as never }, { projection: { "promotion.boostPaymentId": 1 } });
     // Only end the boost if this payment is the one that last extended it; a newer paid boost stays.
     if (prop && prop["promotion"]?.boostPaymentId === pid) {
-      await db.collection("properties").updateOne({ _id: p["propertyId"] as never }, { $set: { "promotion.boostUntil": now, updatedAt: now } });
+      await tracked(db, { actor: staffActor(null, adminName), source: "refund" }).updateOne({ _id: p["propertyId"] as never }, { $set: { "promotion.boostUntil": now, updatedAt: now } });
       await refreshSummary(db, p["propertyId"]);
     }
   } else if (kind === "premium_package") {
     const pk = await db.collection("premiumPackages").findOneAndUpdate({ paymentId: pid }, { $set: { endsAt: now, updatedAt: now } });
     if (pk) {
-      await db.collection("properties").updateMany({ "promotion.packageId": String(pk["_id"]) } as Document, { $set: { "promotion.premiumUntil": now, updatedAt: now } });
+      await tracked(db, { actor: staffActor(null, adminName), source: "refund" }).updateMany({ "promotion.packageId": String(pk["_id"]) } as Document, { $set: { "promotion.premiumUntil": now, updatedAt: now } });
       for (const id of (pk["listingIds"] as string[]) ?? []) await refreshSummary(db, id);
     }
   } else if (kind === "space_pack") {

@@ -18,6 +18,7 @@ import { emailHash, users } from "./auth.server";
 import { foreignNewPhotos } from "./images.server";
 import { decrypt, encrypt } from "./community.server";
 import type { PropertyCard } from "./property-dto";
+import { tracked, memberActor, staffActor, systemActor } from "./listing-history.server";
 
 // Server-only: what the agency dashboard reads and changes. Every entry point starts with requireMember().
 export class DashboardError extends Error {}
@@ -222,14 +223,14 @@ export async function saveListing(db: Db, m: Member, id: string | null, form: Li
   if (existing) {
     const { _id, createdAt, ...rest } = parsed.data as PropertyDocument;
     void _id; void createdAt;
-    await propertiesCol(db).updateOne({ _id: existing._id }, { $set: rest } as never);
+    await tracked(db, { actor: memberActor(m), source: "editor" }).updateOne({ _id: existing._id }, { $set: rest } as never, { before: existing as never });
     return { ok: true, id: existing._id, status: target, slug: existing.slug, referenceCode: existing.referenceCode };
   }
   // Reference codes are random; on the rare clash, draw another and compose again.
   let toInsert = parsed.data as PropertyDocument;
   for (let attempt = 0; ; attempt++) {
     try {
-      await propertiesCol(db).insertOne(toInsert as never);
+      await tracked(db, { actor: memberActor(m), source: "editor" }).insertOne(toInsert as never);
       return { ok: true, id: toInsert._id, status: target, slug: toInsert.slug, referenceCode: toInsert.referenceCode };
     } catch (e) {
       if ((e as { code?: number }).code !== 11000 || attempt >= 4) throw e;
@@ -266,7 +267,7 @@ export async function changeListingStatus(db: Db, m: Member, input: z.infer<type
     if (to === "published" && (!p.expiresAt || p.expiresAt < now)) { set["publishedAt"] = now; set["expiresAt"] = new Date(now.getTime() + LISTING_LIMITS.listingLifetimeDays * 86_400_000); }
     if (to === "published") set["lastConfirmedAt"] = now;
   }
-  await propertiesCol(db).updateOne({ _id: p._id }, { $set: set } as never);
+  await tracked(db, { actor: memberActor(m), source: "status" }).updateOne({ _id: p._id }, { $set: set } as never);
   return { status: to };
 }
 
@@ -275,7 +276,7 @@ export async function deleteListing(db: Db, m: Member, id: string) {
   const p = await loadOwned(db, m, id);
   if (!can(m, "listing.delete") && !(p.createdBy === m.userId && p.status === "draft")) return fail("You do not have permission to delete this listing");
   if (!["draft", "rejected", "closed", "frozen"].includes(p.status)) return fail("Freeze or close this listing before deleting it");
-  await propertiesCol(db).deleteOne({ _id: p._id });
+  await tracked(db, { actor: memberActor(m), source: "delete" }).deleteOne({ _id: p._id });
   await db.collection("savedProperties").deleteMany({ propertyId: p._id });
   return { ok: true as const };
 }
@@ -289,7 +290,7 @@ export async function confirmListing(db: Db, m: Member, id: string) {
   if (p.status === "expired") { const block = await liveBlock(db, m.agencyId, p as never); if (block) return fail(block.message); }
   const next = p.status === "expired" ? statusOnPublish({ status: m.agency.status, verification: m.agency.verification.status }) : "published";
   if (next === null) return fail("This agency is suspended");
-  await propertiesCol(db).updateOne({ _id: p._id }, { $set: { status: next, expiresAt: new Date(now.getTime() + LISTING_LIMITS.listingLifetimeDays * 86_400_000), lastConfirmedAt: now, updatedAt: now } });
+  await tracked(db, { actor: memberActor(m), source: "renew" }).updateOne({ _id: p._id }, { $set: { status: next, expiresAt: new Date(now.getTime() + LISTING_LIMITS.listingLifetimeDays * 86_400_000), lastConfirmedAt: now, updatedAt: now } });
   return { status: next };
 }
 
@@ -419,7 +420,7 @@ export async function removeMember(db: Db, m: Member, userId: string) {
   await membersCol(db).updateOne({ _id: target._id }, { $set: { status: "removed", updatedAt: new Date() } });
   if (target.status === "invited") return { ok: true as const };
   // Their listings stay with the agency, unassigned, so nothing disappears from the site.
-  await propertiesCol(db).updateMany({ agencyId: m.agencyId, agentId: userId }, { $set: { agentId: null } });
+  await tracked(db, { actor: memberActor(m), source: "team" }).updateMany({ agencyId: m.agencyId, agentId: userId }, { $set: { agentId: null } });
   await db.collection("enquiries").updateMany({ agencyId: m.agencyId, assignedTo: userId, status: "new" }, { $set: { assignedTo: null } });
   return { ok: true as const };
 }
@@ -503,7 +504,7 @@ export async function updateAgencyProfile(db: Db, m: Member, input: z.infer<type
   const unset = m.agency.name !== input.name && m.agency.verification.status === "verified" ? { "verification.status": "pending" } : null;
   // A verified agency that renames itself is re-checked, so a badge cannot be moved onto a different business.
   await agenciesCol(db).updateOne({ _id: m.agencyId }, { $set: { ...set, ...(unset ?? {}) } } as never);
-  if (unset) await propertiesCol(db).updateMany({ agencyId: m.agencyId }, { $set: { "verified.isVerified": false, "verified.verifiedAt": null } });
+  if (unset) await tracked(db, { actor: memberActor(m), source: "agency-profile" }).updateMany({ agencyId: m.agencyId }, { $set: { "verified.isVerified": false, "verified.verifiedAt": null } });
   return { ok: true as const };
 }
 
@@ -541,6 +542,6 @@ export async function publishPaid(db: Db, propertyId: string): Promise<ListingSt
     set["lastConfirmedAt"] = now; set["expiresAt"] = p.expiresAt && p.expiresAt > term ? p.expiresAt : term;
     if (!p.publishedAt) set["publishedAt"] = now;
   }
-  await propertiesCol(db).updateOne({ _id: p._id }, { $set: set } as never);
+  await tracked(db, { actor: systemActor("payment"), source: "payment" }).updateOne({ _id: p._id }, { $set: set } as never);
   return to;
 }

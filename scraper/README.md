@@ -79,4 +79,5 @@ Stopping or losing signal loses nothing: run it again and it skips saved pages a
 
 - One property per portal listing id (database unique index), whichever machine scraped it.
 - Before a new listing is saved, both the desktop importer and the phone upload compare it with the agency's existing properties: same agency, sale/rent, price and at least half the photos in common means it is the same property, so it is not added again. Such listings are remembered in `importSkips`.
-- Clean up copies that are already in the database: `bun scripts/dedupe-properties.ts` (report only, writes `dedupe-report.json`), then `bun scripts/dedupe-properties.ts --apply`. Removed copies are first saved in `duplicateBackups`, and their source ids go to `importSkips` so they never come back.
+- From the phone: `python -m brk.cli dedupe` (report only), then `python -m brk.cli dedupe --apply`.
+- From a computer: `bun scripts/dedupe-properties.ts` (report only, writes `dedupe-report.json`), then `bun scripts/dedupe-properties.ts --apply`. Removed copies are first saved in `duplicateBackups`, and their source ids go to `importSkips` so they never come back.

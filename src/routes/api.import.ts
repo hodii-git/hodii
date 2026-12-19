@@ -18,6 +18,12 @@ export const Route = createFileRoute("/api/import")({
         if (!ok) return new Response("Unauthorized", { status: 401 });
         let body: { kind?: string; folder?: string; records?: unknown[] };
         try { body = await request.json(); } catch { return Response.json({ error: "Send JSON" }, { status: 400 }); }
+        if (body.kind === "dedupe") {
+          const { withDb } = await import("@/lib/community.server");
+          const { dedupeProperties } = await import("@/lib/import/dedupe-run.server");
+          const r = await withDb((db) => dedupeProperties(db, { apply: (body as { apply?: boolean }).apply === true, probable: (body as { probable?: boolean }).probable === true }));
+          return Response.json({ ...r, report: r.report.slice(0, 50) });
+        }
         const records = Array.isArray(body.records) ? body.records : [];
         if (!records.length || records.length > MAX) return Response.json({ error: `Send 1 to ${MAX} records` }, { status: 400 });
         const { withDb } = await import("@/lib/community.server");

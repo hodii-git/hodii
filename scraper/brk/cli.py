@@ -47,6 +47,7 @@ def _main(argv: list[str] | None = None) -> int:
     d = sub.add_parser("development"); d.add_argument("url", nargs="+"); d.add_argument("--no-photos", action="store_true")
     au = sub.add_parser("audit", help="check saved listings against their agency folder; --fix moves wrong ones to the right agency or out/quarantine"); au.add_argument("--fix", action="store_true")
     sub.add_parser("send", help="upload what is saved to Hodii (needs HODII_SEND_URL and HODII_SEND_TOKEN)")
+    dd = sub.add_parser("dedupe", help="find copies of the same listing in the database; add --apply to remove them"); dd.add_argument("--apply", action="store_true")
     ph = sub.add_parser("phone", help="for a phone: collect each agency's listings one after another and upload them as you go"); ph.add_argument("--limit", type=int, help="most agencies to do"); ph.add_argument("--no-photos", action="store_true", help="skip measuring photos (uses less data)"); ph.add_argument("--only", help="one agency slug")
     sub.add_parser("status")
     sub.add_parser("check-ip", help="show the address the site would see, with and without the proxy")
@@ -62,6 +63,13 @@ def _main(argv: list[str] | None = None) -> int:
             _guard(proxy)
     if args.cmd in ("audit", "status"):
         return _run(args, None, out)
+    if args.cmd == "dedupe":
+        url, token = sender.settings()
+        r = sender.dedupe(url, token, args.apply)
+        print(f"{r['checked']} listings checked. {r['groups']} have copies; {r['extraCopies']} extra copies " + (f"removed ({r['removed']}). Backups are kept." if r["applied"] else "would be removed. Nothing changed yet. To remove them run:  python -m brk.cli dedupe --apply"))
+        for x in r["report"][:10]:
+            print(f"  {x.get('title') or ''}  {x.get('price') or ''}  keep 1, drop {len(x['remove'])}")
+        return 0
     if args.cmd == "send":
         url, token = sender.settings()
         print("Agencies:", sender.summary(sender.send_agencies(out, url, token)))

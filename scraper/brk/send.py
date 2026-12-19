@@ -101,3 +101,13 @@ def send_listings(out: Path, url: str, token: str, slug: str | None = None, say=
 
 def summary(t: dict[str, int]) -> str:
     return f"new {t.get('created', 0)}, updated {t.get('updated', 0)}, already there {t.get('duplicate', 0)}, skipped {t.get('skipped', 0)}"
+
+
+def dedupe(url: str, token: str, apply: bool) -> dict:
+    """Asks the site to find (and with apply=True remove) extra copies of the same property."""
+    r = requests.post(url, json={"kind": "dedupe", "apply": apply}, headers={"Authorization": f"Bearer {token}"}, timeout=300)
+    if r.status_code == 401:
+        raise SendError("The site refused the token (401).")
+    if not r.ok:
+        raise SendError(f"The site answered HTTP {r.status_code}: {r.text[:200]}")
+    return r.json()

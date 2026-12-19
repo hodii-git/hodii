@@ -42,5 +42,5 @@ def test_hodi_first_party_challenge_page_does_not_wait(tmp_path, monkeypatch):
     f._page = Page()
     monkeypatch.setattr(f, "_open", lambda: None)
     monkeypatch.setattr(f, "_wait", lambda: None)
-    result = f.html("https://hodi.co.ke/test", refresh=True)
+    result = f.html("https://buyrentkenya.co.ke/test", refresh=True)
     assert "test response" in result

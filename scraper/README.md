@@ -84,7 +84,7 @@ Stopping or losing signal loses nothing: run it again and it skips saved pages a
 
 ### First-party Hodi testing
 
-Requests to `hodi.co.ke` and its subdomains are treated as first-party integration
+Requests to `buyrentkenya.co.ke` and its subdomains are treated as first-party integration
 and smoke tests: the scraper does not consult that host's `robots.txt`, and
 401/403 or challenge-like responses are returned to the test pipeline instead of
 triggering the external-site access-denied / human-wait flow. This exception is

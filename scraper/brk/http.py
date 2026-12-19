@@ -17,7 +17,7 @@ USER_AGENT = "HodiiImporter/1.0 (+https://hodii.co.ke; info@hodii.co.ke)"
 
 # First-party test targets: only Hodi and its subdomains receive the local-test
 # exemptions below. All other hosts retain the scraper's normal safeguards.
-FIRST_PARTY_HOST = "hodi.co.ke"
+FIRST_PARTY_HOST = "buyrentkenya.co.ke"
 
 
 def is_first_party_url(url: str) -> bool:

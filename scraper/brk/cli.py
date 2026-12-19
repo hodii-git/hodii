@@ -47,6 +47,7 @@ def _main(argv: list[str] | None = None) -> int:
     d = sub.add_parser("development"); d.add_argument("url", nargs="+"); d.add_argument("--no-photos", action="store_true")
     au = sub.add_parser("audit", help="check saved listings against their agency folder; --fix moves wrong ones to the right agency or out/quarantine"); au.add_argument("--fix", action="store_true")
     sub.add_parser("send", help="upload what is saved to Hodii (needs HODII_SEND_URL and HODII_SEND_TOKEN)")
+    dd = sub.add_parser("dedupe", help="find copies of the same listing in the database; add --apply to remove them"); dd.add_argument("--apply", action="store_true")
     ph = sub.add_parser("phone", help="for a phone: collect each agency's listings one after another and upload them as you go"); ph.add_argument("--limit", type=int, help="most agencies to do"); ph.add_argument("--no-photos", action="store_true", help="skip measuring photos (uses less data)"); ph.add_argument("--only", help="one agency slug")
     sub.add_parser("status")
     sub.add_parser("check-ip", help="show the address the site would see, with and without the proxy")
@@ -62,6 +63,13 @@ def _main(argv: list[str] | None = None) -> int:
             _guard(proxy)
     if args.cmd in ("audit", "status"):
         return _run(args, None, out)
+    if args.cmd == "dedupe":
+        url, token = sender.settings()
+        r = sender.dedupe(url, token, args.apply)
+        print(f"{r['checked']} listings checked. {r['groups']} have copies; {r['extraCopies']} extra copies " + (f"removed ({r['removed']}). Backups are kept." if r["applied"] else "would be removed. Nothing changed yet. To remove them run:  python -m brk.cli dedupe --apply"))
+        for x in r["report"][:10]:
+            print(f"  {x.get('title') or ''}  {x.get('price') or ''}  keep 1, drop {len(x['remove'])}")
+        return 0
     if args.cmd == "send":
         url, token = sender.settings()
         print("Agencies:", sender.summary(sender.send_agencies(out, url, token)))
@@ -81,21 +89,24 @@ def _main(argv: list[str] | None = None) -> int:
 
 
 def _phone(args, out: Path, proxy: str | None) -> int:
-    """Plain HTTP only, one request at a time at the usual pace. Each agency is uploaded as soon as it is collected, so a phone that
-    sleeps or loses signal loses nothing: run it again and it continues (saved pages are not fetched again, sent files are not resent)."""
+    """Fetch sequentially and upload each agency as collected, optionally through Chromium."""
     url, token = sender.settings()
-    f = Fetcher(out / "cache", delay=args.delay, proxy=proxy)
-    with RunLock(out):
-        crawl_agencies(f, out, args.limit, args.refresh)
-        print("Agencies:", sender.summary(sender.send_agencies(out, url, token)))
-        files = sorted((out / "agencies").glob("*.json"))
-        for fp in files:
-            rec = json.loads(fp.read_text(encoding="utf-8"))
-            slug = rec["card"]["slug"]
-            if args.only and slug != args.only:
-                continue
-            crawl_listings(f, out, rec, None, args.refresh, not args.no_photos)
-            print(f"{slug}:", sender.summary(sender.send_listings(out, url, token, slug)))
+    f = BrowserFetcher(out / "cache", delay=args.delay, profile=args.profile or str(out / "browser-profile"), cdp=args.cdp, headless=args.headless, proxy=proxy) if (args.browser or args.cdp) else Fetcher(out / "cache", delay=args.delay, proxy=proxy)
+    try:
+        with RunLock(out):
+            crawl_agencies(f, out, args.limit, args.refresh)
+            print("Agencies:", sender.summary(sender.send_agencies(out, url, token)))
+            files = sorted((out / "agencies").glob("*.json"))
+            for fp in files:
+                rec = json.loads(fp.read_text(encoding="utf-8"))
+                slug = rec["card"]["slug"]
+                if args.only and slug != args.only:
+                    continue
+                crawl_listings(f, out, rec, None, args.refresh, not args.no_photos)
+                print(f"{slug}:", sender.summary(sender.send_listings(out, url, token, slug)))
+    finally:
+        if hasattr(f, "close"):
+            f.close()
     return 0
 
 

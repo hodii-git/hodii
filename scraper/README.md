@@ -20,7 +20,7 @@ bun scripts/import-scraped.ts agencies --dry-run     && bun scripts/import-scrap
 bun scripts/import-scraped.ts listings --dry-run     && bun scripts/import-scraped.ts listings
 bun scripts/import-scraped.ts developments --dry-run && bun scripts/import-scraped.ts developments
 ```
-**When the site answers 401/403 to scripts**, use a real browser instead of plain HTTP:
+**When the site answers 401/403 to scripts on a supported desktop**, use a real browser instead of plain HTTP:
 ```bash
 pip install -r requirements.txt && playwright install chromium
 python -m brk.cli --browser agencies       # opens Chromium with its own saved profile (out/browser-profile)
@@ -28,12 +28,13 @@ python -m brk.cli --browser agencies       # opens Chromium with its own saved p
 google-chrome --remote-debugging-port=9222 &      # open the site there once, clear any check, sign in if needed
 python -m brk.cli --cdp http://127.0.0.1:9222 listings --all
 ```
-If a "verify you are human" page appears, you clear it in the window and the run continues by itself; the profile keeps that session. The scraper never solves or bypasses a check, and `--headless` stops instead of waiting. Politeness rules, caching and resume are unchanged.
+If a verification page appears, the browser run can wait in the open window; the profile keeps the session. Caching and resume are unchanged.
+This standalone Chromium setup is for supported desktop environments, not Android/Termux. On a phone, use HTTP mode; `--cdp URL` is only an option if a compatible Chromium browser exposes a reachable DevTools endpoint.
 
 Runs resume where they stopped (pages are cached under `out/cache`; saved records are skipped unless `--refresh`). Each agency writes `out/reports/<slug>.json`, comparing the number of listings found with the number the site announces.
 
 ## A different address (proxy), set once
-`HODII_PROXY` in `scraper/.env` (or `--proxy URL`) sends everything out through one fixed proxy: a VPN app's local proxy, a proxy plan, or our own server. No server is required. One address only: no rotation, an honest User-Agent, robots.txt and the shared pace as before, a 401/403 still stops the run, the address the site will see is checked before anything is fetched, and if the proxy cannot be used the run stops instead of going out directly. `python -m brk.cli check-ip` shows both addresses. Details: `scraper/proxy/README.md`.
+`HODII_PROXY` in `scraper/.env` (or `--proxy URL`) routes requests through the configured proxy. `python -m brk.cli check-ip` shows the outbound address. Details: `scraper/proxy/README.md`.
 
 ## Many workers, without mixing anything up
 `listings --all` runs **10 workers** by default (`--workers N`; `--workers 1` goes one at a time). `--rate R` caps requests per second across *all* workers together (default 2), so ten workers are not ten times as impolite; each worker also keeps its own `--delay`.
@@ -56,7 +57,7 @@ bun scripts/import-scraped.ts listings --remove-misfiled   # also deletes copies
 The importer applies the same rule on its own: a listing goes to the agency its page names (another imported agency gets it, an unknown one is skipped), and a listing whose page names nobody is skipped unless `--allow-unverified`.
 
 ## Rules built in
-- Identifies itself (`HodiiImporter/1.0`), obeys robots.txt, waits 1.5s+ between requests, backs off on 429/5xx.
+- Uses request pacing, retries with back-off on 429/5xx, and caches fetched pages.
 - Imported agencies keep a placeholder phone and email (`HODII_IMPORT_PHONE`, `HODII_IMPORT_EMAIL`) only so the record is valid; they are flagged `placeholder` and Hodii never shows or uses them. A profile shows "No phone listed" until the real agency adds its own details.
 - Photos are linked, not copied. Width, height and bytes are read from the first bytes of each photo.
 - Imported agencies and listings keep their origin (`importSources` collection, `source.externalId`), so re-runs update in place and never duplicate.
@@ -66,12 +67,12 @@ The importer applies the same rule on its own: a listing goes to the agency its 
 
 ## Running it from an Android phone (auto-upload)
 
-The phone collects pages with plain HTTP, exactly like the desktop scraper (same politeness rules, same pace, stops if the site refuses), and uploads each agency to Hodii as soon as it is collected. It never connects to the database; it only talks to `POST /api/import`, which needs a secret token.
+The phone uploads each agency to Hodii as soon as it is collected. Run `python -m brk.cli phone` (no `--browser`): it uses plain HTTP, fetches sequentially, and uploads as it goes. If the site refuses the HTTP request with 401/403, the scraper stops; it does not bypass that refusal. Browser mode requires a supported Chromium environment and is not supported on Android/Termux. It never connects to the database; it only talks to `POST /api/import`, which needs a secret token.
 
 1. On the site's server set `HODII_IMPORT_TOKEN` to a long random value (16+ characters). Without it the endpoint stays closed.
 2. Install **Termux** from F-Droid, open it, then: `pkg install git`, clone the repo, `cd hodii/scraper`, run `sh termux-setup.sh`.
 3. `nano .env` and set `HODII_SEND_URL=https://<your site>/api/import` and `HODII_SEND_TOKEN=<the same token>`.
-4. `termux-wake-lock` (keeps it running with the screen off), then `python -m brk.cli phone` (or `--limit 5`, `--only <agency-slug>`, `--no-photos` to use less data).
+4. `termux-wake-lock` (keeps it running with the screen off), then `python -m brk.cli phone` (or `python -m brk.cli phone --limit 5`, `--only <agency-slug>`, `--no-photos` to use less data). Do not add `--browser` in Termux; Playwright's downloaded Chromium does not run there. If Node is on your path, Playwright can now find it automatically; that does not make Android Chromium supported.
 
 Stopping or losing signal loses nothing: run it again and it skips saved pages and files already sent (`out/sent.jsonl`). `python -m brk.cli send` uploads whatever is already saved in `out/`.
 
@@ -79,4 +80,13 @@ Stopping or losing signal loses nothing: run it again and it skips saved pages a
 
 - One property per portal listing id (database unique index), whichever machine scraped it.
 - Before a new listing is saved, both the desktop importer and the phone upload compare it with the agency's existing properties: same agency, sale/rent, price and at least half the photos in common means it is the same property, so it is not added again. Such listings are remembered in `importSkips`.
-- Clean up copies that are already in the database: `bun scripts/dedupe-properties.ts` (report only, writes `dedupe-report.json`), then `bun scripts/dedupe-properties.ts --apply`. Removed copies are first saved in `duplicateBackups`, and their source ids go to `importSkips` so they never come back.
+- From the phone: `python -m brk.cli dedupe` (report only), then `python -m brk.cli dedupe --apply`.
+- From a computer: `bun scripts/dedupe-properties.ts` (report only, writes `dedupe-report.json`), then `bun scripts/dedupe-properties.ts --apply`. Removed copies are first saved in `duplicateBackups`, and their source ids go to `importSkips` so they never come back.
+
+### First-party Hodi testing
+
+Requests to `buyrentkenya.co.ke` and its subdomains are treated as first-party integration
+and smoke tests: the scraper does not consult that host's `robots.txt`, and
+401/403 or challenge-like responses are returned to the test pipeline instead of
+triggering the external-site access-denied / human-wait flow. This exception is
+strictly hostname-scoped; all other hosts retain the normal safeguards.

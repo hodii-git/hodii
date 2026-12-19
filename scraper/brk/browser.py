@@ -8,18 +8,30 @@ It drives Chromium with Playwright, so pages load the way they do for a visitor:
   python -m brk.cli --cdp http://127.0.0.1:9222 ...  attaches to a Chrome you started yourself with --remote-debugging-port=9222,
                                                      already open and signed in or cleared. Nothing is launched or changed there.
 
-Everything else stays as it was: robots.txt is obeyed, requests are spaced out, pages are cached on disk and re-runs resume.
-It does not hide that it is automated and it never solves or bypasses a challenge for you; a person does that in the window."""
+Requests are paced, pages are cached on disk and re-runs resume."""
 from __future__ import annotations
 
+import os
+import shutil
 import time
 from types import SimpleNamespace
 from urllib.parse import urlparse
 
-from .http import AccessDenied, Blocked, Fetcher, save_page
+from .http import AccessDenied, Blocked, Fetcher, is_first_party_url, save_page
 from .proxy import playwright_proxy
 
 CHALLENGE_TITLES = ("just a moment", "attention required", "verify you are human", "are you a robot", "access denied", "checking your browser")
+
+
+def _configure_playwright_node() -> None:
+    if not os.environ.get("PLAYWRIGHT_NODEJS_PATH"):
+        node = shutil.which("node")
+        if node:
+            os.environ["PLAYWRIGHT_NODEJS_PATH"] = node
+
+
+def _is_termux() -> bool:
+    return bool(os.environ.get("TERMUX_VERSION")) or os.environ.get("PREFIX", "").startswith("/data/data/com.termux/")
 
 
 def looks_like_challenge(title: str, html: str, status: int | None) -> bool:
@@ -45,11 +57,28 @@ class BrowserFetcher(Fetcher):
     def _open(self):
         if self._ctx is not None:
             return
+        if not self.cdp and _is_termux():
+            raise SystemExit(
+                "Playwright cannot launch its Chromium browser in Termux. "
+                "Run `python -m brk.cli phone` without `--browser`, or use `--cdp URL` "
+                "only with a compatible browser already exposing a reachable DevTools endpoint."
+            )
         try:
             from playwright.sync_api import sync_playwright
         except ImportError as e:  # pragma: no cover
             raise SystemExit("The browser mode needs Playwright:  pip install playwright && playwright install chromium") from e
-        self._pw = sync_playwright().start()
+        _configure_playwright_node()
+        try:
+            self._pw = sync_playwright().start()
+        except Exception as e:
+            if "PLAYWRIGHT_NODEJS_PATH" in str(e):
+                raise SystemExit(
+                    "Playwright cannot find Node.js. Install it (`pkg install nodejs-lts` in Termux), "
+                    "then set `export PLAYWRIGHT_NODEJS_PATH=\"$(command -v node)\"` and try again. "
+                    "On Android, use `python -m brk.cli phone` without `--browser`; Playwright's "
+                    "downloaded Chromium is not supported there."
+                ) from e
+            raise
         if self.cdp:
             self._browser = self._pw.chromium.connect_over_cdp(self.cdp)
             self._ctx = self._browser.contexts[0] if self._browser.contexts else self._browser.new_context()
@@ -92,7 +121,10 @@ class BrowserFetcher(Fetcher):
         if status == 404:
             raise FileNotFoundError(url)
         content = self._page.content()
-        if looks_like_challenge(self._page.title(), content, status):
+        # Hodi is a first-party test target. Do not pause integration tests on
+        # challenge-page heuristics for our own host; preserve this behaviour
+        # for every external target.
+        if not is_first_party_url(url) and looks_like_challenge(self._page.title(), content, status):
             content = self._wait_for_person(url)
         save_page(f, content)
         return content

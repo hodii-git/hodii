@@ -27,6 +27,7 @@ import { Route as AuthenticatedSavedRouteImport } from './routes/_authenticated/
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
 import { Route as AuthenticatedSupportRouteImport } from './routes/_authenticated/support'
 import { Route as AgencySlugRouteImport } from './routes/agency.$slug'
+import { Route as ApiImportRouteImport } from './routes/api.import'
 import { Route as DevelopmentSlugRouteImport } from './routes/development.$slug'
 import { Route as HelpIndexRouteImport } from './routes/help.index'
 import { Route as HelpIdRouteImport } from './routes/help.$id'
@@ -150,6 +151,11 @@ const AuthenticatedSupportRoute = AuthenticatedSupportRouteImport.update({
 const AgencySlugRoute = AgencySlugRouteImport.update({
   id: '/agency/$slug',
   path: '/agency/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiImportRoute = ApiImportRouteImport.update({
+  id: '/api/import',
+  path: '/api/import',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DevelopmentSlugRoute = DevelopmentSlugRouteImport.update({
@@ -359,6 +365,7 @@ export interface FileRoutesByFullPath {
   '/settings': typeof AuthenticatedSettingsRoute
   '/support': typeof AuthenticatedSupportRoute
   '/agency/$slug': typeof AgencySlugRoute
+  '/api/import': typeof ApiImportRoute
   '/development/$slug': typeof DevelopmentSlugRoute
   '/help/$id': typeof HelpIdRoute
   '/info/$slug': typeof InfoSlugRoute
@@ -412,6 +419,7 @@ export interface FileRoutesByTo {
   '/settings': typeof AuthenticatedSettingsRoute
   '/support': typeof AuthenticatedSupportRoute
   '/agency/$slug': typeof AgencySlugRoute
+  '/api/import': typeof ApiImportRoute
   '/development/$slug': typeof DevelopmentSlugRoute
   '/help/$id': typeof HelpIdRoute
   '/info/$slug': typeof InfoSlugRoute
@@ -466,6 +474,7 @@ export interface FileRoutesById {
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
   '/_authenticated/support': typeof AuthenticatedSupportRoute
   '/agency/$slug': typeof AgencySlugRoute
+  '/api/import': typeof ApiImportRoute
   '/development/$slug': typeof DevelopmentSlugRoute
   '/help/$id': typeof HelpIdRoute
   '/info/$slug': typeof InfoSlugRoute
@@ -521,6 +530,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/support'
     | '/agency/$slug'
+    | '/api/import'
     | '/development/$slug'
     | '/help/$id'
     | '/info/$slug'
@@ -574,6 +584,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/support'
     | '/agency/$slug'
+    | '/api/import'
     | '/development/$slug'
     | '/help/$id'
     | '/info/$slug'
@@ -627,6 +638,7 @@ export interface FileRouteTypes {
     | '/_authenticated/settings'
     | '/_authenticated/support'
     | '/agency/$slug'
+    | '/api/import'
     | '/development/$slug'
     | '/help/$id'
     | '/info/$slug'
@@ -677,6 +689,7 @@ export interface RootRouteChildren {
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   ToolsRoute: typeof ToolsRoute
   AgencySlugRoute: typeof AgencySlugRoute
+  ApiImportRoute: typeof ApiImportRoute
   DevelopmentSlugRoute: typeof DevelopmentSlugRoute
   HelpIdRoute: typeof HelpIdRoute
   InfoSlugRoute: typeof InfoSlugRoute
@@ -822,6 +835,13 @@ declare module '@tanstack/react-router' {
       path: '/agency/$slug'
       fullPath: '/agency/$slug'
       preLoaderRoute: typeof AgencySlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/import': {
+      id: '/api/import'
+      path: '/api/import'
+      fullPath: '/api/import'
+      preLoaderRoute: typeof ApiImportRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/development/$slug': {
@@ -1159,6 +1179,7 @@ const rootRouteChildren: RootRouteChildren = {
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   ToolsRoute: ToolsRoute,
   AgencySlugRoute: AgencySlugRoute,
+  ApiImportRoute: ApiImportRoute,
   DevelopmentSlugRoute: DevelopmentSlugRoute,
   HelpIdRoute: HelpIdRoute,
   InfoSlugRoute: InfoSlugRoute,

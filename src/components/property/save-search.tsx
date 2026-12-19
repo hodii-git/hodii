@@ -49,9 +49,13 @@ export function SaveSearchButton({ params }: { params: Partial<SearchParams> }) 
   return (
     <>
       <span ref={anchor} className="inline-flex">{hint.bubble}<button type="button" data-tour="save-search" aria-label="Save search" aria-expanded={open} aria-haspopup="dialog" onClick={toggle} {...hint.handlers} className="tool-btn"><BellPlus className="h-4 w-4" aria-hidden /><span className="sr-only">Save search</span></button></span>
-      <FloatingPanel anchor={anchor} open={open} onClose={() => setOpen(false)} minWidth={320} className="!rounded-3xl !p-4">
+      <FloatingPanel anchor={anchor} open={open} onClose={() => setOpen(false)} minWidth={user ? 320 : 340} className={user ? "!rounded-3xl !p-4" : "sq-pop !p-6"}>
         {!user ? (
-          <p className="text-sm"><Link to="/auth" search={{ redirect: "/" }} onClick={() => setOpen(false)} className="font-bold text-primary underline">Sign in</Link> to save this search and get told when new properties match it.</p>
+          <div className="grid gap-4">
+            <div className="flex items-center gap-3"><span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-foreground/10"><BellPlus className="size-6" aria-hidden /></span><h3 className="text-lg font-extrabold leading-tight">Save this search</h3></div>
+            <p className="text-[0.95rem] leading-relaxed text-muted-foreground">Sign in to save this search and get told when new properties match it.</p>
+            <Link to="/auth" search={{ redirect: "/" }} onClick={() => setOpen(false)} className="cta flex h-12 items-center justify-center rounded-2xl text-base font-bold">Sign in</Link>
+          </div>
         ) : (
           <form className="grid gap-3 overflow-y-auto" onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>
             <div><label htmlFor="ss-name" className="text-xs font-bold text-muted-foreground">Name</label><input id="ss-name" value={name} maxLength={60} onChange={(e) => setName(e.target.value)} className="auth-input mt-1 h-10" /></div>

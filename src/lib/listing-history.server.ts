@@ -80,6 +80,9 @@ export async function trackedUpdateOne(
   const result = await col.updateOne(filter as never, update, opts.options ?? {});
   if (before && (result?.modifiedCount ?? 0) > 0) {
     try { await recordChange(db, before, await col.findOne({ _id: before["_id"] } as never), ctx); } catch (e) { console.error("[listing-history] could not read after a change", e); }
+  } else if (!before && result?.upsertedId != null) {
+    // An upsert that created the listing.
+    try { await recordChange(db, null, await col.findOne({ _id: result.upsertedId } as never), ctx); } catch (e) { console.error("[listing-history] could not read after an upsert", e); }
   }
   return result;
 }

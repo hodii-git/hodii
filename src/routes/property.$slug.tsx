@@ -28,6 +28,8 @@ import { useCoverWash } from "@/lib/cover-wash";
 import { shareLink } from "@/lib/share";
 import { visitorId } from "@/lib/visitor";
 import { ListingComments } from "@/components/property/comments";
+import { ConfirmedBadge } from "@/components/property/confirmed-badge";
+import { OwnerConfirm } from "@/components/property/owner-confirm";
 
 export const Route = createFileRoute("/property/$slug")({
   loader: async ({ params, context }) => {
@@ -197,8 +199,10 @@ function PropertyPage() {
               <div className="flex flex-wrap items-center gap-2 text-xs font-bold">
                 {p.price?.negotiable && <span className="rounded-full bg-[var(--ld-price)]/15 px-3 py-1 text-[var(--ld-price)]">Negotiable</span>}
                 {p.publishedAt && <span className="rounded-full bg-muted px-3 py-1 text-muted-foreground">Listed {timeAgo(p.publishedAt)}</span>}
+                <ConfirmedBadge at={p.lastConfirmedAt} variant="pill" />
               </div>
             </div>
+            <OwnerConfirm propertyId={p.id} agencySlug={p.agencyProfile?.slug} confirmedAt={p.lastConfirmedAt} />
             <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
               {([[BedDouble, p.bedrooms === null ? null : p.bedrooms === 0 ? "Studio" : String(p.bedrooms), "Bedrooms"], [Bath, p.bathrooms === null ? null : String(p.bathrooms), "Bathrooms"], [Ruler, p.sizeSqm ? formatArea(p.sizeSqm) : null, "Size"], [Car, p.parking === null ? null : String(p.parking), "Parking"]] as const).map(([Icon, v, l]) => v === null ? null : (
                 <li key={l} className="flex items-center gap-3 rounded-2xl bg-card/85 backdrop-blur-md p-4 shadow-sm"><span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-muted" aria-hidden><Icon className="size-5" /></span><span className="min-w-0"><span className="block truncate text-lg font-extrabold leading-tight">{v}</span><span className="text-xs text-muted-foreground">{l}</span></span></li>

@@ -18,7 +18,9 @@ import { toast } from "sonner";
 import { Badge, btnGhost, btnPrimary, errorText, inputCls, PageHeader } from "@/components/dashboard/ui";
 import { Pager } from "@/components/property/results";
 import { can } from "@/lib/access";
-import { bulkListingAction, exportAgencyListings, getAgencyListings, getAgencyAgents, renewListing, setListingStatus } from "@/lib/dashboard.functions";
+import { bulkListingAction, confirmAvailability, exportAgencyListings, getAgencyListings, getAgencyAgents, renewListing, setListingStatus } from "@/lib/dashboard.functions";
+import { ConfirmedBadge } from "@/components/property/confirmed-badge";
+import { needsConfirmation } from "@/lib/freshness";
 import { expiryState } from "@/lib/listing-expiry";
 import { formatPrice, propertyTypeLabel, timeAgo } from "@/lib/format";
 
@@ -27,7 +29,7 @@ const cardBtn = `${btnGhost} ${cardSize}`;
 const bulkBtn = `${btnGhost} !h-10 !px-4`;
 const STATUSES = ["draft", "pending_review", "published", "paused", "frozen", "expired", "rejected", "closed"] as const;
 type Status = (typeof STATUSES)[number];
-type BulkVars = { ids: string[]; what: string; action: "pause" | "resume" | "renew" | "close" | "price_percent" | "assign_agent" | "delete"; reason?: "sold" | "let" | "withdrawn"; percent?: number; agentId?: string | null; confirmText?: string; password?: string };
+type BulkVars = { ids: string[]; what: string; action: "pause" | "resume" | "renew" | "confirm" | "close" | "price_percent" | "assign_agent" | "delete"; reason?: "sold" | "let" | "withdrawn"; percent?: number; agentId?: string | null; confirmText?: string; password?: string };
 const parent = getRouteApi("/_authenticated/dashboard/agency/$slug");
 const listQuery = (slug: string, status: Status | undefined, q: string | undefined, page: number, sort?: SortKey) =>
   queryOptions({ queryKey: ["agency", slug, "listings", status ?? null, q ?? null, page, sort ?? null], queryFn: () => getAgencyListings({ data: { slug, ...(status ? { status } : {}), ...(q ? { q } : {}), ...(sort ? { sort } : {}), page } }), refetchInterval: 30_000 });
@@ -51,8 +53,9 @@ function Listings() {
   const space = useQuery({ queryKey: ["agency", slug, "space"], queryFn: () => getListingSpace({ data: { slug } }) });
   const refresh = () => qc.invalidateQueries({ queryKey: ["agency", slug] }).then(() => qc.invalidateQueries({ queryKey: ["property-home"] }));
   const act = useMutation({
-    mutationFn: async (a: { kind: "pause" | "freeze" | "resume" | "close-sold" | "close-let" | "close-withdrawn" | "renew"; id: string }) => {
+    mutationFn: async (a: { kind: "pause" | "freeze" | "resume" | "close-sold" | "close-let" | "close-withdrawn" | "renew" | "confirm"; id: string }) => {
       if (a.kind === "renew") return renewListing({ data: { slug, id: a.id } });
+      if (a.kind === "confirm") return confirmAvailability({ data: { slug, id: a.id } });
       if (a.kind === "pause") return setListingStatus({ data: { slug, id: a.id, to: "paused" } });
       if (a.kind === "freeze") return setListingStatus({ data: { slug, id: a.id, to: "frozen" } });
       if (a.kind === "resume") return setListingStatus({ data: { slug, id: a.id, to: "published" } });
@@ -127,6 +130,15 @@ function Listings() {
               <button type="button" onClick={() => setSummary(null)} className="mt-2 text-xs font-bold underline">Dismiss</button>
             </div>
           )}
+          {(() => {
+            const stale = data.items.filter((l) => l.canEdit && l.status === "published" && needsConfirmation(l.lastConfirmedAt));
+            return stale.length > 0 ? (
+              <div role="note" className="mb-4 flex flex-col gap-2 rounded-2xl bg-amber-500/15 p-4 text-sm text-amber-800 sm:flex-row sm:items-center sm:justify-between dark:text-amber-300">
+                <p className="min-w-0 font-semibold">{stale.length} live {stale.length === 1 ? "listing has" : "listings have"} not been confirmed for 14 days or more. People trust listings that show a recent confirmation.</p>
+                <button className={`${btnPrimary} ${cardSize}`} disabled={bulk.isPending} onClick={() => bulk.mutate({ ids: stale.map((l) => l.id), what: "Confirmed available", action: "confirm" })}>Confirm {stale.length === 1 ? "it" : "all"} available</button>
+              </div>
+            ) : null;
+          })()}
           <div className="mb-3 flex items-center gap-3 px-1 text-sm">
             <label className="inline-flex items-center gap-2 font-semibold"><input type="checkbox" className="size-4" checked={data.items.length > 0 && data.items.every((l) => picked.has(l.id))} onChange={(e) => setPicked(e.target.checked ? new Set(data.items.filter((l) => l.canEdit).map((l) => l.id)) : new Set())} />Select all on this page</label>
             {picked.size > 0 && <><span className="font-bold">{picked.size} selected</span><button type="button" className="ml-auto text-xs font-bold underline" onClick={() => setPicked(new Set())}>Clear</button></>}
@@ -135,7 +147,8 @@ function Listings() {
             <div role="region" aria-label="Actions for selected listings" className="mb-4 flex flex-wrap items-center gap-2 rounded-3xl bg-card p-3 shadow-[var(--lift-shadow)]" style={{ position: "sticky", top: "calc(var(--head-h, 5rem) + 0.5rem)", zIndex: 10 }}>
               <button className={bulkBtn} disabled={bulk.isPending} onClick={() => run("Paused", { action: "pause" })}>Pause</button>
               <button className={bulkBtn} disabled={bulk.isPending} onClick={() => run("Resumed", { action: "resume" })}>Resume</button>
-              <button className={bulkBtn} title="Confirms they are still available and restarts their listing period" disabled={bulk.isPending} onClick={() => run("Renewed", { action: "renew" })}>Still available</button>
+              <button className={bulkBtn} title="Marks them as available today. Their listing period stays the same." disabled={bulk.isPending} onClick={() => run("Confirmed available", { action: "confirm" })}>Confirm available</button>
+              <button className={bulkBtn} title="Confirms they are still available and restarts their listing period" disabled={bulk.isPending} onClick={() => run("Renewed", { action: "renew" })}>Renew</button>
               <button className={bulkBtn} disabled={bulk.isPending} onClick={() => { if (confirm(`Mark ${picked.size} listings as sold and take them off the site?`)) run("Closed as sold", { action: "close", reason: "sold" }); }}>Mark sold</button>
               <button className={bulkBtn} disabled={bulk.isPending} onClick={() => { if (confirm(`Mark ${picked.size} listings as let and take them off the site?`)) run("Closed as let", { action: "close", reason: "let" }); }}>Mark let</button>
               <form className="flex h-10 items-center overflow-hidden rounded-xl border border-[rgb(var(--t-ov)/0.20)] bg-secondary" onSubmit={(e) => { e.preventDefault(); const n = Number(percent); if (!Number.isFinite(n) || n === 0) { toast.error("Enter a percentage like 5 or -10"); return; } if (confirm(`Change the price of ${picked.size} listings by ${n > 0 ? "+" : ""}${n}%?`)) run(`Price changed by ${n}%`, { action: "price_percent", percent: n }); }}>
@@ -164,6 +177,7 @@ function Listings() {
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2"><Badge value={l.status} />{l.rank.level === "none" ? <span className="rounded-full bg-muted px-2.5 py-1 text-xs font-bold">Basic</span> : <TierBadge tier={l.rank.level} />}<span className="text-xs text-muted-foreground">Ref {l.referenceCode}</span></div>
                     <RankLine rank={l.rank} />
+                    {l.status === "published" && <p className="mt-1.5"><ConfirmedBadge at={l.lastConfirmedAt} variant="detail" />{!l.lastConfirmedAt && <span className="text-sm font-semibold text-muted-foreground">Not confirmed yet</span>}</p>}
                     <p className="mt-2 line-clamp-2 font-extrabold leading-snug">{l.title}</p>
                     <p className="mt-1 text-sm font-semibold">{formatPrice(l.price)}</p>
                     <p className="text-sm text-muted-foreground">{propertyTypeLabel(l.propertyType)} · {[l.areaName, l.county].filter(Boolean).join(", ")}</p>
@@ -175,6 +189,7 @@ function Listings() {
                     <div className="mt-auto grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
                       <Link to="/dashboard/agency/$slug/listings/$id" params={{ slug, id: l.id }} className={cardBtn}>Edit</Link>
                       {l.status === "published" && <>
+                        <button className={needsConfirmation(l.lastConfirmedAt) ? `${btnPrimary} ${cardSize}` : cardBtn} title="Tell visitors this listing is still available today" disabled={act.isPending} onClick={() => act.mutate({ kind: "confirm", id: l.id })}>Confirm available</button>
                         <Link to="/property/$slug" params={{ slug: l.slug }} className={cardBtn}>View</Link>
                         <Link to="/dashboard/agency/$slug/promote/$id" params={{ slug, id: l.id }} className={cardBtn}>Boost</Link>
                         <button className={cardBtn} disabled={act.isPending} onClick={() => act.mutate({ kind: "pause", id: l.id })}>Pause</button>

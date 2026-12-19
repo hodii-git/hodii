@@ -4,7 +4,7 @@ import { can, canEditListing } from "./access";
 import { adjustAmount, deletePhrase, MAX_BULK, phraseMatches } from "./bulk-rules";
 import { TEMPLATE_HEADERS, planImport } from "./bulk-import";
 import { parseCsvRecords, toCsv } from "./csv";
-import { DashboardError, changeListingStatus, confirmListing, deleteListing, fail, loadOwned, saveListing, type Member } from "./dashboard.server";
+import { DashboardError, changeListingStatus, confirmAvailable, confirmListing, deleteListing, fail, loadOwned, saveListing, type Member } from "./dashboard.server";
 import { propertiesCol } from "./properties.server";
 import { toKes } from "./mongodb/limits";
 import { CLOSED_REASONS } from "./mongodb/taxonomy";
@@ -38,7 +38,7 @@ export async function commitImport(db: Db, m: Member, text: string) {
 
 export const bulkInput = z.object({
   ids: z.array(z.string().min(1).max(64)).min(1).max(MAX_BULK),
-  action: z.enum(["pause", "resume", "renew", "close", "price_percent", "assign_agent", "delete"]),
+  action: z.enum(["pause", "resume", "renew", "confirm", "close", "price_percent", "assign_agent", "delete"]),
   reason: z.enum(CLOSED_REASONS).optional(), percent: z.number().min(-50).max(100).optional(), agentId: z.string().max(64).nullable().optional(),
   /** Deleting needs the phrase typed in full, and for several listings the person's password as well. */
   confirmText: z.string().max(40).optional(), password: z.string().max(200).optional(),
@@ -70,6 +70,7 @@ export async function bulkAction(db: Db, m: Member, input: BulkInput, checkPassw
         case "pause": await changeListingStatus(db, m, { id, to: "paused" }); break;
         case "resume": await changeListingStatus(db, m, { id, to: "published" }); break;
         case "renew": await confirmListing(db, m, id); break;
+        case "confirm": await confirmAvailable(db, m, id); break;
         case "close": await changeListingStatus(db, m, { id, to: "closed", reason: input.reason! }); break;
         case "delete": await deleteListing(db, m, id); break;
         case "assign_agent": await tracked(db, { actor: memberActor(m), source: "bulk" }).updateOne({ _id: p._id }, { $set: { agentId: input.agentId ?? null, updatedAt: new Date() } } as never); break;

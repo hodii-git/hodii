@@ -63,6 +63,9 @@ export const setListingStatus = createServerFn({ method: "POST" })
 export const renewListing = createServerFn({ method: "POST" }).inputValidator((d) => z.object({ slug: slugIn, id: idIn }).parse(d))
   .handler(async ({ data }) => asMember(data.slug, undefined, async (db, m) => (await dash()).confirmListing(db, m, data.id)));
 
+export const confirmAvailability = createServerFn({ method: "POST" }).inputValidator((d) => z.object({ slug: slugIn, id: idIn }).parse(d))
+  .handler(async ({ data }) => asMember(data.slug, undefined, async (db, m) => (await dash()).confirmAvailable(db, m, data.id)));
+
 export const getAgencyEnquiries = createServerFn({ method: "GET" })
   .inputValidator(async (d) => { const { enquiryFilter } = await dash(); return z.object({ slug: slugIn }).and(enquiryFilter).parse(d); })
   .handler(async ({ data }) => asMember(data.slug, undefined, async (db, m) => (await dash()).listEnquiries(db, m, data)));

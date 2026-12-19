@@ -2,6 +2,7 @@
 import { MongoClient } from "mongodb";
 import { writeFile } from "node:fs/promises";
 import { DedupeIndex, keeper, type FpDoc, type Rank } from "../src/lib/import/fingerprint";
+import { trackedDeleteOne } from "../src/lib/listing-history.server";
 
 /**
  * Finds the same property listed more than once (cloned, or scraped twice under different ids) and removes the extra copies.
@@ -46,7 +47,7 @@ try {
           catch { if (col === "savedProperties") await db.collection(col).deleteOne({ _id: row._id }); } // the same person had saved both copies
         }
       }
-      await props.deleteOne({ _id: id as never }); done++;
+      await trackedDeleteOne(db, { _id: id as never }, { actor: { kind: "import", label: "duplicate cleanup" }, source: "dedupe" }); done++;
     }
     console.log(`Removed ${done} copies. Backups are in the duplicateBackups collection.`);
   }

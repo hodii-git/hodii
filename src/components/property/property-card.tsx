@@ -7,6 +7,7 @@ import { setHoverPin } from "@/lib/hover-pin";
 import { SaveButton } from "./save-button";
 import { describeListing, formatPrice, listingTypeLabel } from "@/lib/format";
 import type { PropertyCard as Card } from "@/lib/property-dto";
+import { ConfirmedBadge } from "./confirmed-badge";
 
 /** The pill on the photo carries the listing's level in its finish, with no wording: Gold is polished gold, Silver is polished silver, everything else frosted white. How it was paid for (a boost or a package) never shows. */
 const PILL: Record<Card["tier"], string> = {
@@ -70,6 +71,7 @@ export function PropertyCard({ p, saved, priority = false }: { p: Card; saved?: 
         <h3 className="card-desc line-clamp-2 text-[0.8125rem] font-normal leading-snug text-muted-foreground sm:text-sm lg:text-[0.8rem]">
           <Link to="/property/$slug" params={{ slug: p.slug }} className="after:absolute after:inset-0 after:content-['']">{describeListing(p)}</Link>
         </h3>
+        <ConfirmedBadge at={p.lastConfirmedAt} className="card-confirmed" />
       </div>
     </article>
   );

@@ -14,7 +14,7 @@ export type PropertyCard = {
   price: PriceDto | null; county: string | null; areaName: string;
   bedrooms: number | null; bathrooms: number | null; parking: number | null; sizeSqm: number | null;
   image: ImageDto | null; /** Next photos after the cover (up to 4), for the dots on a card. */ more: ImageDto[]; imageCount: number;
-  verified: boolean; tier: "none" | "silver" | "gold"; priceDrop: boolean; publishedAt: string | null;
+  verified: boolean; tier: "none" | "silver" | "gold"; priceDrop: boolean; publishedAt: string | null; /** When the agency last confirmed the listing is still available. */ lastConfirmedAt: string | null;
   agency: AgencyBadge | null;
 };
 

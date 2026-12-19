@@ -138,7 +138,7 @@ export async function listAgencyListings(db: Db, m: Member, f: z.infer<typeof li
     propertiesCol(db).aggregate([
       { $match: filter }, ...sortStages, { $skip: (f.page - 1) * pageSize }, { $limit: pageSize },
       { $project: {
-        slug: 1, referenceCode: 1, title: 1, listingType: 1, category: 1, propertyType: 1, price: 1, priceHistory: 1, agencyId: 1, agentId: 1, createdBy: 1, publishedAt: 1, status: 1, expiresAt: 1, "moderation.rejectionReason": 1, stats: 1, promotion: 1,
+        slug: 1, referenceCode: 1, title: 1, listingType: 1, category: 1, propertyType: 1, price: 1, priceHistory: 1, agencyId: 1, agentId: 1, createdBy: 1, publishedAt: 1, lastConfirmedAt: 1, status: 1, expiresAt: 1, "moderation.rejectionReason": 1, stats: 1, promotion: 1,
         "verified.isVerified": 1, "location.county": 1, "location.areaName": 1, "details.bedrooms": 1, "details.bathrooms": 1, "details.parkingSpaces": 1, "details.floorAreaSqm": 1, "details.plotAreaSqm": 1,
         cover: { $arrayElemAt: ["$images", 0] }, more: { $slice: ["$images", 1, 4] }, imageCount: { $size: "$images" },
       } },
@@ -292,6 +292,17 @@ export async function confirmListing(db: Db, m: Member, id: string) {
   if (next === null) return fail("This agency is suspended");
   await tracked(db, { actor: memberActor(m), source: "renew" }).updateOne({ _id: p._id }, { $set: { status: next, expiresAt: new Date(now.getTime() + LISTING_LIMITS.listingLifetimeDays * 86_400_000), lastConfirmedAt: now, updatedAt: now } });
   return { status: next };
+}
+
+/** Confirms that a live listing is still available, today. Unlike renewing, it does not extend the listing period. */
+export async function confirmAvailable(db: Db, m: Member, id: string) {
+  const p = await loadOwned(db, m, id);
+  if (!canEditListing(m, p)) return fail("You can only change your own listings");
+  if (p.status !== "published") return fail("Only live listings can be confirmed as available");
+  const now = new Date();
+  if (p.expiresAt && p.expiresAt < now) return fail("This listing has run out. Renew it to put it back on the site");
+  await tracked(db, { actor: memberActor(m), source: "confirm" }).updateOne({ _id: p._id }, { $set: { lastConfirmedAt: now } } as never, { before: p as never });
+  return { confirmedAt: now.toISOString() };
 }
 
 /* ───────────────────────────────── Enquiries ───────────────────────────────── */

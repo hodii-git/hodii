@@ -59,13 +59,13 @@ export function cardOf(d: Document, agencies: Map<string, Document>, now = Date.
     verified: (d["verified"] as Document | undefined)?.["isVerified"] === true,
     tier: tierNow(promotion as never, now),
     priceDrop: isPriceDrop(price ? Number(price["amount"]) : null, d["priceHistory"] as never, now),
-    publishedAt: iso(d["publishedAt"]), agency: agencyBadge(agencies.get(str(d["agencyId"]))),
+    publishedAt: iso(d["publishedAt"]), lastConfirmedAt: iso(d["lastConfirmedAt"]), agency: agencyBadge(agencies.get(str(d["agencyId"]))),
   };
 }
 
 /** Fields a card needs; keeps long text and the other photos out of list queries. */
 export const CARD_PROJECTION = {
-  slug: 1, referenceCode: 1, title: 1, listingType: 1, category: 1, propertyType: 1, price: 1, priceHistory: 1, agencyId: 1, publishedAt: 1, promotion: 1,
+  slug: 1, referenceCode: 1, title: 1, listingType: 1, category: 1, propertyType: 1, price: 1, priceHistory: 1, agencyId: 1, publishedAt: 1, lastConfirmedAt: 1, promotion: 1,
   "verified.isVerified": 1, "location.county": 1, "location.areaName": 1,
   "details.bedrooms": 1, "details.bathrooms": 1, "details.parkingSpaces": 1, "details.floorAreaSqm": 1, "details.plotAreaSqm": 1,
   cover: { $arrayElemAt: ["$images", 0] }, more: { $slice: ["$images", 1, 4] }, imageCount: { $size: "$images" },

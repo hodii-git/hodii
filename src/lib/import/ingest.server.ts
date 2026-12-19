@@ -3,6 +3,8 @@ import { buildAgency, type ScrapedAgency } from "./agency-map";
 import { buildListing, type ScrapedListing } from "./listing-map";
 import { checkOwner } from "./dedupe";
 import { DedupeIndex, bucketKey, type FpDoc } from "./fingerprint";
+import { tracked, type ChangeContext } from "../listing-history.server";
+const IMPORT_CTX: ChangeContext = { actor: { kind: "import", label: "uploaded import" }, source: "import" };
 
 /**
  * Takes scraped records sent by the phone scraper (the same JSON the desktop scraper saves) and stores them with the same rules as
@@ -65,7 +67,7 @@ export async function ingestListings(db: Db, folder: string, recs: ScrapedListin
         if (twin) { await db.collection("importSkips").updateOne({ _id: key as never }, { $set: { duplicateOf: twin.doc._id, sourceUrl: rec.source.url, at: new Date() } }, { upsert: true }); out.push({ key, status: "duplicate", reason: `same as ${twin.doc._id}` }); continue; }
       }
       const { _id, createdAt, ...body } = b.doc as Record<string, unknown> & { _id: string; createdAt: Date };
-      try { await props.updateOne({ _id: _id as never }, { $set: { ...body, updatedAt: new Date() }, $setOnInsert: { createdAt } }, { upsert: true }); }
+      try { await tracked(db, IMPORT_CTX).updateOne({ _id: _id as never }, { $set: { ...body, updatedAt: new Date() }, $setOnInsert: { createdAt } }, { options: { upsert: true } }); }
       catch (e) { if (isDup(e)) { out.push({ key, status: "duplicate", reason: "already saved" }); continue; } throw e; }
       await src.updateOne({ _id: key as never }, { $set: { kind: "listing", propertyId: _id, agencySlug: folder, sourceUrl: rec.source.url, scrapedAt: new Date(rec.source.scrapedAt), importedAt: new Date() } }, { upsert: true });
       if (!old && bucketKey(b.doc as unknown as FpDoc)) fp.add(b.doc as unknown as FpDoc);

@@ -28,6 +28,33 @@ def is_first_party_url(url: str) -> bool:
 class AccessDenied(Exception):
     """The site answered 401/403: it does not let this client in. We stop instead of trying to get around it."""
 
+    @classmethod
+    def from_response(cls, response: requests.Response, url: str) -> "AccessDenied":
+        details = [f"{response.status_code} for {url}"]
+        reason = getattr(response, "reason", None)
+        if reason:
+            details.append(str(reason).replace("\r", " ").replace("\n", " ")[:120])
+
+        headers = getattr(response, "headers", {})
+        diagnostic_headers = (
+            ("CF-Mitigated", "CF-Mitigated"),
+            ("CF-Ray", "CF-Ray"),
+            ("X-Request-ID", "X-Request-ID"),
+            ("Server", "Server"),
+        )
+        diagnostics = []
+        for label, name in diagnostic_headers:
+            value = headers.get(name)
+            if value:
+                safe_value = str(value).replace("\r", " ").replace("\n", " ")[:160]
+                diagnostics.append(f"{label}={safe_value}")
+        if diagnostics:
+            details.append("response details: " + "; ".join(diagnostics))
+        if headers.get("CF-Ray"):
+            details.append("If you administer this site, look up the CF-Ray value in Cloudflare Security Events for the matched rule")
+        details.append("The response body is omitted; the client will not retry or work around this denial")
+        return cls(". ".join(details) + ".")
+
 
 def save_page(path: Path, text: str) -> None:
     """Atomic, so two workers (or a crash) never leave half a page in the cache."""
@@ -113,7 +140,7 @@ class Fetcher:
         if r.status_code == 404:
             raise FileNotFoundError(url)
         if r.status_code in (401, 403) and not is_first_party_url(url):
-            raise AccessDenied(f"{r.status_code} for {url}. The remote site refused this request.")
+            raise AccessDenied.from_response(r, url)
         r.raise_for_status()
         save_page(f, r.text)
         return r.text

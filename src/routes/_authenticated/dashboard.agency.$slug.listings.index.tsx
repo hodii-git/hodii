@@ -207,8 +207,12 @@ function Listings() {
                   )}
                   {ex && l.canEdit && (
                     <div role="note" className={`-mx-4 -mb-4 flex flex-col gap-2 px-4 py-3 text-sm sm:-mx-5 sm:-mb-5 sm:flex-row sm:items-center sm:justify-between sm:px-5 ${ex.kind === "expired" ? "bg-red-500/15 text-red-700 dark:text-red-300" : "bg-amber-500/15 text-amber-700 dark:text-amber-300"}`}>
-                      <p className="min-w-0 font-semibold">{ex.kind === "expired" ? `Expired on ${day(ex.at)}. It is no longer visible. Confirm it is still available to put it back online.` : `Expires in ${ex.days} ${ex.days === 1 ? "day" : "days"}, on ${day(ex.at)}. Confirm it is still available to keep it online.`}</p>
-                      <button className={`${btnPrimary} ${cardSize}`} disabled={act.isPending} onClick={() => act.mutate({ kind: "renew", id: l.id })}>Still available</button>
+                      <p className="min-w-0 font-semibold">{ex.kind === "expired" ? `Expired on ${day(ex.at)}. It is no longer visible. Is it still available, or what happened to it?` : `Expires in ${ex.days} ${ex.days === 1 ? "day" : "days"}, on ${day(ex.at)}. Is it still available, or what happened to it?`}</p>
+                      <div className="flex flex-wrap gap-2">
+                        <button className={`${btnPrimary} ${cardSize}`} title="Confirms it is still available and starts a new listing period" disabled={act.isPending} onClick={() => act.mutate({ kind: "renew", id: l.id })}>Still available</button>
+                        <button className={cardBtn} disabled={act.isPending} onClick={() => confirm(l.listingType === "sale" ? "Mark as sold and take it off the site?" : "Mark as let and take it off the site?") && act.mutate({ kind: l.listingType === "sale" ? "close-sold" : "close-let", id: l.id })}>{l.listingType === "sale" ? "Sold" : "Let"}</button>
+                        <button className={cardBtn} disabled={act.isPending} onClick={() => confirm("Mark as withdrawn and take it off the site?") && act.mutate({ kind: "close-withdrawn", id: l.id })}>Withdrawn</button>
+                      </div>
                     </div>
                   )}
                 </div>

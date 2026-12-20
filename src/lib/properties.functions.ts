@@ -1,7 +1,7 @@
 import { queryOptions } from "@tanstack/react-query";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { searchParamsSchema } from "./mongodb/property-schemas";
+import { searchCriteriaSchema, searchParamsSchema } from "./mongodb/property-schemas";
 import { ENQUIRY_LIMITS } from "./mongodb/limits";
 import { REPORT_REASON_KEYS } from "./mongodb/taxonomy";
 import type { SearchParams } from "./listing-search";
@@ -124,6 +124,15 @@ export const getAgencyPage = createServerFn({ method: "GET" })
 export const agencyPageQuery = (slug: string, params: SearchParams) => queryOptions({ queryKey: ["agency-page", slug, params], queryFn: () => getAgencyPage({ data: { ...params, slug } }), staleTime: 60_000 });
 
 /** Counts a view of a listing. Called once from the browser after the page shows; never blocks the page. */
+/** Records one anonymous search (filters and how many listings answered, never the typed words) so demand can be measured. */
+export const recordSearch = createServerFn({ method: "POST" })
+  .inputValidator((d) => z.object({ visitorId: visitor, criteria: searchCriteriaSchema, resultCount: z.number().int().min(0).max(1_000_000) }).parse(d))
+  .handler(async ({ data }) => {
+    const { withDb } = await db();
+    const { recordSearch: record } = await import("./search-events.server");
+    try { return await withDb((d) => record(d, data)); } catch { return false; }
+  });
+
 export const trackListingEvent = createServerFn({ method: "POST" })
   .inputValidator((d) => z.object({ propertyId: idSchema, kind: z.enum(["view", "share"]), visitorId: visitor, source: z.enum(["search", "category", "home", "agency", "direct", "external", "alert", "other"]).optional() }).parse(d))
   .handler(async ({ data }) => {

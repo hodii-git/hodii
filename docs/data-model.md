@@ -125,3 +125,17 @@ A bought Premium package: `agencyId`, `purchasedBy`, `paymentId`, `slots`, `days
 ## Basic limit additions
 - `properties.status` has a `frozen` value, with `frozen: {reason: "owner"|"over_limit", at}`.
 - `spacePacks`: bought extra Basic listing space (agencyId, slots, startsAt, endsAt, paymentId). Payments with `kind: "space_pack"` create one.
+
+## Listing history and searches
+
+**`listingChanges`** is an append-only log of everything that happens to a listing. One row per change: the listing, the agency, the time, who made it (`member`, `staff`, `import` or `system`, with the user id where there is one), which part of the site made it (`source`), and a list of `{ field, from, to }` changes. `kind` is one of `created`, `updated`, `price`, `status`, `confirmed`, `outcome`, `promotion`, `deleted` or `baseline`. Rows are never edited. They are kept without an end date and removed only when the agency's data is deleted.
+
+- Every field is tracked except counters, derived values and bookkeeping (`stats`, `updatedAt`, `createdAt`, `slug`, `referenceCode`, `priceHistory`, `price.amountKes`), so a new field on a listing is tracked automatically.
+- Long texts (a description) and photo lists are stored as a length or count plus a fingerprint, not copied. Reordering photos is still a change.
+- Writes go through `tracked(db, { actor, source })` in `src/lib/listing-history.server.ts`, which has the same `updateOne`, `updateMany`, `insertOne` and `deleteOne` shapes as the collection and records what changed. Never write to `properties` directly: the check `grep -rn "properties" src scripts` for `updateOne|updateMany|insertOne|deleteOne|bulkWrite` should only find `tracked` calls (the one exception is the running `stats` counters).
+- A failed log write never stops the listing from saving. It is logged to the error alerts.
+- A `baseline` row holds a listing's state when history began for it, plus each earlier price the listing remembered. It is written automatically the first time a listing without history changes, and `scripts/baseline-listing-history.ts` can write them for every listing in one go.
+
+**`lastConfirmedAt`** on a listing is the date its agency last confirmed it is still available. It is set when a listing goes live or is renewed, and by the Confirm available action (a button on the listing page for its agency, on each row of the dashboard listings page, and in bulk). Confirming does not extend the 90-day listing period; renewing does and also confirms. The public sees it as "Confirmed available 2 days ago" (`src/lib/freshness.ts`: fresh up to 7 days, recent up to 30, older shows only the date, and the dashboard reminds after 14 days).
+
+**`searchEvents`** holds one anonymous row per search: the filters used, how many listings answered, whether nothing was found, and the device. It does not keep the words typed (only whether there were any), the place or shape of a map search, or anything that identifies a person; the visitor is a one-way hash. Rows expire after 24 months. The browser sends one record per distinct search per visit.

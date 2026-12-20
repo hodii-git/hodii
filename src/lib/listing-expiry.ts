@@ -1,5 +1,5 @@
 /** How many days before a listing runs out we warn about it. The notification and the listings page both use this, so they always agree. */
-export const EXPIRY_NOTICE_DAYS = 7;
+export const EXPIRY_NOTICE_DAYS = 14;
 
 export type ExpiryState = { kind: "soon" | "expired"; at: Date; days: number };
 

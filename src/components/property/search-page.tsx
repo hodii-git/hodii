@@ -22,6 +22,7 @@ import { LayoutPill } from "@/components/property/layout-pill";
 import { searchListings, searchQuery } from "@/lib/properties.functions";
 import { paramsFromUrl, urlFromParams, type SearchUrl } from "@/lib/search-url";
 import type { SearchParams } from "@/lib/listing-search";
+import { trackSearch } from "@/lib/search-tracking";
 
 const SearchMap = lazy(() => import("@/components/property/search-map").then((m) => ({ default: m.SearchMap })));
 const SORTS = [["relevance", "Best match"], ["newest", "Newest"], ["price_asc", "Price: low to high"], ["price_desc", "Price: high to low"], ["size_desc", "Largest"]] as const;
@@ -34,6 +35,7 @@ export function SearchPage({ search, go, seed }: { search: SearchUrl; seed?: num
   const heading = searchHeading(params);
   // "3 properties in Kenya for rent in Kiambu": the number leads the title once results are in.
   const total = !result || result.unavailable ? null : result.nearest ? 0 : result.total;
+  useEffect(() => { if (!q.isFetching && total !== null) trackSearch(params, total); }, [q.isFetching, total, params]);
   const countTitle = total === null ? heading.title : (() => {
     const t = heading.title; const one = total === 1;
     const lead = t.replace(/^(\d+\+ bedroom )?(\S+)/, (_m, b: string | undefined, w: string) => `${b ?? ""}${one ? (PROPERTY_TYPES.find((x) => x.plural === w)?.label ?? (w === "Properties" ? "Property" : w)) : w}`);

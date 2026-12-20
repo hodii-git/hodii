@@ -94,6 +94,7 @@ function memoryDb(seed: Doc[] = []) {
       find: (q: Doc, o?: { projection?: Doc }) => { const hit = rows().filter((x) => matches(x, q)); const chain = { sort: () => chain, limit: () => chain, toArray: async () => hit.map((d) => clone(project(d, o?.projection))) }; return chain; },
       updateOne: async (q: Doc, u: Doc) => { const d = rows().find((x) => matches(x, q)); if (!d) return { matchedCount: 0, modifiedCount: 0 }; const was = stableStringify(d); apply(d, u); return { matchedCount: 1, modifiedCount: stableStringify(d) === was ? 0 : 1 }; },
       updateMany: async (q: Doc, u: Doc) => { let n = 0; for (const d of rows().filter((x) => matches(x, q))) { const was = stableStringify(d); apply(d, u); if (stableStringify(d) !== was) n++; } return { matchedCount: n, modifiedCount: n }; },
+      createIndex: async () => "index",
       insertOne: async (d: Doc) => { rows().push(clone(d)); return { acknowledged: true, insertedId: d["_id"] }; },
       insertMany: async (ds: Doc[]) => { if (name === "listingChanges" && control.failLogWrites) throw new Error("log is down"); rows().push(...ds.map(clone)); return { insertedCount: ds.length }; },
       deleteOne: async (q: Doc) => { const i = rows().findIndex((x) => matches(x, q)); if (i >= 0) rows().splice(i, 1); return { deletedCount: i >= 0 ? 1 : 0 }; },

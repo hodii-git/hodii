@@ -7,6 +7,7 @@
  * logged for the error alerts.
  */
 import type { Db, Document, UpdateFilter, UpdateOptions, UpdateResult, DeleteResult, InsertOneResult } from "mongodb";
+import { ensureCollectionIndexes } from "./mongodb/ensure";
 import { classifyChange, diffListing, priceEntriesFromHistory, touchedFields, type ChangeActor, type ChangeKind, type FieldChange } from "./listing-history";
 
 export type ChangeContext = { actor: ChangeActor; source: string };
@@ -44,6 +45,7 @@ export function baselineRows(before: Document, at: Date): LogRow[] {
 }
 
 async function insertRows(db: Db, rows: LogRow[]) {
+  await ensureCollectionIndexes(db, [LOG]);
   for (let i = 0; i < rows.length; i += 500) await db.collection(LOG).insertMany(rows.slice(i, i + 500) as never, { ordered: true });
 }
 

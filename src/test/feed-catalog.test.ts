@@ -14,7 +14,7 @@ const inv: Inventory = {
   ],
   features: [{ listingType: "sale", feature: "swimming_pool", n: 40 }, { listingType: "rent", feature: "swimming_pool", n: 30 }, { listingType: "rent", feature: "fibre_internet", n: 8 }, { listingType: "rent", feature: "cctv", n: 2 }],
   negotiable: [{ listingType: "rent", n: 33 }, { listingType: "sale", n: 4 }],
-  counties: [{ countyCode: 47, countyName: "Nairobi", n: 700 }, { countyCode: 1, countyName: "Mombasa", n: 120 }],
+  counties: [{ countyCode: 47, countyName: "Nairobi", countySlug: "nairobi", n: 700 }, { countyCode: 1, countyName: "Mombasa", countySlug: "mombasa", n: 120 }],
   priceDrops: 14, furnishedRent: 21, agencies: 40, areasRated: 25,
 };
 

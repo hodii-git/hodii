@@ -180,6 +180,7 @@ export const propertyCollectionIndexes: Record<string, CollectionIndex[]> = {
   searchEvents: [
     { name: "searches_by_area", key: { countyCodes: 1, occurredAt: -1 } },
     { name: "searches_with_no_result", key: { zeroResults: 1, occurredAt: -1 } },
+    { name: "searches_by_visitor", key: { visitorHash: 1, occurredAt: -1 } },
     // Privacy policy: usage data is kept for 24 months.
     { name: "search_retention", key: { occurredAt: 1 }, expireAfterSeconds: 730 * DAY },
   ],

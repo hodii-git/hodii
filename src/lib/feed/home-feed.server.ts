@@ -186,7 +186,7 @@ export async function loadShelf(db: Db, spec: ShelfSpec, o: { day?: number } = {
   if (spec.kind === "areas") {
     const busiest = spec.id === "areas-busiest";
     const list = await listNeighbourhoods(db, { sort: busiest ? "listings" : "rating", page: 1 } as never).catch(() => null);
-    const items = (list?.items ?? []).filter((a) => busiest || a.summary.count > 0).slice(0, 12).map((a) => ({ key: a.key, name: a.name, county: a.county, countyCode: a.countyCode, listings: a.listings, rating: a.summary.overall, reviews: a.summary.count }));
+    const items = (list?.items ?? []).filter((a) => busiest || a.summary.count > 0).slice(0, 12).map((a) => ({ key: a.key, countySlug: a.countySlug, areaSlug: a.areaSlug, name: a.name, county: a.county, countyCode: a.countyCode, listings: a.listings, rating: a.summary.overall, reviews: a.summary.count }));
     return items.length >= 3 ? { id: spec.id, title: spec.title, ...(spec.subtitle ? { subtitle: spec.subtitle } : {}), seeAll: { to: "neighbourhoods" }, kind: "areas", items } satisfies AreaRail : null;
   }
   const docs = await poolFor(db, spec, SHELF_SIZE * 4);
@@ -277,7 +277,14 @@ export async function loadSignals(db: Db, o: { userId?: string | null; visitorId
   for (const e of events) { const kind = KIND_MAP[String(e["kind"])]; const c = byId.get(String(e["propertyId"])); if (kind && c) signals.push({ kind, at: new Date(e["occurredAt"] as Date).getTime(), item: c }); }
   for (const s of saved) { const c = byId.get(String(s["propertyId"])); if (c) signals.push({ kind: "save", at: new Date((s["createdAt"] as Date) ?? now).getTime(), item: c }); }
   const slugOf = new Map((o.counties ?? []).map((c) => [c.countyCode, c.countySlug]));
-  for (const r of (o.recent ?? []).slice(0, 8)) {
+  // What they searched for: the server's own search records for this visitor (kept pseudonymously), plus any the browser sent.
+  const stored: RecentSearch[] = visitorHash
+    ? (await db.collection("searchEvents").find(flt({ visitorHash, occurredAt: { $gte: new Date(now - 60 * DAY) } }), { projection: { listingType: 1, propertyTypes: 1, countyCodes: 1, areaSlugs: 1, priceMin: 1, priceMax: 1, bedroomsMin: 1, features: 1, occurredAt: 1 } }).sort({ occurredAt: -1 }).limit(12).toArray().catch(() => []))
+        .map((e) => ({ ...(e["listingType"] ? { listingType: e["listingType"] as string } : {}), propertyTypes: (e["propertyTypes"] as string[]) ?? [], countyCodes: (e["countyCodes"] as number[]) ?? [], areaSlugs: (e["areaSlugs"] as string[]) ?? [],
+          ...(typeof e["priceMin"] === "number" ? { priceMin: e["priceMin"] as number } : {}), ...(typeof e["priceMax"] === "number" ? { priceMax: e["priceMax"] as number } : {}), ...(typeof e["bedroomsMin"] === "number" ? { bedroomsMin: e["bedroomsMin"] as number } : {}),
+          features: (e["features"] as string[]) ?? [], at: new Date(e["occurredAt"] as Date).getTime() }))
+    : [];
+  for (const r of [...stored, ...(o.recent ?? [])].slice(0, 16)) {
     const price = r.priceMin && r.priceMax ? Math.sqrt(r.priceMin * r.priceMax) : (r.priceMax ?? r.priceMin ?? null);
     signals.push({ kind: "search", at: Math.min(now, r.at), item: { listingType: r.listingType ?? null, propertyType: r.propertyTypes?.[0] ?? null, countySlug: r.countyCodes?.[0] ? slugOf.get(r.countyCodes[0]) ?? null : null, areaSlug: r.areaSlugs?.[0] ?? null, priceKes: price, bedrooms: r.bedroomsMin ?? null, features: r.features ?? [] } });
   }

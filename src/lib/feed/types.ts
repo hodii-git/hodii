@@ -13,7 +13,7 @@ export type ListingRail = Base & {
 };
 export type AgencyTile = { slug: string; name: string; logo: string | null; verified: boolean; rating: { avg: number; count: number } | null; area: string | null; listings: number; tagline: string };
 export type AgencyRail = Base & { kind: "agencies"; items: AgencyTile[] };
-export type AreaTile = { key: string; name: string; county: string; countyCode: number | null; listings: number; rating: number | null; reviews: number };
+export type AreaTile = { key: string; countySlug: string; areaSlug: string; name: string; county: string; countyCode: number | null; listings: number; rating: number | null; reviews: number };
 export type AreaRail = Base & { kind: "areas"; items: AreaTile[] };
 export type Rail = ListingRail | AgencyRail | AreaRail;
 

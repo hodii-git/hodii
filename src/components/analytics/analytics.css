@@ -1,0 +1,151 @@
+/*
+ * Analytics visual language. Everything is scoped to .an so it never touches the rest of the site.
+ * Light is the default; dark applies whenever the site is not in light mode.
+ * One highlighted element per chart, soft gradients instead of flat grey, and a palette of eight colours.
+ */
+.an-root {
+  --an-ink: #14141c;
+  --an-muted: #6a6a78;
+  --an-faint: #9c9cab;
+  --an-card: #ffffff;
+  --an-page: #f0f1f6;
+  --an-tint: #f5f6fb;
+  --an-line: rgb(20 20 50 / 0.08);
+  --an-shadow: 0 1px 2px rgb(20 20 50 / 0.04), 0 18px 40px -24px rgb(20 20 50 / 0.24);
+  --an-1: #4a66ff;
+  --an-1-hi: #8ea0ff;
+  --an-1-soft: #e4e9ff;
+  --an-2: #ff3f86;
+  --an-2-hi: #ff94bb;
+  --an-2-soft: #ffe2ed;
+  --an-3: #18b27a;
+  --an-3-hi: #6fdcb0;
+  --an-3-soft: #d8f5e8;
+  --an-4: #ffae1a;
+  --an-4-soft: #fff0cd;
+  --an-5: #27b5ea;
+  --an-6: #8a5cf6;
+  --an-7: #ff7a45;
+  --an-8: #8f95a8;
+  --an-up: #0f8a5a;
+  --an-up-bg: #d9f5e8;
+  --an-down: #c2263d;
+  --an-down-bg: #fde3e7;
+  --an-hatch: rgb(255 63 134 / 0.55);
+}
+.an {
+  color: var(--an-ink);
+  font-family: var(--font-sans, system-ui, sans-serif);
+  font-variant-numeric: tabular-nums;
+}
+/* Dark follows the site; .an-light and .an-dark on the root force one for side-by-side previews. */
+html:not([data-theme="light"]) .an-root:not(.an-light),
+.an-root.an-dark {
+  --an-ink: #f4f4f8;
+  --an-muted: #a4a4b3;
+  --an-faint: #74748a;
+  --an-card: #17171c;
+  --an-page: #0d0d11;
+  --an-tint: #1e1e25;
+  --an-line: rgb(255 255 255 / 0.08);
+  --an-shadow: 0 0 0 1px rgb(255 255 255 / 0.04);
+  --an-1: #7088ff;
+  --an-1-hi: #a3b0ff;
+  --an-1-soft: #232a52;
+  --an-2: #ff5c9a;
+  --an-2-hi: #ffa3c5;
+  --an-2-soft: #3b1d2c;
+  --an-3: #2ecb92;
+  --an-3-hi: #7de3bd;
+  --an-3-soft: #15352a;
+  --an-4: #ffbe3d;
+  --an-4-soft: #3a2f14;
+  --an-up: #55e0a6;
+  --an-up-bg: #143527;
+  --an-down: #ff7d8f;
+  --an-down-bg: #3a1a20;
+  --an-hatch: rgb(255 92 154 / 0.6);
+}
+
+.an *,
+.an *::before,
+.an *::after { box-sizing: border-box; }
+/* Resets use :where() so they never outrank utility classes or the component styles. */
+:where(.an) h2, :where(.an) h3, :where(.an) h4, :where(.an) p { margin: 0; }
+:where(.an) button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+.an button:focus-visible, .an [tabindex]:focus-visible { outline: 2.5px solid var(--an-1); outline-offset: 2px; border-radius: 6px; }
+
+.an-page { background: var(--an-page); border-radius: 32px; padding: 14px; }
+@media (min-width: 640px) { .an-page { padding: 20px; } }
+
+.an-panel {
+  background: var(--an-card);
+  border-radius: 26px;
+  box-shadow: var(--an-shadow);
+  padding: 18px 18px 16px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  animation: an-rise 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.an-panel.tint { background: var(--an-tint); box-shadow: none; }
+.an-panel-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.an-title { font-size: 15px; line-height: 1.25; font-weight: 700; letter-spacing: -0.005em; }
+.an-sub { margin-top: 2px; font-size: 12.5px; line-height: 1.35; color: var(--an-muted); }
+.an-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--an-muted); }
+.an-icon-btn { width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; color: var(--an-muted); }
+.an-icon-btn:hover { background: var(--an-tint); color: var(--an-ink); }
+
+.an-label { font-size: 12.5px; font-weight: 600; color: var(--an-muted); }
+.an-big { white-space: nowrap; font-size: clamp(26px, 6.6vw, 38px); line-height: 1.05; font-weight: 800; letter-spacing: -0.03em; }
+.an-chip { white-space: nowrap; display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 700; line-height: 1.2; }
+.an-chip.up { background: var(--an-up-bg); color: var(--an-up); }
+.an-chip.down { background: var(--an-down-bg); color: var(--an-down); }
+.an-chip.flat { background: var(--an-tint); color: var(--an-muted); }
+.an-dot { width: 8px; height: 8px; border-radius: 50%; flex: none; display: inline-block; }
+
+.an-skel { border-radius: 14px; background: linear-gradient(100deg, color-mix(in oklab, var(--an-ink) 5%, var(--an-card)) 30%, color-mix(in oklab, var(--an-ink) 11%, var(--an-card)) 50%, color-mix(in oklab, var(--an-ink) 5%, var(--an-card)) 70%); background-size: 220% 100%; animation: an-shimmer 1.4s linear infinite; }
+.an-empty { display: grid; place-items: center; text-align: center; gap: 8px; min-height: 140px; padding: 16px; color: var(--an-muted); font-size: 13.5px; line-height: 1.4; }
+
+.an-svg { display: block; width: 100%; overflow: visible; touch-action: pan-y; }
+.an-svg text { font-family: inherit; fill: var(--an-faint); font-size: 11px; font-weight: 600; }
+.an-grid { stroke: var(--an-line); stroke-width: 1; stroke-dasharray: 3 5; }
+.an-bar { transition: opacity 0.2s, transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1); transform-box: fill-box; transform-origin: 50% 100%; }
+.an-bar-in { animation: an-grow 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.an-pop { filter: drop-shadow(0 6px 10px rgb(20 20 50 / 0.18)); }
+
+.an-seg { display: inline-flex; padding: 3px; gap: 2px; border-radius: 14px; background: var(--an-tint); }
+.an-seg button { height: 30px; padding: 0 12px; border-radius: 11px; font-size: 12.5px; font-weight: 700; color: var(--an-muted); transition: background 0.15s, color 0.15s; }
+.an-seg button[aria-checked="true"] { background: var(--an-card); color: var(--an-ink); box-shadow: 0 1px 3px rgb(20 20 50 / 0.12); }
+
+/* Small pill buttons. Defined here, with enough weight to win over site-level button rules. */
+.an .an-btn { display: inline-flex; align-items: center; gap: 4px; height: 32px; padding: 0 14px; border-radius: 999px; font-size: 12.5px; font-weight: 800; line-height: 1; background: var(--an-card); color: var(--an-ink); transition: transform 0.1s; }
+.an .an-btn:active { transform: scale(0.96); }
+.an .an-btn.dark { height: 30px; padding: 0 12px; font-size: 11.5px; background: var(--an-ink); color: var(--an-card); }
+
+.an-meter { display: flex; gap: 2.5px; height: 18px; align-items: stretch; }
+.an-meter i { flex: 1; border-radius: 3px; background: var(--an-line); transition: background 0.3s; }
+
+.an-row { display: grid; align-items: center; gap: 12px; }
+
+@keyframes an-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes an-grow { from { transform: scaleY(0.2); opacity: 0.2; } to { transform: scaleY(1); opacity: 1; } }
+@keyframes an-shimmer { to { background-position: -220% 0; } }
+@keyframes an-draw { from { stroke-dashoffset: var(--len, 1200); } to { stroke-dashoffset: 0; } }
+@keyframes an-fade { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .an-panel, .an-bar-in, .an-skel { animation: none !important; }
+  .an-bar { transition: none; }
+}
+
+/* Stat cards lay themselves out by their own width: the sparkline sits under the number in a narrow card and beside it in a wide one. */
+.an-stat { container-type: inline-size; container-name: an-stat; }
+.an-stat-top { display: flex; flex-direction: column; gap: 10px; }
+.an-stat-spark { align-self: stretch; }
+.an-stat-spark svg { width: 100%; height: 38px; }
+@container an-stat (min-width: 236px) {
+  .an-stat-top { flex-direction: row; align-items: flex-start; justify-content: space-between; }
+  .an-stat-spark { align-self: auto; }
+  .an-stat-spark svg { width: 108px; }
+}

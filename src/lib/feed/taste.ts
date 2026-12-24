@@ -142,7 +142,7 @@ export function fitOf(t: Taste, c: ItemFacets): Fit {
 
 export type Scored = { item: Candidate; score: number; fit: number; reason: Reason | null };
 /** Why a listing was picked: the strongest thing it shares with the person's history. */
-export type Reason = { dim: Dim; value: string | null };
+export type Reason = { dim: Dim | "collab"; value: string | null };
 
 export type ScoreOptions = { now?: number; collab?: ReadonlyMap<string, number>; includeSeen?: boolean };
 
@@ -163,7 +163,7 @@ export function scoreCandidate(t: Taste, c: Candidate, o: ScoreOptions = {}): Sc
   // The reason is the dimension that contributed most among those where the person has shown a clear preference.
   let best: Dim | null = null, bestV = 0;
   for (const d of known) { const v = LAMBDA[d] * parts[d]; if (parts[d] >= 0.6 && v > bestV) { best = d; bestV = v; } }
-  const reason: Reason | null = best ? { dim: best, value: reasonValue(best, c) } : collabCount > 0 ? { dim: "agency", value: null } : null;
+  const reason: Reason | null = best ? { dim: best, value: reasonValue(best, c) } : collabCount > 0 ? { dim: "collab", value: null } : null;
   return { item: c, score, fit, reason };
 }
 

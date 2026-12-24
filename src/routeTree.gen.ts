@@ -28,6 +28,7 @@ import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedSupportRouteImport } from './routes/_authenticated/support'
 import { Route as AgencySlugRouteImport } from './routes/agency.$slug'
 import { Route as ApiImportRouteImport } from './routes/api.import'
+import { Route as CollectionsIdRouteImport } from './routes/collections.$id'
 import { Route as DevAnalyticsKitRouteImport } from './routes/dev.analytics-kit'
 import { Route as DevelopmentSlugRouteImport } from './routes/development.$slug'
 import { Route as HelpIndexRouteImport } from './routes/help.index'
@@ -157,6 +158,11 @@ const AgencySlugRoute = AgencySlugRouteImport.update({
 const ApiImportRoute = ApiImportRouteImport.update({
   id: '/api/import',
   path: '/api/import',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CollectionsIdRoute = CollectionsIdRouteImport.update({
+  id: '/collections/$id',
+  path: '/collections/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DevAnalyticsKitRoute = DevAnalyticsKitRouteImport.update({
@@ -372,6 +378,7 @@ export interface FileRoutesByFullPath {
   '/support': typeof AuthenticatedSupportRoute
   '/agency/$slug': typeof AgencySlugRoute
   '/api/import': typeof ApiImportRoute
+  '/collections/$id': typeof CollectionsIdRoute
   '/dev/analytics-kit': typeof DevAnalyticsKitRoute
   '/development/$slug': typeof DevelopmentSlugRoute
   '/help/$id': typeof HelpIdRoute
@@ -427,6 +434,7 @@ export interface FileRoutesByTo {
   '/support': typeof AuthenticatedSupportRoute
   '/agency/$slug': typeof AgencySlugRoute
   '/api/import': typeof ApiImportRoute
+  '/collections/$id': typeof CollectionsIdRoute
   '/dev/analytics-kit': typeof DevAnalyticsKitRoute
   '/development/$slug': typeof DevelopmentSlugRoute
   '/help/$id': typeof HelpIdRoute
@@ -483,6 +491,7 @@ export interface FileRoutesById {
   '/_authenticated/support': typeof AuthenticatedSupportRoute
   '/agency/$slug': typeof AgencySlugRoute
   '/api/import': typeof ApiImportRoute
+  '/collections/$id': typeof CollectionsIdRoute
   '/dev/analytics-kit': typeof DevAnalyticsKitRoute
   '/development/$slug': typeof DevelopmentSlugRoute
   '/help/$id': typeof HelpIdRoute
@@ -540,6 +549,7 @@ export interface FileRouteTypes {
     | '/support'
     | '/agency/$slug'
     | '/api/import'
+    | '/collections/$id'
     | '/dev/analytics-kit'
     | '/development/$slug'
     | '/help/$id'
@@ -595,6 +605,7 @@ export interface FileRouteTypes {
     | '/support'
     | '/agency/$slug'
     | '/api/import'
+    | '/collections/$id'
     | '/dev/analytics-kit'
     | '/development/$slug'
     | '/help/$id'
@@ -650,6 +661,7 @@ export interface FileRouteTypes {
     | '/_authenticated/support'
     | '/agency/$slug'
     | '/api/import'
+    | '/collections/$id'
     | '/dev/analytics-kit'
     | '/development/$slug'
     | '/help/$id'
@@ -702,6 +714,7 @@ export interface RootRouteChildren {
   ToolsRoute: typeof ToolsRoute
   AgencySlugRoute: typeof AgencySlugRoute
   ApiImportRoute: typeof ApiImportRoute
+  CollectionsIdRoute: typeof CollectionsIdRoute
   DevAnalyticsKitRoute: typeof DevAnalyticsKitRoute
   DevelopmentSlugRoute: typeof DevelopmentSlugRoute
   HelpIdRoute: typeof HelpIdRoute
@@ -855,6 +868,13 @@ declare module '@tanstack/react-router' {
       path: '/api/import'
       fullPath: '/api/import'
       preLoaderRoute: typeof ApiImportRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/collections/$id': {
+      id: '/collections/$id'
+      path: '/collections/$id'
+      fullPath: '/collections/$id'
+      preLoaderRoute: typeof CollectionsIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/dev/analytics-kit': {
@@ -1200,6 +1220,7 @@ const rootRouteChildren: RootRouteChildren = {
   ToolsRoute: ToolsRoute,
   AgencySlugRoute: AgencySlugRoute,
   ApiImportRoute: ApiImportRoute,
+  CollectionsIdRoute: CollectionsIdRoute,
   DevAnalyticsKitRoute: DevAnalyticsKitRoute,
   DevelopmentSlugRoute: DevelopmentSlugRoute,
   HelpIdRoute: HelpIdRoute,

@@ -17,7 +17,8 @@ export type ShelfExtra = "negotiable" | "price_drop" | "furnished";
 
 export type ShelfSpec =
   | { id: string; family: ShelfFamily; kind: "listings"; title: string; subtitle?: string; params: Partial<SearchParams>; extra?: ShelfExtra; sort: ShelfSort; count: number; priority: number }
-  | { id: string; family: "special"; kind: "agencies" | "areas"; title: string; subtitle?: string; params: Partial<SearchParams>; count: number; priority: number };
+  | { id: string; family: "special"; kind: "agencies"; title: string; subtitle?: string; params: Partial<SearchParams>; count: number; priority: number }
+  | { id: string; family: "special"; kind: "areas"; title: string; subtitle?: string; params: Partial<SearchParams>; count: number; priority: number };
 
 export type Inventory = {
   total: number;
@@ -25,7 +26,7 @@ export type Inventory = {
   places: { listingType: string; propertyType: string; countyCode: number; countyName: string; areaSlug: string; areaName: string; n: number }[];
   features: { listingType: string; feature: string; n: number }[];
   negotiable: { listingType: string; n: number }[];
-  counties: { countyCode: number; countyName: string; n: number }[];
+  counties: { countyCode: number; countyName: string; countySlug: string; n: number }[];
   priceDrops: number;
   furnishedRent: number;
   agencies: number;

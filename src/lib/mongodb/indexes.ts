@@ -159,6 +159,9 @@ export const propertyCollectionIndexes: Record<string, CollectionIndex[]> = {
     { name: "events_of_property", key: { propertyId: 1, kind: 1, occurredAt: -1 } },
     { name: "events_of_agency", key: { agencyId: 1, occurredAt: -1 } },
     { name: "reveals_by_visitor", key: { visitorHash: 1, kind: 1, occurredAt: -1 } },
+    // The home page's "Recommended for you" reads one person's recent activity by visitor or by account.
+    { name: "events_by_visitor", key: { visitorHash: 1, occurredAt: -1 } },
+    { name: "events_by_user", key: { userId: 1, occurredAt: -1 }, partialFilterExpression: { userId: { $type: "string" } } },
     { name: "reveals_by_network", key: { ipHash: 1, occurredAt: -1 }, partialFilterExpression: { ipHash: { $type: "string" } } },
     // Privacy policy: usage data is kept for 24 months.
     { name: "event_retention", key: { occurredAt: 1 }, expireAfterSeconds: 730 * DAY },
@@ -177,6 +180,7 @@ export const propertyCollectionIndexes: Record<string, CollectionIndex[]> = {
   searchEvents: [
     { name: "searches_by_area", key: { countyCodes: 1, occurredAt: -1 } },
     { name: "searches_with_no_result", key: { zeroResults: 1, occurredAt: -1 } },
+    { name: "searches_by_visitor", key: { visitorHash: 1, occurredAt: -1 } },
     // Privacy policy: usage data is kept for 24 months.
     { name: "search_retention", key: { occurredAt: 1 }, expireAfterSeconds: 730 * DAY },
   ],
